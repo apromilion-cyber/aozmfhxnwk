@@ -1,6 +1,6 @@
 import type { Content } from '../content/schema.js';
-import { LegacySchema, type LifeRecord } from '../engine/legacy.js';
-import { quantile } from './report.js';
+import { decodeLegacy, LegacyError, type LifeRecord } from '../engine/legacy.js';
+import { quantile, type RunSummary } from './report.js';
 
 /**
  * 베타 집계 (M8): 테스터들이 보낸 계승 기록에서 사람의 생존 곡선을 뽑아 봇 리포트와 견준다.
@@ -26,8 +26,12 @@ export function livesFrom(raw: unknown): LifeRecord[] | null {
     raw && typeof raw === 'object' && 'kind' in raw && 'legacy' in raw
       ? (raw as { legacy: unknown }).legacy
       : raw;
-  const parsed = LegacySchema.safeParse(legacy);
-  return parsed.success ? parsed.data.lives : null;
+  try {
+    return decodeLegacy(legacy).lives;
+  } catch (err) {
+    if (err instanceof LegacyError) return null;
+    throw err;
+  }
 }
 
 const countBy = (xs: readonly string[]): [string, number][] => {
@@ -36,11 +40,16 @@ const countBy = (xs: readonly string[]): [string, number][] => {
   return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 };
 
-const isEarlyDeath = (l: LifeRecord) => l.endingId === 'death' && l.days <= 3;
+const EARLY_DEATH_DAYS = 3;
+const isEarlyDeath = (ending: string, days: number) =>
+  ending === 'death' && Math.floor(days) <= EARLY_DEATH_DAYS;
 
-export function humanStats(players: readonly LifeRecord[][], c: Content): HumanStats {
+export function humanStats(
+  players: readonly LifeRecord[][],
+  c: Content,
+  firsts: readonly LifeRecord[] = players.flatMap((lives) => (lives[0] ? [lives[0]] : [])),
+): HumanStats {
   const all = players.flat();
-  const firsts = players.flatMap((lives) => (lives[0] ? [lives[0]] : []));
   const name = (id: string, list: readonly { id: string; name: string }[]) =>
     list.find((x) => x.id === id)?.name ?? id;
   return {
@@ -55,7 +64,8 @@ export function humanStats(players: readonly LifeRecord[][], c: Content): HumanS
       firsts.map((l) => l.days),
       0.5,
     ),
-    earlyDeath: firsts.filter(isEarlyDeath).length / Math.max(1, firsts.length),
+    earlyDeath:
+      firsts.filter((l) => isEarlyDeath(l.endingId, l.days)).length / Math.max(1, firsts.length),
     endings: countBy(all.map((l) => name(l.endingId, c.legacy.endings))),
     realms: countBy(all.map((l) => name(l.realmId, c.realms))),
     causes: countBy(all.flatMap((l) => (l.cause ? [l.cause] : []))),
@@ -67,10 +77,25 @@ export interface BotBaseline {
   earlyDeath: number;
 }
 
+export function botBaseline(
+  runs: readonly Pick<RunSummary, 'days' | 'ending' | 'capped'>[],
+): BotBaseline {
+  return {
+    medianDays: quantile(
+      runs.map((r) => Math.floor(r.days)),
+      0.5,
+    ),
+    earlyDeath:
+      runs.filter((r) => !r.capped && isEarlyDeath(r.ending, r.days)).length /
+      Math.max(1, runs.length),
+  };
+}
+
 /** BETA.md 판단 기준: 사람의 3일 내 사망률이 봇의 2배 이내 */
 export const EARLY_DEATH_LIMIT = 2;
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
+const earlyPct = (x: number) => `${(x * 100).toFixed(2)}%`;
 const list = (xs: [string, number][], n: number) =>
   xs
     .slice(0, 8)
@@ -78,10 +103,13 @@ const list = (xs: [string, number][], n: number) =>
     .join(', ') || '-';
 
 export function formatHumanStats(h: HumanStats, bot: BotBaseline | null): string[] {
+  const median = h.lives ? `${h.medianDays}일` : '기록 없음';
+  const firstMedian = h.firstLives ? `${h.firstMedianDays}일` : '기록 없음';
+  const earlyDeath = h.firstLives ? earlyPct(h.earlyDeath) : '기록 없음';
   const lines = [
     `테스터 ${h.players}명 · 생애 ${h.lives}개 (첫 생애 ${h.firstLives}개)`,
-    `생존일 중앙값: 전체 ${h.medianDays}일 · 첫 생애 ${h.firstMedianDays}일`,
-    `첫 생애 3일 내 사망: ${pct(h.earlyDeath)}`,
+    `생존일 중앙값: 전체 ${median} · 첫 생애 ${firstMedian}`,
+    `첫 생애 3일 내 사망: ${earlyDeath}`,
     `엔딩: ${list(h.endings, h.lives)}`,
     `최종 경지: ${list(h.realms, h.lives)}`,
     `사인 상위: ${list(h.causes, h.lives)}`,
@@ -93,7 +121,7 @@ export function formatHumanStats(h: HumanStats, bot: BotBaseline | null): string
     lines.push(
       '',
       `봇 비교: 생존일 중앙값 봇 ${bot.medianDays.toFixed(1)}일 vs 사람 첫 생애 ${h.firstMedianDays}일`,
-      `  3일 내 사망 봇 ${pct(bot.earlyDeath)} vs 사람 ${pct(h.earlyDeath)} → ${Number.isFinite(ratio) ? `${ratio.toFixed(1)}배` : '봇 0%'} · 기준(2배 이내) ${pass ? '통과' : '미달'}`,
+      `  3일 내 사망 봇 ${earlyPct(bot.earlyDeath)} vs 사람 ${earlyPct(h.earlyDeath)} → ${Number.isFinite(ratio) ? `${ratio.toFixed(2)}배` : '봇 0%'} · 기준(2배 이내) ${pass ? '통과' : '미달'}`,
     );
   }
   return lines;

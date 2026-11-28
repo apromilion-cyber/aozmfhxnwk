@@ -1,0 +1,78 @@
+{
+  "version": 2,
+  "points": 340,
+  "lives": [
+    {
+      "name": "서운학",
+      "backgroundId": "farmer_son",
+      "seed": 26,
+      "days": 56,
+      "realmId": "peak",
+      "exp": 997,
+      "endingId": "sect_founder",
+      "cause": null,
+      "killer": null,
+      "fame": 79,
+      "infamy": 0,
+      "virtue": 60,
+      "kills": 35,
+      "silver": 144,
+      "bestArt": {
+        "id": "taejo_jangkwon",
+        "stage": 10
+      },
+      "arts": [
+        "taejo_jangkwon",
+        "jikdo_chang",
+        "unryu_sinbeop"
+      ],
+      "sects": [],
+      "modifiers": [],
+      "lineage": null,
+      "points": 218,
+      "founded": {
+        "name": "천검곡",
+        "alignment": "정파",
+        "realm": 4
+      }
+    },
+    {
+      "name": "서진",
+      "backgroundId": "farmer_son",
+      "seed": 57,
+      "days": 52,
+      "realmId": "first_rate",
+      "exp": 543,
+      "endingId": "hermit",
+      "cause": null,
+      "killer": null,
+      "fame": 77,
+      "infamy": 0,
+      "virtue": 26,
+      "kills": 24,
+      "silver": 35,
+      "bestArt": {
+        "id": "taejo_jangkwon",
+        "stage": 8
+      },
+      "arts": [
+        "taejo_jangkwon",
+        "jikdo_chang",
+        "haeryong_geom",
+        "gyeongun_bo",
+        "samjae_geom",
+        "bangeo_chang"
+      ],
+      "sects": [
+        "family_sect"
+      ],
+      "modifiers": [],
+      "lineage": {
+        "family": "서운학",
+        "generation": 2
+      },
+      "points": 122,
+      "founded": null
+    }
+  ]
+}

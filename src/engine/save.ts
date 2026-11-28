@@ -7,6 +7,7 @@ export function serialize(state: GameState): string {
 }
 
 export class SaveError extends Error {}
+export class SaveVersionError extends SaveError {}
 
 /** 세이브 문자열 → 검증된 최신 버전 GameState. 구버전은 마이그레이션한다. */
 export function deserialize(text: string, content: Content): GameState {
@@ -23,7 +24,7 @@ export function deserialize(text: string, content: Content): GameState {
   let version = Number(data.version);
   if (!Number.isInteger(version)) throw new SaveError('세이브 버전 정보가 올바르지 않습니다.');
   if (version > SAVE_VERSION) {
-    throw new SaveError(`더 최신 버전(v${version})의 세이브입니다. 게임을 업데이트하세요.`);
+    throw new SaveVersionError(`더 최신 버전(v${version})의 세이브입니다. 게임을 업데이트하세요.`);
   }
   while (version < SAVE_VERSION) {
     const migrate = MIGRATIONS[version];

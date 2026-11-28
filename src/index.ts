@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 import { loadContent } from './content/load.js';
+import { LegacyVersionError } from './engine/legacy.js';
+import { SaveVersionError } from './engine/save.js';
 import { writeCrashReport } from './ui/crash.js';
 import { pickMode } from './ui/display.js';
 import { DATA_DIR } from './ui/paths.js';
+import { lockProfile, readLegacy, SaveInUseError } from './ui/storage.js';
 import { runTerminal } from './ui/terminal.js';
 
 // 사용법: murim-rogue [시드] [--plain | --reader | --color] [--version] [--where] [--bundle] [--family]
@@ -33,9 +36,8 @@ async function main(): Promise<void> {
     return;
   }
   if (args.includes('--family')) {
-    const { readLegacy } = await import('./ui/storage.js');
     const { familyTreeLines, legacyProgress } = await import('./engine/legacy.js');
-    const { legacy, warning } = readLegacy();
+    const { legacy, warning } = readLegacy(undefined, { backupCorrupt: false });
     if (warning) console.log(warning);
     const g = legacyProgress(legacy);
     console.log('가문 계보');
@@ -62,7 +64,23 @@ async function main(): Promise<void> {
   );
   if (mode !== 'reader') console.log('=== 무림 로그 ===');
   else console.log('무림 로그. 화면낭독기 모드로 시작합니다.');
-  await runTerminal(loadContent(), { seed, mode, modeForced });
+  const release = await lockProfile();
+  try {
+    await runTerminal(loadContent(), { seed, mode, modeForced });
+  } finally {
+    await release();
+  }
 }
 
-main().catch(fatal);
+main().catch((err: unknown) => {
+  if (
+    err instanceof SaveVersionError ||
+    err instanceof LegacyVersionError ||
+    err instanceof SaveInUseError
+  ) {
+    console.error(err.message);
+    process.exitCode = 1;
+    return;
+  }
+  fatal(err);
+});

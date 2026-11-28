@@ -14,7 +14,7 @@
 2. 다음 문서를 읽는다.
    - `docs/HANDOFF.md` — **인수인계: 현재 상태·다음 할 일·사용자 판단 대기 항목.** 가장 먼저 읽는다
    - `docs/RULES.md` — 필수 수칙 (아키텍처·결정론·데이터·품질·디자인·문체)
-   - `docs/ROADMAP.md` — 마일스톤과 현재 진척 (2기 M8~M12. M8 베타 대기, M9 강호의 사건·M10 인연·M11 가문 완료, 다음은 베타 2차와 M12 1.0. M0~M7 기록은 `docs/history/ROADMAP-M0-M7.md`)
+   - `docs/ROADMAP.md` — 마일스톤과 현재 진척 (2기 M8~M12. M8~M11 구현 완료, M12 AI 베타 및 출시 검증 진행. M0~M7 기록은 `docs/history/ROADMAP-M0-M7.md`)
    - `CLAUDE.md` — 명령·아키텍처·시스템별 모듈 요약
    - 작업 영역에 따라: `docs/lore/style-guide.md`(문체), `docs/RELEASE.md`(배포), `docs/BETA.md`, `docs/ideas.md`
 3. 의존성: `npm ci` (Node 22 이상).
@@ -34,6 +34,8 @@
 | `npm run build` / `npm run build:sea` | 배포 빌드 / 단일 실행 파일                               |
 | `npm run replay:crash`                | 크래시 기록 재현                                         |
 | `npm run beta:stats -- <폴더>`        | 베타 제보 묶음 집계·봇 비교                              |
+
+- M12 AI 베타의 관찰 기록은 `docs/BETA.md`에 남긴다. 별도로 수집한 참가자 설문은 `npm run beta:stats -- --review <파일>`로 집계한다.
 
 ## 2. 아키텍처 (절대 깨지 말 것)
 
@@ -76,7 +78,8 @@
   2. `src/engine/migrations.ts`에 `N → N+1` 변환 함수를 추가한다.
   3. `tests/fixtures/save-vN.json` 픽스처를 추가한다 (살아 있는 캐릭터로 몇 턴 진행한 상태).
 - `tests/compat.test.ts`가 v1부터 현재까지 모든 픽스처를 불러와 이어 플레이한다. 기존 픽스처는 고치지 않는다.
-- 계승 기록(`Legacy`, `saves/legacy.json`)은 세이브와 별개 파일이며 생애 사이에만 바뀐다. 구조를 바꾸면 `src/engine/legacy.ts`의 `LEGACY_VERSION`(현재 **2**)을 올리고 `LEGACY_MIGRATIONS`에 `N → N+1` 변환을 넣고, `tests/family.test.ts`처럼 옛 버전 JSON을 불러오는 테스트를 추가한다.
+- 계승 기록(`Legacy`, `saves/legacy.json`)은 생애 사이에만 바뀐다. 구조를 바꾸면 `src/engine/legacy.ts`의 `LEGACY_VERSION`(현재 **2**)을 올리고 `LEGACY_MIGRATIONS`에 `N → N+1` 변환을 넣는다. `tests/fixtures/legacy-vN.json`도 추가해 `tests/compat.test.ts`가 각 버전에서 다음 생애를 이어서 결산하는지 확인한다.
+- 터미널 게임은 저장 폴더 잠금을 잡고 실행한다. 환생·결산의 세이브와 계승 갱신은 `ui/storage.ts`의 `persistLifeChange`에 맡긴다. `life-change.json`에 남은 갱신은 게임 시작 시 `recoverLifeChange`가 완료한다.
 
 ## 6. 밸런스
 

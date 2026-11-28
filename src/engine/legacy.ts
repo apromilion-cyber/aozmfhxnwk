@@ -57,6 +57,7 @@ export const LegacySchema = z.object({
 export type Legacy = z.infer<typeof LegacySchema>;
 
 export class LegacyError extends Error {}
+export class LegacyVersionError extends LegacyError {}
 
 export const emptyLegacy = (): Legacy => ({ version: LEGACY_VERSION, points: 0, lives: [] });
 
@@ -83,9 +84,12 @@ export function migrateLegacy(raw: unknown): unknown {
     const v = cur.version;
     if (typeof v !== 'number' || v === LEGACY_VERSION) return cur;
     if (v > LEGACY_VERSION)
-      throw new LegacyError(`더 새 버전(v${v})의 계승 기록입니다. 게임을 업데이트하세요.`);
+      throw new LegacyVersionError(`더 새 버전(v${v})의 계승 기록입니다. 게임을 업데이트하세요.`);
     const fn = LEGACY_MIGRATIONS[v];
     if (!fn) throw new LegacyError(`계승 기록 v${v}를 변환할 수 없습니다.`);
+    if (v === 1 && !Array.isArray(cur.lives)) {
+      throw new LegacyError('계승 기록 검증 실패: 생애 목록이 올바르지 않습니다.');
+    }
     cur = fn(cur);
   }
 }
@@ -97,6 +101,11 @@ export function parseLegacy(text: string): Legacy {
   } catch {
     throw new LegacyError('계승 기록이 손상되었습니다 (JSON 파싱 실패).');
   }
+  return decodeLegacy(raw);
+}
+
+/** 이미 JSON으로 읽은 계승 기록을 최신 버전으로 검증한다. */
+export function decodeLegacy(raw: unknown): Legacy {
   const parsed = LegacySchema.safeParse(migrateLegacy(raw));
   if (!parsed.success) throw new LegacyError(`계승 기록 검증 실패: ${parsed.error.message}`);
   return parsed.data;

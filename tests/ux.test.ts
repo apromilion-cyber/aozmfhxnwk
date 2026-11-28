@@ -40,6 +40,19 @@ describe('표시 모드', () => {
     expect(formatLine('[안내] 북으로 가라', 'reader')).not.toMatch(ANSI);
   });
 
+  it('reader 는 여러 방향의 위험 등급을 숫자와 말로 보여 준다', () => {
+    const line = '북: 평야(위험 !) · 남: 산악(위험 !!! · 무모함) · 동: 마을(평온)';
+    expect(formatLine(line, 'reader')).toBe(
+      '북: 평야(위험 1단계), 남: 산악(위험 3단계, 무모함), 동: 마을(평온)',
+    );
+    expect(formatLine(line, 'plain')).toBe(line);
+  });
+
+  it('reader 는 계승 메뉴에서 고른 항목을 말로 표시한다', () => {
+    expect(forReader('  ✔ 2. 묻어 둔 전낭 (8)')).toBe('선택됨: 2. 묻어 둔 전낭 (8)');
+    expect(forReader('  ✔ 의뢰 완수: 서신 전달')).toBe('✔ 의뢰 완수: 서신 전달');
+  });
+
   it('pickMode: 인자 > NO_COLOR > TTY 여부', () => {
     expect(pickMode(['--reader'], {}, true)).toBe('reader');
     expect(pickMode(['--plain'], {}, true)).toBe('plain');

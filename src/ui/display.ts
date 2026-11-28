@@ -56,6 +56,7 @@ const READER_WORDS: readonly [RegExp, string][] = [
   [/✧\s*/g, ''],
   [/🔒\s*/g, '잠김: '],
   [/🔓\s*/g, '해금: '],
+  [/^✔\s+(?=\d+\.)/g, '선택됨: '],
   [/⚔/g, '교전 '],
   [/【|】/g, ''],
   [/「|」/g, ''],
@@ -68,7 +69,10 @@ const DECOR_ONLY = /^[\s═─+\-|]*$/;
 
 export function forReader(line: string): string | null {
   if (line !== '' && DECOR_ONLY.test(line)) return null;
-  let out = line.replace(/═+/g, '').trim();
+  let out = line
+    .replace(/═+/g, '')
+    .replace(/위험 (!+)/g, (_match, marks: string) => `위험 ${marks.length}단계`)
+    .trim();
   for (const [re, word] of READER_WORDS) out = out.replace(re, word);
   return out;
 }

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { Rng } from '../src/core/rng.js';
+import { npcsHere } from '../src/engine/npc.js';
 import { dailyTick } from '../src/engine/worldsim.js';
 import { step } from '../src/engine/step.js';
 import { content, ctxOf, game } from './helpers/fixtures.js';
@@ -54,5 +56,22 @@ describe('월드 시뮬레이션', () => {
     const after = ctx.s.npcs.slice(0, before.length).map((n) => `${n.x},${n.y}`);
     const moved = after.filter((p, i) => p !== before[i]).length;
     expect(moved).toBeGreaterThan(before.length * 0.3);
+  });
+
+  it('자정에 마을에 들어갈 때 표시된 1번 인물에게 다음 명령으로 도전할 수 있다', () => {
+    let s = game(Rng.hashSeed('동틀녘'), 'escort_porter');
+    s = step(s, { type: 'buy', index: 0 }, content).state;
+    for (let i = 0; i < 7; i++) {
+      if (i === 2) s = step(s, { type: 'train', index: 0 }, content).state;
+      s = step(s, { type: 'move', dir: 'e' }, content).state;
+    }
+    const arrived = step(s, { type: 'move', dir: 's' }, content);
+    expect(arrived.state.day).toBe(s.day + 1);
+    const first = npcsHere(arrived.state)[0];
+    expect(first?.name).toBe('장월율');
+    expect(arrived.messages.find((line) => line.startsWith('  1. '))).toContain(first?.name);
+    expect(arrived.messages.join('\n')).not.toContain('목현서');
+    const challenged = step(arrived.state, { type: 'challenge', index: 0 }, content);
+    expect(challenged.state.combat?.foe.npcId).toBe(first?.id);
   });
 });

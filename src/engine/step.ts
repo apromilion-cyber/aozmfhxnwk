@@ -67,6 +67,11 @@ export function step(state: GameState, cmd: Command, content: Content): StepResu
   dispatch(ctx, cmd);
   resumeAfterCombat(ctx);
   if (ctx.s.status !== 'dead' && ctx.s.status !== 'ended') advanceWorld(ctx);
+  const moved = ctx.s.record.steps > state.record.steps;
+  if (cmd.type === 'move' && moved && ctx.s.status === 'exploring') {
+    // 자정에 인물이 이동할 수 있으므로 다음 명령이 사용할 번호를 보여 준다.
+    ctx.say(...npcListLines(ctx.s, ctx.c));
+  }
   if (cmd.type !== 'tutorial') tutorialHints(ctx);
   return { state: ctx.commit(), messages: ctx.out };
 }
@@ -155,7 +160,7 @@ function dispatchCombat(ctx: Ctx, cmd: Command): void {
 
 function describeHere(ctx: Ctx): void {
   const grave = graveLine(ctx);
-  ctx.say(...locationLines(ctx), ...(grave ? [grave] : []), ...npcListLines(ctx.s, ctx.c));
+  ctx.say(...locationLines(ctx), ...(grave ? [grave] : []));
 }
 
 function dispatchExplore(ctx: Ctx, cmd: Command): void {
@@ -163,7 +168,8 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
   const p = ctx.s.player;
   switch (cmd.type) {
     case 'look':
-      return describeHere(ctx);
+      describeHere(ctx);
+      return ctx.say(...npcListLines(ctx.s, ctx.c));
 
     case 'move': {
       const [dx, dy] = DELTA[cmd.dir];

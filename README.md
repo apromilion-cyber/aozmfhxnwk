@@ -5,8 +5,9 @@
 ## 설치해서 하기 (플레이어)
 
 ```bash
-npx murim-rogue          # Node 22 이상
-murim-rogue --where      # 세이브가 있는 폴더 (~/.murim-rogue)
+npm install -g ./murim-rogue-0.3.0-beta.0.tgz  # 배포받은 베타 패키지, Node 22 이상
+murim-rogue
+murim-rogue --where   # 세이브가 있는 폴더
 ```
 
 Node 가 없으면 OS 별 단일 실행 파일을 쓴다. 자세한 안내는 [플레이 안내](docs/PLAYING.md).
@@ -15,7 +16,7 @@ Node 가 없으면 OS 별 단일 실행 파일을 쓴다. 자세한 안내는 [�
 
 ```bash
 nvm use          # Node 22
-npm install
+npm ci
 npm start        # 랜덤 시드로 시작
 npm start -- 화산  # 고정 시드로 시작 (같은 시드 = 같은 강호)
 npm start -- --reader   # 화면낭독기 모드 (색·장식 기호 없이 말로)

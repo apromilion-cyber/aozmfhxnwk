@@ -2,20 +2,20 @@ import { Rng } from '../core/rng.js';
 import type { Content } from '../content/schema.js';
 import { completeArg, resolveArgName } from '../engine/args.js';
 import { COMMAND_WORDS, parseCommand, type Command } from '../engine/commands.js';
-import { SaveError } from '../engine/save.js';
+import { SaveError, SaveVersionError } from '../engine/save.js';
 import { newGame } from '../engine/newgame.js';
 import { rollStats, type GameState } from '../engine/state.js';
 import { runSummary, step } from '../engine/step.js';
 import { completeCommand, Prompter } from './prompter.js';
 import {
-  deleteSave,
   hasSave,
+  persistLifeChange,
   readHistory,
   readLegacy,
   readSave,
   readSettings,
+  recoverLifeChange,
   writeHistory,
-  writeLegacy,
   writeSave,
   writeSettings,
 } from './storage.js';
@@ -80,6 +80,7 @@ export async function runTerminal(content: Content, opts: TerminalOptions): Prom
   const seedArg = opts.seed;
   try {
     let fixedSeed = seedArg ? Rng.hashSeed(seedArg) : null;
+    if (recoverLifeChange(content)) print(['중단된 생애 기록을 복구했다.']);
     const loaded = readLegacy();
     if (loaded.warning) print([tint('red', loaded.warning)]);
     let legacy = loaded.legacy;
@@ -89,7 +90,7 @@ export async function runTerminal(content: Content, opts: TerminalOptions): Prom
         const created = await createCharacter(io, content, legacy, fixedSeed);
         if (!created) return;
         ({ state, legacy } = created);
-        writeLegacy(legacy); // 쓴 계승 포인트는 생애를 시작하는 순간 확정된다
+        persistLifeChange(legacy, state);
       }
       fixedSeed = null; // 고정 시드는 첫 판에만 적용
       const ended = await play(io, state, content);
@@ -106,9 +107,13 @@ export async function runTerminal(content: Content, opts: TerminalOptions): Prom
 }
 
 /** 끝난 생애를 계승 기록에 남기고 결과를 보여 준다 */
-function settleLife(legacy: Legacy, state: GameState, content: Content): Legacy {
+function settleLife(
+  legacy: Legacy,
+  { state, messages }: ReturnType<typeof step>,
+  content: Content,
+): Legacy {
   const { legacy: next, record, newlyUnlocked } = recordLife(legacy, state, content);
-  writeLegacy(next);
+  persistLifeChange(next, null);
   const fresh = [
     ...newlyUnlocked.backgrounds.map((x) => `출신 「${x.name}」`),
     ...newlyUnlocked.perks.map((x) => `계승 특성 「${x.name}」`),
@@ -116,6 +121,9 @@ function settleLife(legacy: Legacy, state: GameState, content: Content): Legacy 
     ...newlyUnlocked.starts.map((x) => `시작 지점 「${x.name}」`),
   ];
   print([
+    ...messages,
+    '',
+    ...runSummary(state, content).map((l) => tint('yellow', l)),
     '',
     tint('magenta', `계승 포인트 +${record.points} (보유 ${next.points})`),
     ...fresh.map((f) => tint('magenta', `🔓 새로 열림: ${f}`)),
@@ -125,12 +133,13 @@ function settleLife(legacy: Legacy, state: GameState, content: Content): Legacy 
 
 async function tryContinue(io: Prompter, content: Content): Promise<GameState | null> {
   if (!hasSave()) return null;
-  const ans = await io.ask('저장된 생애가 있다. 이어서 하겠는가? (y/n) ');
-  if (ans?.trim().toLowerCase() !== 'y') return null;
   try {
-    return readSave(content);
+    const state = readSave(content);
+    const ans = await io.ask('저장된 생애가 있다. 이어서 하겠는가? (y/n) ');
+    return ans?.trim().toLowerCase() === 'y' ? state : null;
   } catch (err) {
-    print([tint('red', err instanceof SaveError ? err.message : String(err))]);
+    if (!(err instanceof SaveError) || err instanceof SaveVersionError) throw err;
+    print([tint('red', err.message)]);
     return null;
   }
 }
@@ -269,7 +278,11 @@ const MODE_NAME: Record<DisplayMode, string> = {
 };
 
 /** 한 생애를 진행한다. 끝나면(사망·엔딩) 마지막 상태, 중단하면 null. */
-async function play(io: Prompter, initial: GameState, content: Content): Promise<GameState | null> {
+async function play(
+  io: Prompter,
+  initial: GameState,
+  content: Content,
+): Promise<ReturnType<typeof step> | null> {
   let state = initial;
   let last: Command | null = null;
   /**
@@ -339,15 +352,11 @@ async function play(io: Prompter, initial: GameState, content: Content): Promise
       continue;
     }
     last = cmd;
-    const result = safeStep(cmd);
+    const result = safeStep(mode === 'reader' && cmd.type === 'map' ? { ...cmd, list: true } : cmd);
     if (!result) continue;
     state = result.state;
+    if (state.status === 'dead' || state.status === 'ended') return result;
     print(result.messages);
-    if (state.status === 'dead' || state.status === 'ended') {
-      deleteSave(); // 영구 죽음 — 살아서 맺은 생애도 다시 이어 할 수는 없다
-      print(['', ...runSummary(state, content).map((l) => tint('yellow', l))]);
-      return state;
-    }
   }
 }
 

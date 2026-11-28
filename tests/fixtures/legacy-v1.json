@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "points": 346,
+  "lives": [
+    {
+      "name": "서청",
+      "backgroundId": "farmer_son",
+      "seed": 23,
+      "days": 51,
+      "realmId": "peak",
+      "exp": 673,
+      "endingId": "death",
+      "cause": "혈도객",
+      "fame": 69,
+      "infamy": 0,
+      "virtue": 43,
+      "kills": 37,
+      "silver": 68,
+      "bestArt": {
+        "id": "taejo_jangkwon",
+        "stage": 10
+      },
+      "arts": [
+        "taejo_jangkwon",
+        "samjae_geom"
+      ],
+      "sects": [
+        "cheongun"
+      ],
+      "modifiers": [],
+      "lineage": null,
+      "points": 116
+    },
+    {
+      "name": "윤호",
+      "backgroundId": "farmer_son",
+      "seed": 57,
+      "days": 45,
+      "realmId": "peak",
+      "exp": 946,
+      "endingId": "heaven_peak",
+      "cause": null,
+      "fame": 121,
+      "infamy": 0,
+      "virtue": 60,
+      "kills": 33,
+      "silver": 142,
+      "bestArt": {
+        "id": "taejo_jangkwon",
+        "stage": 8
+      },
+      "arts": [
+        "taejo_jangkwon",
+        "yeonhwan_tae",
+        "cheolryeon_ja",
+        "sunpung_bo"
+      ],
+      "sects": [],
+      "modifiers": [],
+      "lineage": null,
+      "points": 230
+    }
+  ]
+}

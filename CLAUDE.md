@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 무협 오픈월드 샌드박스 로그라이트 텍스트 RPG 「무림 로그」 (TypeScript / Node 22 / ESM).
 
-- 작업 전 `docs/HANDOFF.md`(인수인계: 현재 상태·다음 할 일, 작업을 마치면 갱신), `docs/RULES.md`(협상 불가 수칙)와 `docs/ROADMAP.md`(2기 M8~M12. M8 베타 대기, M9 강호의 사건·M10 인연·M11 가문 완료, 다음은 베타 2차와 M12 1.0. 1기 기록은 `docs/history/`)를 확인한다.
+- 작업 전 `docs/HANDOFF.md`(인수인계: 현재 상태·다음 할 일, 작업을 마치면 갱신), `docs/RULES.md`(협상 불가 수칙)와 `docs/ROADMAP.md`(2기 M8~M12. M8~M11 구현 완료, M12 AI 베타 및 출시 검증 진행. 1기 기록은 `docs/history/`)를 확인한다.
 - 다른 코딩 에이전트(Codex 등)용 가이드는 `AGENTS.md`. 규칙을 바꾸면 `CLAUDE.md`와 `AGENTS.md`를 함께 고친다.
 - 사용자 보고는 한국어. 새 기능 아이디어는 바로 구현하지 말고 `docs/ideas.md`에 적는다.
 
@@ -30,6 +30,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **난수 스트림:** `ctx.rng('encounter'|'combat'|'growth'|'narration'|'world')`. 용도에 맞는 스트림을 써서 다른 시스템의 난수를 흔들지 않는다. 상태와 무관한 결정적 난수는 ``new Rng(Rng.hashSeed(`${seed}:...`))`` (예: 상점 진열은 시드·마을·주 단위).
 - **상태(`status`):** `exploring` · `combat` · `event`(기연 선택지 대기) · `dead` · `ended`(은거·창파 엔딩). 기연 중 전투에 이기면 `step()`의 `resumeAfterCombat()`이 다음 노드로 잇는다.
 - **`GameState`**(`engine/state.ts`)는 JSON 왕복 가능한 순수 데이터. 구조를 바꾸면 `SAVE_VERSION`(현재 9)을 올리고 `engine/migrations.ts`에 `N→N+1` 변환 + `tests/fixtures/save-vN.json` 픽스처를 추가한다. `tests/compat.test.ts`가 v1~현재 픽스처를 모두 불러와 이어 플레이한다 (기존 픽스처는 고치지 않는다).
+- **`Legacy`**(`engine/legacy.ts`)의 구조를 바꾸면 `LEGACY_VERSION`(현재 2)을 올리고 `LEGACY_MIGRATIONS`에 변환을 추가한다. `tests/fixtures/legacy-vN.json`도 추가해 `tests/compat.test.ts`가 각 버전에서 다음 생애를 이어서 결산하는지 확인한다.
+- **생애 저장:** 터미널 게임은 저장 폴더 잠금을 잡고 실행한다. `ui/storage.ts`의 `persistLifeChange`가 환생·결산 때 두 저장 파일을 갱신하며, 중단되어 남은 `life-change.json`은 게임 시작 시 `recoverLifeChange`가 적용한다.
 - **새 게임:** `engine/newgame.ts`의 `newGame(seed, name, bg, content, setup?)`. `setup`(LifeSetup)은 `buildSetup(legacy, choices)`의 결과이며, 생략하면 계승 없는 첫 생애.
 - **명령 추가:** `engine/commands.ts`(파서·별칭) → `engine/step.ts`(디스패치·도움말) → 번호 인자를 받으면 `engine/args.ts`의 `argOptions` → `src/sim/bot.ts` 퍼즈 목록 → 테스트. `args.ts`는 이름 목록·Tab 완성·"이름 → 번호" 변환을 제공하고, UI가 입력을 엔진에 넘기기 전에 변환한다.
 - **UI:** `ui/terminal.ts`가 루프를 돌며, 엔진 예외를 잡아 직전 상태를 저장하고 `ui/crash.ts`로 재현 기록을 남긴다. 색·낭독 변환은 `ui/display.ts`(`formatLine`), 상태바는 `ui/statusbar.ts`. 색에만 의미를 싣지 않는다 (같은 정보를 글자로도). 저장 폴더는 `ui/paths.ts`(`MURIM_HOME` > 설치본 `~/.murim-rogue` > 개발 `./saves`).
@@ -47,7 +49,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **가문(M11):** 창파하면 `record.sectName`(`family.ts`의 `sectNameFor`, 시드·이름으로 결정)이 계승 기록 `founded`로 남고, 다음 생애의 `buildSetup`이 가장 최근 문파를 `setup.familySect` → `s.familySect`로 넘긴다. 세력 정의는 데이터가 아니라 상태에서 만들어지므로(`familyFaction`, id `family_sect`) **`Ctx`가 `withFamilySect`로 덧붙인 콘텐츠를 `ctx.c`로 쓴다.** 엔진 밖(봇·UI·`args.ts`)에서 세력을 찾을 때는 `contentFor(s, c)`. 본산은 시작 마을에서 `familySectHqNear` 안(`Faction.hqNear`). 장기 해금 조건(`totalDays`·`endings`·`generation`·`sectLives`)은 `legacyProgress`, 계보는 `familyTreeLines`(환생 화면·`--family`). 계승 기록은 `LEGACY_VERSION`(현재 2)과 `LEGACY_MIGRATIONS`로 세이브처럼 변환한다. 월드 생성은 시작 마을 둘레에 서로 다른 방향의 길목 마을(`waypoint*`)을 먼저 놓는다.
 - **소문:** `addRumor(ctx, text, weight)` — 하루 `rumorDailyCap`건까지 무거운 것부터 남는다. `ctx.worldText`는 `season`·`hour`·`top`(가장 강한 세력) 변수를 늘 채운다.
 - **계승 사슬 시뮬:** `summarizeChain`은 기본 15생(`CHAIN_LIVES`). M11 완료 기준(모든 해금 평균 8생 이상 · 10생째 포인트 ≤ 첫 생애 2배)을 리포트의 "가문과 장기 목표"에서 본다.
-- **베타 도구:** `ui/bundle.ts`(`--bundle`: 계승·크래시 기록 묶음, 세이브·히스토리 제외) · `sim/beta.ts`(사람 생존 통계, 첫 생애 기준 3일 내 사망).
+- **베타 도구:** M12 AI 베타의 관찰 기록은 `docs/BETA.md`. `ui/bundle.ts`(`--bundle`: 계승·크래시 기록 묶음)와 `sim/beta-review.ts`(`beta:stats -- --review <파일>`의 참가자 설문 집계)를 지원한다.
 - **안내:** `tutorial.ts` + `data/tutorial.json`. `s.tutorial.on`(첫 생애에 UI가 켬)일 때 `step()` 끝에서 조건이 맞는 안내 하나를 띄운다. 난수·시간을 쓰지 않는다.
 
 ## 콘텐츠와 서술
