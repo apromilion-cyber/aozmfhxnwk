@@ -109,7 +109,7 @@
   "sellRatio": 0.4,
   "gearDropChance": 0.07,
   "gearDropChanceNpc": 0.35,
-  "realmSafeDanger": [2, 3, 5, 6, 8],
+  "realmSafeDanger": [2, 3, 5, 6, 8, 9, 10, 11, 12],
   "dangerRecklessMargin": 3,
   "eventKeep": 30,
   "warRelation": -60,
@@ -133,10 +133,11 @@
   "seasonDays": 10,
   "contractInfamy": 8,
   "npcGearChance": {
-    "weapon": [0, 0.3, 0.55, 0.8, 1],
-    "armor": [0, 0.1, 0.3, 0.5, 0.7],
-    "trinket": [0, 0, 0.15, 0.3, 0.5]
+    "weapon": [0, 0.3, 0.55, 0.8, 1, 1, 1, 1, 1],
+    "armor": [0, 0.1, 0.3, 0.5, 0.7, 0.85, 1, 1, 1],
+    "trinket": [0, 0, 0.15, 0.3, 0.5, 0.7, 0.85, 1, 1]
   },
+  "npcRealmCap": 4,
   "npcGearMaxTier": 4,
   "npcGearDrop": 0.8,
   "masterRelation": 40,

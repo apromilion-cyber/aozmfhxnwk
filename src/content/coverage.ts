@@ -149,6 +149,9 @@ export function encounterGaps(c: Content): string[] {
 }
 
 /** 위험도를 감당할 만한 가장 낮은 경지의 순번 (`balance.realmSafeDanger`) */
+/** 지역 위험도의 상한 (스키마 `RegionSchema.danger`) */
+const MAX_DANGER = 10;
+
 export function realmForDanger(c: Content, danger: number): number {
   const list = c.balance.realmSafeDanger;
   const i = list.findIndex((safe) => danger <= safe);
@@ -168,7 +171,14 @@ export interface CoverageReport {
   /** [위험도][지형] = 전투/이벤트 수 */
   grid: { danger: number; cells: { terrain: Terrain; combat: number; event: number }[] }[];
   /** 경지별: 감당할 만한 지역 수, 그 대역에서 처음 나오는 적 수 */
-  realms: { name: string; maxDanger: number; regions: number; enemies: number }[];
+  realms: {
+    name: string;
+    maxDanger: number;
+    offMap: boolean;
+    trial: boolean;
+    regions: number;
+    enemies: number;
+  }[];
   /** 무공 계열 × 단계 */
   styleTiers: { style: string; byTier: number[]; total: number }[];
   maxTier: number;
@@ -246,6 +256,9 @@ export function coverage(c: Content): CoverageReport {
     return {
       name: r.name,
       maxDanger: hi,
+      /** 대역이 지역 위험도(0~10) 밖: 지도 위가 아니라 비경 심처·고수로 채운다 (M15) */
+      offMap: lo >= MAX_DANGER,
+      trial: r.trial,
       regions: c.regions.filter((g) => g.id !== 'town' && g.danger > lo && g.danger <= hi).length,
       enemies: c.enemies.filter((e) => {
         const d = enemyFirstDanger(c, e.id);
@@ -322,6 +335,7 @@ export function coverage(c: Content): CoverageReport {
             `인카운터 빈약: 위험도 ${row.danger} ${cell.terrain} ${kind === 'combat' ? '전투' : '이벤트'} ${cell[kind]}개`,
           );
   for (const r of realms) {
+    if (r.offMap) continue;
     if (r.regions < THIN.realmRegions)
       warnings.push(`경지 ${r.name} 대역(위험도 ~${r.maxDanger})의 지역이 ${r.regions}개`);
     if (r.enemies < THIN.realmEnemies)
@@ -337,8 +351,10 @@ export function coverage(c: Content): CoverageReport {
   for (const t of regionsByTerrain)
     if (t.count < THIN.terrainRegions) warnings.push(`지형 ${t.terrain}의 지역이 ${t.count}개`);
   // 지형마다 경지 대역별로 지역이 하나는 있어야 그 경지의 무인이 그 지형을 돌아다닐 수 있다
+  // 돌파 시련 경지(M15, 초절정부터)는 몇 사람만 닿는 경지라 지형마다 대역을 요구하지 않는다
   for (const t of regionsByTerrain)
     realms.forEach((r, i) => {
+      if (r.trial) return;
       const lo = i === 0 ? -1 : (safe[i - 1] ?? 0);
       if (!t.dangers.some((d) => d > lo && d <= r.maxDanger))
         warnings.push(
@@ -406,11 +422,19 @@ export function formatCoverage(r: CoverageReport): string {
     '',
     '## 경지 대역',
     '',
-    '대역은 `balance.realmSafeDanger`(경지별 감당할 만한 위험도)로 나눈다.',
+    '대역은 `balance.realmSafeDanger`(경지별 감당할 만한 위험도)로 나눈다. 위험도 상한이 10을 넘는 대역은 지도 밖(비경 심처·고수)이라 지역·적 수를 따지지 않는다. ✦는 돌파 시련 경지.',
     '',
   );
   L.push(row(['경지', '위험도 상한', '지역', '이 대역에서 처음 나오는 적']), sep(4));
-  for (const x of r.realms) L.push(row([x.name, x.maxDanger, x.regions, x.enemies]));
+  for (const x of r.realms)
+    L.push(
+      row([
+        `${x.name}${x.trial ? ' ✦' : ''}`,
+        x.maxDanger,
+        x.offMap ? '지도 밖' : x.regions,
+        x.offMap ? '—' : x.enemies,
+      ]),
+    );
 
   L.push('', '## 지형별 지역', '', row(['지형', '지역 수', '위험도']), sep(3));
   for (const t of r.regionsByTerrain) L.push(row([t.terrain, t.count, t.dangers.join(' ')]));

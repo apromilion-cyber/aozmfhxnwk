@@ -23,11 +23,19 @@ import { isGear, shopStock } from '../engine/equipment.js';
 import { itemPrice } from '../engine/town.js';
 import { currentTournament } from '../engine/events.js';
 import { apprenticeRefusal, lessonReady } from '../engine/master.js';
-import { npcFoe, npcsHere } from '../engine/npc.js';
+import { npcFoe, npcRealmIndex, npcsHere } from '../engine/npc.js';
 import type { Command, Direction } from '../engine/commands.js';
 import { step } from '../engine/step.js';
 import type { GameState } from '../engine/state.js';
-import { getArt, getEnemy, getFaction, getItem, getRegion, realmFor } from '../content/lookup.js';
+import {
+  artStageCap,
+  getArt,
+  getEnemy,
+  getFaction,
+  getItem,
+  getRegion,
+  realmFor,
+} from '../content/lookup.js';
 import { siteAt, steps, tileAt } from '../world/generate.js';
 import { routesFrom } from '../engine/travel.js';
 
@@ -130,7 +138,7 @@ export function heuristicCommand(
         n.factionId === null &&
         n.relation > -50 &&
         n.relation < c.balance.masterRelation &&
-        c.realms.indexOf(realmFor(c, n.exp)) > Math.max(1, myRealm),
+        npcRealmIndex(n, c) > Math.max(1, myRealm),
     );
     if (friend >= 0 && rng.chance(0.8)) return { type: 'talk', index: friend };
   }
@@ -169,7 +177,7 @@ export function heuristicCommand(
       return (
         !!t &&
         (villain || rep > -20) &&
-        c.realms.indexOf(realmFor(c, t.exp)) <= myRealm &&
+        npcRealmIndex(t, c) <= myRealm &&
         easy(assessThreat(p, npcFoe(t, c), c))
       );
     });
@@ -223,7 +231,7 @@ export function heuristicCommand(
   if (hpRatio < 0.5) return { type: 'rest' };
   const trainable = p.arts
     .map((a, i) => ({ a, i }))
-    .filter(({ a }) => a.stage < getArt(c, a.id).maxStage);
+    .filter(({ a }) => a.stage < artStageCap(c, getArt(c, a.id), p.exp));
   if (trainable.length && (p.insight > 0 || rng.chance(0.2))) {
     return { type: 'train', index: rng.pick(trainable).i };
   }

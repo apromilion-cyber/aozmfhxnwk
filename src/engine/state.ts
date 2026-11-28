@@ -12,7 +12,7 @@ import {
 } from './state-world.js';
 
 /** 세이브 포맷 버전. 구조 변경 시 반드시 올리고 migrations.ts 에 마이그레이션을 추가한다. */
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 /** 용도별 RNG 스트림. 한 시스템의 변경이 다른 시스템의 난수열을 흔들지 않게 분리한다. */
 export const RNG_STREAMS = ['encounter', 'combat', 'growth', 'narration', 'world'] as const;
@@ -41,6 +41,14 @@ const RecordSchema = z.object({
   landmarks: z.array(z.string()),
   /** M14: 비경에서 끝낸 방 ("비경id:방id" — 연 보물·쓰러뜨린 수호자·지난 함정). 다시 들어가도 남는다 */
   delveRooms: z.array(z.string()),
+  /** M15: 깨달음을 얻은 출처별 누계 (combat · fortune · landmark · manual · train …) */
+  insightGained: z.record(z.string(), z.number().int().min(0)),
+  /** M15: 돌파 시련 — 시도·실패 횟수와 넘어선 경지 id */
+  trials: z.object({
+    tried: z.number().int().min(0),
+    failed: z.number().int().min(0),
+    passed: z.array(z.string()),
+  }),
 });
 export type RunRecord = z.infer<typeof RecordSchema>;
 

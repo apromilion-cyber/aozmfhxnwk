@@ -1,4 +1,4 @@
-import { getArt, realmFor } from '../content/lookup.js';
+import { artStageCap, expCap, getArt, realmFor } from '../content/lookup.js';
 import { clampVitals, maxHp, maxInternal } from './character.js';
 import type { Ctx } from './context.js';
 import { deviationChance, qiDeviation } from './injury.js';
@@ -8,17 +8,22 @@ export function gainArtExp(ctx: Ctx, artId: string, amount: number): void {
   const learned = ctx.s.player.arts.find((a) => a.id === artId);
   if (!learned) return;
   const art = getArt(ctx.c, artId);
-  if (learned.stage >= art.maxStage) return;
+  const top = artStageCap(ctx.c, art, ctx.s.player.exp);
+  if (learned.stage >= top) return;
   learned.exp += amount;
   const per = ctx.c.balance.artExpPerStage;
-  while (learned.stage < art.maxStage && learned.exp >= learned.stage * per) {
+  while (learned.stage < top && learned.exp >= learned.stage * per) {
     learned.exp -= learned.stage * per;
     learned.stage += 1;
     ctx.say(`★ ${art.name}이(가) ${learned.stage}성의 경지에 이르렀다!`);
   }
-  if (learned.stage >= art.maxStage) {
+  if (learned.stage >= top) {
     learned.exp = 0;
-    ctx.say(`★ ${art.name}을(를) 대성(大成)했다!`);
+    ctx.say(
+      top > art.maxStage
+        ? `★ ${art.name}을(를) 경지의 힘으로 ${top}성까지 끌어올렸다!`
+        : `★ ${art.name}을(를) 대성(大成)했다!`,
+    );
   }
 }
 
@@ -26,8 +31,16 @@ export function gainArtExp(ctx: Ctx, artId: string, amount: number): void {
 export function gainExp(ctx: Ctx, amount: number): void {
   const p = ctx.s.player;
   const before = realmFor(ctx.c, p.exp);
-  p.exp += amount;
+  const cap = expCap(ctx.c, p.exp);
+  const wasBelow = p.exp < cap;
+  p.exp = Math.min(p.exp + amount, cap);
   const after = realmFor(ctx.c, p.exp);
+  if (wasBelow && p.exp === cap) {
+    const wall = ctx.c.realms.find((r) => r.expRequired === cap + 1);
+    ctx.say(
+      `☆ 수위가 벽에 막혔다. 【${wall?.name ?? ''}】의 문턱은 쌓은 수위만으로 넘을 수 없다 — 돌파 시련을 거쳐야 한다.`,
+    );
+  }
   if (after.id !== before.id) {
     p.hp = maxHp(p, ctx.c);
     p.internalEnergy = maxInternal(p, ctx.c);
@@ -45,7 +58,7 @@ export function train(ctx: Ctx, index: number): boolean {
     return false;
   }
   const art = getArt(ctx.c, learned.id);
-  if (learned.stage >= art.maxStage) {
+  if (learned.stage >= artStageCap(ctx.c, art, p.exp)) {
     ctx.say(`${art.name}은(는) 이미 더 익힐 것이 없다.`);
     return false;
   }

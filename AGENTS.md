@@ -51,6 +51,7 @@
 - **새 게임:** `engine/newgame.ts`의 `newGame(seed, name, bg, content, setup?)`. 시간이 흐르면 `step()` 끝에서 `advanceWorld()`가 일일 틱을 돈다.
 - **상태(`status`):** `exploring` · `combat` · `event`(기연 선택지) · `delve`(비경 안, M14) · `dead` · `ended`.
 - **넓은 강호(M14):** 강호는 권역(`data/zones.json`) 직사각형을 이어 붙인 한 장의 지도다. 장소 종류 `gate`·`station`·`ferry`·`landmark`·`delve`, 먼 길 `engine/travel.ts`, 비경 `engine/delve.ts`, 명승 `engine/landmark.ts`. `step()`의 작업 복사본(`cloneState`)은 바뀌지 않는 `world.tiles`를 함께 쓰므로 플레이 중에 타일을 바꾸지 않는다(`tests/perf.test.ts`).
+- **경지 8단계(M15):** `data/realms.json`의 `trial` 경지(초절정~생사경)는 경험치만으로 오르지 않는다. `gainExp`가 수위를 `expCap`(처음 만나는 시련 경지의 문턱 바로 아래)에서 멈추고, `realmWall`이 막은 경지를 알려 준다. 시련 경지의 `stageBonus`만큼 무공을 원래 상한보다 더 익힌다(`artStageCap`, 무공 상한을 볼 때는 `art.maxStage` 대신 이것). 강호의 인물 경지는 `npcRealmIndex`/`npcRealmAt`로 보며 `balance.npcRealmCap`(절정) 위로 오르지 않는다(인물에 `realmFor`를 직접 쓰지 않는다). 상태 칸: `player.trial`(돌파 시련 진행) · `player.heart`(주 심법) · `player.createdArts`(자창무공, 무공 정의와 같은 꼴) · `record.insightGained`(깨달음 출처별) · `record.trials`.
 - **명령 추가 절차:** `engine/commands.ts`(파서·별칭) → `engine/step.ts`(디스패치·도움말) → 번호 인자를 받으면 `engine/args.ts`의 `argOptions`에 이름 목록 추가 → `src/sim/bot.ts`의 퍼즈 목록에 추가 → 테스트.
 - 파일이 300줄을 넘으면 분리를 검토한다. 함수는 한 가지 일만 한다.
 - **모듈 분리(M13.4):** 큰 모듈은 하위 모듈로 나뉘었고 원래 경로가 재수출한다 — `combat`(→ `combat-math`·`threat`·`combat-end`), `legacy`(→ `legacy-unlock`·`legacy-setup`·`legacy-view`), `events`(→ `tournament`·`events-util`), `state`(→ `state-player`·`state-combat`·`state-world`), `step`(→ `views`), `sim/report`(→ `aggregate`·`report-format`). 바깥에서는 원래 경로로 import 한다. 스키마 모듈(`state-*`)은 로딩 시점에 서로를 쓰므로 `state.ts`를 거꾸로 import 하지 않는다(순환 금지).
@@ -80,7 +81,7 @@
 ## 5. 세이브 호환
 
 - `GameState` 구조를 바꾸면 반드시 세 가지를 함께 한다.
-  1. `src/engine/state.ts`의 `SAVE_VERSION`을 올린다 (현재 **10**).
+  1. `src/engine/state.ts`의 `SAVE_VERSION`을 올린다 (현재 **11**).
   2. `src/engine/migrations.ts`에 `N → N+1` 변환 함수를 추가한다.
   3. `tests/fixtures/save-vN.json` 픽스처를 추가한다 (살아 있는 캐릭터로 몇 턴 진행한 상태).
 - `tests/compat.test.ts`가 v1부터 현재까지 모든 픽스처를 불러와 이어 플레이한다. 기존 픽스처는 고치지 않는다.

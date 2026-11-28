@@ -10,7 +10,7 @@ import { computeTerritory } from './territory.js';
 import { noteZone, revealAround } from './explore.js';
 import { emptySetup, type LifeSetup } from './legacy.js';
 import { legendNpcs, placeLegends, spreadLegends } from './legends.js';
-import { getArt, getItem, getRegion } from '../content/lookup.js';
+import { expCap, getArt, getItem, getRegion } from '../content/lookup.js';
 import { distance, zoneAt } from '../world/generate.js';
 import { FAMILY_SECT_ID, familyFaction, withFamilySect } from './family.js';
 import { addRumor } from './rumor.js';
@@ -83,6 +83,8 @@ export function newGame(
       travels: 0,
       landmarks: [],
       delveRooms: [],
+      insightGained: {},
+      trials: { tried: 0, failed: 0, passed: [] },
     },
     run: { modifiers: [...setup.modifiers], startId: setup.start.id, lineage: setup.lineage },
     legends,
@@ -147,7 +149,7 @@ function applySetup(state: GameState, c: Content, setup: LifeSetup): void {
   p.silver = Math.floor(p.silver * silverMult) + setup.silver;
   p.insight += setup.insight;
   p.fame += setup.fame;
-  p.exp += setup.exp;
+  p.exp = Math.min(p.exp + setup.exp, expCap(c, p.exp)); // 물려받은 수위도 돌파 시련을 넘지 못한다 (M15)
   for (const id of setup.items) {
     getItem(c, id);
     const slot = p.inventory.find((x) => x.id === id);

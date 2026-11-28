@@ -1,7 +1,7 @@
 /** 상태 스키마 — 주인공 (무공·의뢰·비급·문파·장비·사부), 새 주인공 만들기. `state.ts`에서 분리. */
 import { z } from 'zod';
 import { Rng } from '../core/rng.js';
-import { StatsSchema, type Content } from '../content/schema.js';
+import { MartialArtSchema, StatsSchema, type Content } from '../content/schema.js';
 import { getArt, getBackground } from '../content/lookup.js';
 import { maxHp, maxInternal } from './character.js';
 
@@ -82,6 +82,27 @@ export const MasterSchema = z.object({
 });
 export type Master = z.infer<typeof MasterSchema>;
 
+/**
+ * 돌파 시련 (M15.2): 수위가 시련 경지의 문턱에 막혔을 때의 진행. 실패하면 nextDay 까지 다시 시도할 수 없다.
+ */
+export const TrialSchema = z.object({
+  realmId: z.string(), // 넘으려는 경지
+  attempts: z.number().int().min(0),
+  nextDay: z.number().int().min(0), // 다시 시도할 수 있는 날
+});
+export type Trial = z.infer<typeof TrialSchema>;
+
+/**
+ * 자창무공 (M15.5): 숙련을 다 채운 무공 둘을 합쳐 만든 자기 무공. 무공 정의와 같은 꼴로 저장해
+ * 콘텐츠에 덧붙여 쓴다(가문 문파처럼). id 는 `created:` 로 시작한다.
+ */
+export const CreatedArtSchema = MartialArtSchema.extend({
+  from: z.tuple([z.string(), z.string()]), // 합친 두 무공
+  creator: z.string(),
+  day: z.number().int().min(0),
+});
+export type CreatedArt = z.infer<typeof CreatedArtSchema>;
+
 export const PlayerSchema = z.object({
   name: z.string(),
   backgroundId: z.string(),
@@ -91,7 +112,7 @@ export const PlayerSchema = z.object({
   internalEnergy: z.number().int(), // 내력
   exp: z.number().int().min(0), // 무공 수위 경험
   silver: z.number().int().min(0), // 은자
-  insight: z.number().int().min(0), // 깨달음
+  insight: z.number().int().min(0), // 깨달음(悟): 돌파·수련에 쓴다 (출처별 누계는 record.insightGained)
   arts: z.array(LearnedArtSchema),
   fame: z.number().int().min(0), // 명성
   infamy: z.number().int().min(0), // 악명
@@ -106,6 +127,9 @@ export const PlayerSchema = z.object({
   sect: SectSchema.nullable(),
   formerSects: z.array(z.string()), // 파문당한 문파 (재입문 불가)
   master: MasterSchema.nullable(), // 문파 밖 사부 (M10)
+  heart: z.string().nullable(), // M15.3: 운용하는 주 심법 (익힌 내공 무공 id)
+  trial: TrialSchema.nullable(), // M15.2: 진행 중인 돌파 시련
+  createdArts: z.array(CreatedArtSchema), // M15.5: 스스로 만든 무공
 });
 export type Player = z.infer<typeof PlayerSchema>;
 /** 시드로 출신 자질을 굴린다. UI가 캐릭터 생성 화면에서 미리보기로 쓸 수 있도록 분리. */
@@ -157,6 +181,9 @@ export function newPlayer(
     sect: null,
     formerSects: [],
     master: null,
+    heart: null,
+    trial: null,
+    createdArts: [],
   };
   player.hp = maxHp(player, content);
   player.internalEnergy = maxInternal(player, content);

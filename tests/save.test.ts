@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { deserialize, SaveError, serialize } from '../src/engine/save.js';
+import { realmFor } from '../src/content/lookup.js';
 import { SAVE_VERSION } from '../src/engine/state.js';
 import { step } from '../src/engine/step.js';
 import { simulateRun } from '../src/sim/bot.js';
@@ -9,6 +10,8 @@ import { content, game } from './helpers/fixtures.js';
 const load = (text: string) => deserialize(text, content);
 /** v6(M7) 에서 생긴 장비 칸: 구버전 세이브는 빈손으로 이어진다 */
 const NO_GEAR = { weapon: null, armor: null, trinket: null };
+/** v11(M15)에서 생긴 주인공 칸 */
+const M15 = { heart: null, trial: null, createdArts: [] };
 
 /** v8 에서 인물에 장비(gear)가 붙었다: 그 밖의 필드가 보존됐는지 본다 */
 const withoutGear = (npcs: object[]) => npcs.map(({ gear: _gear, ...n }: { gear?: unknown }) => n);
@@ -113,7 +116,7 @@ describe('세이브 마이그레이션 v3 → v4', () => {
   it('M3 세이브는 그대로 보존되고 계승 필드는 비어 있는 채로 이어진다', () => {
     const s = load(v3Text);
     expect(s.version).toBe(SAVE_VERSION);
-    expect(s.player).toEqual({ ...v3.player, equipment: NO_GEAR, master: null });
+    expect(s.player).toEqual({ ...v3.player, equipment: NO_GEAR, master: null, ...M15 });
     expect(s.event).toEqual(v3.event);
     expect(withoutGear(s.npcs)).toEqual(v3.npcs);
     expect(s.record.endingId).toBeNull();
@@ -136,7 +139,7 @@ describe('세이브 마이그레이션 v4 → v5', () => {
   it('M4 세이브(전투 중·전설 있음)는 보존되고, 서술 기억은 비고 안내는 꺼진 채 이어진다', () => {
     const s = load(v4Text);
     expect(s.version).toBe(SAVE_VERSION);
-    expect(s.player).toEqual({ ...v4.player, equipment: NO_GEAR, master: null });
+    expect(s.player).toEqual({ ...v4.player, equipment: NO_GEAR, master: null, ...M15 });
     expect(s.combat).toEqual({
       ...v4.combat,
       foe: { ...v4.combat.foe, gear: [] },
@@ -171,7 +174,7 @@ describe('세이브 마이그레이션 v9 → v10 (M14 넓은 강호)', () => {
     ]);
     expect(s.world.tiles).toEqual(v9.world.tiles);
     expect(s.world.sites).toEqual(v9.world.sites.map((x: object) => ({ ...x, refId: null })));
-    expect(s.player).toEqual(v9.player);
+    expect(s.player).toEqual({ ...v9.player, ...M15 });
     expect(s.delve).toBeNull();
     expect(s.record).toMatchObject({
       zones: ['jungwon'],
@@ -187,5 +190,29 @@ describe('세이브 마이그레이션 v9 → v10 (M14 넓은 강호)', () => {
       if (s.status === 'exploring') s = step(s, { type: 'move', dir }, content).state;
     expect(s.record.zones).toEqual(['jungwon']);
     expect(load(serialize(s))).toEqual(s);
+  });
+});
+
+describe('세이브 마이그레이션 v10 → v11 (M15 경지와 무공의 깊이)', () => {
+  const v10Text = readFileSync(new URL('./fixtures/save-v10.json', import.meta.url), 'utf8');
+  const v10 = JSON.parse(v10Text);
+
+  it('경지·무공은 그대로, 돌파·심법·자창무공·깨달음 기록은 빈 채로 이어진다', () => {
+    const s = load(v10Text);
+    expect(s.player).toEqual({ ...v10.player, ...M15 });
+    expect(s.record).toMatchObject({
+      insightGained: {},
+      trials: { tried: 0, failed: 0, passed: [] },
+    });
+    expect(load(serialize(s))).toEqual(s);
+  });
+
+  it('절정을 넘는 수위를 가진 옛 세이브는 초절정 문턱 아래로 맞춰지고 경지는 절정 그대로다', () => {
+    const raw = JSON.parse(v10Text);
+    raw.player.exp = 5000;
+    const s = load(JSON.stringify(raw));
+    const wall = content.realms.find((r) => r.trial)!;
+    expect(s.player.exp).toBe(wall.expRequired - 1);
+    expect(realmFor(content, s.player.exp).id).toBe('peak');
   });
 });

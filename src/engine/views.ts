@@ -1,7 +1,14 @@
 /** 정보 화면: 상태·평판·무공·도움말, 생애 결산 요약. `step.ts`에서 분리. */
 import type { Content } from '../content/schema.js';
 import { contentFor } from './family.js';
-import { getArt, getBackground, getFaction, getItem, realmFor } from '../content/lookup.js';
+import {
+  artStageCap,
+  getArt,
+  getBackground,
+  getFaction,
+  getItem,
+  realmFor,
+} from '../content/lookup.js';
 import { effectiveStats, maxHp, maxInternal } from './character.js';
 import type { Ctx } from './context.js';
 import { endingHint, endingName, resolveEnding } from './ending.js';
@@ -53,10 +60,13 @@ export function describeArts(ctx: Ctx, header = '익힌 무공'): void {
     header,
     ...ctx.s.player.arts.map((a, i) => {
       const art = getArt(ctx.c, a.id);
+      const top = artStageCap(ctx.c, art, ctx.s.player.exp);
       const progress =
-        a.stage >= art.maxStage
-          ? '대성'
-          : `${a.stage}/${art.maxStage}성 (${a.exp}/${a.stage * per})`;
+        a.stage >= top
+          ? top > art.maxStage
+            ? `극성 ${a.stage}성`
+            : '대성'
+          : `${a.stage}/${top}성 (${a.exp}/${a.stage * per})`;
       const risk = deviationChance(ctx.s.player, art, Math.min(ctx.s.player.insight, 3), ctx.c);
       const warn = risk >= 0.05 ? ` · ⚠주화입마 ${Math.round(risk * 100)}%` : '';
       return `  ${i + 1}. ${art.name} [${art.style}] ${progress}${warn}`;

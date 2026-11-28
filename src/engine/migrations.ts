@@ -1,6 +1,6 @@
 import { Rng } from '../core/rng.js';
 import type { Content } from '../content/schema.js';
-import { getEnemy } from '../content/lookup.js';
+import { expCap, getEnemy } from '../content/lookup.js';
 import { placeFactionHq, type WorldMap } from '../world/generate.js';
 import { enemyFoe } from './combat.js';
 import { newGame } from './newgame.js';
@@ -206,6 +206,29 @@ export const MIGRATIONS: Record<number, (old: Raw, content: Content) => Raw> = {
         travels: 0,
         landmarks: [],
         delveRooms: [],
+      },
+    };
+  },
+  /**
+   * v10 → v11 (M15 경지와 무공의 깊이): 돌파 시련·심법·자창무공·깨달음 기록.
+   * 옛 생애의 경지는 절정까지이고, 초절정부터는 돌파 시련이 막으므로 수위를 그 문턱 아래로 맞춘다
+   * (경지는 그대로 이어진다).
+   */
+  10: (old, content) => {
+    const p = obj(old.player);
+    return {
+      ...old,
+      player: {
+        ...p,
+        exp: Math.min(Number(p.exp) || 0, expCap(content, 0)),
+        heart: null,
+        trial: null,
+        createdArts: [],
+      },
+      record: {
+        ...obj(old.record),
+        insightGained: {},
+        trials: { tried: 0, failed: 0, passed: [] },
       },
     };
   },

@@ -6,9 +6,14 @@ import { gearStats } from './character.js';
 import type { WorldMap } from '../world/generate.js';
 import type { Foe, GameState, Npc } from './state.js';
 
+/** 수위에 해당하는 인물의 경지 단계 (0 = 삼류 이하). 인물은 balance.npcRealmCap 위로 오르지 않는다 (M15) */
+export function npcRealmAt(c: Content, exp: number): number {
+  return Math.min(c.realms.indexOf(realmFor(c, exp)), c.balance.npcRealmCap);
+}
+
 /** NPC 경지 단계 (0 = 삼류 이하) */
-export function npcRealmIndex(npc: Npc, c: Content): number {
-  return c.realms.indexOf(realmFor(c, npc.exp));
+export function npcRealmIndex(npc: Pick<Npc, 'exp'>, c: Content): number {
+  return npcRealmAt(c, npc.exp);
 }
 
 export function npcLabel(npc: Npc, c: Content): string {
@@ -132,6 +137,7 @@ export function factionLeaderName(seed: number, factionId: string, n: number, c:
 
 /** 경지 분포: 대부분 하수, 소수의 고수 */
 const REALM_WEIGHTS = [30, 30, 22, 13, 5];
+// 그 위의 경지(M15)는 무게 0: 강호에 처음부터 서 있는 초절정 이상은 고수 원형(M15.6)으로만
 
 export function createNpc(
   rng: Rng,
@@ -142,7 +148,9 @@ export function createNpc(
   world: WorldMap,
 ): Npc {
   const realmIdx = rng.weighted(
-    c.realms.map((_, i) => ({ item: i, weight: REALM_WEIGHTS[i] ?? 1 })),
+    c.realms
+      .map((_, i) => ({ item: i, weight: REALM_WEIGHTS[i] ?? 0 }))
+      .filter((x) => x.weight > 0),
   );
   const realm = c.realms[realmIdx] ?? c.realms[0];
   const pool = factionId

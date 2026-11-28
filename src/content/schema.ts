@@ -138,6 +138,10 @@ export const RealmSchema = z.object({
   name: z.string().min(1),
   expRequired: z.number().int().min(0),
   statBonus: z.number().int().min(0),
+  /** M15: 경험치만으로는 오르지 않고 돌파 시련을 거쳐야 하는 경지 */
+  trial: z.boolean().default(false),
+  /** M15: 이 경지에서 무공을 원래 상한(maxStage)보다 몇 성 더 익힐 수 있는가 */
+  stageBonus: z.number().int().min(0).default(0),
 });
 export type Realm = z.infer<typeof RealmSchema>;
 
@@ -556,7 +560,7 @@ export const BalanceSchema = z.object({
   gearDropChance: z.number().min(0).max(1), // 적이 장비를 남길 확률
   gearDropChanceNpc: z.number().min(0).max(1), // 이름난 무인이 장비를 남길 확률
   // M8: 공정성
-  realmSafeDanger: z.array(z.number().int().min(0).max(10)).min(1), // 경지별로 감당할 만한 지역 위험도 (경지 순)
+  realmSafeDanger: z.array(z.number().int().min(0).max(20)).min(1), // 경지별로 감당할 만한 지역 위험도 (경지 순, 10을 넘으면 어디든 감당한다)
   dangerRecklessMargin: z.number().int().min(1), // 감당할 만한 위험도를 이만큼 넘으면 "무모함"
   // M9: 강호의 사건
   eventKeep: z.number().int().min(1), // 상태에 남겨 두는 사건 기록 수
@@ -586,6 +590,8 @@ export const BalanceSchema = z.object({
     armor: z.array(z.number().min(0).max(1)),
     trinket: z.array(z.number().min(0).max(1)),
   }),
+  /** M15: 강호의 인물이 닿는 최고 경지 (인덱스). 돌파 시련을 겪지 않으므로 고수 원형(M15.6)으로만 넘어선다 */
+  npcRealmCap: z.number().int().min(0),
   npcGearMaxTier: z.number().int().min(1).max(5), // NPC 가 차는 장비의 최고 등급 (명품은 기연 몫)
   npcGearDrop: z.number().min(0).max(1), // 쓰러뜨린 인물의 장비가 온전히 남을 확률 (자리마다)
   masterFactionRelation: z.number().int().min(0), // ◆A: 문파 사람이 스승이 되려면 더 쌓아야 할 친분
