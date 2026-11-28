@@ -1,13 +1,25 @@
-import { styleText } from 'node:util';
 import { Rng } from '../core/rng.js';
 import type { Content } from '../content/schema.js';
-import { parseCommand } from '../engine/commands.js';
+import { COMMAND_WORDS, parseCommand, type Command } from '../engine/commands.js';
 import { SaveError } from '../engine/save.js';
 import { newGame } from '../engine/newgame.js';
 import { rollStats, type GameState } from '../engine/state.js';
 import { runSummary, step } from '../engine/step.js';
-import { Prompter } from './prompter.js';
-import { deleteSave, hasSave, readLegacy, readSave, writeLegacy, writeSave } from './storage.js';
+import { completeCommand, Prompter } from './prompter.js';
+import {
+  deleteSave,
+  hasSave,
+  readHistory,
+  readLegacy,
+  readSave,
+  readSettings,
+  writeHistory,
+  writeLegacy,
+  writeSave,
+  writeSettings,
+} from './storage.js';
+import { formatLine, paint, parseMode, type DisplayMode } from './display.js';
+import { statusBar } from './statusbar.js';
 import {
   buildSetup,
   chronicleLines,
@@ -27,12 +39,30 @@ import { menuEntries, menuLines } from './legacy-menu.js';
  * 터미널 UI: 입력을 받아 엔진에 전달하고 결과를 출력만 한다. 게임 규칙을 두지 않는다.
  * 저장/종료 같은 메타 명령과 런 사이의 흐름(환생)만 담당한다.
  */
-export async function runTerminal(content: Content, seedArg?: string): Promise<void> {
-  const io = new Prompter();
+export interface TerminalOptions {
+  seed?: string | undefined;
+  /** 실행 인자·환경으로 정한 기본 표시 방식 (저장된 설정이 있으면 그쪽이 우선) */
+  mode: DisplayMode;
+  /** 실행 인자로 모드를 명시했으면 저장된 설정보다 우선한다 */
+  modeForced: boolean;
+}
+
+/** 현재 표시 방식. 게임 중 '모드' 명령으로 바뀐다. */
+let mode: DisplayMode = 'color';
+const tint = (color: Parameters<typeof paint>[1], text: string) => paint(mode, color, text);
+
+export async function runTerminal(content: Content, opts: TerminalOptions): Promise<void> {
+  const saved = readSettings().mode;
+  mode = opts.modeForced || !saved ? opts.mode : saved;
+  const io = new Prompter({
+    complete: (line) => completeCommand([...COMMAND_WORDS, ...UI_WORDS], line),
+    history: readHistory(),
+  });
+  const seedArg = opts.seed;
   try {
     let fixedSeed = seedArg ? Rng.hashSeed(seedArg) : null;
     const loaded = readLegacy();
-    if (loaded.warning) print([styleText('red', loaded.warning)]);
+    if (loaded.warning) print([tint('red', loaded.warning)]);
     let legacy = loaded.legacy;
     for (;;) {
       let state = await tryContinue(io, content);
@@ -46,10 +76,12 @@ export async function runTerminal(content: Content, seedArg?: string): Promise<v
       const ended = await play(io, state, content);
       if (!ended) return;
       legacy = settleLife(legacy, ended, content);
-      const again = await io.ask(styleText('yellow', '\n다시 환생하겠는가? (y/n) '));
+      const again = await io.ask(tint('yellow', '\n다시 환생하겠는가? (y/n) '));
       if (again?.trim().toLowerCase() !== 'y') return;
     }
   } finally {
+    const h = io.history();
+    if (h.length) writeHistory(h);
     io.close();
   }
 }
@@ -66,8 +98,8 @@ function settleLife(legacy: Legacy, state: GameState, content: Content): Legacy 
   ];
   print([
     '',
-    styleText('magenta', `계승 포인트 +${record.points} (보유 ${next.points})`),
-    ...fresh.map((f) => styleText('magenta', `🔓 새로 열림: ${f}`)),
+    tint('magenta', `계승 포인트 +${record.points} (보유 ${next.points})`),
+    ...fresh.map((f) => tint('magenta', `🔓 새로 열림: ${f}`)),
   ]);
   return next;
 }
@@ -79,7 +111,7 @@ async function tryContinue(io: Prompter, content: Content): Promise<GameState | 
   try {
     return readSave(content);
   } catch (err) {
-    print([styleText('red', err instanceof SaveError ? err.message : String(err))]);
+    print([tint('red', err instanceof SaveError ? err.message : String(err))]);
     return null;
   }
 }
@@ -92,7 +124,7 @@ async function createCharacter(
   legacy: Legacy,
   fixedSeed: number | null,
 ): Promise<{ state: GameState; legacy: Legacy } | null> {
-  print(['', styleText('bold', '═══ 환생 ═══')]);
+  print(['', tint('bold', '═══ 환생 ═══')]);
   if (legacy.lives.length > 0) {
     print(['전생의 기록', ...chronicleLines(legacy, content, 5), `계승 포인트 ${legacy.points}`]);
   }
@@ -118,7 +150,7 @@ async function createCharacter(
     const locked = !open.backgrounds.includes(b);
     print([
       locked
-        ? styleText('dim', `  ${i + 1}. 🔒 ${b.name} — ${unlockText(b.unlock, content)}`)
+        ? tint('dim', `  ${i + 1}. 🔒 ${b.name} — ${unlockText(b.unlock, content)}`)
         : `  ${i + 1}. ${b.name} — ${b.description}`,
     ]);
   });
@@ -145,8 +177,10 @@ async function createCharacter(
   const chosen = await chooseLegacy(io, content, legacy, choices);
   if (!chosen) return null;
   const { setup, cost } = buildSetup(legacy, chosen, content);
-  const state = newGame(seed, name || '무명소졸', background.id, content, setup);
-  print(['', styleText('dim', `시드 ${seed} · 도움말: h · 전설(연대기)`)]);
+  // 첫 생애에는 안내(튜토리얼)를 켠다. 게임 중 '안내 끄기'로 끌 수 있다.
+  const tutorial = legacy.lives.length === 0;
+  const state = newGame(seed, name || '무명소졸', background.id, content, { ...setup, tutorial });
+  print(['', tint('dim', `시드 ${seed} · 도움말: h · 전설(연대기)`)]);
   return { state, legacy: spend(legacy, cost) };
 }
 
@@ -161,7 +195,7 @@ async function chooseLegacy(
   if (legacy.lives.length === 0) return ch;
   print([
     '',
-    styleText('bold', '═══ 계승 ═══'),
+    tint('bold', '═══ 계승 ═══'),
     '전생에서 무엇을 가져가겠는가? (번호: 선택/해제 · Enter: 확정)',
   ]);
   for (;;) {
@@ -173,7 +207,7 @@ async function chooseLegacy(
         buildSetup(legacy, ch, content);
         return ch;
       } catch (err) {
-        print([styleText('red', err instanceof LegacyError ? err.message : String(err))]);
+        print([tint('red', err instanceof LegacyError ? err.message : String(err))]);
         continue;
       }
     }
@@ -183,48 +217,77 @@ async function chooseLegacy(
 }
 
 const META_SAVE = new Set(['save', '저장']);
-const META_QUIT = new Set(['q', 'quit', '종료']);
+const META_QUIT = new Set(['q', 'quit', '종료', 'ㅂ']);
+const META_MODE = new Set(['mode', '모드', '화면']);
+const META_REPEAT = new Set(['.', '다시']);
+/** 엔진이 아니라 UI 가 처리하는 명령 (자동완성 후보) */
+const UI_WORDS = ['save', '저장', 'quit', '종료', 'mode', '모드', '화면', '다시'];
+
+/** 화면 모드 명령: 인자가 없으면 현재 모드와 사용법 */
+function switchMode(arg: string): void {
+  const next = parseMode(arg);
+  if (!next) {
+    print([
+      `지금 화면: ${MODE_NAME[mode]}`,
+      '모드 색 · 모드 흑백 · 모드 낭독(화면낭독기: 기호를 말로, 장식 줄 생략)',
+    ]);
+    return;
+  }
+  mode = next;
+  writeSettings({ mode });
+  print([`화면을 ${MODE_NAME[mode]}(으)로 바꿨다.`]);
+}
+
+const MODE_NAME: Record<DisplayMode, string> = {
+  color: '색',
+  plain: '흑백',
+  reader: '낭독',
+};
 
 /** 한 생애를 진행한다. 끝나면(사망·엔딩) 마지막 상태, 중단하면 null. */
 async function play(io: Prompter, initial: GameState, content: Content): Promise<GameState | null> {
   let state = initial;
-  print(step(state, { type: 'look' }, content).messages);
+  let last: Command | null = null;
+  const first = step(state, { type: 'look' }, content); // 첫 안내도 여기서 기록된다
+  state = first.state;
+  print(first.messages);
   for (;;) {
-    const line = await io.ask(styleText('cyan', `\n${statusBar(state)}> `));
-    if (line === null || META_QUIT.has(line.trim().toLowerCase())) {
+    const line = await io.ask('\n' + statusBar(state, content, mode));
+    const [word = '', arg = ''] = (line ?? '').trim().toLowerCase().split(/\s+/);
+    if (line === null || META_QUIT.has(word)) {
       writeSave(state);
       print(['생애를 기록해 두고 강호를 떠난다... (다음 실행 시 이어하기)']);
       return null;
     }
-    if (META_SAVE.has(line.trim().toLowerCase())) {
+    if (META_SAVE.has(word)) {
       writeSave(state);
       print(['생애를 기록했다.']);
       continue;
     }
-    const cmd = parseCommand(line);
-    if (!cmd) {
-      print(['알 수 없는 명령이다. (도움말: h)']);
+    if (META_MODE.has(word)) {
+      switchMode(arg);
       continue;
     }
+    const cmd: Command | null = META_REPEAT.has(word) ? last : parseCommand(line);
+    if (!cmd) {
+      print([META_REPEAT.has(word) ? '되풀이할 명령이 없다.' : '알 수 없는 명령이다. (도움말: h)']);
+      continue;
+    }
+    last = cmd;
     const result = step(state, cmd, content);
     state = result.state;
     print(result.messages);
     if (state.status === 'dead' || state.status === 'ended') {
       deleteSave(); // 영구 죽음 — 살아서 맺은 생애도 다시 이어 할 수는 없다
-      print(['', ...runSummary(state, content).map((l) => styleText('yellow', l))]);
+      print(['', ...runSummary(state, content).map((l) => tint('yellow', l))]);
       return state;
     }
   }
 }
 
-function statusBar(s: GameState): string {
-  const p = s.player;
-  const tag =
-    s.status === 'combat' && s.combat ? `⚔${s.combat.hp} ` : s.status === 'event' ? '✧선택 ' : '';
-  const injury = p.injury > 0 ? ` 내상 ${p.injury}` : '';
-  return `[기혈 ${p.hp} 내력 ${p.internalEnergy}${injury}] ${tag}`;
-}
-
 function print(lines: string[]): void {
-  for (const line of lines) console.log(line);
+  for (const line of lines) {
+    const out = formatLine(line, mode);
+    if (out !== null) console.log(out);
+  }
 }

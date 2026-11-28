@@ -67,7 +67,7 @@ function finish(ctx: Ctx, e: Ending): void {
   ctx.say(
     '',
     `═══ 엔딩 「${e.name}」 ═══`,
-    ctx.pickText(e.text).replaceAll('{name}', s.player.name),
+    ctx.pickText(e.text, { name: s.player.name }, `end.${e.id}`),
   );
 }
 

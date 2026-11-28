@@ -14,6 +14,8 @@ import styleMatchups from '../../data/style-matchups.json' with { type: 'json' }
 import manuals from '../../data/manuals.json' with { type: 'json' };
 import fortunes from '../../data/fortunes.json' with { type: 'json' };
 import legacy from '../../data/legacy.json' with { type: 'json' };
+import tutorial from '../../data/tutorial.json' with { type: 'json' };
+import { checkCondition, checkTemplate, TemplateError } from '../core/template.js';
 import { ContentSchema, type Content, type Unlock } from './schema.js';
 
 /** 원시 데이터를 스키마·참조 무결성 검증 후 반환. 실패 시 즉시 예외 (fail-fast). */
@@ -29,6 +31,7 @@ export function parseContent(raw: unknown): Content {
   assertUniqueIds('items', c.items);
   assertUniqueIds('manuals', c.manuals);
   assertUniqueIds('fortunes', c.fortunes);
+  assertUniqueIds('tutorial', c.tutorial);
 
   const artIds = new Set(c.martialArts.map((a) => a.id));
   const enemyIds = new Set(c.enemies.map((e) => e.id));
@@ -130,8 +133,30 @@ export function parseContent(raw: unknown): Content {
     const cur = c.realms[i];
     ref(!!prev && !!cur && cur.expRequired > prev.expRequired, 'realms 는 expRequired 오름차순');
   }
+  ref(
+    c.worldText.hours.length === c.balance.ticksPerDay,
+    'worldText.hours 는 ticksPerDay 개여야 합니다',
+  );
+  checkTemplates(c, 'content');
   symmetrizeRelations(c);
   return c;
+}
+
+/** 모든 문자열의 템플릿 문법과 `when` 조건식을 검사한다 (core/template.ts) */
+function checkTemplates(node: unknown, path: string): void {
+  try {
+    if (typeof node === 'string') checkTemplate(node);
+    else if (Array.isArray(node)) node.forEach((x, i) => checkTemplates(x, `${path}[${i}]`));
+    else if (node && typeof node === 'object') {
+      for (const [k, v] of Object.entries(node)) {
+        if (k === 'when' && typeof v === 'string') checkCondition(v);
+        else checkTemplates(v, `${path}.${k}`);
+      }
+    }
+  } catch (err) {
+    if (err instanceof TemplateError) throw new Error(`[content] ${path}: ${err.message}`);
+    throw err;
+  }
 }
 
 /** 세력 관계는 한쪽에만 적어도 된다. 양방향으로 채워 넣는다 (충돌 시 오류). */
@@ -166,6 +191,7 @@ export function loadContent(): Content {
     manuals,
     fortunes,
     legacy,
+    tutorial,
   });
 }
 

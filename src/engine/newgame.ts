@@ -71,6 +71,8 @@ export function newGame(
     },
     run: { modifiers: [...setup.modifiers], startId: setup.start.id, lineage: setup.lineage },
     legends,
+    textMemory: {},
+    tutorial: { on: setup.tutorial, seen: [] },
   };
   applySetup(state, content, setup);
   state.territory = computeTerritory(state, content);

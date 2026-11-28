@@ -13,6 +13,7 @@ import {
   attackArts,
   effectiveStats,
   evasion,
+  maxHp,
   maxInternal,
   synergyMultiplier,
 } from './character.js';
@@ -145,6 +146,10 @@ export function assessThreat(p: Player, foe: Foe, c: Content): Threat {
   if (ratio < 2.5) return 'dangerous';
   return 'deadly';
 }
+
+/** 서술 분기 기준 (수치 밸런스가 아니라 묘사용 문턱) */
+const HEAVY_HIT = 0.25; // 최대 기혈의 25% 이상이면 강타
+const LOW_HP = 0.3; // 최대 기혈의 30% 이하면 빈사
 
 const THREAT_TEXT: Record<Threat, string> = {
   trivial: '상대의 기세가 약하다. 어렵지 않게 제압할 수 있겠다.',
@@ -300,7 +305,18 @@ export function foeTurn(ctx: Ctx, defending: boolean): boolean {
       defending,
       multiplier: m,
     });
-    const vars = { attacker: foe.name, art: art.name, dmg: out.damage };
+    const max = maxHp(p, ctx.c);
+    const after = p.hp - out.damage;
+    const vars = {
+      attacker: foe.name,
+      art: art.name,
+      dmg: out.damage,
+      style: art.style,
+      heavy: out.damage >= max * HEAVY_HIT,
+      low: after > 0 && after <= max * LOW_HP,
+      lethal: after <= 0,
+      defending,
+    };
     if (!out.hit) ctx.narrate('enemyMiss', vars);
     else {
       narrateMatchup(ctx, m, { art: art.name, target: p.name, stance: combat.playerStance });
@@ -377,7 +393,13 @@ function placeName(ctx: Ctx): string {
 function victory(ctx: Ctx, foe: Foe): void {
   const r = ctx.rng('combat');
   const silver = r.int(foe.silver[0], Math.max(foe.silver[0], foe.silver[1]));
-  ctx.narrate('victory', { target: foe.name });
+  const p = ctx.s.player;
+  ctx.narrate('victory', {
+    target: foe.name,
+    quick: (ctx.s.combat?.round ?? 0) <= 1,
+    close: p.hp <= maxHp(p, ctx.c) * LOW_HP,
+    named: !!foe.npcId,
+  });
   ctx.s.status = 'exploring';
   ctx.s.combat = null;
   ctx.s.record.kills += 1;
@@ -431,7 +453,17 @@ export function playerAttack(ctx: Ctx, index: number): void {
     defending: false,
     multiplier: m * synergyMultiplier(p, ctx.c, art),
   });
-  const vars = { art: art.name, target: foe.name, dmg: out.damage };
+  const after = combat.hp - out.damage;
+  const vars = {
+    art: art.name,
+    target: foe.name,
+    dmg: out.damage,
+    style: art.style,
+    heavy: out.damage >= foe.maxHp * HEAVY_HIT,
+    low: after > 0 && after <= foe.maxHp * LOW_HP,
+    lethal: after <= 0,
+    first: combat.round <= 1,
+  };
   if (!out.hit) ctx.narrate('playerMiss', vars);
   else {
     narrateMatchup(ctx, m, { art: art.name, target: foe.name, stance: combat.foeStance });
@@ -447,7 +479,7 @@ export function playerAttack(ctx: Ctx, index: number): void {
 
 export function playerDefend(ctx: Ctx): void {
   const p = ctx.s.player;
-  ctx.narrate('defend');
+  ctx.narrate('defend', { low: p.hp <= maxHp(p, ctx.c) * LOW_HP });
   p.internalEnergy = Math.min(
     maxInternal(p, ctx.c),
     p.internalEnergy + ctx.c.balance.defendInternalRegen,
@@ -462,7 +494,8 @@ export function playerFlee(ctx: Ctx): void {
   const agiDiff = effectiveStats(ctx.s.player, ctx.c).agi - combat.foe.stats.agi;
   const chance = Math.max(0.05, Math.min(0.95, b.fleeBaseChance + agiDiff * b.fleePerAgiDiff));
   if (ctx.rng('combat').chance(chance)) {
-    ctx.narrate('fleeSuccess');
+    const p = ctx.s.player;
+    ctx.narrate('fleeSuccess', { low: p.hp <= maxHp(p, ctx.c) * LOW_HP });
     ctx.s.status = 'exploring';
     ctx.s.combat = null;
     ctx.s.event = null; // 기연에서 벌어진 싸움이었다면 인연도 거기까지

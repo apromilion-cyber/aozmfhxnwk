@@ -141,7 +141,7 @@ export function randomCommand(rng: Rng): Command {
       ]);
     case 10:
       return rng.pick<Command>([
-        { type: 'map' },
+        { type: 'map', list: false },
         { type: 'rep' },
         { type: 'inventory' },
         { type: 'journal' },

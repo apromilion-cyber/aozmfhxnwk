@@ -13,7 +13,7 @@ import {
 import type { Command } from './commands.js';
 import { Ctx } from './context.js';
 import { checkNpcAmbush, currentDanger, moveEncounterChance, rollEncounter } from './encounter.js';
-import { locationLines, mapLines, revealAround } from './explore.js';
+import { locationLines, mapLines, revealAround, siteListLines } from './explore.js';
 import { choose, resumeAfterCombat, rollFortune, showNode } from './fortune.js';
 import { endingHint, endingName, foundSect, resolveEnding, retire } from './ending.js';
 import { checkGrave, graveLine, legendLines } from './legends.js';
@@ -36,6 +36,7 @@ import {
   shop,
   useItem,
 } from './town.js';
+import { tutorialCommand, tutorialHints } from './tutorial.js';
 import { advanceWorld } from './worldsim.js';
 
 export interface StepResult {
@@ -55,6 +56,7 @@ export function step(state: GameState, cmd: Command, content: Content): StepResu
   dispatch(ctx, cmd);
   resumeAfterCombat(ctx);
   if (ctx.s.status !== 'dead' && ctx.s.status !== 'ended') advanceWorld(ctx);
+  if (cmd.type !== 'tutorial') tutorialHints(ctx);
   return { state: ctx.commit(), messages: ctx.out };
 }
 
@@ -68,7 +70,7 @@ function dispatch(ctx: Ctx, cmd: Command): void {
     case 'help':
       return describeHelp(ctx);
     case 'map':
-      return ctx.say(...mapLines(ctx));
+      return ctx.say(...(cmd.list ? siteListLines(ctx) : mapLines(ctx)));
     case 'rep':
       return describeRep(ctx);
     case 'inventory':
@@ -79,6 +81,8 @@ function dispatch(ctx: Ctx, cmd: Command): void {
       return ctx.say(...manualLines(ctx));
     case 'legends':
       return ctx.say(...legendLines(ctx));
+    case 'tutorial':
+      return tutorialCommand(ctx, cmd.on);
   }
   switch (ctx.s.status) {
     case 'dead':
@@ -314,7 +318,9 @@ function describeHelp(ctx: Ctx): void {
     '기연: 숫자 또는 선택 [번호]',
     '생애: 은거 [확정] · 창파 [확정](마을) · 전설(연대기)',
     '정보: 상태(st) · 무공(m) · 소지품(i) · 일지(j) · 평판(rep)',
-    '기타: 저장(save) · 종료(q, 자동 저장)',
+    '지도: 지도(map) · 지도 목록(아는 장소를 방향·거리로)',
+    '기타: 저장(save) · 종료(q, 자동 저장) · 안내 [켜기/끄기] · 모드 [색/흑백/낭독] · .(직전 명령 반복)',
+    '팁: Tab 자동완성 · ↑/↓ 이전 명령 · 한글 자판 상태의 단축키(ㅣ=l, ㅁ=a …)도 알아듣는다',
   );
 }
 

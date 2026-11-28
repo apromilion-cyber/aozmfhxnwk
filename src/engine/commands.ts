@@ -9,7 +9,7 @@ export type Command =
   | { type: 'status' }
   | { type: 'arts' }
   | { type: 'help' }
-  | { type: 'map' }
+  | { type: 'map'; list: boolean }
   | { type: 'rep' }
   | { type: 'attack'; index: number }
   | { type: 'defend' }
@@ -38,7 +38,8 @@ export type Command =
   | { type: 'choose'; index: number }
   | { type: 'retire'; confirm: boolean }
   | { type: 'found'; confirm: boolean }
-  | { type: 'legends' };
+  | { type: 'legends' }
+  | { type: 'tutorial'; on: boolean | null };
 
 const DIR_ALIASES: Record<string, Direction> = {
   n: 'n',
@@ -53,6 +54,11 @@ const DIR_ALIASES: Record<string, Direction> = {
   w: 'w',
   west: 'w',
   서: 'w',
+  // 한글 자판 상태로 영문 단축키를 친 경우 (두벌식)
+  ㅜ: 'n',
+  ㄴ: 's',
+  ㄷ: 'e',
+  ㅈ: 'w',
 };
 
 type Verb = Exclude<Command['type'], 'move'>;
@@ -148,7 +154,36 @@ const VERBS: Record<string, Verb> = {
   legends: 'legends',
   전설: 'legends',
   연대기: 'legends',
+  tutorial: 'tutorial',
+  안내: 'tutorial',
+  튜토리얼: 'tutorial',
+  // 한글 자판 상태로 친 단축키 (두벌식: l=ㅣ r=ㄱ t=ㅅ m=ㅡ h=ㅗ a=ㅁ d=ㅇ f=ㄹ u=ㅕ i=ㅑ j=ㅓ b=ㅠ c=ㅊ)
+  ㅣ: 'look',
+  ㄱ: 'rest',
+  ㅅ: 'train',
+  ㄴㅅ: 'status',
+  ㅡ: 'arts',
+  ㅗ: 'help',
+  ㅁ: 'attack',
+  ㅇ: 'defend',
+  ㄹ: 'flee',
+  ㅕ: 'use',
+  ㅑ: 'inventory',
+  ㅓ: 'journal',
+  ㅠ: 'manuals',
+  ㅊ: 'choose',
 };
+
+/** 자동완성 후보: 사람이 읽을 수 있는 명령어 (한 글자 단축키·자모 제외) */
+export const COMMAND_WORDS: readonly string[] = [
+  ...new Set([...Object.keys(VERBS), ...Object.keys(DIR_ALIASES), '이동', 'go']),
+]
+  .filter((w) => w.length > 1 && !/^[ㄱ-ㅣ]+$/.test(w))
+  .sort((a, b) => a.localeCompare(b));
+
+const ON = new Set(['on', '켜기', '켬', '켜']);
+const OFF = new Set(['off', '끄기', '끔', '꺼']);
+const LIST = new Set(['list', '목록', 'l']);
 
 const CONFIRM = new Set(['확정', 'y', 'yes', 'confirm']);
 
@@ -186,6 +221,10 @@ export function parseCommand(input: string): Command | null {
     case 'retire':
     case 'found':
       return { type, confirm: CONFIRM.has(arg) };
+    case 'map':
+      return { type, list: LIST.has(arg) };
+    case 'tutorial':
+      return { type, on: ON.has(arg) ? true : OFF.has(arg) ? false : null };
     case 'train':
     case 'decode':
     case 'appraise':

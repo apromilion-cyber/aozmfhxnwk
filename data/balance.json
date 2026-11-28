@@ -103,5 +103,7 @@
   "graveFragments": 2,
   "graveSilver": 25,
   "sectGateRep": 15,
-  "altStartMaxDanger": 4
+  "altStartMaxDanger": 4,
+  "tutorialDanger": 4,
+  "tutorialLowHp": 0.4
 }

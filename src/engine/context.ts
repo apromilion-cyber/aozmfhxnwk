@@ -1,5 +1,12 @@
 import { applyJosa } from '../core/korean.js';
 import { Rng } from '../core/rng.js';
+import {
+  chooseVariant,
+  renderTemplate,
+  variantText,
+  type Variant,
+  type Vars,
+} from '../core/template.js';
 import type { Content, Narration, WorldText } from '../content/schema.js';
 import type { GameState, RngStream } from './state.js';
 
@@ -30,27 +37,37 @@ export class Ctx {
     this.out.push(...lines.map(applyJosa));
   }
 
-  /** 서술 템플릿 중 하나를 골라 변수를 치환해 출력 (narration 스트림 사용) */
-  narrate(key: keyof Narration, vars: Record<string, string | number> = {}): void {
-    this.say(fill(this.rng('narration').pick(this.c.narration[key]), vars));
+  /**
+   * 변주 목록에서 하나를 골라 템플릿을 채운다 (narration 스트림).
+   * memoKey 가 있으면 직전에 쓴 변주를 피한다 — 같은 문장이 연달아 나오지 않는다.
+   */
+  compose(variants: readonly Variant[], vars: Vars = {}, memoKey?: string): string {
+    const r = this.rng('narration');
+    const avoid = memoKey === undefined ? undefined : this.s.textMemory[memoKey];
+    const idx = chooseVariant(variants, vars, r.next(), avoid);
+    if (memoKey !== undefined) this.s.textMemory[memoKey] = idx;
+    const v = variants[idx];
+    if (v === undefined) return '';
+    return applyJosa(renderTemplate(variantText(v), vars, (n) => r.int(0, n - 1)));
+  }
+
+  /** 서술 템플릿(data/narration.json)을 골라 출력 */
+  narrate(key: keyof Narration, vars: Vars = {}): void {
+    this.say(this.compose(this.c.narration[key], vars, `n.${key}`));
   }
 
   /** 월드 서술(소문·NPC 대사) 템플릿을 골라 조사까지 처리한 문자열을 반환 */
-  worldText(key: keyof WorldText, vars: Record<string, string | number> = {}): string {
-    return applyJosa(fill(this.rng('narration').pick(this.c.worldText[key]), vars));
+  worldText(key: keyof WorldText, vars: Vars = {}): string {
+    return this.compose(this.c.worldText[key], vars, `w.${key}`);
   }
 
-  /** 텍스트 배열 중 하나를 고른다 (데이터에 정의된 변주용) */
-  pickText(texts: readonly string[]): string {
-    return this.rng('narration').pick(texts);
+  /** 데이터에 정의된 변주 중 하나 (memoKey: 반복 방지용 키, 예: 'enc.bandit') */
+  pickText(texts: readonly Variant[], vars: Vars = {}, memoKey?: string): string {
+    return this.compose(texts, vars, memoKey);
   }
 
   commit(): GameState {
     for (const [stream, r] of this.rngs) this.s.rngs[stream] = r.save();
     return this.s;
   }
-}
-
-export function fill(template: string, vars: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (m, key: string) => (key in vars ? String(vars[key]) : m));
 }

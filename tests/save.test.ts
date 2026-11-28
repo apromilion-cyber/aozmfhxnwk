@@ -123,3 +123,27 @@ describe('세이브 마이그레이션 v3 → v4', () => {
     expect(load(serialize(next))).toEqual(next);
   });
 });
+
+describe('세이브 마이그레이션 v4 → v5', () => {
+  const v4Text = readFileSync(new URL('./fixtures/save-v4.json', import.meta.url), 'utf8');
+  const v4 = JSON.parse(v4Text);
+
+  it('M4 세이브(전투 중·전설 있음)는 보존되고, 서술 기억은 비고 안내는 꺼진 채 이어진다', () => {
+    const s = load(v4Text);
+    expect(s.version).toBe(SAVE_VERSION);
+    expect(s.player).toEqual(v4.player);
+    expect(s.combat).toEqual(v4.combat);
+    expect(s.legends).toEqual(v4.legends);
+    expect(s.legends.length).toBeGreaterThan(0);
+    expect(s.textMemory).toEqual({});
+    expect(s.tutorial).toEqual({ on: false, seen: [] });
+  });
+
+  it('변환 후에도 진행 중이던 전투를 이어 갈 수 있다', () => {
+    const s = load(v4Text);
+    expect(s.status).toBe('combat');
+    const next = step(s, { type: 'defend' }, content).state;
+    expect(load(serialize(next))).toEqual(next);
+    expect(Object.keys(next.textMemory).length).toBeGreaterThan(0);
+  });
+});

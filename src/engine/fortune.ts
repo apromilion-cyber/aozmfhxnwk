@@ -42,7 +42,11 @@ export function startFortune(ctx: Ctx, f: Fortune): void {
   if (f.once) ctx.s.player.flags.push(onceFlag(f.id));
   ctx.s.status = 'event';
   ctx.s.event = { fortuneId: f.id, node: f.start, afterWin: null };
-  ctx.say('', `✧ 기연(奇緣) — ${f.name}`, ctx.pickText(f.intro));
+  ctx.say(
+    '',
+    `✧ 기연(奇緣) — ${f.name}`,
+    ctx.pickText(f.intro, { name: ctx.s.player.name }, `f.${f.id}`),
+  );
   showNode(ctx);
 }
 

@@ -84,7 +84,7 @@ export function legendNpcs(rng: Rng, world: WorldMap, c: Content, seeds: LegendS
 }
 
 export function legendText(ctx: Ctx, l: Legend): string {
-  return ctx.pickText(getEnding(ctx.c, l.endingId).legend).replaceAll('{name}', l.name);
+  return ctx.pickText(getEnding(ctx.c, l.endingId).legend, { name: l.name }, `leg.${l.endingId}`);
 }
 
 /** 새 생애가 시작될 때 전설을 소문으로 퍼뜨린다 */

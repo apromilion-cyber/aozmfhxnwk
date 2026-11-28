@@ -86,4 +86,14 @@ export const MIGRATIONS: Record<number, (old: Raw, content: Content) => Raw> = {
     run: { modifiers: [], startId: 'hometown', lineage: null },
     legends: [],
   }),
+
+  /**
+   * v4(M4) → v5(M5): 서술 반복 방지 기억과 첫 생애 안내가 생겼다.
+   * 이어 하는 생애에는 안내를 띄우지 않는다.
+   */
+  4: (old) => ({
+    ...old,
+    textMemory: {},
+    tutorial: { on: false, seen: [] },
+  }),
 };

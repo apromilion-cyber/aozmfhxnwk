@@ -5,7 +5,7 @@ import { getArt, getBackground } from '../content/lookup.js';
 import { maxHp, maxInternal } from './character.js';
 
 /** 세이브 포맷 버전. 구조 변경 시 반드시 올리고 save.ts 에 마이그레이션을 추가한다. */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 /** 용도별 RNG 스트림. 한 시스템의 변경이 다른 시스템의 난수열을 흔들지 않게 분리한다. */
 export const RNG_STREAMS = ['encounter', 'combat', 'growth', 'narration', 'world'] as const;
@@ -210,6 +210,9 @@ export const RunSchema = z.object({
 });
 export type RunConfig = z.infer<typeof RunSchema>;
 
+export const TutorialSchema = z.object({ on: z.boolean(), seen: z.array(z.string()) });
+export type Tutorial = z.infer<typeof TutorialSchema>;
+
 const RumorSchema = z.object({ id: z.number().int(), day: z.number().int(), text: z.string() });
 export type Rumor = z.infer<typeof RumorSchema>;
 
@@ -245,6 +248,10 @@ export const GameStateSchema = z.object({
   record: RecordSchema,
   run: RunSchema,
   legends: z.array(LegendSchema),
+  /** 서술 키별 직전에 고른 변주 인덱스 (같은 문장 반복 방지) */
+  textMemory: z.record(z.string(), z.number().int().min(0)),
+  /** 첫 생애 안내: 켜져 있는지, 이미 보여 준 안내 id */
+  tutorial: TutorialSchema,
 });
 export type GameState = z.infer<typeof GameStateSchema>;
 

@@ -290,6 +290,8 @@ export interface LifeSetup {
   start: { id: string; kind: Start['kind']; factionId: string | null };
   lineage: { family: string; generation: number } | null;
   legends: LegendSeed[];
+  /** 첫 생애 안내(튜토리얼)를 띄울지. UI 가 정한다. */
+  tutorial: boolean;
 }
 
 /** 지난 생애 중 이번 강호에 전해지는 것 */
@@ -316,6 +318,7 @@ export function emptySetup(): LifeSetup {
     start: { id: 'hometown', kind: 'default', factionId: null },
     lineage: null,
     legends: [],
+    tutorial: false,
   };
 }
 

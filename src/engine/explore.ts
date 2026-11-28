@@ -48,6 +48,39 @@ export function mapLines(ctx: Ctx): string[] {
     ...lines,
     border,
     '@ 나  # 마을  & 문파 본산  = 관도  . 평야  ^ 산악  ~ 물가  : 사막  % 밀림  * 설원',
+    '(지도 목록: 아는 장소를 방향·거리로 본다)',
+  ];
+}
+
+/** 방향 말: dx·dy → "북동쪽" (같은 자리면 "여기") */
+export function directionWord(dx: number, dy: number): string {
+  const ns = dy < 0 ? '북' : dy > 0 ? '남' : '';
+  const ew = dx > 0 ? '동' : dx < 0 ? '서' : '';
+  return ns || ew ? `${ns}${ew}쪽` : '여기';
+}
+
+/**
+ * 지도 목록: 알고 있는 마을·본산을 가까운 순으로. 격자 지도를 읽기 어려운
+ * 화면낭독기 사용자도 길을 찾을 수 있게 한다.
+ */
+export function siteListLines(ctx: Ctx): string[] {
+  const { world, explored, player } = ctx.s;
+  const known = world.sites
+    .filter((site) => explored[site.y * world.width + site.x])
+    .map((site) => {
+      const dx = site.x - player.x;
+      const dy = site.y - player.y;
+      return { site, dx, dy, dist: Math.abs(dx) + Math.abs(dy) };
+    })
+    .sort((a, b) => a.dist - b.dist || a.site.id.localeCompare(b.site.id));
+  if (known.length === 0) return ['아는 장소가 없다.'];
+  return [
+    '알고 있는 장소 (가까운 순)',
+    ...known.map(({ site, dx, dy, dist }) => {
+      const kind = site.kind === 'hq' ? '본산' : '마을';
+      const where = dist === 0 ? '지금 있는 곳' : `${directionWord(dx, dy)} ${dist}걸음`;
+      return `  ${site.name} (${kind}) — ${where} · (${site.x}, ${site.y})`;
+    }),
   ];
 }
 

@@ -1,7 +1,24 @@
 import { z } from 'zod';
 
 const Id = z.string().regex(/^[a-z0-9_]+$/);
-const Texts = z.array(z.string().min(1)).min(3); // 서술은 최소 3개 변주 (RULES 6.3)
+/**
+ * 서술 한 줄: 템플릿 문자열(core/template.ts 문법) 또는 조건·가중치가 붙은 변주.
+ * 조건(when)이 없는 변주가 최소 3개 있어야 한다 (RULES 6.3) — 어떤 상황에서도 고를 문장이 남는다.
+ */
+const VariantSchema = z.union([
+  z.string().min(1),
+  z.object({
+    text: z.string().min(1),
+    when: z.string().min(1).optional(),
+    weight: z.number().positive().optional(),
+  }),
+]);
+const Texts = z
+  .array(VariantSchema)
+  .refine((vs) => vs.filter((v) => typeof v === 'string' || !v.when).length >= 3, {
+    message: '조건 없는 변주가 3개 이상 필요합니다 (RULES 6.3)',
+  });
+export type Texts = z.infer<typeof Texts>;
 
 /** 무공 계열 */
 export const MartialStyle = z.enum(['검법', '도법', '권장', '창법', '암기', '신법', '내공']);
@@ -246,6 +263,8 @@ export const FortuneSchema = z.object({
 export type Fortune = z.infer<typeof FortuneSchema>;
 
 export const WorldTextSchema = z.object({
+  /** 하루의 시진 이름 (tick % ticksPerDay 번째) */
+  hours: z.array(z.string().min(1)).min(1),
   clash: Texts,
   duel: Texts,
   npcDeath: Texts,
@@ -368,6 +387,8 @@ export const BalanceSchema = z.object({
   graveSilver: z.number().int().min(0),
   sectGateRep: z.number().int(),
   altStartMaxDanger: z.number().min(0), // 대안 시작 마을 주변 평균 위험도 상한
+  tutorialDanger: z.number().min(0), // 이 위험도 이상인 곳에 서면 위험 안내
+  tutorialLowHp: z.number().min(0).max(1), // 기혈이 최대치의 이 비율 이하면 회복 안내
 });
 export type Balance = z.infer<typeof BalanceSchema>;
 
@@ -464,6 +485,30 @@ export const LegacyContentSchema = z.object({
 });
 export type LegacyContent = z.infer<typeof LegacyContentSchema>;
 
+// ── M5: 첫 생애 안내 ──
+export const TutorialTrigger = z.enum([
+  'start',
+  'town',
+  'hq',
+  'combat',
+  'danger',
+  'lowHp',
+  'victory',
+  'event',
+  'injury',
+  'manual',
+  'day5',
+]);
+export type TutorialTrigger = z.infer<typeof TutorialTrigger>;
+
+/** 안내는 상황마다 한 번만 나오는 설명문이므로 변주 규칙(6.3) 대상이 아니다 */
+export const TutorialTipSchema = z.object({
+  id: Id,
+  trigger: TutorialTrigger,
+  lines: z.array(z.string().min(1)).min(1),
+});
+export type TutorialTip = z.infer<typeof TutorialTipSchema>;
+
 export const ContentSchema = z.object({
   martialArts: z.array(MartialArtSchema),
   regions: z.array(RegionSchema),
@@ -482,5 +527,6 @@ export const ContentSchema = z.object({
   manuals: z.array(ManualSchema),
   fortunes: z.array(FortuneSchema),
   legacy: LegacyContentSchema,
+  tutorial: z.array(TutorialTipSchema),
 });
 export type Content = z.infer<typeof ContentSchema>;
