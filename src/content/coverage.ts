@@ -187,11 +187,29 @@ export interface CoverageReport {
     nodes: string[];
     gaps: string[];
   };
+  /** M14: 권역별 지역·비경·명승 */
+  zones: {
+    name: string;
+    size: string;
+    towns: number;
+    regions: number;
+    dangers: number[];
+    entry: boolean;
+    delves: number;
+    landmarks: number;
+  }[];
   warnings: string[];
 }
 
 /** 쏠림·빈칸 경고 기준: 칸마다 이보다 적으면 경고 */
-const THIN = { combat: 5, event: 10, realmRegions: 4, realmEnemies: 4, terrainRegions: 3 } as const;
+const THIN = {
+  combat: 5,
+  event: 10,
+  realmRegions: 4,
+  realmEnemies: 4,
+  terrainRegions: 3,
+  zoneRegions: 4,
+} as const;
 
 export function coverage(c: Content): CoverageReport {
   const labels: Record<keyof typeof TARGETS_2_0, [string, number]> = {
@@ -268,7 +286,34 @@ export function coverage(c: Content): CoverageReport {
     gaps: encounterGaps(c),
   };
 
+  const startId = c.zones.find((z) => z.start)?.id;
+  const inZone = (zone: string | undefined, id: string) =>
+    zone === id ||
+    (!zone && id === startId) ||
+    (!!zone && !c.zones.some((z) => z.id === zone) && id === startId);
+  const zones = c.zones.map((z) => {
+    const own = c.regions.filter(
+      (r) => r.id !== 'town' && (r.zone === z.id || (z.start && !r.zone)),
+    );
+    return {
+      name: z.name,
+      size: `${z.width}×${z.height}`,
+      towns: z.towns,
+      regions: own.length,
+      dangers: own.map((r) => r.danger).sort((a, b) => a - b),
+      entry: z.start || own.some((r) => r.danger <= z.danger[0] + 1),
+      delves: c.delves.filter((d) => inZone(d.zone, z.id)).length,
+      landmarks: c.landmarks.filter((l) => inZone(l.zone, z.id)).length,
+    };
+  });
+
   const warnings: string[] = [];
+  for (const z of zones) {
+    if (z.regions < THIN.zoneRegions) warnings.push(`권역 ${z.name}의 지역이 ${z.regions}개`);
+    if (!z.entry) warnings.push(`권역 ${z.name}: 관문 곁에 놓일 낮은 위험도의 입구 지역이 없음`);
+    if (!z.delves) warnings.push(`권역 ${z.name}에 비경이 없음`);
+    if (!z.landmarks) warnings.push(`권역 ${z.name}에 명승이 없음`);
+  }
   for (const row of grid)
     for (const cell of row.cells)
       for (const kind of ['combat', 'event'] as const)
@@ -310,6 +355,7 @@ export function coverage(c: Content): CoverageReport {
     factions,
     regionsByTerrain,
     orphans,
+    zones,
     warnings,
   };
 }
@@ -377,6 +423,25 @@ export function formatCoverage(r: CoverageReport): string {
   L.push('', '## 세력', '', row(['세력', '무공', '전수', '소속 적', '세력 인카운터']), sep(5));
   for (const f of r.factions) L.push(row([f.name, f.arts, f.teachings, f.enemies, f.encounters]));
 
+  L.push(
+    '',
+    '## 권역 (M14)',
+    '',
+    row(['권역', '크기', '마을', '지역', '지역 위험도', '입구 지역', '비경', '명승']),
+    row(['---', '---', '--:', '--:', '---', '---', '--:', '--:']),
+    ...r.zones.map((z) =>
+      row([
+        z.name,
+        z.size,
+        z.towns,
+        z.regions,
+        z.dangers.join(' '),
+        z.entry ? '있음' : '없음 ⚠',
+        z.delves,
+        z.landmarks,
+      ]),
+    ),
+  );
   L.push('', `## 경고 (${r.warnings.length}건)`, '');
   L.push(
     '볼륨 단계에서 채울 빈칸과 쏠림이다. 모두 없앨 필요는 없지만, 새 콘텐츠는 여기부터 채운다.',

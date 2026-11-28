@@ -5,7 +5,7 @@
     "description": "마을과 관도가 촘촘한 강호의 한가운데. 관부의 눈이 닿는 곳이라 갓 출도한 무인도 발을 붙일 만하다.",
     "start": true,
     "x": 14,
-    "y": 0,
+    "y": 10,
     "width": 24,
     "height": 16,
     "towns": 6,
@@ -19,7 +19,7 @@
     "x": 0,
     "y": 0,
     "width": 14,
-    "height": 16,
+    "height": 36,
     "towns": 3,
     "terrain": {
       "elevation": 0.04,
@@ -29,5 +29,41 @@
     "gate": "사관(沙關)",
     "stations": 2,
     "ferries": 0
+  },
+  {
+    "id": "bukhae",
+    "name": "북해",
+    "description": "얼어붙은 북쪽 끝. 눈보라 너머로 옛 빙궁의 폐허와 새 빙궁의 얼음 첨탑이 함께 솟아 있다. 숨 한 번에도 냉기가 폐부를 찌른다.",
+    "x": 14,
+    "y": 0,
+    "width": 24,
+    "height": 10,
+    "towns": 2,
+    "stations": 1,
+    "ferries": 1,
+    "terrain": {
+      "elevation": 0.22,
+      "moisture": 0.05
+    },
+    "danger": [3, 9],
+    "gate": "천산관(天山關)"
+  },
+  {
+    "id": "namgang",
+    "name": "남강",
+    "description": "독과 짐승의 밀림. 덩굴이 길을 삼키고, 늪의 안개가 한낮에도 걷히지 않는다. 녹림의 무리와 만독곡의 독객들이 이 숲에 숨어든다.",
+    "x": 14,
+    "y": 26,
+    "width": 24,
+    "height": 10,
+    "towns": 3,
+    "stations": 2,
+    "ferries": 2,
+    "terrain": {
+      "elevation": -0.03,
+      "moisture": 0.3
+    },
+    "danger": [2, 9],
+    "gate": "남행관(南行關)"
   }
 ]

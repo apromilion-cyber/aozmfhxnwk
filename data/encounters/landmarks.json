@@ -6,7 +6,9 @@
     "minDanger": 0,
     "maxDanger": 10,
     "weight": 3,
-    "effects": { "insight": 1 },
+    "effects": {
+      "insight": 1
+    },
     "text": [
       "들판의 바람이 쇠붙이를 스치며 운다. 문득 백 년 전 이곳에 섰던 이들의 마음을 헤아려 본다.",
       "풀숲에서 녹슨 화살촉 하나를 주워 든다. 쏜 이도 맞은 이도 이제는 없다.",
@@ -34,7 +36,10 @@
     "minDanger": 0,
     "maxDanger": 10,
     "weight": 3,
-    "effects": { "insight": 1, "internalEnergy": 5 },
+    "effects": {
+      "insight": 1,
+      "internalEnergy": 5
+    },
     "text": [
       "검명이 귓가를 맴돈다. 숨을 그 소리에 맞추자 내력이 고르게 돈다.",
       "부러진 검 한 자루가 바람에 쓰러진다. 그 소리가 마음을 맑게 씻는다.",
@@ -55,5 +60,102 @@
       "검들 사이에서 붉은 불꽃 문양이 어른거린다. 적염교가 검총을 더럽히러 왔다.",
       "검명이 뚝 멎는다. 능선 위에 적염교 집법자가 서 있다."
     ]
+  },
+  {
+    "id": "enc_mausoleum_incense",
+    "kind": "event",
+    "landmark": "imperial_mausoleum",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 3,
+    "text": [
+      "석인의 발치에 향 한 대를 꽂는다. 연기가 곧게 오른다.",
+      "능지기 무관이 말없이 고개를 숙여 인사한다.",
+      "봉분 사이로 바람이 지나간다. 마음이 엄숙해진다."
+    ],
+    "effects": {
+      "virtue": 1,
+      "insight": 1
+    }
+  },
+  {
+    "id": "enc_mangyang_names",
+    "kind": "event",
+    "landmark": "mangyang_cliff",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 3,
+    "text": [
+      "난간에 새겨진 이름 하나를 손끝으로 더듬는다. 누군가의 아버지, 누군가의 딸.",
+      "강물 위로 배 한 척이 지나간다. 피난민들도 이 강을 따라 내려갔을 것이다.",
+      "절벽 위에서 바라본 강호는 넓다. 숨이 길어진다."
+    ],
+    "effects": {
+      "insight": 1,
+      "hp": 5
+    }
+  },
+  {
+    "id": "enc_ice_palace_wind",
+    "kind": "event",
+    "landmark": "old_ice_palace",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 3,
+    "text": [
+      "무너진 첨탑 사이로 바람이 노래한다. 그 가락에 맞춰 숨을 고른다.",
+      "얼음 기둥에 비친 내 얼굴이 낯설다.",
+      "폐허의 고요 속에서 내력이 맑아진다."
+    ],
+    "effects": {
+      "insight": 1,
+      "internalEnergy": 5
+    }
+  },
+  {
+    "id": "enc_sand_castle_robber",
+    "kind": "combat",
+    "landmark": "sand_castle",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 2,
+    "text": [
+      "성벽 그늘에서 모래를 털며 사내가 일어선다. 손에 든 곡괭이에 금박이 묻어 있다.",
+      "\"고성의 보물은 내가 먼저다!\" 도굴꾼이 비수를 뽑는다.",
+      "망루 위에서 돌이 떨어진다. 위에 누군가 있다."
+    ],
+    "enemyId": "grave_robber"
+  },
+  {
+    "id": "enc_caves_cultist",
+    "kind": "combat",
+    "landmark": "thousand_buddha_caves",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 2,
+    "text": [
+      "석굴 입구를 지키던 적염교도가 고함을 지른다. \"이교도다!\"",
+      "붉은 두건들이 석굴에서 쏟아져 나온다.",
+      "불상 뒤에서 붉은 침이 날아든다."
+    ],
+    "enemyId": "cult_acolyte",
+    "faction": "jeogyeom"
+  },
+  {
+    "id": "enc_falls_mist",
+    "kind": "event",
+    "landmark": "sleeping_dragon_falls",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 3,
+    "text": [
+      "물보라가 얼굴을 적신다. 폭포 소리 속에서 생각이 비워진다.",
+      "무지개 아래에서 잠시 쉬어 간다.",
+      "폭포 아래 바위에 앉아 물줄기의 박자를 센다."
+    ],
+    "effects": {
+      "hp": 10,
+      "insight": 1
+    }
   }
 ]

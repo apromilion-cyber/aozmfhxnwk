@@ -1,0 +1,193 @@
+[
+  {
+    "id": "enc_ferry_bully",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 3,
+    "weight": 1.5,
+    "enemyId": "ferry_bully",
+    "terrains": ["강호"],
+    "text": [
+      "나룻배를 기다리는데 덩치 큰 사내가 앞을 막는다. \"배삯은 내가 정한다.\"",
+      "뱃사공 뒤에서 왈패 하나가 손가락을 꺾는다. 웃돈을 내놓으라는 눈치다.",
+      "\"이 나루를 건너려면 내 허락이 있어야지.\" 술 냄새 나는 사내가 다가온다."
+    ]
+  },
+  {
+    "id": "enc_army_deserter",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 4,
+    "weight": 1.5,
+    "enemyId": "army_deserter",
+    "terrains": ["평야", "산악"],
+    "text": [
+      "찢어진 관군 깃발을 두른 사내가 창을 겨눈다. \"봇짐만 두고 가라.\"",
+      "길가 수풀에서 녹슨 창끝이 불쑥 튀어나온다. 탈영한 병사다.",
+      "\"나도 이러고 싶진 않다.\" 창을 든 손이 떨리지만 눈빛은 독하다."
+    ]
+  },
+  {
+    "id": "enc_tax_thug",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 4,
+    "weight": 1.5,
+    "enemyId": "tax_thug",
+    "terrains": ["평야"],
+    "text": [
+      "장부를 든 사내와 칼 찬 수하가 길을 막는다. \"통행세를 안 냈군.\"",
+      "\"세금이다, 세금.\" 칼등으로 손바닥을 툭툭 치며 다가온다.",
+      "관아의 인장이 찍힌 종이를 흔드는 자의 뒤에서 칼잡이가 나선다."
+    ]
+  },
+  {
+    "id": "enc_gambling_enforcer",
+    "kind": "combat",
+    "minDanger": 2,
+    "maxDanger": 5,
+    "weight": 1.5,
+    "enemyId": "gambling_enforcer",
+    "terrains": ["평야"],
+    "text": [
+      "\"자네 얼굴이 빚쟁이 명부에 있는 사람이랑 닮았는데.\" 손마디가 우두둑 소리를 낸다.",
+      "도박장 등불 아래서 거구가 일어선다. \"이 판은 내가 끝낸다.\"",
+      "빚을 받으러 온 사내가 사람을 잘못 봤다. 그러나 물러설 기색이 없다."
+    ]
+  },
+  {
+    "id": "enc_mountain_dart_thrower",
+    "kind": "combat",
+    "minDanger": 3,
+    "maxDanger": 6,
+    "weight": 1.5,
+    "enemyId": "mountain_dart_thrower",
+    "terrains": ["산악"],
+    "text": [
+      "바위 위에서 버들잎 같은 칼날이 날아든다. 산적 비도수다!",
+      "\"한 걸음만 더 오면 목에 꽂힌다.\" 바위 그늘에서 비웃음이 들린다.",
+      "쉬익, 귓가를 스치는 소리. 나무 둥치에 비도가 꽂혀 떤다."
+    ]
+  },
+  {
+    "id": "enc_river_raider_lieutenant",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 1.5,
+    "enemyId": "river_raider_lieutenant",
+    "terrains": ["강호"],
+    "text": [
+      "뱃머리에 선 사내가 검을 뽑는다. \"장강의 물길은 우리 것이다.\"",
+      "물살을 가르며 쾌선 한 척이 다가온다. 수적 부두목이 직접 나섰다.",
+      "\"배를 세워라!\" 물 위로 수적들의 고함이 번진다."
+    ],
+    "faction": "jangang"
+  },
+  {
+    "id": "enc_secret_courier",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 1.5,
+    "enemyId": "secret_courier",
+    "terrains": ["평야", "강호"],
+    "text": [
+      "지나치던 나그네가 갑자기 소매를 턴다. 매화 모양의 침이 날아든다!",
+      "\"보지 말았어야 할 것을 봤군.\" 낡은 삿갓 아래 눈빛이 차다.",
+      "등 뒤로 따라붙던 발소리가 멎는다. 돌아보는 순간 침이 번뜩인다."
+    ]
+  },
+  {
+    "id": "enc_tomb_gang_leader",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 1.5,
+    "enemyId": "tomb_gang_leader",
+    "terrains": ["평야", "산악"],
+    "text": [
+      "곡괭이를 든 무리 뒤에서 두목이 박도를 뽑는다. \"산 사람은 묻어 주지 않는다.\"",
+      "파헤친 봉분 위에 선 사내가 칼끝으로 이쪽을 가리킨다.",
+      "\"목격자는 남기지 않는다.\" 도굴단 두목의 칼이 검은 바람을 일으킨다."
+    ]
+  },
+  {
+    "id": "enc_iron_ox",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 9,
+    "weight": 1.5,
+    "enemyId": "iron_ox",
+    "terrains": ["산악", "평야"],
+    "text": [
+      "산길 한가운데 바위 같은 사내가 앉아 있다. \"지나가려면 날 넘어라.\"",
+      "쿵, 쿵. 땅이 울린다. 소만 한 사내가 주먹을 쥐고 다가온다.",
+      "\"요즘 맞설 놈이 없어 심심했지.\" 철우가 어깨를 돌린다."
+    ]
+  },
+  {
+    "id": "enc_blood_cult_remnant",
+    "kind": "combat",
+    "minDanger": 7,
+    "maxDanger": 10,
+    "weight": 1.5,
+    "enemyId": "blood_cult_remnant",
+    "terrains": ["평야", "산악"],
+    "text": [
+      "붉은 끈을 맨 검수가 길을 막는다. \"혈마께서 다시 오신다.\"",
+      "검집에서 뽑힌 검신이 핏빛으로 번들거린다. 혈마교의 검법이다.",
+      "\"정파의 개들이 우리를 잊었더냐.\" 피안개 같은 살기가 번진다."
+    ],
+    "faction": "jeogyeom"
+  },
+  {
+    "id": "enc_market_day",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 4,
+    "weight": 1.5,
+    "effects": {
+      "silver": 4
+    },
+    "terrains": ["평야"],
+    "text": [
+      "장날이다. 짐꾼 일을 거들어 주고 품삯을 받는다.",
+      "시골 장터에서 길 잃은 아이의 부모를 찾아 준다. 고맙다며 동전을 쥐여 준다.",
+      "장터 한구석에서 약장수가 떠든다. 구경꾼 틈에서 떨어진 동전을 줍는다."
+    ]
+  },
+  {
+    "id": "enc_pilgrims",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 5,
+    "weight": 1.5,
+    "effects": {
+      "virtue": 2,
+      "hp": 5
+    },
+    "terrains": ["평야", "산악"],
+    "text": [
+      "산사로 가는 순례자들과 길을 함께한다. 나눠 준 떡이 달다.",
+      "늙은 순례자가 염주를 굴리며 축원을 해 준다. 마음이 가벼워진다.",
+      "순례 행렬이 지나가며 물과 주먹밥을 나눠 준다."
+    ]
+  },
+  {
+    "id": "enc_river_fog",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 6,
+    "weight": 1.5,
+    "effects": {
+      "insight": 1
+    },
+    "terrains": ["강호"],
+    "text": [
+      "강 위로 짙은 안개가 내려앉는다. 물소리만 들리는 가운데 마음이 고요해진다.",
+      "안개 속에서 어부의 노랫소리가 들려온다. 가락 속에 이상한 박자가 있다.",
+      "물안개가 걷히며 강물 위로 아침 해가 번진다. 숨이 길어진다."
+    ]
+  }
+]

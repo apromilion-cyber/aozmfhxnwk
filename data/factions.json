@@ -200,7 +200,8 @@
         "rank": 2,
         "merit": 40
       }
-    ]
+    ],
+    "zone": "namgang"
   },
   {
     "id": "jeogyeom",
@@ -417,7 +418,8 @@
         "rank": 2,
         "merit": 40
       }
-    ]
+    ],
+    "zone": "bukhae"
   },
   {
     "id": "mandok",
@@ -467,6 +469,7 @@
         "rank": 2,
         "merit": 40
       }
-    ]
+    ],
+    "zone": "namgang"
   }
 ]

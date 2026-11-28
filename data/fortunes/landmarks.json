@@ -21,26 +21,45 @@
             "label": "노인과 함께 술잔을 올린다",
             "success": {
               "text": "노인이 고개를 끄덕인다. '혈마의 칼끝을 막은 건 이름 없는 이들이었네.' 그가 들려주는 그날의 싸움이 마음에 남는다.",
-              "effects": { "virtue": 3, "insight": 1 },
+              "effects": {
+                "virtue": 3,
+                "insight": 1
+              },
               "goto": "veteran"
             }
           },
           {
             "label": "깃대 밑을 파 본다",
-            "check": { "stat": "str", "difficulty": 6 },
+            "check": {
+              "stat": "str",
+              "difficulty": 6
+            },
             "success": {
               "text": "흙 속에서 기름 먹인 천에 싸인 낡은 책이 나온다. 정파 연합 무사가 품고 있던 검보의 낱장이다.",
-              "manual": { "id": "manual_cheongpung_geom", "fragments": 1 },
-              "effects": { "virtue": -2 }
+              "manual": {
+                "id": "manual_cheongpung_geom",
+                "fragments": 1
+              },
+              "effects": {
+                "virtue": -2
+              }
             },
             "failure": {
               "text": "언 땅이 곡괭이도 없이 파일 리 없다. 손만 까지고, 노인의 눈길이 차갑다.",
-              "effects": { "hp": -5, "virtue": -2 }
+              "effects": {
+                "hp": -5,
+                "virtue": -2
+              }
             }
           },
           {
             "label": "묵례만 하고 지나간다",
-            "success": { "text": "들판의 바람이 등을 떠민다.", "effects": { "virtue": 1 } }
+            "success": {
+              "text": "들판의 바람이 등을 떠민다.",
+              "effects": {
+                "virtue": 1
+              }
+            }
           }
         ]
       },
@@ -59,7 +78,9 @@
             "label": "정중히 사양한다",
             "success": {
               "text": "노인이 웃으며 창을 내려놓는다. '현명하군.'",
-              "effects": { "insight": 1 }
+              "effects": {
+                "insight": 1
+              }
             }
           }
         ]
@@ -71,8 +92,13 @@
             "label": "창보를 받는다",
             "success": {
               "text": "낡은 창보 낱장에 백 년 전 싸움의 땀이 배어 있다.",
-              "manual": { "id": "manual_sanghon_chang", "fragments": 1 },
-              "effects": { "fame": 3 }
+              "manual": {
+                "id": "manual_sanghon_chang",
+                "fragments": 1
+              },
+              "effects": {
+                "fame": 3
+              }
             }
           }
         ]
@@ -99,19 +125,30 @@
         "choices": [
           {
             "label": "가부좌를 틀고 검명에 귀를 기울인다",
-            "check": { "stat": "wis", "difficulty": 8 },
+            "check": {
+              "stat": "wis",
+              "difficulty": 8
+            },
             "success": {
               "text": "검명 속에 초식이 있다. 한 번 베고, 거두고, 다시 벤다. 그 단순함이 깨달음이 된다.",
-              "effects": { "insight": 3, "exp": 25 }
+              "effects": {
+                "insight": 3,
+                "exp": 25
+              }
             },
             "failure": {
               "text": "소리는 소리일 뿐이다. 귀만 먹먹하고 머리가 아프다.",
-              "effects": { "insight": 1, "injury": 3 }
+              "effects": {
+                "insight": 1,
+                "injury": 3
+              }
             }
           },
           {
             "label": "검을 뽑아 본다",
-            "require": { "style": "검법" },
+            "require": {
+              "style": "검법"
+            },
             "success": {
               "text": "검이 손에 닿는 순간, 능선 너머에서 광기 어린 웃음소리가 들린다. '그 검은 내 것이다!'",
               "combat": "sword_madman",
@@ -122,7 +159,10 @@
             "label": "검들에게 절하고 물러난다",
             "success": {
               "text": "검명이 잦아든다. 마음이 맑다.",
-              "effects": { "virtue": 2, "insight": 1 }
+              "effects": {
+                "virtue": 2,
+                "insight": 1
+              }
             }
           }
         ]
@@ -135,14 +175,453 @@
             "success": {
               "text": "날이 푸르게 선 고검이다. 백 년을 땅에 꽂혀 있었다고는 믿기지 않는다.",
               "item": "pine_pattern_sword",
-              "effects": { "fame": 5 }
+              "effects": {
+                "fame": 5
+              }
             }
           },
           {
             "label": "검을 제자리에 꽂아 둔다",
             "success": {
               "text": "검은 주인 곁에 있어야 한다. 능선의 검들이 낮게 울어 답한다.",
-              "effects": { "virtue": 5, "insight": 2 }
+              "effects": {
+                "virtue": 5,
+                "insight": 2
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "mausoleum_keeper",
+    "name": "능지기 가문의 부탁",
+    "landmark": "imperial_mausoleum",
+    "terrains": ["평야"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": true,
+    "intro": [
+      "능 앞에서 갑옷 차림의 노무관이 칼을 짚고 서 있다. \"길손, 잠시 이야기 좀 하세.\"",
+      "신도 끝에서 무관 하나가 향을 갈고 있다. 그가 이쪽을 돌아본다.",
+      "능지기 가문의 무관이 지친 얼굴로 다가온다."
+    ],
+    "start": "ask",
+    "nodes": {
+      "ask": {
+        "text": "\"도굴꾼들이 밤마다 능을 판다네. 우리 가문 사람만으로는 다 막지 못해. 하룻밤만 함께 지켜 주겠나?\"",
+        "choices": [
+          {
+            "label": "함께 능을 지킨다",
+            "success": {
+              "text": "자정 무렵, 횃불 없이 다가오는 그림자들이 있다. 도굴단이다!",
+              "combat": "tomb_gang_leader",
+              "winGoto": "thanks"
+            }
+          },
+          {
+            "label": "사례를 먼저 묻는다",
+            "success": {
+              "text": "\"은자는 없네. 다만 가문에 전하는 것이 있지.\" 노무관이 쓴웃음을 짓는다.",
+              "goto": "ask2"
+            }
+          },
+          {
+            "label": "정중히 사양한다",
+            "success": {
+              "text": "노무관이 고개를 끄덕인다. \"무리한 부탁이었지.\"",
+              "effects": {
+                "virtue": -1
+              }
+            }
+          }
+        ]
+      },
+      "ask2": {
+        "text": "\"능을 지키는 일에 값을 매길 수는 없지. 하겠나?\"",
+        "choices": [
+          {
+            "label": "하겠다",
+            "success": {
+              "text": "자정 무렵 도굴단이 나타난다. 노무관과 등을 맞댄다.",
+              "combat": "tomb_gang_leader",
+              "winGoto": "thanks"
+            }
+          },
+          {
+            "label": "돌아선다",
+            "success": {
+              "text": "등 뒤로 노무관의 한숨이 들린다."
+            }
+          }
+        ]
+      },
+      "thanks": {
+        "text": "날이 밝자 노무관이 깊이 고개를 숙인다. \"가문의 은인이네.\" 그가 낡은 창보 한 장을 내민다.",
+        "choices": [
+          {
+            "label": "받는다",
+            "success": {
+              "text": "능을 지키던 무관 가문의 창법이 적힌 낱장이다.",
+              "manual": {
+                "id": "manual_unryong_chang",
+                "fragments": 1
+              },
+              "effects": {
+                "fame": 5,
+                "virtue": 3
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "mangyang_flute",
+    "name": "망향대의 피리 소리",
+    "landmark": "mangyang_cliff",
+    "terrains": ["산악", "강호"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": true,
+    "intro": [
+      "난간에 앉은 노파가 피리를 분다. 가락이 강물처럼 굽이친다.",
+      "피리 소리가 끊기더니 노파가 이쪽을 본다. \"자네도 고향이 그리운가.\"",
+      "절벽 위에 피리 소리가 퍼진다. 오래된 피난민의 노래다."
+    ],
+    "start": "flute",
+    "nodes": {
+      "flute": {
+        "text": "노파가 피리를 내려놓는다. \"이 가락은 혈마대란 때 피난 가던 우리 마을 노래라네. 끝까지 아는 이가 이제 나뿐이야.\"",
+        "choices": [
+          {
+            "label": "가락을 배운다",
+            "success": {
+              "text": "노파가 한 소절씩 가르쳐 준다. 가락 속 호흡이 이상하게 내력의 흐름과 맞는다.",
+              "effects": {
+                "insight": 2,
+                "internalEnergy": 5
+              }
+            },
+            "check": {
+              "stat": "wis",
+              "difficulty": 5
+            },
+            "failure": {
+              "text": "가락이 자꾸 엉킨다. 노파가 웃으며 등을 두드린다.",
+              "effects": {
+                "insight": 1
+              }
+            }
+          },
+          {
+            "label": "난간에 새겨진 이름을 함께 읽는다",
+            "success": {
+              "text": "노파가 이름 하나하나에 얽힌 이야기를 들려준다. 그날의 강호가 눈앞에 그려진다.",
+              "effects": {
+                "virtue": 2,
+                "insight": 1
+              }
+            }
+          },
+          {
+            "label": "은자 몇 닢을 놓고 간다",
+            "success": {
+              "text": "노파가 고개를 젓다가 받는다. \"따뜻한 국이나 사 먹겠네.\"",
+              "effects": {
+                "silver": -5,
+                "virtue": 3
+              }
+            },
+            "require": {
+              "silver": 5
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ice_palace_gravekeeper",
+    "name": "무덤지기 노인",
+    "landmark": "old_ice_palace",
+    "terrains": ["설원"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": true,
+    "intro": [
+      "움막에서 털가죽을 두른 노인이 나온다. \"산 사람이 여기까지 오다니.\"",
+      "폐허 성문 앞에서 노인이 눈을 쓸고 있다. 빗자루를 멈추고 이쪽을 본다.",
+      "\"옛 궁의 손님인가, 도둑인가.\" 노인이 지팡이를 짚고 선다."
+    ],
+    "start": "meet",
+    "nodes": {
+      "meet": {
+        "text": "\"나는 옛 궁주님의 무덤을 지키네. 백 년을 이어 온 일이지.\" 노인이 폐허 안쪽을 가리킨다. \"저 안에 보물 사냥꾼이 숨어들었다네.\"",
+        "choices": [
+          {
+            "label": "보물 사냥꾼을 쫓아낸다",
+            "success": {
+              "text": "얼음 기둥 뒤에서 사냥꾼이 침통을 연다. \"늙은이의 개가 왔군!\"",
+              "combat": "treasure_hunter",
+              "winGoto": "gift"
+            }
+          },
+          {
+            "label": "노인에게 옛 빙궁의 이야기를 청한다",
+            "success": {
+              "text": "노인이 옛 궁주와 혈마대란의 이야기를 들려준다. 얼음 같은 무공의 이치가 말속에 섞여 있다.",
+              "effects": {
+                "insight": 2
+              }
+            }
+          },
+          {
+            "label": "조용히 물러난다",
+            "success": {
+              "text": "노인이 다시 눈을 쓴다. 빗자루 소리만 폐허에 울린다."
+            }
+          }
+        ]
+      },
+      "gift": {
+        "text": "노인이 움막에서 얼음처럼 차가운 옥 하나를 꺼내 온다. \"궁주님께서 아끼던 것이네. 무덤에 두는 것보다 살아 있는 이가 지니는 게 낫겠지.\"",
+        "choices": [
+          {
+            "label": "옥을 받는다",
+            "success": {
+              "text": "손바닥 위에서 옥이 은은한 냉기를 뿜는다.",
+              "item": "cold_jade_ring",
+              "effects": {
+                "fame": 4
+              }
+            }
+          },
+          {
+            "label": "무덤에 돌려 드린다",
+            "success": {
+              "text": "노인이 오래 바라보다 고개를 숙인다. \"자네 같은 이가 아직 있구먼.\"",
+              "effects": {
+                "virtue": 5,
+                "insight": 2
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "citadel_well",
+    "name": "고성의 우물",
+    "landmark": "sand_castle",
+    "terrains": ["사막"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": true,
+    "intro": [
+      "성벽 그늘의 우물에서 두레박 소리가 난다. 누군가 물을 긷고 있다.",
+      "우물가에 지친 낙타 몰이꾼이 쓰러져 있다.",
+      "우물 속에서 무언가 반짝인다."
+    ],
+    "start": "well",
+    "nodes": {
+      "well": {
+        "text": "우물 바닥에 무언가 반짝인다. 두레박 줄이 닿을 듯 말 듯하다.",
+        "choices": [
+          {
+            "label": "줄을 타고 내려간다",
+            "success": {
+              "text": "우물 벽의 틈에서 녹슨 상자를 찾아낸다. 옛 왕국의 은화가 가득하다.",
+              "effects": {
+                "silver": 45
+              }
+            },
+            "check": {
+              "stat": "agi",
+              "difficulty": 6
+            },
+            "failure": {
+              "text": "줄이 끊어져 물속으로 떨어진다. 간신히 기어 올라온다.",
+              "effects": {
+                "hp": -10
+              }
+            }
+          },
+          {
+            "label": "목만 축이고 떠난다",
+            "success": {
+              "text": "물이 차고 달다. 서역의 햇볕이 조금 견딜 만해진다.",
+              "effects": {
+                "hp": 15
+              }
+            }
+          },
+          {
+            "label": "물을 길어 낙타 몰이꾼들에게 나눠 준다",
+            "success": {
+              "text": "몰이꾼들이 몇 번이고 고개를 숙인다. 그중 하나가 길 위의 소문을 일러 준다.",
+              "effects": {
+                "virtue": 3,
+                "insight": 1
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "cave_sutra",
+    "name": "석벽의 경전",
+    "landmark": "thousand_buddha_caves",
+    "terrains": ["산악"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": true,
+    "intro": [
+      "그을린 석굴 벽에 글자가 빼곡하다. 경전 사이사이 사람 그림이 무공 자세를 취하고 있다.",
+      "석굴 하나에서 붉은 두건의 사내가 벽화를 끌로 긁어내고 있다.",
+      "불상의 손가락이 가리키는 쪽 벽에 작은 글씨가 새겨져 있다."
+    ],
+    "start": "wall",
+    "nodes": {
+      "wall": {
+        "text": "벽화 속 인물들이 장법을 펼친다. 그러나 적염교도 하나가 끌로 그림을 지워 가고 있다.",
+        "choices": [
+          {
+            "label": "적염교도를 막는다",
+            "success": {
+              "text": "\"교의 일을 방해하다니!\" 교도가 끌을 던지고 침을 꺼낸다.",
+              "combat": "cult_scout",
+              "winGoto": "study"
+            }
+          },
+          {
+            "label": "지워지기 전에 서둘러 외운다",
+            "success": {
+              "text": "벽화 몇 장면이 머릿속에 남는다.",
+              "effects": {
+                "insight": 2
+              }
+            },
+            "check": {
+              "stat": "wis",
+              "difficulty": 7
+            },
+            "failure": {
+              "text": "눈으로 따라가지만 머리에 남지 않는다.",
+              "effects": {
+                "insight": 1
+              }
+            }
+          }
+        ]
+      },
+      "study": {
+        "text": "고요해진 석굴에서 벽화를 차근차근 살핀다. 백련사의 옛 수행자들이 남긴 장법의 요결이다.",
+        "choices": [
+          {
+            "label": "요결을 베껴 적는다",
+            "success": {
+              "text": "백련사 장법의 낱장이 손에 남는다. 언젠가 백련사에 돌려줄 만하다.",
+              "manual": {
+                "id": "manual_nahan",
+                "fragments": 1
+              },
+              "effects": {
+                "virtue": 2
+              }
+            }
+          },
+          {
+            "label": "불상 앞에서 좌선한다",
+            "success": {
+              "text": "석굴의 고요가 몸을 채운다.",
+              "effects": {
+                "insight": 2,
+                "hp": 10
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "falls_hermit_trace",
+    "name": "폭포 뒤의 수련 흔적",
+    "landmark": "sleeping_dragon_falls",
+    "terrains": ["산악", "밀림"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": true,
+    "intro": [
+      "물보라 사이로 폭포 뒤편 바위가 언뜻 보인다. 그곳에 동굴이 있다.",
+      "폭포 아래 바위에 앉으니 물줄기가 어깨를 두드린다.",
+      "폭포 소리 너머로 사람 목소리 같은 것이 들린다."
+    ],
+    "start": "falls",
+    "nodes": {
+      "falls": {
+        "text": "폭포 뒤 동굴 벽에 손바닥 자국이 수백 개 찍혀 있다. 옛 기인이 수련한 흔적이다.",
+        "choices": [
+          {
+            "label": "폭포를 맞으며 버틴다",
+            "success": {
+              "text": "물줄기가 바위처럼 무겁다. 버티고 버티니 내력이 단단해진다.",
+              "effects": {
+                "exp": 25,
+                "internalEnergy": 10
+              }
+            },
+            "check": {
+              "stat": "con",
+              "difficulty": 7
+            },
+            "failure": {
+              "text": "물줄기에 떠밀려 바위에 부딪힌다.",
+              "effects": {
+                "hp": -12,
+                "insight": 1
+              }
+            }
+          },
+          {
+            "label": "손바닥 자국을 따라 장법을 흉내 낸다",
+            "success": {
+              "text": "자국의 순서에 뜻이 있다. 몇 번 따라 하자 손바닥이 뜨거워진다.",
+              "effects": {
+                "insight": 3
+              }
+            },
+            "require": {
+              "style": "권장"
+            }
+          },
+          {
+            "label": "동굴 안쪽을 살핀다",
+            "success": {
+              "text": "동굴 끝에 이끼 낀 상자가 있다. 그때 덤불이 갈라지며 흑표범이 덮친다!",
+              "combat": "black_panther",
+              "winGoto": "box"
+            }
+          }
+        ]
+      },
+      "box": {
+        "text": "이끼 낀 상자를 연다. 기인이 남긴 약병 하나가 들어 있다.",
+        "choices": [
+          {
+            "label": "약병을 챙긴다",
+            "success": {
+              "text": "병 속에 호골주가 들어 있다. 향이 진하다.",
+              "item": "tiger_bone_wine",
+              "effects": {
+                "fame": 3
+              }
             }
           }
         ]

@@ -23,13 +23,14 @@
 
 ## 2. 파일 위치 — 하나로, 또는 폴더로 나눠서
 
-목록형 콘텐츠(`martial-arts`·`regions`·`backgrounds`·`realms`·`enemies`·`encounters`·`factions`·`items`·`manuals`·`fortunes`·`tutorial`)는 둘 중 하나, 또는 둘 다로 둘 수 있다.
+목록형 콘텐츠(`martial-arts`·`regions`·`zones`·`backgrounds`·`realms`·`enemies`·`encounters`·`factions`·`items`·`manuals`·`fortunes`·`delves`·`landmarks`·`tutorial`)는 둘 중 하나, 또는 둘 다로 둘 수 있다.
 
 - `data/enemies.json` 한 파일
 - `data/enemies/<아무 이름>.json` 여러 파일 (각 파일은 배열). 권역이나 세력별로 나누면 좋다. 예: `data/enemies/north-sea.json`
 
 합치는 순서는 단일 파일 → 폴더 안 파일 이름순이다. **파일을 새로 만들거나 지웠으면 `npm run content:index`** 를 실행해 색인(`src/content/sources.gen.ts`)을 다시 만든다. 잊으면 `npm run validate:data`가 알려 준다.
 객체형 콘텐츠(`balance`·`narration`·`names`·`world-text`·`style-matchups`·`legacy`)는 파일 하나만 쓴다.
+M14부터 권역별 콘텐츠는 폴더로 나눈다: `data/enemies/<권역>.json`, `data/encounters/<권역>.json`, `data/delves/`, `data/landmarks/`.
 
 ## 3. 종류별 절차
 
@@ -152,8 +153,27 @@
 
 ### 3.5 지역 (`regions`)
 
-- `terrain`, `danger`(0~9), `weight`, `description`. 지역은 지형과 "시작 마을에서의 거리"로 배정된다.
+- `terrain`, `danger`(0~9), `weight`, `description`, `zone`(권역 id). 시작 권역에서는 시작 마을에서 멀수록, 다른 권역에서는 관문에서 멀수록 위험한 지역이 놓인다.
+- `zone`이 없는 지역은 "기본 지역"이다: 시작 권역의 것이면서, 그 지형의 지역이 없는 다른 권역도 빌려 쓴다. 빌려 쓰는 칸이 5%를 넘으면 `content:report`가 경고하므로, 그 권역에 맞는 지형의 지역을 더한다.
+- 다른 권역에는 관문 곁에 놓일 입구 지역(위험도 ≤ 그 권역 `danger[0]`+1)이 있어야 한다.
 - 권역 소속을 `lore/geography.md`의 표에 한 줄 더한다.
+
+### 3.5.1 권역 (`zones`)
+
+- 강호는 권역 직사각형(`x`·`y`·`width`·`height`)을 이어 붙인 한 장의 지도다. 겹치지 않고 빈틈없이, 모두 맞닿아야 한다(로더가 검사). 시작 권역(`start: true`)은 하나.
+- `towns`·`stations`(역참)·`ferries`(나루) 수, `terrain`(고도·습도 성향), `danger`([관문 곁, 가장 먼 곳]), `gate`(관문 이름).
+- 권역의 배치나 크기를 바꾸면 그 뒤로 시작하는 강호가 바뀐다. 구버전 세이브의 강호는 그대로다.
+
+### 3.5.2 비경 (`delves`)
+
+- 방 그래프: `start`(입구 방, `kind: "entrance"`)에서 `exits`로 잇는다. 모든 방은 입구에서 닿고, 입구로 돌아올 길이 있어야 한다.
+- 방 종류: `passage`·`fork`(이동만) · `trap`(`trap`: 판정·성공/실패 문장·실패 효과. 피해는 쓰러뜨릴 뿐 죽이지 않는다) · `treasure`(`treasure`: 효과·아이템·비급·무공) · `guardian`(`guardian`: 적 id).
+- 정복 표시 `final: true`는 보물 방에. 입구에서 수호자의 위협도와 함정 난이도가 보이므로, 수호자는 권역·위험도에 맞게 고른다.
+
+### 3.5.3 명승 (`landmarks`)
+
+- `zone`·`terrains`·`minDanger`로 자리를 잡는다. `description`(그곳에 섰을 때, 변주 3개 이상), `rumors`(`{name}`·`{zone}`·`{where}`), `visit`(처음 밟을 때의 효과).
+- **명승마다 그곳에서만 일어나는 기연(`fortune.landmark`)과 인카운터(`encounter.landmark`)를 하나 이상** 잇는다(`volume.test`). 명승 기연의 `terrains`·`minDanger`는 쓰이지 않지만 스키마상 적는다.
 
 ### 3.6 세력 (`factions`)
 

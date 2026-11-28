@@ -1,0 +1,177 @@
+[
+  {
+    "id": "starving_snow_wolf",
+    "name": "굶주린 설원 늑대",
+    "description": "겨울을 견디지 못한 늑대. 갈비뼈가 드러났지만 이빨은 그대로다.",
+    "stats": {
+      "str": 5,
+      "agi": 4,
+      "con": 5,
+      "wis": 1
+    },
+    "hp": 34,
+    "internalEnergy": 0,
+    "arts": ["beast_fang"],
+    "artStage": 1,
+    "exp": 6,
+    "silver": [0, 0]
+  },
+  {
+    "id": "ice_raider",
+    "name": "빙하 약탈자",
+    "description": "얼음 강의 썰매를 터는 약탈자. 쇠 동전을 표창처럼 던진다.",
+    "stats": {
+      "str": 3,
+      "agi": 6,
+      "con": 3,
+      "wis": 3
+    },
+    "hp": 44,
+    "internalEnergy": 14,
+    "arts": ["tujeon_sul"],
+    "artStage": 1,
+    "exp": 9,
+    "silver": [4, 16]
+  },
+  {
+    "id": "outer_palace_disciple",
+    "name": "빙궁 외궁 제자",
+    "description": "북해빙궁의 외궁 제자. 허락 없이 빙궁 땅을 밟는 자를 쫓아낸다.",
+    "stats": {
+      "str": 5,
+      "agi": 5,
+      "con": 5,
+      "wis": 3
+    },
+    "hp": 52,
+    "internalEnergy": 17,
+    "arts": ["yuseong_geom"],
+    "artStage": 2,
+    "exp": 12,
+    "silver": [6, 21],
+    "factionId": "bukhae"
+  },
+  {
+    "id": "avalanche_bandit",
+    "name": "설산 산적",
+    "description": "눈사태를 일부러 일으켜 행인을 묻고 짐을 터는 산적.",
+    "stats": {
+      "str": 7,
+      "agi": 4,
+      "con": 5,
+      "wis": 2
+    },
+    "hp": 52,
+    "internalEnergy": 17,
+    "arts": ["sanchae_do"],
+    "artStage": 2,
+    "exp": 12,
+    "silver": [6, 21]
+  },
+  {
+    "id": "ice_bear",
+    "name": "얼음곰",
+    "description": "하얀 털에 얼음 조각이 엉겨 붙은 거대한 곰.",
+    "stats": {
+      "str": 8,
+      "agi": 6,
+      "con": 8,
+      "wis": 1
+    },
+    "hp": 74,
+    "internalEnergy": 0,
+    "arts": ["great_claw"],
+    "artStage": 3,
+    "exp": 26,
+    "silver": [0, 0]
+  },
+  {
+    "id": "yeti",
+    "name": "설인(雪人)",
+    "description": "사람인지 짐승인지 모를 설산의 괴물. 북해 사람들은 그 이름만 들어도 몸서리친다.",
+    "stats": {
+      "str": 9,
+      "agi": 7,
+      "con": 9,
+      "wis": 1
+    },
+    "hp": 90,
+    "internalEnergy": 0,
+    "arts": ["beast_charge"],
+    "artStage": 4,
+    "exp": 42,
+    "silver": [0, 0]
+  },
+  {
+    "id": "ice_cave_hermit",
+    "name": "빙동(氷洞)의 은자",
+    "description": "얼음 동굴에서 수십 년을 홀로 수련한 노인. 손바닥에서 냉기가 뿜어진다.",
+    "stats": {
+      "str": 3,
+      "agi": 8,
+      "con": 5,
+      "wis": 11
+    },
+    "hp": 105,
+    "internalEnergy": 29,
+    "arts": ["hanbing_jang"],
+    "artStage": 5,
+    "exp": 58,
+    "silver": [14, 41],
+    "gear": ["warm_jade"]
+  },
+  {
+    "id": "treasure_hunter",
+    "name": "빙궁 보물 사냥꾼",
+    "description": "옛 빙궁의 보물을 노리는 사냥꾼. 경쟁자는 침으로 치운다.",
+    "stats": {
+      "str": 5,
+      "agi": 10,
+      "con": 5,
+      "wis": 5
+    },
+    "hp": 90,
+    "internalEnergy": 26,
+    "arts": ["maehwa_chim"],
+    "artStage": 4,
+    "exp": 42,
+    "silver": [12, 36],
+    "gear": ["plum_needle_case", "fish_scale_armor"]
+  },
+  {
+    "id": "palace_warden",
+    "name": "빙궁 호법",
+    "description": "북해빙궁의 호법. 한빙검의 냉기가 숨결까지 얼린다.",
+    "stats": {
+      "str": 8,
+      "agi": 8,
+      "con": 8,
+      "wis": 5
+    },
+    "hp": 125,
+    "internalEnergy": 32,
+    "arts": ["hanbing_geom"],
+    "artStage": 6,
+    "exp": 78,
+    "silver": [16, 46],
+    "factionId": "bukhae",
+    "gear": ["cold_jade_ring", "soft_gold_vest"]
+  },
+  {
+    "id": "white_wolf_king",
+    "name": "백랑왕(白狼王)",
+    "description": "북해 늑대들의 왕. 송아지만 한 몸집에 눈처럼 흰 털.",
+    "stats": {
+      "str": 12,
+      "agi": 9,
+      "con": 12,
+      "wis": 1
+    },
+    "hp": 145,
+    "internalEnergy": 0,
+    "arts": ["great_claw"],
+    "artStage": 6,
+    "exp": 105,
+    "silver": [0, 0]
+  }
+]

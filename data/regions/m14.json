@@ -1,0 +1,196 @@
+[
+  {
+    "id": "dry_loess",
+    "name": "메마른 황토 벌",
+    "danger": 3,
+    "terrain": "사막",
+    "weight": 2,
+    "description": "비가 오래 오지 않은 황토 벌판. 갈라진 땅 위로 마른 바람이 먼지를 일으킨다."
+  },
+  {
+    "id": "yellow_dust_plateau",
+    "name": "황사 고원",
+    "danger": 6,
+    "terrain": "사막",
+    "weight": 1.5,
+    "description": "누런 모래바람이 쉬지 않고 부는 고원. 길을 잃은 상단의 수레가 반쯤 묻혀 있다."
+  },
+  {
+    "id": "snowy_pass",
+    "name": "눈 덮인 고개",
+    "danger": 3,
+    "terrain": "설원",
+    "weight": 2,
+    "description": "겨울이면 눈에 묻히는 고갯길. 나무꾼이 남긴 오두막 몇 채가 띄엄띄엄 서 있다."
+  },
+  {
+    "id": "temple_ridge",
+    "name": "산사 능선",
+    "danger": 4,
+    "terrain": "산악",
+    "weight": 2,
+    "description": "오래된 산사로 이어지는 능선길. 돌계단마다 이끼가 끼었고, 종소리가 멀리서 들린다."
+  },
+  {
+    "id": "salt_lake",
+    "name": "소금 호수",
+    "danger": 3,
+    "terrain": "강호",
+    "weight": 2,
+    "description": "하얀 소금 껍질이 호숫가를 덮고 있다. 물은 짜서 마실 수 없고, 소금 캐는 이들만 오간다.",
+    "zone": "seoyeok"
+  },
+  {
+    "id": "red_river_gorge",
+    "name": "붉은 강 협곡",
+    "danger": 7,
+    "terrain": "강호",
+    "weight": 1,
+    "description": "붉은 바위 사이로 흙탕물이 거칠게 흐른다. 협곡 벽에 마적들의 망루가 보인다.",
+    "zone": "seoyeok"
+  },
+  {
+    "id": "kunlun_snowridge",
+    "name": "곤륜 설령(雪嶺)",
+    "danger": 7,
+    "terrain": "설원",
+    "weight": 1,
+    "description": "서역의 끝을 막아선 설산의 능선. 바람이 칼날처럼 살갗을 벤다.",
+    "zone": "seoyeok"
+  },
+  {
+    "id": "red_rock_canyon",
+    "name": "붉은 바위 골짜기",
+    "danger": 3,
+    "terrain": "산악",
+    "weight": 2,
+    "description": "붉은 사암이 기둥처럼 솟은 골짜기. 바위 그늘에서 소금 상단이 쉬어 간다.",
+    "zone": "seoyeok"
+  },
+  {
+    "id": "snowfield_mouth",
+    "name": "설원 어귀",
+    "danger": 2,
+    "terrain": "설원",
+    "weight": 3,
+    "description": "눈 덮인 들판이 시작되는 곳. 빙궁 외궁 제자들이 세운 이정표가 눈 속에 꽂혀 있다.",
+    "zone": "bukhae"
+  },
+  {
+    "id": "cheonsan_road",
+    "name": "천산 관도",
+    "danger": 3,
+    "terrain": "산악",
+    "weight": 3,
+    "description": "천산을 넘어 북해로 가는 관도. 겨울에는 눈사태로 자주 끊긴다.",
+    "zone": "bukhae"
+  },
+  {
+    "id": "northern_steppe",
+    "name": "북방 초원",
+    "danger": 3,
+    "terrain": "평야",
+    "weight": 2,
+    "description": "눈 녹은 자리에 짧은 풀이 돋은 초원. 유목민의 천막이 바람에 펄럭인다.",
+    "zone": "bukhae"
+  },
+  {
+    "id": "ice_canyon",
+    "name": "빙벽 협곡",
+    "danger": 5,
+    "terrain": "산악",
+    "weight": 2,
+    "description": "푸른 얼음 벽이 양쪽으로 솟은 협곡. 얼음이 갈라지는 소리가 천둥처럼 울린다.",
+    "zone": "bukhae"
+  },
+  {
+    "id": "frozen_river",
+    "name": "얼음 강",
+    "danger": 4,
+    "terrain": "강호",
+    "weight": 2,
+    "description": "두껍게 언 강 위로 썰매 길이 나 있다. 얼음 아래로 검은 물이 흐른다.",
+    "zone": "bukhae"
+  },
+  {
+    "id": "southern_trail",
+    "name": "남행 산길 어귀",
+    "danger": 2,
+    "terrain": "산악",
+    "weight": 3,
+    "description": "남강으로 내려가는 산길의 어귀. 관도는 여기서 끊기고 짐승 길만 이어진다.",
+    "zone": "namgang"
+  },
+  {
+    "id": "misty_thicket",
+    "name": "안개 덤불",
+    "danger": 3,
+    "terrain": "밀림",
+    "weight": 3,
+    "description": "키 큰 덤불 사이로 안개가 낮게 깔린다. 발밑에서 무언가 스르르 지나간다.",
+    "zone": "namgang"
+  },
+  {
+    "id": "beast_jungle",
+    "name": "맹수의 밀림",
+    "danger": 6,
+    "terrain": "밀림",
+    "weight": 1.5,
+    "description": "나무마다 발톱 자국이 깊다. 밤이면 맹수의 울음이 사방에서 들린다.",
+    "zone": "namgang"
+  },
+  {
+    "id": "mist_river",
+    "name": "물안개 강",
+    "danger": 3,
+    "terrain": "강호",
+    "weight": 2,
+    "description": "물안개가 피어오르는 느린 강. 대나무 뗏목이 강을 오르내린다.",
+    "zone": "namgang"
+  },
+  {
+    "id": "venom_marsh",
+    "name": "독수(毒水) 늪지",
+    "danger": 7,
+    "terrain": "강호",
+    "weight": 1,
+    "description": "검푸른 물이 고인 늪. 물가의 풀조차 시들어 있다. 만독곡의 독수가 흘러든다는 곳이다.",
+    "zone": "namgang"
+  },
+  {
+    "id": "clearing_village",
+    "name": "화전민 개간지",
+    "danger": 3,
+    "terrain": "평야",
+    "weight": 2,
+    "description": "숲을 태워 일군 밭이 띄엄띄엄 이어진다. 화전민들이 낯선 이를 경계한다.",
+    "zone": "namgang"
+  },
+  {
+    "id": "taiga_forest",
+    "name": "침엽수 숲",
+    "danger": 4,
+    "terrain": "밀림",
+    "weight": 2,
+    "description": "눈을 인 전나무가 빽빽하다. 한낮에도 숲속은 어둡고, 나무 사이로 짐승의 입김이 피어오른다.",
+    "zone": "bukhae"
+  },
+  {
+    "id": "frozen_barrens",
+    "name": "동토(凍土) 황야",
+    "danger": 5,
+    "terrain": "사막",
+    "weight": 2,
+    "description": "눈조차 쌓이지 않는 얼어붙은 자갈 벌판. 바람이 맨땅을 할퀴며 지나간다.",
+    "zone": "bukhae"
+  },
+  {
+    "id": "cloud_peak",
+    "name": "운해(雲海) 설봉",
+    "danger": 6,
+    "terrain": "설원",
+    "weight": 1.5,
+    "description": "밀림 위로 홀로 솟은 설봉. 발아래로 구름 바다가 펼쳐지고, 정상에는 사철 눈이 덮여 있다.",
+    "zone": "namgang"
+  }
+]

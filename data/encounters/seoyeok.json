@@ -1,0 +1,210 @@
+[
+  {
+    "id": "enc_dune_jackals",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 3,
+    "weight": 1.5,
+    "enemyId": "dune_jackals",
+    "terrains": ["사막"],
+    "text": [
+      "모래 언덕 위로 누런 그림자 여럿이 나타난다. 승냥이 떼다.",
+      "낮게 깔린 으르렁 소리가 사방에서 좁혀 온다.",
+      "지친 발걸음을 냄새 맡은 승냥이들이 혀를 늘어뜨린다."
+    ]
+  },
+  {
+    "id": "enc_camel_thief",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 4,
+    "weight": 1.5,
+    "enemyId": "camel_thief",
+    "terrains": ["사막", "평야"],
+    "text": [
+      "낙타 고삐를 끊으려던 자가 들키자 비도를 뽑는다.",
+      "\"오늘은 운이 없군.\" 터번 아래 눈이 날카롭게 웃는다.",
+      "모래 위에 엎드려 있던 사내가 벌떡 일어나 칼을 던진다."
+    ]
+  },
+  {
+    "id": "enc_salt_road_raider",
+    "kind": "combat",
+    "minDanger": 2,
+    "maxDanger": 5,
+    "weight": 1.5,
+    "enemyId": "salt_road_raider",
+    "terrains": ["평야", "사막"],
+    "text": [
+      "흙먼지를 일으키며 말 탄 사내가 달려든다. 소금길 마적이다!",
+      "\"소금 한 포대면 목숨값으로 싸지.\" 마적이 도를 휘두른다.",
+      "언덕 너머에서 말발굽 소리가 들린다. 이쪽을 향하고 있다."
+    ]
+  },
+  {
+    "id": "enc_sand_viper",
+    "kind": "combat",
+    "minDanger": 2,
+    "maxDanger": 5,
+    "weight": 1.5,
+    "enemyId": "sand_viper",
+    "terrains": ["사막"],
+    "text": [
+      "발밑의 모래가 꿈틀한다. 머리를 쳐든 독사가 혀를 날름거린다.",
+      "쉬이익. 모래 속에서 뱀이 솟구친다.",
+      "따가운 모래 위로 독사의 비늘이 햇빛에 번득인다."
+    ]
+  },
+  {
+    "id": "enc_whirling_saber",
+    "kind": "combat",
+    "minDanger": 3,
+    "maxDanger": 6,
+    "weight": 1.5,
+    "enemyId": "whirling_saber",
+    "terrains": ["사막"],
+    "text": [
+      "모래바람 속에서 반달 같은 칼날이 원을 그린다.",
+      "\"서역의 춤을 보여 주지.\" 도객이 발끝으로 모래를 차며 돈다.",
+      "두 자루 반월도가 햇빛을 받아 번쩍인다. 회선도객이다."
+    ]
+  },
+  {
+    "id": "enc_cult_scout",
+    "kind": "combat",
+    "minDanger": 3,
+    "maxDanger": 6,
+    "weight": 1.5,
+    "enemyId": "cult_scout",
+    "terrains": ["사막", "산악"],
+    "text": [
+      "붉은 두건이 바위 뒤로 사라졌다가 다시 나타난다. 적염교의 척후다.",
+      "\"교의 땅을 엿보는 자는 돌아가지 못한다.\" 붉은 침이 흩날린다.",
+      "모래 언덕 위에서 붉은 깃발이 한 번 흔들린다. 신호다."
+    ],
+    "faction": "jeogyeom"
+  },
+  {
+    "id": "enc_cave_ascetic",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 1.5,
+    "enemyId": "cave_ascetic",
+    "terrains": ["산악"],
+    "text": [
+      "석굴 입구에서 머리를 풀어헤친 수행자가 웃는다. \"부처가 나를 버렸다!\"",
+      "깡마른 손바닥이 검게 물들어 있다. 눈동자가 초점을 잃었다.",
+      "동굴 속 염불 소리가 비명으로 바뀌며 사람이 튀어나온다."
+    ]
+  },
+  {
+    "id": "enc_giant_centipede",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 1.5,
+    "enemyId": "giant_centipede",
+    "terrains": ["사막"],
+    "text": [
+      "모래가 물결처럼 일어난다. 그 아래서 수십 개의 다리가 움직인다.",
+      "달그락거리는 소리와 함께 거대한 지네가 머리를 든다.",
+      "모래 언덕이 무너지며 검붉은 마디가 드러난다."
+    ]
+  },
+  {
+    "id": "enc_flame_priest",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 9,
+    "weight": 1.5,
+    "enemyId": "flame_priest",
+    "terrains": ["사막"],
+    "text": [
+      "불꽃 문양의 장포를 입은 사제가 검을 뽑는다. 검신이 붉게 달아오른다.",
+      "\"정화의 불길이 너를 태우리라.\" 사제의 눈동자에 불꽃이 비친다.",
+      "모래 위에 그려진 불꽃 진(陣) 한가운데 사제가 서 있다."
+    ],
+    "faction": "jeogyeom"
+  },
+  {
+    "id": "enc_desert_warlord",
+    "kind": "combat",
+    "minDanger": 7,
+    "maxDanger": 10,
+    "weight": 1.5,
+    "enemyId": "desert_warlord",
+    "terrains": ["사막", "평야"],
+    "text": [
+      "수십 기의 마적 뒤에서 대두목이 말에서 내린다. \"사막의 왕을 몰라보다니.\"",
+      "금빛 장식을 단 사내가 커다란 도를 어깨에 걸친다. 마적들이 길을 연다.",
+      "\"이 모래 위에서는 내가 법이다.\" 칠살도가 햇빛을 가른다."
+    ]
+  },
+  {
+    "id": "enc_mirage",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 6,
+    "weight": 1.5,
+    "effects": {
+      "hp": -6,
+      "insight": 1
+    },
+    "terrains": ["사막"],
+    "text": [
+      "지평선 위에 호수가 보인다. 걸어도 걸어도 가까워지지 않는다. 신기루다.",
+      "모래 너머로 성곽이 아른거린다. 다가가자 흔적도 없다. 목만 탄다.",
+      "뜨거운 공기 속에 사람 그림자가 일렁인다. 손을 흔들자 사라진다."
+    ]
+  },
+  {
+    "id": "enc_oasis_spring",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 8,
+    "weight": 1.5,
+    "effects": {
+      "hp": 12,
+      "internalEnergy": 4
+    },
+    "terrains": ["사막"],
+    "text": [
+      "모래 언덕 사이 작은 샘을 찾는다. 물이 차고 달다.",
+      "대추야자 그늘 아래 물웅덩이가 있다. 목을 축이고 잠시 쉰다.",
+      "낙타 발자국을 따라가니 바위틈에서 물이 솟는다."
+    ]
+  },
+  {
+    "id": "enc_caravan_trade",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 5,
+    "weight": 1.5,
+    "effects": {
+      "silver": 6
+    },
+    "terrains": ["평야", "사막"],
+    "text": [
+      "소금 상단과 길을 함께하며 호위를 서 준다. 상단주가 은자를 건넨다.",
+      "서역 상인이 길을 묻는다. 길을 일러 주자 답례로 은자를 준다.",
+      "상단의 짐 수레 바퀴를 고쳐 주고 품삯을 받는다."
+    ]
+  },
+  {
+    "id": "enc_sandstorm",
+    "kind": "event",
+    "minDanger": 3,
+    "maxDanger": 9,
+    "weight": 1.5,
+    "effects": {
+      "hp": -10
+    },
+    "terrains": ["사막", "산악"],
+    "text": [
+      "모래폭풍이 하늘을 덮는다. 바위 그늘에 몸을 숨겼지만 온몸이 모래투성이다.",
+      "바람이 모래를 채찍처럼 휘두른다. 눈을 뜰 수가 없다.",
+      "갑자기 해가 사라진다. 누런 벽 같은 폭풍이 몰려온다."
+    ]
+  }
+]

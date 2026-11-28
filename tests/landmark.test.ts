@@ -53,7 +53,7 @@ describe('명승 (M14.5)', () => {
       expect(l.description.some((d) => text.includes(typeof d === 'string' ? d : d.text))).toBe(
         true,
       );
-      expect(r.state.player.insight).toBeGreaterThan(insight);
+      if (l.visit?.insight) expect(r.state.player.insight).toBeGreaterThan(insight);
       // 이어진 기연
       expect(r.state.status).toBe('event');
       const f = content.fortunes.find((x) => x.id === r.state.event?.fortuneId);

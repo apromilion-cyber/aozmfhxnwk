@@ -1,0 +1,181 @@
+[
+  {
+    "id": "monkey_troop",
+    "name": "원숭이 떼",
+    "description": "나무 위에서 돌과 열매를 던지는 원숭이 떼. 짐을 낚아채 달아난다.",
+    "stats": {
+      "str": 5,
+      "agi": 4,
+      "con": 5,
+      "wis": 1
+    },
+    "hp": 34,
+    "internalEnergy": 0,
+    "arts": ["beast_fang"],
+    "artStage": 1,
+    "exp": 6,
+    "silver": [0, 0]
+  },
+  {
+    "id": "venom_spiders",
+    "name": "독거미 떼",
+    "description": "손바닥만 한 독거미들. 거미줄에 걸리면 끝이다.",
+    "stats": {
+      "str": 6,
+      "agi": 4,
+      "con": 6,
+      "wis": 1
+    },
+    "hp": 44,
+    "internalEnergy": 0,
+    "arts": ["poison_fang"],
+    "artStage": 1,
+    "exp": 9,
+    "silver": [0, 0]
+  },
+  {
+    "id": "southern_hill_bandit",
+    "name": "남행길 산적",
+    "description": "남행 산길을 지키는 흑랑채의 하수인.",
+    "stats": {
+      "str": 6,
+      "agi": 3,
+      "con": 5,
+      "wis": 2
+    },
+    "hp": 44,
+    "internalEnergy": 14,
+    "arts": ["nokrim_do"],
+    "artStage": 1,
+    "exp": 9,
+    "silver": [4, 16],
+    "factionId": "heukrang"
+  },
+  {
+    "id": "swamp_pirate",
+    "name": "늪지 수적",
+    "description": "물안개 속에서 뗏목을 타고 나타나는 수적.",
+    "stats": {
+      "str": 4,
+      "agi": 7,
+      "con": 4,
+      "wis": 4
+    },
+    "hp": 52,
+    "internalEnergy": 17,
+    "arts": ["sujeon_sul"],
+    "artStage": 2,
+    "exp": 12,
+    "silver": [6, 21]
+  },
+  {
+    "id": "poison_herbalist",
+    "name": "독초꾼",
+    "description": "만독곡에 독초를 대는 독초꾼. 침마다 독이 발라져 있다.",
+    "stats": {
+      "str": 2,
+      "agi": 6,
+      "con": 4,
+      "wis": 8
+    },
+    "hp": 62,
+    "internalEnergy": 20,
+    "arts": ["dokchim_sul"],
+    "artStage": 3,
+    "exp": 18,
+    "silver": [8, 26],
+    "factionId": "mandok"
+  },
+  {
+    "id": "black_panther",
+    "name": "흑표범",
+    "description": "어둠 속에서 소리 없이 덮치는 검은 표범.",
+    "stats": {
+      "str": 8,
+      "agi": 6,
+      "con": 8,
+      "wis": 1
+    },
+    "hp": 74,
+    "internalEnergy": 0,
+    "arts": ["beast_charge"],
+    "artStage": 3,
+    "exp": 26,
+    "silver": [0, 0]
+  },
+  {
+    "id": "camp_spearman",
+    "name": "산채 창수",
+    "description": "흑랑채 산채를 지키는 창수. 창끝에 독룡의 기운이 서린다.",
+    "stats": {
+      "str": 6,
+      "agi": 6,
+      "con": 6,
+      "wis": 4
+    },
+    "hp": 74,
+    "internalEnergy": 23,
+    "arts": ["dokryong_chang"],
+    "artStage": 3,
+    "exp": 26,
+    "silver": [10, 31],
+    "factionId": "heukrang",
+    "gear": ["pear_blossom_spear"]
+  },
+  {
+    "id": "gu_sorcerer",
+    "name": "고독(蠱毒) 술사",
+    "description": "벌레를 길러 독을 만드는 술사. 그가 지나간 자리엔 풀도 시든다.",
+    "stats": {
+      "str": 2,
+      "agi": 8,
+      "con": 5,
+      "wis": 10
+    },
+    "hp": 90,
+    "internalEnergy": 26,
+    "arts": ["dokdan_sul"],
+    "artStage": 4,
+    "exp": 42,
+    "silver": [12, 36],
+    "factionId": "mandok"
+  },
+  {
+    "id": "heukrang_lieutenant",
+    "name": "흑랑채 부채주",
+    "description": "흑랑채의 이인자. 이리의 이빨 같은 도법을 쓴다.",
+    "stats": {
+      "str": 11,
+      "agi": 5,
+      "con": 8,
+      "wis": 3
+    },
+    "hp": 105,
+    "internalEnergy": 29,
+    "arts": ["heukrang_ado"],
+    "artStage": 5,
+    "exp": 58,
+    "silver": [14, 41],
+    "factionId": "heukrang",
+    "gear": ["nine_ring_saber", "rattan_armor"]
+  },
+  {
+    "id": "mandok_elder",
+    "name": "만독곡 장로",
+    "description": "만독곡의 장로. 손바닥 하나로 사람의 오장을 녹인다.",
+    "stats": {
+      "str": 3,
+      "agi": 9,
+      "con": 6,
+      "wis": 12
+    },
+    "hp": 125,
+    "internalEnergy": 32,
+    "arts": ["dokjang", "dokdan_sul"],
+    "artStage": 6,
+    "exp": 78,
+    "silver": [16, 46],
+    "factionId": "mandok",
+    "gear": ["cold_jade_ring"]
+  }
+]

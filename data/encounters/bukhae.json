@@ -1,0 +1,211 @@
+[
+  {
+    "id": "enc_starving_snow_wolf",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 3,
+    "weight": 1.5,
+    "enemyId": "starving_snow_wolf",
+    "terrains": ["설원"],
+    "text": [
+      "눈밭 위로 마른 늑대 한 마리가 비틀거리며 다가온다. 눈빛만은 사납다.",
+      "굶주린 울음이 바람에 섞여 들린다.",
+      "하얀 입김을 뿜으며 늑대가 이빨을 드러낸다."
+    ]
+  },
+  {
+    "id": "enc_ice_raider",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 4,
+    "weight": 1.5,
+    "enemyId": "ice_raider",
+    "terrains": ["강호", "설원"],
+    "text": [
+      "썰매 자국을 따라오던 자가 쇠 동전을 꺼내 든다.",
+      "털가죽을 뒤집어쓴 사내가 얼음 위를 미끄러지듯 다가온다.",
+      "\"짐을 내려놓고 가면 얼어 죽지는 않을 거다.\""
+    ]
+  },
+  {
+    "id": "enc_outer_palace_disciple",
+    "kind": "combat",
+    "minDanger": 2,
+    "maxDanger": 5,
+    "weight": 1.5,
+    "enemyId": "outer_palace_disciple",
+    "terrains": ["설원"],
+    "text": [
+      "흰 옷의 젊은 검수가 앞을 막는다. \"이 너머는 빙궁의 땅이다.\"",
+      "눈보라 속에서 흰 장포가 펄럭인다. 빙궁의 외궁 제자다.",
+      "\"돌아가라. 두 번 말하지 않는다.\" 차가운 검끝이 겨눠진다."
+    ],
+    "faction": "bukhae"
+  },
+  {
+    "id": "enc_avalanche_bandit",
+    "kind": "combat",
+    "minDanger": 2,
+    "maxDanger": 5,
+    "weight": 1.5,
+    "enemyId": "avalanche_bandit",
+    "terrains": ["산악"],
+    "text": [
+      "머리 위에서 눈덩이가 굴러 내린다. 그 뒤로 산적들이 함성을 지른다.",
+      "털모자를 눌러쓴 산적이 도끼 같은 도를 휘두른다.",
+      "\"눈 속에 묻히기 싫으면 짐을 내놔라!\""
+    ]
+  },
+  {
+    "id": "enc_ice_bear",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 1.5,
+    "enemyId": "ice_bear",
+    "terrains": ["설원", "산악"],
+    "text": [
+      "눈더미가 일어선다. 아니, 눈더미가 아니라 하얀 곰이다.",
+      "콧김이 하얗게 뿜어져 나온다. 얼음곰이 앞발을 든다.",
+      "땅이 울리는 포효. 얼음곰이 굴에서 나온다."
+    ]
+  },
+  {
+    "id": "enc_yeti",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 1.5,
+    "enemyId": "yeti",
+    "terrains": ["설원"],
+    "text": [
+      "눈보라 속에 거대한 그림자가 선다. 사람의 두 배는 되어 보인다.",
+      "짐승 같은 울음이 설원을 가른다. 설인이다!",
+      "눈 위에 찍힌 발자국이 사람 발의 세 배다. 그 끝에 그것이 있다."
+    ]
+  },
+  {
+    "id": "enc_ice_cave_hermit",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 9,
+    "weight": 1.5,
+    "enemyId": "ice_cave_hermit",
+    "terrains": ["설원"],
+    "text": [
+      "얼음 동굴 입구에서 백발의 노인이 눈을 뜬다. \"수련을 방해하는구나.\"",
+      "노인의 손바닥에 서리가 맺힌다. 공기가 순식간에 얼어붙는다.",
+      "\"오십 년 만의 손님이군. 얼마나 버티는지 보자.\""
+    ]
+  },
+  {
+    "id": "enc_treasure_hunter",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 1.5,
+    "enemyId": "treasure_hunter",
+    "terrains": ["설원"],
+    "text": [
+      "폐허 쪽에서 오던 사내가 품속을 감싸 쥔다. \"이건 내가 먼저 찾았다.\"",
+      "털외투 아래에서 침통이 열리는 소리가 난다.",
+      "\"보물 냄새를 맡은 놈이 또 있군.\" 사냥꾼의 눈이 가늘어진다."
+    ]
+  },
+  {
+    "id": "enc_palace_warden",
+    "kind": "combat",
+    "minDanger": 7,
+    "maxDanger": 10,
+    "weight": 1.5,
+    "enemyId": "palace_warden",
+    "terrains": ["설원"],
+    "text": [
+      "얼음 첨탑 아래 호법이 검을 세운다. \"빙궁의 문을 두드린 대가를 치러라.\"",
+      "검을 뽑자 주위의 눈이 공중에 멈춘다. 한빙검의 냉기다.",
+      "\"외궁 제자들을 쓰러뜨린 자가 너냐.\" 호법의 눈빛이 얼음처럼 차다."
+    ],
+    "faction": "bukhae"
+  },
+  {
+    "id": "enc_white_wolf_king",
+    "kind": "combat",
+    "minDanger": 8,
+    "maxDanger": 10,
+    "weight": 1.5,
+    "enemyId": "white_wolf_king",
+    "terrains": ["설원"],
+    "text": [
+      "수십 마리의 늑대가 동시에 울음을 멈춘다. 그 가운데로 흰 늑대가 걸어 나온다.",
+      "눈부시게 흰 늑대가 바위 위에서 내려다본다. 백랑왕이다.",
+      "늑대 무리가 길을 연다. 왕이 직접 사냥에 나섰다."
+    ]
+  },
+  {
+    "id": "enc_blizzard",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 9,
+    "weight": 1.5,
+    "effects": {
+      "hp": -10,
+      "injury": 3
+    },
+    "terrains": ["설원", "산악"],
+    "text": [
+      "눈보라가 앞을 가린다. 한 걸음 앞도 보이지 않는다. 손발이 얼어붙는다.",
+      "바람이 눈을 칼처럼 몰아친다. 숨을 쉴 때마다 폐가 시리다.",
+      "하늘과 땅의 경계가 사라진다. 하얀 어둠 속을 더듬어 걷는다."
+    ]
+  },
+  {
+    "id": "enc_hot_spring",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 9,
+    "weight": 1.5,
+    "effects": {
+      "hp": 15,
+      "injury": -5
+    },
+    "terrains": ["설원", "산악"],
+    "text": [
+      "눈 사이로 김이 피어오른다. 온천이다. 언 몸을 담그니 상처가 풀린다.",
+      "바위틈에서 따뜻한 물이 솟는다. 북해 사람들이 아끼는 숨은 온천이다.",
+      "온천 곁에 누군가 쌓아 둔 장작이 있다. 불을 피우고 몸을 녹인다."
+    ]
+  },
+  {
+    "id": "enc_nomad_tent",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 6,
+    "weight": 1.5,
+    "effects": {
+      "hp": 8,
+      "silver": -3
+    },
+    "terrains": ["평야", "설원"],
+    "text": [
+      "유목민의 천막에서 하룻밤 묵어 간다. 마유주 한 사발에 은자 몇 닢을 놓고 나온다.",
+      "천막 주인이 양고기 국을 내준다. 값을 치르자 고개를 끄덕인다.",
+      "바람 피할 곳을 찾다 유목민 천막에 든다. 따뜻한 차가 몸을 데운다."
+    ]
+  },
+  {
+    "id": "enc_aurora",
+    "kind": "event",
+    "minDanger": 3,
+    "maxDanger": 9,
+    "weight": 1.5,
+    "effects": {
+      "insight": 2
+    },
+    "terrains": ["설원"],
+    "text": [
+      "밤하늘에 초록빛 물결이 일렁인다. 그 흐름을 보며 내력의 흐름을 떠올린다.",
+      "극광이 하늘을 가로지른다. 말없이 바라보다 무언가를 깨닫는다.",
+      "별 사이로 빛의 휘장이 흔들린다. 북해 사람들은 이것을 하늘의 검무라 부른다."
+    ]
+  }
+]

@@ -1,0 +1,198 @@
+[
+  {
+    "id": "enc_monkey_troop",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 3,
+    "weight": 1.5,
+    "enemyId": "monkey_troop",
+    "terrains": ["밀림"],
+    "text": [
+      "머리 위 나뭇가지가 출렁인다. 원숭이 떼가 이빨을 드러낸다.",
+      "끼익끼익. 사방에서 날카로운 울음과 함께 열매가 날아든다.",
+      "봇짐 끈을 잡아당기는 손이 있다. 원숭이다!"
+    ]
+  },
+  {
+    "id": "enc_venom_spiders",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 4,
+    "weight": 1.5,
+    "enemyId": "venom_spiders",
+    "terrains": ["밀림"],
+    "text": [
+      "얼굴에 끈적한 줄이 닿는다. 나무 사이로 털 난 다리들이 움직인다.",
+      "발밑의 낙엽이 들썩이더니 거미들이 쏟아져 나온다.",
+      "나무 둥치를 덮은 거미줄 한가운데서 붉은 눈들이 빛난다."
+    ]
+  },
+  {
+    "id": "enc_southern_hill_bandit",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 4,
+    "weight": 1.5,
+    "enemyId": "southern_hill_bandit",
+    "terrains": ["산악", "밀림"],
+    "text": [
+      "나무 위에서 밧줄을 타고 산적이 내려온다. \"여기부턴 흑랑채 땅이다.\"",
+      "\"통행세는 목숨이다!\" 산적이 녹슨 도를 휘두른다.",
+      "길을 막은 통나무 뒤에서 산적이 고개를 내민다."
+    ],
+    "faction": "heukrang"
+  },
+  {
+    "id": "enc_swamp_pirate",
+    "kind": "combat",
+    "minDanger": 2,
+    "maxDanger": 5,
+    "weight": 1.5,
+    "enemyId": "swamp_pirate",
+    "terrains": ["강호"],
+    "text": [
+      "물안개 속에서 뗏목이 미끄러져 나온다. 작살을 든 사내가 서 있다.",
+      "\"강 건너려면 우리 뗏목을 타야지.\" 비릿한 웃음이 들린다.",
+      "물 위로 수전(袖箭)이 날아와 옆에 박힌다."
+    ]
+  },
+  {
+    "id": "enc_poison_herbalist",
+    "kind": "combat",
+    "minDanger": 3,
+    "maxDanger": 6,
+    "weight": 1.5,
+    "enemyId": "poison_herbalist",
+    "terrains": ["밀림"],
+    "text": [
+      "약초 바구니를 멘 사내가 웃는다. 바구니 속 풀이 모두 독초다.",
+      "\"이 숲에서 내 독을 피한 자는 없다.\" 독침이 손가락 사이에 끼워진다.",
+      "풀 냄새가 이상하게 달다. 그 너머에 독초꾼이 서 있다."
+    ],
+    "faction": "mandok"
+  },
+  {
+    "id": "enc_black_panther",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 1.5,
+    "enemyId": "black_panther",
+    "terrains": ["밀림"],
+    "text": [
+      "나뭇가지 위에서 노란 눈 두 개가 빛난다.",
+      "바람도 없는데 덤불이 갈라진다. 검은 그림자가 낮게 엎드린다.",
+      "소리 없이, 그것이 덮친다."
+    ]
+  },
+  {
+    "id": "enc_camp_spearman",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 1.5,
+    "enemyId": "camp_spearman",
+    "terrains": ["산악"],
+    "text": [
+      "목책 위에서 창수가 뛰어내린다. \"산채에 무슨 볼일이냐.\"",
+      "창끝이 뱀처럼 흔들린다. 흑랑채의 창수다.",
+      "\"두목님께 데려가 주마. 목만.\" 창이 바람을 가른다."
+    ],
+    "faction": "heukrang"
+  },
+  {
+    "id": "enc_gu_sorcerer",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 1.5,
+    "enemyId": "gu_sorcerer",
+    "terrains": ["밀림"],
+    "text": [
+      "항아리를 든 노파가 뚜껑을 연다. 안에서 무언가 기어 나온다.",
+      "\"내 아이들이 배가 고프단다.\" 술사의 소매에서 독충이 쏟아진다.",
+      "풀이 검게 시든 길 끝에 고독 술사가 기다리고 있다."
+    ],
+    "faction": "mandok"
+  },
+  {
+    "id": "enc_heukrang_lieutenant",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 9,
+    "weight": 1.5,
+    "enemyId": "heukrang_lieutenant",
+    "terrains": ["산악", "밀림"],
+    "text": [
+      "늑대 가죽을 두른 사내가 산적들 사이에서 걸어 나온다. \"내 아이들을 건드렸다지.\"",
+      "\"채주님 손을 빌릴 것도 없다.\" 부채주의 도가 이빨처럼 번득인다.",
+      "산채의 북이 울린다. 부채주가 직접 내려왔다."
+    ],
+    "faction": "heukrang"
+  },
+  {
+    "id": "enc_mandok_elder",
+    "kind": "combat",
+    "minDanger": 7,
+    "maxDanger": 10,
+    "weight": 1.5,
+    "enemyId": "mandok_elder",
+    "terrains": ["밀림"],
+    "text": [
+      "독무 속에서 지팡이를 짚은 노인이 나타난다. \"곡에 발을 들인 자는 곡의 거름이 된다.\"",
+      "노인의 손바닥이 검푸르게 물든다. 만독곡 장로다.",
+      "\"해독단은 챙겨 왔느냐.\" 장로가 이를 드러내며 웃는다."
+    ],
+    "faction": "mandok"
+  },
+  {
+    "id": "enc_leech_bog",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 7,
+    "weight": 1.5,
+    "effects": {
+      "hp": -6
+    },
+    "terrains": ["밀림", "강호"],
+    "text": [
+      "늪을 건너고 나니 다리에 거머리가 잔뜩 붙어 있다.",
+      "발목까지 빠지는 진창을 헤친다. 기운이 쭉 빠진다.",
+      "물웅덩이를 지나자 종아리가 따끔하다. 거머리다."
+    ]
+  },
+  {
+    "id": "enc_healing_herb",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 9,
+    "weight": 1.5,
+    "effects": {
+      "hp": 10,
+      "injury": -4
+    },
+    "terrains": ["밀림", "산악"],
+    "text": [
+      "덩굴 아래서 약초를 찾는다. 씹어 삼키니 몸이 개운하다.",
+      "화전민 노인이 상처에 이파리를 붙여 준다. 금세 피가 멎는다.",
+      "바위틈의 붉은 버섯. 남강 사람들이 약으로 쓰는 것이다."
+    ]
+  },
+  {
+    "id": "enc_tribal_feast",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 6,
+    "weight": 1.5,
+    "effects": {
+      "hp": 8,
+      "virtue": 1
+    },
+    "terrains": ["평야", "밀림"],
+    "text": [
+      "화전민 마을의 잔치에 끼어 앉는다. 대나무 통에 찐 밥이 향긋하다.",
+      "멧돼지를 잡은 마을이 잔치를 연다. 낯선 손님에게도 한 그릇이 돌아온다.",
+      "북소리 속에 마을 사람들이 춤을 춘다. 함께 손뼉을 친다."
+    ]
+  }
+]
