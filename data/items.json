@@ -4,27 +4,45 @@
     "name": "금창약",
     "price": 8,
     "description": "상처에 바르는 고약. 기혈을 회복한다.",
-    "effects": { "hp": 40 }
+    "effects": {
+      "hp": 40
+    }
   },
   {
     "id": "qi_pill",
     "name": "소환단",
     "price": 12,
     "description": "내력을 북돋는 환약.",
-    "effects": { "internalEnergy": 15 }
+    "effects": {
+      "internalEnergy": 15
+    }
   },
   {
     "id": "ginseng",
     "name": "백년 산삼",
     "price": 45,
     "description": "기혈과 내력을 크게 회복한다.",
-    "effects": { "hp": 80, "internalEnergy": 20 }
+    "effects": {
+      "hp": 80,
+      "internalEnergy": 20
+    }
   },
   {
     "id": "insight_tea",
     "name": "오도차(悟道茶)",
     "price": 30,
     "description": "마음을 맑게 하여 깨달음을 얻게 한다.",
-    "effects": { "insight": 6 }
+    "effects": {
+      "insight": 6
+    }
+  },
+  {
+    "id": "clear_heart_pill",
+    "name": "청심환",
+    "price": 20,
+    "description": "막힌 경맥을 풀어 내상을 다스린다.",
+    "effects": {
+      "injury": -30
+    }
   }
 ]

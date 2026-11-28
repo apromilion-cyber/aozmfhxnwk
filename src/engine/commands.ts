@@ -24,7 +24,18 @@ export type Command =
   | { type: 'buy'; index: number | null }
   | { type: 'board' }
   | { type: 'accept'; index: number | null }
-  | { type: 'journal' };
+  | { type: 'journal' }
+  | { type: 'manuals' }
+  | { type: 'decode'; index: number | null }
+  | { type: 'appraise'; index: number | null }
+  | { type: 'bookstall' }
+  | { type: 'buybook'; index: number | null }
+  | { type: 'sect' }
+  | { type: 'join' }
+  | { type: 'learn'; index: number | null }
+  | { type: 'task' }
+  | { type: 'leave' }
+  | { type: 'choose'; index: number };
 
 const DIR_ALIASES: Record<string, Direction> = {
   n: 'n',
@@ -102,6 +113,31 @@ const VERBS: Record<string, Verb> = {
   j: 'journal',
   journal: 'journal',
   일지: 'journal',
+  b: 'manuals',
+  books: 'manuals',
+  비급: 'manuals',
+  decode: 'decode',
+  해독: 'decode',
+  appraise: 'appraise',
+  감정: 'appraise',
+  bookstall: 'bookstall',
+  서책: 'bookstall',
+  buybook: 'buybook',
+  서책구매: 'buybook',
+  sect: 'sect',
+  문파: 'sect',
+  사문: 'sect',
+  join: 'join',
+  입문: 'join',
+  learn: 'learn',
+  배움: 'learn',
+  task: 'task',
+  과제: 'task',
+  leave: 'leave',
+  탈문: 'leave',
+  c: 'choose',
+  choose: 'choose',
+  선택: 'choose',
 };
 
 /** "3" → 2 (1-based 입력을 0-based 로). 숫자가 아니면 null */
@@ -120,7 +156,7 @@ export function parseCommand(input: string): Command | null {
     const d = DIR_ALIASES[arg];
     return d ? { type: 'move', dir: d } : null;
   }
-  // 전투 중 숫자만 입력하면 해당 초식으로 공격
+  // 숫자만 입력하면 전투 중엔 해당 초식으로 공격, 기연 중엔 선택지 (step 이 상태에 맞게 해석)
   const bare = toIndex(verb);
   if (bare !== null) return { type: 'attack', index: bare };
 
@@ -133,7 +169,13 @@ export function parseCommand(input: string): Command | null {
       return { type, index: arg ? (index ?? -1) : 0 };
     case 'talk':
       return { type, index: arg ? (index ?? -1) : 0 };
+    case 'choose':
+      return { type, index: index ?? -1 };
     case 'train':
+    case 'decode':
+    case 'appraise':
+    case 'buybook':
+    case 'learn':
     case 'use':
     case 'challenge':
     case 'buy':

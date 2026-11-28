@@ -51,4 +51,28 @@ export const MIGRATIONS: Record<number, (old: Raw, content: Content) => Raw> = {
       record: { ...fresh.record, ...record, questsDone: 0 },
     };
   },
+
+  /**
+   * v2(M2) → v3(M3): 내상·비급·기연·사문이 생기고 전투에 자세·상태이상이 붙었다.
+   * 새 필드는 기본값으로 채운다. 진행 중이던 전투는 자세 없이 이어진다.
+   */
+  2: (old) => {
+    const p = obj(old.player);
+    const none = { bleed: 0, bleedDmg: 0, stunned: false };
+    const combat = old.combat
+      ? {
+          ...obj(old.combat),
+          playerStance: null,
+          foeStance: null,
+          playerStatus: none,
+          foeStatus: { ...none },
+        }
+      : null;
+    return {
+      ...old,
+      player: { ...p, injury: 0, manuals: [], flags: [], sect: null, formerSects: [] },
+      combat,
+      event: null,
+    };
+  },
 };

@@ -4,6 +4,7 @@ import type { Ctx } from './context.js';
 import { createNpc, factionHome, npcLabel, npcPower, npcRealmIndex } from './npc.js';
 import { expireQuests, refreshBoards } from './quests.js';
 import { addRumor } from './rumor.js';
+import { dailySectCheck } from './sect.js';
 import type { Npc } from './state.js';
 import { computeTerritory } from './territory.js';
 
@@ -30,6 +31,7 @@ export function dailyTick(ctx: Ctx): void {
   respawn(ctx);
   ctx.s.territory = computeTerritory(ctx.s, ctx.c);
   expireQuests(ctx);
+  dailySectCheck(ctx);
   if (ctx.s.day % ctx.c.balance.questRefreshDays === 0) refreshBoards(ctx);
 }
 

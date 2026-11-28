@@ -56,3 +56,47 @@ describe('세이브 마이그레이션', () => {
     expect(load(serialize(next))).toEqual(next);
   });
 });
+
+describe('세이브 마이그레이션 v2 → v3', () => {
+  const v2Text = readFileSync(new URL('./fixtures/save-v2.json', import.meta.url), 'utf8');
+  const v2 = JSON.parse(v2Text);
+
+  it('M2 세이브의 월드와 성장이 그대로 보존되고 M3 필드는 기본값으로 채워진다', () => {
+    const s = load(v2Text);
+    expect(s.version).toBe(SAVE_VERSION);
+    expect(s.player.arts).toEqual(v2.player.arts);
+    expect(s.player.inventory).toEqual(v2.player.inventory);
+    expect(s.npcs).toEqual(v2.npcs);
+    expect(s.world.start).toEqual(v2.world.start);
+    expect(s.player).toMatchObject({ injury: 0, manuals: [], flags: [], sect: null });
+    expect(s.event).toBeNull();
+  });
+
+  it('진행 중이던 전투는 자세·상태이상 없이 이어진다', () => {
+    const raw = JSON.parse(v2Text);
+    raw.status = 'combat';
+    raw.combat = {
+      foe: {
+        ...raw.npcs[0],
+        name: '시험',
+        description: '',
+        stats: { str: 1, agi: 1, con: 1, wis: 1 },
+        maxHp: 10,
+        internalEnergy: 0,
+        arts: ['bare_hand'],
+        artStage: 1,
+        exp: 1,
+        silver: [0, 0],
+        factionId: null,
+        npcId: null,
+      },
+      hp: 10,
+      internalEnergy: 0,
+      round: 2,
+    };
+    const s = load(JSON.stringify(raw));
+    expect(s.combat).toMatchObject({ playerStance: null, foeStance: null, round: 2 });
+    const next = step(s, { type: 'defend' }, content).state;
+    expect(load(serialize(next))).toEqual(next);
+  });
+});

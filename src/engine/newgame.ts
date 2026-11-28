@@ -46,6 +46,7 @@ export function newGame(
     questSeq: 0,
     player: newPlayer(seed, playerName, backgroundId, world.start, content),
     combat: null,
+    event: null,
     record: { kills: 0, encounters: 0, steps: 0, questsDone: 0, causeOfDeath: null },
   };
   state.territory = computeTerritory(state, content);

@@ -1,0 +1,483 @@
+[
+  {
+    "id": "cliff_cave",
+    "name": "절벽 아래 동굴",
+    "terrains": ["산악", "설원"],
+    "minDanger": 2,
+    "weight": 3,
+    "once": true,
+    "intro": [
+      "바람이 멎은 절벽 끝, 바위틈으로 늙은 등나무 덩굴이 아래로 늘어져 있다.",
+      "발밑이 아찔한 낭떠러지. 덩굴 사이로 희미하게 동굴 입구가 보인다.",
+      "절벽 아래에서 서늘한 기운이 올라온다. 그 아래 무언가가 있다."
+    ],
+    "start": "edge",
+    "nodes": {
+      "edge": {
+        "text": "덩굴은 낡았지만 굵다. 바닥까지는 수십 장(丈). 내려가 볼 것인가?",
+        "choices": [
+          {
+            "label": "덩굴을 타고 내려간다 (민첩 판정)",
+            "check": {
+              "stat": "agi",
+              "difficulty": 7
+            },
+            "success": {
+              "text": "덩굴을 놓치지 않고 가볍게 동굴 앞 바위턱에 내려선다.",
+              "goto": "cave"
+            },
+            "failure": {
+              "text": "덩굴이 끊어진다! 바위턱에 내동댕이쳐졌지만 목숨은 건졌다.",
+              "effects": {
+                "hp": -25
+              },
+              "goto": "cave"
+            }
+          },
+          {
+            "label": "위험을 무릅쓸 까닭이 없다. 지나친다",
+            "success": {
+              "text": "아쉬움을 뒤로하고 발길을 돌린다."
+            }
+          }
+        ]
+      },
+      "cave": {
+        "text": "동굴 깊은 곳, 가부좌를 튼 채 백골이 된 노인이 있다. 앞 석벽에 검흔(劍痕)이 빽빽하고, 품에는 낡은 책자가 보인다.",
+        "choices": [
+          {
+            "label": "백골에 절을 올리고 책자를 거둔다",
+            "success": {
+              "text": "세 번 절하자 백골이 스르르 무너진다. 책자는 온전하다.",
+              "manual": {
+                "id": "manual_swaewol",
+                "fragments": 4
+              },
+              "effects": {
+                "virtue": 3
+              },
+              "flag": "cave_elder"
+            }
+          },
+          {
+            "label": "석벽의 검흔을 살핀다 (오성 판정)",
+            "check": {
+              "stat": "wis",
+              "difficulty": 9
+            },
+            "success": {
+              "text": "검흔이 살아 움직이듯 머릿속을 흐른다. 검의 이치 한 자락을 깨우쳤다.",
+              "effects": {
+                "insight": 12,
+                "exp": 15
+              }
+            },
+            "failure": {
+              "text": "검흔에 서린 검기가 눈을 찌른다. 가슴이 답답하다.",
+              "effects": {
+                "injury": 15,
+                "insight": 3
+              }
+            }
+          },
+          {
+            "label": "백골을 뒤져 값나갈 것을 챙긴다",
+            "success": {
+              "text": "허리춤에서 녹슨 전낭을 찾았다. 망자에게 미안한 마음은 잠시뿐.",
+              "effects": {
+                "silver": 40,
+                "virtue": -5
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "strange_elder",
+    "name": "기인의 시험",
+    "terrains": ["평야", "강호"],
+    "minDanger": 0,
+    "weight": 3,
+    "once": true,
+    "intro": [
+      "길가 정자에서 남루한 노인이 홀로 바둑을 두고 있다.",
+      "바둑돌 놓는 소리가 숲길에 또렷하다. 정자에 노인 하나가 앉아 있다.",
+      "\"젊은이, 한 판 두겠나?\" 정자의 노인이 고개도 들지 않고 묻는다."
+    ],
+    "start": "board",
+    "nodes": {
+      "board": {
+        "text": "노인의 바둑판에는 흑백이 어지럽게 얽혀 있다. 노인이 백돌을 내민다.",
+        "choices": [
+          {
+            "label": "마주 앉아 수를 읽는다 (오성 판정)",
+            "check": {
+              "stat": "wis",
+              "difficulty": 7
+            },
+            "success": {
+              "text": "한참을 두자 노인이 처음으로 고개를 든다. \"호오.\"",
+              "goto": "body"
+            },
+            "failure": {
+              "text": "노인이 혀를 찬다. \"아직 멀었군.\" 그래도 몇 수는 남는다.",
+              "effects": {
+                "insight": 2
+              }
+            }
+          },
+          {
+            "label": "공손히 인사만 하고 지나간다",
+            "success": {
+              "text": "노인이 바둑돌을 놓으며 희미하게 웃는다.",
+              "effects": {
+                "virtue": 1
+              }
+            }
+          },
+          {
+            "label": "노인의 보따리를 노린다",
+            "success": {
+              "text": "손을 뻗는 순간 노인의 소맷자락이 스친다. 정신을 차려 보니 흙바닥에 나뒹굴고 있고, 노인은 간데없다.",
+              "effects": {
+                "hp": -30,
+                "virtue": -5
+              }
+            }
+          }
+        ]
+      },
+      "body": {
+        "text": "노인이 바둑알을 쓸어 담는다. \"수는 읽을 줄 아는군. 그럼 몸은 어떤가?\" 소맷자락이 바람을 일으킨다.",
+        "choices": [
+          {
+            "label": "정면으로 받아낸다 (체질 판정)",
+            "check": {
+              "stat": "con",
+              "difficulty": 8
+            },
+            "success": {
+              "text": "버텨 냈다. 노인이 껄껄 웃으며 발을 움직이는 법을 몸소 보여 준다.",
+              "learnArt": "unryu_sinbeop",
+              "flag": "elder_disciple"
+            },
+            "failure": {
+              "text": "나뒹굴었다. 노인이 \"아직이다\" 하고 사라진다. 그래도 바람의 결은 기억에 남는다.",
+              "effects": {
+                "hp": -20,
+                "insight": 6
+              }
+            }
+          },
+          {
+            "label": "몸을 날려 피한다 (민첩 판정)",
+            "check": {
+              "stat": "agi",
+              "difficulty": 8
+            },
+            "success": {
+              "text": "바람의 틈을 비집고 빠져나왔다. 노인이 \"제법\" 하더니 보법의 요결을 일러 준다.",
+              "learnArt": "unryu_sinbeop",
+              "flag": "elder_disciple"
+            },
+            "failure": {
+              "text": "옷자락이 찢기며 굴렀다. 노인은 이미 보이지 않는다.",
+              "effects": {
+                "hp": -15,
+                "insight": 5
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "elder_return",
+    "name": "기인과의 재회",
+    "terrains": ["평야", "강호", "산악"],
+    "minDanger": 0,
+    "weight": 4,
+    "once": true,
+    "requiresFlag": "elder_disciple",
+    "intro": [
+      "낯익은 뒷모습. 바위 위에 그 노인이 앉아 있다.",
+      "\"제법 굴러다녔군.\" 바둑을 두던 그 노인이다.",
+      "바람결에 바둑돌 소리가 섞인다. 그 노인이 또 나타났다."
+    ],
+    "start": "ask",
+    "nodes": {
+      "ask": {
+        "text": "\"이번엔 내공을 보자.\" 노인이 손바닥을 등에 댄다. 뜨거운 기운이 경맥을 훑는다.",
+        "choices": [
+          {
+            "label": "마음을 비우고 기운을 받아들인다 (오성 판정)",
+            "check": {
+              "stat": "wis",
+              "difficulty": 9
+            },
+            "success": {
+              "text": "노인이 낡은 비단 두루마리를 품에 찔러 준다. \"죽지 말거라.\"",
+              "manual": {
+                "id": "manual_taeheo",
+                "fragments": 5
+              },
+              "effects": {
+                "insight": 5
+              }
+            },
+            "failure": {
+              "text": "기운을 감당하지 못해 피를 토했다. 노인이 한숨을 쉬며 기혈을 다스려 준다.",
+              "effects": {
+                "insight": 10,
+                "injury": 10
+              }
+            }
+          },
+          {
+            "label": "정중히 사양한다",
+            "success": {
+              "text": "노인이 \"인연이 아니로군\" 하며 사라진다.",
+              "effects": {
+                "virtue": 2
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "spirit_herb",
+    "name": "영약",
+    "terrains": ["밀림", "산악", "설원"],
+    "minDanger": 3,
+    "weight": 3,
+    "once": false,
+    "intro": [
+      "바위틈에 붉은 열매를 맺은 기이한 풀이 자라 있다. 그 곁에 거대한 짐승이 웅크리고 있다.",
+      "은은한 향기에 정신이 맑아진다. 향을 따라가니 영초(靈草)와 그것을 지키는 흑곰이 있다.",
+      "짐승의 숨소리 너머로 붉은 열매가 빛난다. 영약이다."
+    ],
+    "start": "guard",
+    "nodes": {
+      "guard": {
+        "text": "흑곰은 잠든 듯 눈을 감고 있지만 귀가 쫑긋거린다.",
+        "choices": [
+          {
+            "label": "정면으로 싸워 영약을 얻는다",
+            "success": {
+              "text": "흑곰이 포효하며 일어선다!",
+              "combat": "herb_guardian",
+              "winGoto": "fruit"
+            }
+          },
+          {
+            "label": "짐승이 깊이 잠들 때까지 기다린다 (오성 판정)",
+            "check": {
+              "stat": "wis",
+              "difficulty": 7
+            },
+            "success": {
+              "text": "숨을 죽이고 한 시진. 흑곰의 숨소리가 느려졌다. 살금살금 다가간다.",
+              "goto": "fruit"
+            },
+            "failure": {
+              "text": "발밑의 나뭇가지가 부러진다. 흑곰이 눈을 뜬다!",
+              "combat": "herb_guardian",
+              "winGoto": "fruit"
+            }
+          },
+          {
+            "label": "물러난다",
+            "success": {
+              "text": "영약도 목숨이 있어야 먹는다. 조용히 물러난다."
+            }
+          }
+        ]
+      },
+      "fruit": {
+        "text": "붉은 열매를 손에 쥐었다. 뜨거운 기운이 손끝까지 전해진다.",
+        "choices": [
+          {
+            "label": "그 자리에서 삼키고 운기한다 (체질 판정)",
+            "check": {
+              "stat": "con",
+              "difficulty": 7
+            },
+            "success": {
+              "text": "뜨거운 기운이 전신을 돌고 단전에 내려앉는다. 몸이 한결 단단해졌다.",
+              "effects": {
+                "stats": {
+                  "con": 1
+                },
+                "internalEnergy": 30,
+                "exp": 20
+              }
+            },
+            "failure": {
+              "text": "기운이 너무 거세다! 겨우 다스렸지만 경맥이 상했다.",
+              "effects": {
+                "injury": 25,
+                "exp": 10
+              }
+            }
+          },
+          {
+            "label": "고이 싸서 팔 생각을 한다",
+            "success": {
+              "text": "약방에 가져가면 값을 후하게 쳐줄 것이다.",
+              "effects": {
+                "silver": 60
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dying_swordsman",
+    "name": "쫓기는 검객",
+    "terrains": ["평야", "산악", "강호", "밀림", "사막", "설원"],
+    "minDanger": 3,
+    "weight": 3,
+    "once": true,
+    "intro": [
+      "피투성이 검객이 나무에 기대어 가쁜 숨을 몰아쉬고 있다.",
+      "길가에 핏자국이 이어진다. 그 끝에 검을 쥔 사내가 쓰러져 있다.",
+      "\"...거기 누구요.\" 피 묻은 검객이 힘겹게 고개를 든다."
+    ],
+    "start": "meet",
+    "nodes": {
+      "meet": {
+        "text": "\"쫓기고 있소... 적염교 놈들이... 이것만은...\" 검객이 품을 움켜쥔다.",
+        "choices": [
+          {
+            "label": "상처를 돌본다 (오성 판정)",
+            "check": {
+              "stat": "wis",
+              "difficulty": 6
+            },
+            "success": {
+              "text": "지혈을 마치자 검객이 숨을 돌린다. 품에서 책장 몇 장을 꺼내 건넨다. \"은혜는 잊지 않겠소.\"",
+              "manual": {
+                "id": "manual_muyeong",
+                "fragments": 2
+              },
+              "effects": {
+                "virtue": 5
+              },
+              "flag": "saved_swordsman"
+            },
+            "failure": {
+              "text": "손을 써 보았지만 검객은 끝내 숨을 거둔다. 그의 손에서 책장 한 장이 떨어진다.",
+              "manual": {
+                "id": "manual_muyeong",
+                "fragments": 1
+              }
+            }
+          },
+          {
+            "label": "남아서 추격자를 기다린다",
+            "success": {
+              "text": "붉은 띠를 두른 자가 숲에서 걸어 나온다. \"비켜라.\"",
+              "combat": "cult_pursuer",
+              "winGoto": "thanks"
+            }
+          },
+          {
+            "label": "숨이 넘어가기 전에 품을 뒤진다",
+            "success": {
+              "text": "검객의 원망 어린 눈길을 외면한다. 은자와 책장 한 장이 손에 남는다.",
+              "manual": {
+                "id": "manual_muyeong",
+                "fragments": 1
+              },
+              "effects": {
+                "silver": 20,
+                "virtue": -8
+              }
+            }
+          }
+        ]
+      },
+      "thanks": {
+        "text": "추격자가 쓰러지자 검객이 힘겹게 고개를 숙인다.",
+        "choices": [
+          {
+            "label": "건네는 것을 받아 든다",
+            "success": {
+              "text": "\"무영검보의 일부요. 나머지는... 강호 어딘가에.\"",
+              "manual": {
+                "id": "manual_muyeong",
+                "fragments": 2
+              },
+              "effects": {
+                "fame": 5,
+                "virtue": 5
+              },
+              "flag": "saved_swordsman"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "old_battlefield",
+    "name": "옛 전장",
+    "terrains": ["사막", "평야"],
+    "minDanger": 2,
+    "weight": 2,
+    "once": false,
+    "intro": [
+      "모래에 반쯤 묻힌 녹슨 병장기들이 흩어져 있다. 옛 전장이다.",
+      "부러진 창과 깃발 조각이 바람에 덜컹인다.",
+      "오래된 백골 사이로 바람이 운다. 수많은 이가 이곳에서 죽었다."
+    ],
+    "start": "field",
+    "nodes": {
+      "field": {
+        "text": "녹슨 창 한 자루 아래 가죽 주머니가 깔려 있다.",
+        "choices": [
+          {
+            "label": "주머니를 꺼내 살핀다 (오성 판정)",
+            "check": {
+              "stat": "wis",
+              "difficulty": 5
+            },
+            "success": {
+              "text": "주머니 안에 창법이 적힌 책장 한 장과 은자 몇 닢이 들어 있다.",
+              "manual": {
+                "id": "manual_biryong",
+                "fragments": 1
+              },
+              "effects": {
+                "silver": 10
+              }
+            },
+            "failure": {
+              "text": "주머니를 당기자 녹슨 창날이 손을 벤다. 안에는 썩은 천 조각뿐이다.",
+              "effects": {
+                "hp": -10
+              }
+            }
+          },
+          {
+            "label": "넋을 기리고 지나간다",
+            "success": {
+              "text": "잠시 묵념하니 마음이 가라앉는다.",
+              "effects": {
+                "virtue": 2,
+                "insight": 2
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+]

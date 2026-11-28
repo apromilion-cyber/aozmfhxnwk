@@ -1,6 +1,7 @@
 import { getArt, realmFor } from '../content/lookup.js';
 import { clampVitals, maxHp, maxInternal } from './character.js';
 import type { Ctx } from './context.js';
+import { deviationChance, qiDeviation } from './injury.js';
 
 /** 무공 숙련도 획득. 단계(성) 상승 시 메시지 출력. */
 export function gainArtExp(ctx: Ctx, artId: string, amount: number): void {
@@ -51,10 +52,25 @@ export function train(ctx: Ctx, index: number): boolean {
   const b = ctx.c.balance;
   const wis = p.baseStats.wis;
   const insightUsed = Math.min(p.insight, 3);
+  const risk = deviationChance(p, art, insightUsed, ctx.c);
+  if (risk >= 0.05) {
+    ctx.say(
+      `⚠ 기혈이 불안하다. 이대로 운공하면 주화입마의 위험이 있다. (약 ${Math.round(risk * 100)}%)`,
+    );
+  }
   p.insight -= insightUsed;
-  const base = b.trainBaseExp + wis * b.trainExpPerWis + insightUsed * b.insightToArtExp;
-  const amount = Math.max(1, Math.round(base * (0.8 + ctx.rng('growth').next() * 0.4)));
   ctx.s.tick += b.trainTicks;
+  if (ctx.rng('growth').chance(risk)) {
+    qiDeviation(ctx);
+    return true;
+  }
+  // 내상이 깊으면 수련 효율이 떨어진다
+  const injuryFactor = 1 - (p.injury / b.injuryMax) * 0.5;
+  const base = b.trainBaseExp + wis * b.trainExpPerWis + insightUsed * b.insightToArtExp;
+  const amount = Math.max(
+    1,
+    Math.round(base * injuryFactor * (0.8 + ctx.rng('growth').next() * 0.4)),
+  );
   ctx.say(
     insightUsed > 0
       ? `${art.name}을(를) 수련한다. 지난 깨달음이 초식 사이로 스며든다. (+${amount})`

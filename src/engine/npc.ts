@@ -31,6 +31,17 @@ export function npcStats(npc: Npc, c: Content): Stats {
   };
 }
 
+/** NPC 가 펼치는 초식: 주무공 + 경지에 맞는 소속 세력의 공격 무공 */
+function npcArts(npc: Npc, realmIdx: number, c: Content): string[] {
+  const arts = [npc.artId];
+  if (!npc.factionId) return arts;
+  for (const id of getFaction(c, npc.factionId).arts) {
+    const a = getArt(c, id);
+    if (a.power > 0 && a.tier <= realmIdx + 1 && !arts.includes(id)) arts.push(id);
+  }
+  return arts;
+}
+
 /** NPC 를 전투 상대 스냅샷으로 변환 */
 export function npcFoe(npc: Npc, c: Content): Foe {
   const r = npcRealmIndex(npc, c);
@@ -42,7 +53,7 @@ export function npcFoe(npc: Npc, c: Content): Foe {
     stats: npcStats(npc, c),
     maxHp: 40 + r * 25,
     internalEnergy: 10 + r * 8,
-    arts: [npc.artId],
+    arts: npcArts(npc, r, c),
     artStage: Math.min(art.maxStage, 1 + r * 2),
     exp: 10 + r * 15,
     silver: [r * 3, 5 + r * 10],

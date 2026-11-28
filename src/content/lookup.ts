@@ -3,7 +3,9 @@ import type {
   Content,
   Enemy,
   Faction,
+  Fortune,
   Item,
+  Manual,
   MartialArt,
   Realm,
   Region,
@@ -20,6 +22,8 @@ export const getRegion = (c: Content, id: string): Region => find('지역', c.re
 export const getEnemy = (c: Content, id: string): Enemy => find('적', c.enemies, id);
 export const getFaction = (c: Content, id: string): Faction => find('세력', c.factions, id);
 export const getItem = (c: Content, id: string): Item => find('아이템', c.items, id);
+export const getManual = (c: Content, id: string): Manual => find('비급', c.manuals, id);
+export const getFortune = (c: Content, id: string): Fortune => find('기연', c.fortunes, id);
 export const getBackground = (c: Content, id: string): Background =>
   find('출신', c.backgrounds, id);
 

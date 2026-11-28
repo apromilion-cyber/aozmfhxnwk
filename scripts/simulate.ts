@@ -17,7 +17,14 @@ const byBackground = new Map<string, number[]>();
 let survived = 0;
 const early = new Map<string, number>();
 const enemyNames = new Set(c.enemies.map((e) => e.name));
-const category = (cause: string) => (enemyNames.has(cause) ? cause : 'NPC 무인');
+const SPECIAL = new Set(['주화입마', '위작 비급', '내상']);
+const category = (cause: string) =>
+  enemyNames.has(cause) || SPECIAL.has(cause)
+    ? cause
+    : cause.endsWith('입은 상처')
+      ? '출혈'
+      : 'NPC 무인';
+const m3 = { learned: 0, fortune: 0, sect: 0, expelled: 0, injury: 0, manualsHeld: 0 };
 
 for (let i = 0; i < runs; i++) {
   const bg = c.backgrounds[i % c.backgrounds.length];
@@ -27,6 +34,14 @@ for (let i = 0; i < runs; i++) {
   days.push(d);
   stepsList.push(steps);
   byBackground.set(bg.name, [...(byBackground.get(bg.name) ?? []), d]);
+  const p = state.player;
+  const startArts = bg.startingArts.length;
+  m3.learned += p.arts.length - startArts;
+  if (p.flags.some((f) => f.startsWith('fortune:'))) m3.fortune++;
+  if (p.sect || p.formerSects.length) m3.sect++;
+  if (p.formerSects.length) m3.expelled++;
+  m3.injury += p.injury;
+  m3.manualsHeld += p.manuals.length;
   const realm = realmFor(c, state.player.exp).name;
   realms.set(realm, (realms.get(realm) ?? 0) + 1);
   if (state.status === 'dead') {
@@ -55,3 +70,9 @@ console.log(`최종 경지: ${fmt(realms)}`);
 console.log(`사인: ${fmt(causes)}`);
 console.log(`3일 내 사망 ${[...early.values()].reduce((a, b) => a + b, 0)}판: ${fmt(early)}`);
 for (const [k, v] of byBackground) console.log(`  ${k}: 평균 ${avg(v).toFixed(1)}일`);
+const per = (n: number) => `${((n / runs) * 100).toFixed(0)}%`;
+console.log(
+  `M3: 새로 익힌 무공 평균 ${(m3.learned / runs).toFixed(2)}종 · 일회성 기연 경험 ${per(m3.fortune)} · ` +
+    `입문 ${per(m3.sect)} (파문 ${per(m3.expelled)}) · 사망 시 내상 평균 ${(m3.injury / runs).toFixed(1)} · ` +
+    `미해독 비급 평균 ${(m3.manualsHeld / runs).toFixed(2)}`,
+);

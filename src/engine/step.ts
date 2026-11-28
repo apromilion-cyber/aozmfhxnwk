@@ -2,14 +2,25 @@ import type { Content } from '../content/schema.js';
 import { getArt, getBackground, getFaction, realmFor } from '../content/lookup.js';
 import { siteAt, tileAt } from '../world/generate.js';
 import { effectiveStats, maxHp, maxInternal } from './character.js';
-import { combatMenu, foeTurn, playerAttack, playerDefend, playerFlee } from './combat.js';
+import {
+  combatMenu,
+  foeTurn,
+  playerAttack,
+  playerDefend,
+  playerFlee,
+  playerStunned,
+} from './combat.js';
 import type { Command } from './commands.js';
 import { Ctx } from './context.js';
 import { checkNpcAmbush, currentDanger, moveEncounterChance, rollEncounter } from './encounter.js';
 import { locationLines, mapLines, revealAround } from './explore.js';
+import { choose, resumeAfterCombat, rollFortune, showNode } from './fortune.js';
 import { train } from './growth.js';
+import { deviationChance, healInjury, injuryLabel } from './injury.js';
+import { appraise, bookstall, buyBook, decode, manualLines } from './manuals.js';
 import { checkArrival } from './quests.js';
 import { repLabel, title } from './reputation.js';
+import { atOwnHq, join, leaveSect, learnFromSect, sectInfo, sectTask } from './sect.js';
 import { challenge, npcListLines, talk } from './social.js';
 import type { GameState } from './state.js';
 import {
@@ -40,6 +51,7 @@ const DELTA = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] } as const;
 export function step(state: GameState, cmd: Command, content: Content): StepResult {
   const ctx = new Ctx(structuredClone(state), content);
   dispatch(ctx, cmd);
+  resumeAfterCombat(ctx);
   if (ctx.s.status !== 'dead') advanceWorld(ctx);
   return { state: ctx.commit(), messages: ctx.out };
 }
@@ -61,18 +73,35 @@ function dispatch(ctx: Ctx, cmd: Command): void {
       return ctx.say(...inventoryLines(ctx));
     case 'journal':
       return journal(ctx);
+    case 'manuals':
+      return ctx.say(...manualLines(ctx));
   }
   switch (ctx.s.status) {
     case 'dead':
       return ctx.say('이미 숨이 끊어졌다.');
     case 'combat':
       return dispatchCombat(ctx, cmd);
+    case 'event':
+      return dispatchEvent(ctx, cmd);
     case 'exploring':
       return dispatchExplore(ctx, cmd);
   }
 }
 
+function dispatchEvent(ctx: Ctx, cmd: Command): void {
+  switch (cmd.type) {
+    case 'choose':
+    case 'attack': // 숫자만 입력한 경우
+      return choose(ctx, cmd.index);
+    default:
+      ctx.say('지금은 선택을 내려야 한다.');
+      return showNode(ctx);
+  }
+}
+
 function dispatchCombat(ctx: Ctx, cmd: Command): void {
+  const acts = cmd.type === 'attack' || cmd.type === 'defend' || cmd.type === 'flee';
+  if ((acts || (cmd.type === 'use' && cmd.index !== null)) && playerStunned(ctx)) return;
   switch (cmd.type) {
     case 'attack':
       return playerAttack(ctx, cmd.index);
@@ -87,7 +116,7 @@ function dispatchCombat(ctx: Ctx, cmd: Command): void {
     case 'look': {
       const combat = ctx.s.combat;
       if (combat) ctx.say(`【${combat.foe.name}】 기혈 ${combat.hp}/${combat.foe.maxHp}`);
-      return ctx.say(...combatMenu(ctx.s.player, ctx.c));
+      return ctx.say(...combatMenu(ctx.s.player, ctx.c, combat));
     }
     default:
       return ctx.say('싸우는 중이다! (공격 a · 방어 d · 도주 f · 사용 u)');
@@ -116,25 +145,62 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       describeHere(ctx);
       const site = siteAt(ctx.s.world, p.x, p.y);
       if (site?.kind === 'town') checkArrival(ctx, site.id);
-      if (!checkNpcAmbush(ctx)) rollEncounter(ctx, moveEncounterChance(ctx));
+      if (!checkNpcAmbush(ctx) && !rollFortune(ctx)) rollEncounter(ctx, moveEncounterChance(ctx));
       return;
     }
 
     case 'rest': {
+      // 사문의 본산에서는 기습 걱정 없이 두 배로 회복한다
+      const home = atOwnHq(ctx);
+      const mult = home ? 2 : 1;
       ctx.s.tick += b.restTicks;
-      p.hp = Math.min(maxHp(p, ctx.c), p.hp + Math.ceil(maxHp(p, ctx.c) * b.restHealRatio));
+      const healed = healInjury(ctx, b.restInjuryHeal * mult);
+      p.hp = Math.min(maxHp(p, ctx.c), p.hp + Math.ceil(maxHp(p, ctx.c) * b.restHealRatio * mult));
       p.internalEnergy = Math.min(
         maxInternal(p, ctx.c),
-        p.internalEnergy + Math.ceil(maxInternal(p, ctx.c) * b.restInternalRatio),
+        p.internalEnergy + Math.ceil(maxInternal(p, ctx.c) * b.restInternalRatio * mult),
       );
-      ctx.say('가부좌를 틀고 운기조식한다. 기혈과 내력이 회복된다.');
-      rollEncounter(ctx, currentDanger(ctx) * b.ambushPerDangerOnRest, true);
+      ctx.say(
+        home
+          ? '사문의 정실(靜室)에서 마음 놓고 운기조식한다. 기혈과 내력이 깊이 회복된다.'
+          : '가부좌를 틀고 운기조식한다. 기혈과 내력이 회복된다.',
+      );
+      if (healed > 0) ctx.say(`(내상 -${healed}, 남은 내상 ${p.injury})`);
+      if (!home) rollEncounter(ctx, currentDanger(ctx) * b.ambushPerDangerOnRest, true);
       return;
     }
 
+    case 'decode':
+      if (cmd.index === null) return ctx.say(...manualLines(ctx));
+      if (decode(ctx, cmd.index) && ctx.s.status === 'exploring' && !atOwnHq(ctx)) {
+        rollEncounter(ctx, currentDanger(ctx) * b.ambushPerDangerOnRest, true);
+      }
+      return;
+    case 'appraise':
+      if (cmd.index === null) return ctx.say(...manualLines(ctx));
+      return appraise(ctx, cmd.index);
+    case 'bookstall':
+      return bookstall(ctx);
+    case 'buybook':
+      if (cmd.index === null) return bookstall(ctx);
+      return buyBook(ctx, cmd.index);
+    case 'sect':
+      return sectInfo(ctx);
+    case 'join':
+      return join(ctx);
+    case 'learn':
+      if (cmd.index === null) return sectInfo(ctx);
+      return learnFromSect(ctx, cmd.index);
+    case 'task':
+      return sectTask(ctx);
+    case 'leave':
+      return leaveSect(ctx);
+    case 'choose':
+      return ctx.say('고를 것이 없다.');
+
     case 'train':
       if (cmd.index === null) return describeArts(ctx, '수련할 무공 번호를 고르라. 예) 수련 1');
-      if (train(ctx, cmd.index)) {
+      if (train(ctx, cmd.index) && ctx.s.status === 'exploring' && !atOwnHq(ctx)) {
         rollEncounter(ctx, currentDanger(ctx) * b.ambushPerDangerOnRest, true);
       }
       return;
@@ -181,7 +247,10 @@ function describeStatus(ctx: Ctx): void {
     `【${p.name}】 「${title(p)}」 ${getBackground(c, p.backgroundId).name} · 경지 ${realmFor(c, p.exp).name} (수위 ${p.exp})`,
     `기혈 ${p.hp}/${maxHp(p, c)} · 내력 ${p.internalEnergy}/${maxInternal(p, c)} · 은자 ${p.silver}냥 · 깨달음 ${p.insight}`,
     `근력 ${st.str} · 민첩 ${st.agi} · 체질 ${st.con} · 오성 ${st.wis}`,
-    `명성 ${p.fame} · 악명 ${p.infamy} · 성향 ${lean}(${p.virtue})`,
+    `명성 ${p.fame} · 악명 ${p.infamy} · 성향 ${lean}(${p.virtue}) · 내상 ${injuryLabel(p.injury, c)}(${p.injury})`,
+    p.sect
+      ? `사문: ${getFaction(c, p.sect.factionId).name} ${getFaction(c, p.sect.factionId).ranks[p.sect.rank] ?? ''} · 공적 ${p.sect.merit}`
+      : '사문: 없음',
     `강호 출도 ${day}일째 · 처치 ${s.record.kills} · 완수한 의뢰 ${s.record.questsDone}`,
   );
   if (s.combat) ctx.say(`상대: 【${s.combat.foe.name}】 기혈 ${s.combat.hp}/${s.combat.foe.maxHp}`);
@@ -207,7 +276,9 @@ function describeArts(ctx: Ctx, header = '익힌 무공'): void {
         a.stage >= art.maxStage
           ? '대성'
           : `${a.stage}/${art.maxStage}성 (${a.exp}/${a.stage * per})`;
-      return `  ${i + 1}. ${art.name} [${art.style}] ${progress}`;
+      const risk = deviationChance(ctx.s.player, art, Math.min(ctx.s.player.insight, 3), ctx.c);
+      const warn = risk >= 0.05 ? ` · ⚠주화입마 ${Math.round(risk * 100)}%` : '';
+      return `  ${i + 1}. ${art.name} [${art.style}] ${progress}${warn}`;
     }),
   );
 }
@@ -218,6 +289,9 @@ function describeHelp(ctx: Ctx): void {
     '인물: 대화 [번호](talk) · 도전 [번호](fight)',
     '마을: 객잔(inn) · 소문(rumor) · 상점(shop) · 구매 [번호](buy) · 의뢰(board) · 수락 [번호](accept)',
     '전투: 공격 [번호](a, 또는 숫자만) · 방어(d) · 도주(f) · 사용 [번호](u)',
+    '비급: 비급(b) · 해독 [번호] · 서책(마을 노점) · 서책구매 [번호] · 감정 [번호](마을)',
+    '문파: 문파(sect) · 입문(본산) · 배움 [번호] · 과제 · 탈문',
+    '기연: 숫자 또는 선택 [번호]',
     '정보: 상태(st) · 무공(m) · 소지품(i) · 일지(j) · 평판(rep)',
     '기타: 저장(save) · 종료(q, 자동 저장)',
   );
@@ -234,6 +308,7 @@ export function runSummary(state: GameState, content: Content): string[] {
     `강호 출도 ${day}일 · 경지 ${realmFor(content, p.exp).name} · 처치 ${state.record.kills} · 의뢰 ${state.record.questsDone}`,
     `명성 ${p.fame} · 악명 ${p.infamy} · 성향 ${p.virtue}`,
     best ? `가장 깊이 익힌 무공: ${getArt(content, best.id).name} ${best.stage}성` : '',
+    `익힌 무공 ${p.arts.length}종${p.sect ? ` · 사문 ${getFaction(content, p.sect.factionId).name}` : ''}${p.formerSects.length ? ` · 파문 ${p.formerSects.length}회` : ''}`,
     `사인: ${state.record.causeOfDeath ?? '알 수 없음'}`,
     `시드: ${state.seed}`,
     '══════════════════════════════',

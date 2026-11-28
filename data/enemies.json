@@ -86,5 +86,40 @@
     "artStage": 1,
     "exp": 120,
     "silver": [0, 0]
+  },
+  {
+    "id": "herb_guardian",
+    "name": "영약을 지키는 흑곰",
+    "description": "영약의 기운을 먹고 자란 거대한 흑곰. 털 끝마다 윤기가 흐른다.",
+    "stats": {
+      "str": 11,
+      "agi": 4,
+      "con": 10,
+      "wis": 2
+    },
+    "hp": 110,
+    "internalEnergy": 0,
+    "arts": ["beast_fang"],
+    "artStage": 1,
+    "exp": 30,
+    "silver": [0, 0]
+  },
+  {
+    "id": "cult_pursuer",
+    "name": "적염교 추격자",
+    "description": "붉은 띠를 두른 자객. 손끝에서 침이 번뜩인다.",
+    "stats": {
+      "str": 6,
+      "agi": 8,
+      "con": 6,
+      "wis": 6
+    },
+    "hp": 50,
+    "internalEnergy": 20,
+    "arts": ["sanhwa_bichim"],
+    "artStage": 2,
+    "exp": 20,
+    "silver": [5, 20],
+    "factionId": "jeogyeom"
   }
 ]

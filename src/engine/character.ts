@@ -10,8 +10,21 @@ export function effectiveStats(p: Player, c: Content): Stats {
   return { str: s.str + bonus, agi: s.agi + bonus, con: s.con + bonus, wis: s.wis + bonus };
 }
 
-function stageSum(p: Player, c: Content, style: MartialArt['style']): number {
-  return p.arts.filter((a) => getArt(c, a.id).style === style).reduce((sum, a) => sum + a.stage, 0);
+/**
+ * 계열 성취도: 해당 계열 무공의 성(成) 합계. 상승 무공(tier 가 높을수록)일수록 무게가 크다.
+ * 신법 → 회피, 내공 → 내력 그릇, 그리고 무공 간 연계(synergy)에 쓰인다.
+ */
+export function styleScore(p: Player, c: Content, style: MartialArt['style']): number {
+  const w = c.balance.passiveTierWeight;
+  return p.arts.reduce((sum, a) => {
+    const art = getArt(c, a.id);
+    return art.style === style ? sum + a.stage * (1 + (art.tier - 1) * w) : sum;
+  }, 0);
+}
+
+/** 연계 배율: 이 무공과 어우러지는 계열의 성취만큼 위력이 오른다 */
+export function synergyMultiplier(p: Player, c: Content, art: MartialArt): number {
+  return art.synergy ? 1 + art.synergy.perStage * styleScore(p, c, art.synergy.style) : 1;
 }
 
 export function maxHp(p: Player, c: Content): number {
@@ -21,16 +34,18 @@ export function maxHp(p: Player, c: Content): number {
 
 export function maxInternal(p: Player, c: Content): number {
   const b = c.balance;
-  return Math.round(
+  const full =
     b.baseInternal +
-      effectiveStats(p, c).wis * b.internalPerWis +
-      stageSum(p, c, '내공') * b.internalPerArtStage,
-  );
+    effectiveStats(p, c).wis * b.internalPerWis +
+    styleScore(p, c, '내공') * b.internalPerArtStage;
+  // 내상은 내력의 그릇을 좁힌다
+  const injuryRatio = Math.min(1, p.injury / b.injuryMax);
+  return Math.max(1, Math.round(full * (1 - injuryRatio * b.injuryInternalPenalty)));
 }
 
 /** 신법 성취에 따른 회피 보정 */
 export function evasion(p: Player, c: Content): number {
-  return stageSum(p, c, '신법') * c.balance.evasionPerAgilityArtStage;
+  return styleScore(p, c, '신법') * c.balance.evasionPerAgilityArtStage;
 }
 
 /** 전투에서 쓸 수 있는 초식 목록 (보조 계열 제외, 맨손은 항상 마지막) */

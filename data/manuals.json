@@ -1,0 +1,164 @@
+[
+  {
+    "id": "manual_samjae",
+    "name": "삼재검보",
+    "artId": "samjae_geom",
+    "fragments": 1,
+    "difficulty": 8,
+    "price": 15,
+    "description": "삼재검법의 세 초식을 그림으로 풀어 놓은 얇은 책."
+  },
+  {
+    "id": "manual_jikdo",
+    "name": "직도창보",
+    "artId": "jikdo_chang",
+    "fragments": 1,
+    "difficulty": 8,
+    "price": 12,
+    "description": "찌르고 거두는 법을 적은 창술 입문서."
+  },
+  {
+    "id": "manual_bido",
+    "name": "비도술 해설",
+    "artId": "bido_sul",
+    "fragments": 1,
+    "difficulty": 8,
+    "price": 12,
+    "description": "손목 쓰는 법이 빼곡히 적힌 비도술 책자."
+  },
+  {
+    "id": "manual_gyeongun",
+    "name": "경운보 도해",
+    "artId": "gyeongun_bo",
+    "fragments": 2,
+    "difficulty": 12,
+    "price": 15,
+    "description": "발자국 그림이 이어지는 보법 도해."
+  },
+  {
+    "id": "manual_cheolsa",
+    "name": "철사장 비결",
+    "artId": "cheolsa_jang",
+    "fragments": 2,
+    "difficulty": 14,
+    "price": 20,
+    "description": "손을 단련하는 약방문이 함께 적힌 장법서."
+  },
+  {
+    "id": "manual_nakseong",
+    "name": "낙성창보",
+    "artId": "nakseong_chang",
+    "fragments": 2,
+    "difficulty": 16,
+    "price": 20,
+    "description": "별자리 그림 사이에 창법의 요결이 숨어 있다."
+  },
+  {
+    "id": "manual_yuyeop",
+    "name": "유엽비도 비전",
+    "artId": "yuyeop_bido",
+    "fragments": 2,
+    "difficulty": 16,
+    "price": 22,
+    "description": "버들잎 문양이 찍힌 암기술 비전."
+  },
+  {
+    "id": "manual_gwangun",
+    "name": "관군창술 교본",
+    "artId": "gwangun_changsul",
+    "fragments": 2,
+    "difficulty": 14,
+    "price": 18,
+    "description": "진무사 군관들에게 나눠 주는 교본. 어쩌다 저잣거리에 흘러나왔다."
+  },
+  {
+    "id": "manual_pasan",
+    "name": "파산도보",
+    "artId": "pasan_do",
+    "fragments": 3,
+    "difficulty": 24,
+    "price": 30,
+    "description": "두꺼운 가죽 장정의 도법서. 몇 장이 뜯겨 나갔다."
+  },
+  {
+    "id": "manual_biryong",
+    "name": "비룡창 비급",
+    "artId": "biryong_chang",
+    "fragments": 3,
+    "difficulty": 26,
+    "price": 35,
+    "description": "용 그림이 그려진 창법 비급."
+  },
+  {
+    "id": "manual_gwangpung",
+    "name": "광풍도보",
+    "artId": "gwangpung_do",
+    "fragments": 2,
+    "difficulty": 16,
+    "price": 0,
+    "description": "흑랑채 산적들이 품고 다니는 조잡한 도법서."
+  },
+  {
+    "id": "manual_sanhwa",
+    "name": "산화비침결",
+    "artId": "sanhwa_bichim",
+    "fragments": 2,
+    "difficulty": 18,
+    "price": 0,
+    "description": "적염교도의 품에서 나온 암기 비결."
+  },
+  {
+    "id": "manual_cheongun",
+    "name": "청운검보",
+    "artId": "cheongun_geom",
+    "fragments": 3,
+    "difficulty": 22,
+    "price": 0,
+    "description": "청운검문의 문장이 찍힌 검보. 문외불출(門外不出)이라 적혀 있다."
+  },
+  {
+    "id": "manual_nahan",
+    "name": "나한권보",
+    "artId": "nahan_gwon",
+    "fragments": 2,
+    "difficulty": 14,
+    "price": 0,
+    "description": "백련사의 나한 그림이 그려진 권보."
+  },
+  {
+    "id": "manual_swaewol",
+    "name": "쇄월검결",
+    "artId": "swaewol_geom",
+    "fragments": 4,
+    "difficulty": 36,
+    "price": 0,
+    "description": "달이 부서지는 그림 아래 검결이 적혀 있다."
+  },
+  {
+    "id": "manual_unryu",
+    "name": "운류신법 비급",
+    "artId": "unryu_sinbeop",
+    "fragments": 3,
+    "difficulty": 32,
+    "price": 0,
+    "description": "구름 무늬 비단에 적힌 신법 비급."
+  },
+  {
+    "id": "manual_muyeong",
+    "name": "무영검보",
+    "artId": "muyeong_geom",
+    "fragments": 5,
+    "difficulty": 50,
+    "price": 0,
+    "description": "그림자 없는 검을 논한 전설의 검보."
+  },
+  {
+    "id": "manual_taeheo",
+    "name": "태허신공 진본",
+    "artId": "taeheo_singong",
+    "fragments": 5,
+    "difficulty": 50,
+    "price": 0,
+    "description": "태허(太虛)의 이치를 담았다는 신공의 진본."
+  }
+]

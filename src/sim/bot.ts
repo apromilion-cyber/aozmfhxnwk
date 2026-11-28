@@ -1,6 +1,10 @@
 import { Rng } from '../core/rng.js';
 import type { Content } from '../content/schema.js';
-import { attackArts, maxHp } from '../engine/character.js';
+import { attackArts, maxHp, synergyMultiplier } from '../engine/character.js';
+import { assessThreat, matchup } from '../engine/combat.js';
+import { Ctx } from '../engine/context.js';
+import { availableChoices } from '../engine/fortune.js';
+import { atOwnHq, hqHere, joinBlocker } from '../engine/sect.js';
 import type { Command, Direction } from '../engine/commands.js';
 import { step } from '../engine/step.js';
 import type { GameState } from '../engine/state.js';
@@ -14,23 +18,61 @@ export function heuristicCommand(s: GameState, c: Content, rng: Rng): Command {
   const p = s.player;
   const hpRatio = p.hp / maxHp(p, c);
   const salve = p.inventory.findIndex((x) => x.id === 'wound_salve');
+  if (s.status === 'event') {
+    const n = availableChoices(new Ctx(s, c)).length;
+    return { type: 'choose', index: rng.int(0, Math.max(0, n - 1)) };
+  }
   if (s.status === 'combat') {
     if (hpRatio < 0.3 && salve >= 0) return { type: 'use', index: salve };
     if (hpRatio < 0.25 && rng.chance(0.6)) return { type: 'flee' };
+    // 사람처럼: 전투 시작 시 "감당할 수 없는 상대" 경고를 보면 대개 도망친다
+    const combat = s.combat;
+    if (combat?.round === 1 && assessThreat(p, combat.foe, c) === 'deadly' && rng.chance(0.8))
+      return { type: 'flee' };
     const arts = attackArts(p, c);
+    const stance = s.combat?.foeStance ?? null;
+    const score = (i: number) => {
+      const a = arts[i];
+      if (!a || a.art.internalCost > p.internalEnergy) return -1;
+      return (
+        a.art.power *
+        (1 + a.stage * 0.12) *
+        matchup(c, a.art.style, stance) *
+        synergyMultiplier(p, c, a.art)
+      );
+    };
     let best = arts.length - 1;
-    arts.forEach(({ art, stage }, i) => {
-      const cur = arts[best];
-      if (!cur) return;
-      const score = art.power * (1 + stage * 0.12);
-      const curScore = cur.art.power * (1 + cur.stage * 0.12);
-      if (art.internalCost <= p.internalEnergy && score > curScore) best = i;
+    arts.forEach((_, i) => {
+      if (score(i) > score(best)) best = i;
     });
     return { type: 'attack', index: best };
   }
+  // 비급 해독
+  const readable = p.manuals.findIndex((m) => {
+    const def = c.manuals.find((x) => x.id === m.manualId);
+    return def && m.fragments >= def.fragments;
+  });
+  if (readable >= 0 && hpRatio >= 0.5) return { type: 'decode', index: readable };
+  // 문파
+  const ctx = new Ctx(s, c);
+  const hq = hqHere(ctx);
+  if (hq && !p.sect && !joinBlocker(ctx, hq)) return { type: 'join' };
+  if (p.sect && atOwnHq(ctx)) {
+    const f = c.factions.find((x) => x.id === p.sect?.factionId);
+    const t = f?.teachings.findIndex(
+      (x) =>
+        x.merit <= (p.sect?.merit ?? 0) &&
+        x.rank <= (p.sect?.rank ?? 0) &&
+        !p.arts.some((a) => a.id === x.artId),
+    );
+    if (t !== undefined && t >= 0) return { type: 'learn', index: t };
+    if (!p.sect.task || p.sect.task.done) return { type: 'task' };
+  }
   const inTown = siteAt(s.world, p.x, p.y)?.kind === 'town';
-  if (inTown && hpRatio < 0.7 && p.silver >= c.balance.innPrice) return { type: 'inn' };
+  if (inTown && (hpRatio < 0.7 || p.injury >= 20) && p.silver >= c.balance.innPrice)
+    return { type: 'inn' };
   if (inTown && p.silver >= 30 && salve < 0) return { type: 'buy', index: 0 };
+  if (inTown && p.silver >= 60 && rng.chance(0.5)) return { type: 'buybook', index: rng.int(0, 1) };
   if (hpRatio < 0.5) return { type: 'rest' };
   const trainable = p.arts
     .map((a, i) => ({ a, i }))
@@ -57,8 +99,25 @@ function chooseDirection(s: GameState, c: Content, rng: Rng): Direction {
 
 /** 무작위(유효하지 않은 것 포함) 명령 생성. 퍼징용. */
 export function randomCommand(rng: Rng): Command {
-  const roll = rng.int(0, 13);
+  const roll = rng.int(0, 15);
   switch (roll) {
+    case 14:
+      return rng.pick<Command>([
+        { type: 'manuals' },
+        { type: 'decode', index: rng.chance(0.2) ? null : rng.int(0, 2) },
+        { type: 'appraise', index: rng.chance(0.2) ? null : rng.int(0, 2) },
+        { type: 'bookstall' },
+        { type: 'buybook', index: rng.chance(0.2) ? null : rng.int(0, 2) },
+      ]);
+    case 15:
+      return rng.pick<Command>([
+        { type: 'sect' },
+        { type: 'join' },
+        { type: 'learn', index: rng.chance(0.2) ? null : rng.int(0, 5) },
+        { type: 'task' },
+        { type: 'leave' },
+        { type: 'choose', index: rng.int(-1, 3) },
+      ]);
     case 10:
       return rng.pick<Command>([
         { type: 'map' },

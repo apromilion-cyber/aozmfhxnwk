@@ -3,6 +3,7 @@ import { siteAt } from '../world/generate.js';
 import { maxHp, maxInternal } from './character.js';
 import type { Ctx } from './context.js';
 import { applyEffects } from './effects.js';
+import { healInjury } from './injury.js';
 import { deliveryDays } from './quests.js';
 
 function currentTown(ctx: Ctx) {
@@ -31,6 +32,9 @@ export function inn(ctx: Ctx): void {
   p.hp = maxHp(p, ctx.c);
   p.internalEnergy = maxInternal(p, ctx.c);
   ctx.say(`객잔에 방을 잡고 푹 쉬었다. 기혈과 내력이 가득 찼다. (-${ctx.c.balance.innPrice}냥)`);
+  const healed = healInjury(ctx, ctx.c.balance.innInjuryHeal);
+  if (healed > 0) ctx.say(`(내상 -${healed}, 남은 내상 ${p.injury})`);
+  p.internalEnergy = maxInternal(p, ctx.c);
 }
 
 /** 소문 듣기: 아직 듣지 못한 최근 소문을 알려준다 */

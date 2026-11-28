@@ -9,9 +9,47 @@
     "power": 90,
     "aggression": 0.3,
     "memberTitle": "제자",
-    "arts": ["samjae_geom", "yeonhwa_bo", "toenap_simbeop"],
+    "arts": ["samjae_geom", "cheongun_geom", "yeonhwa_bo", "cheongun_simbeop"],
     "members": 18,
-    "relations": { "baengnyeon": 50, "heukrang": -70, "jeogyeom": -90, "gwanbu": 20, "mangeum": 10 }
+    "relations": {
+      "baengnyeon": 50,
+      "heukrang": -70,
+      "jeogyeom": -90,
+      "gwanbu": 20,
+      "mangeum": 10
+    },
+    "ranks": ["외문제자", "내문제자", "진전제자"],
+    "join": {
+      "minRep": 10,
+      "minVirtue": 0
+    },
+    "teachings": [
+      {
+        "artId": "samjae_geom",
+        "rank": 0,
+        "merit": 5
+      },
+      {
+        "artId": "cheongun_simbeop",
+        "rank": 0,
+        "merit": 10
+      },
+      {
+        "artId": "yeonhwa_bo",
+        "rank": 1,
+        "merit": 15
+      },
+      {
+        "artId": "cheongun_geom",
+        "rank": 1,
+        "merit": 20
+      },
+      {
+        "artId": "nakhwa_geom",
+        "rank": 2,
+        "merit": 40
+      }
+    ]
   },
   {
     "id": "baengnyeon",
@@ -23,9 +61,46 @@
     "power": 80,
     "aggression": 0.1,
     "memberTitle": "승려",
-    "arts": ["taejo_jangkwon", "toenap_simbeop"],
+    "arts": ["taejo_jangkwon", "nahan_gwon", "toenap_simbeop"],
     "members": 14,
-    "relations": { "heukrang": -40, "jeogyeom": -80, "gwanbu": 30, "mangeum": 20 }
+    "relations": {
+      "heukrang": -40,
+      "jeogyeom": -80,
+      "gwanbu": 30,
+      "mangeum": 20
+    },
+    "ranks": ["속가제자", "입실제자", "전법제자"],
+    "join": {
+      "minRep": 0,
+      "minVirtue": 0
+    },
+    "teachings": [
+      {
+        "artId": "nahan_gwon",
+        "rank": 0,
+        "merit": 5
+      },
+      {
+        "artId": "toenap_simbeop",
+        "rank": 0,
+        "merit": 5
+      },
+      {
+        "artId": "baengnyeon_simgyeong",
+        "rank": 1,
+        "merit": 20
+      },
+      {
+        "artId": "baengnyeon_jang",
+        "rank": 1,
+        "merit": 20
+      },
+      {
+        "artId": "geumgang_gwon",
+        "rank": 2,
+        "merit": 45
+      }
+    ]
   },
   {
     "id": "heukrang",
@@ -37,9 +112,40 @@
     "power": 70,
     "aggression": 0.6,
     "memberTitle": "산적",
-    "arts": ["nokrim_do", "ohodan_do"],
+    "arts": ["nokrim_do", "gwangpung_do", "ohodan_do"],
     "members": 22,
-    "relations": { "jeogyeom": 10, "gwanbu": -60, "mangeum": -50 }
+    "relations": {
+      "jeogyeom": 10,
+      "gwanbu": -60,
+      "mangeum": -50
+    },
+    "ranks": ["졸개", "두령", "부채주"],
+    "join": {
+      "minRep": 0,
+      "maxVirtue": 10
+    },
+    "teachings": [
+      {
+        "artId": "nokrim_do",
+        "rank": 0,
+        "merit": 0
+      },
+      {
+        "artId": "heukrang_simbeop",
+        "rank": 0,
+        "merit": 10
+      },
+      {
+        "artId": "gwangpung_do",
+        "rank": 1,
+        "merit": 15
+      },
+      {
+        "artId": "heukrang_ado",
+        "rank": 2,
+        "merit": 35
+      }
+    ]
   },
   {
     "id": "jeogyeom",
@@ -51,9 +157,49 @@
     "power": 100,
     "aggression": 0.5,
     "memberTitle": "교도",
-    "arts": ["heuksal_jang", "taejo_jangkwon"],
+    "arts": ["heuksal_jang", "sanhwa_bichim", "hyeolyeong_geom"],
     "members": 16,
-    "relations": { "gwanbu": -50, "mangeum": -20 }
+    "relations": {
+      "gwanbu": -50,
+      "mangeum": -20
+    },
+    "ranks": ["교도", "향주", "당주"],
+    "join": {
+      "minRep": 15,
+      "maxVirtue": -10
+    },
+    "teachings": [
+      {
+        "artId": "sanhwa_bichim",
+        "rank": 0,
+        "merit": 5
+      },
+      {
+        "artId": "gwiyeong_bo",
+        "rank": 1,
+        "merit": 20
+      },
+      {
+        "artId": "dokchim_sul",
+        "rank": 1,
+        "merit": 25
+      },
+      {
+        "artId": "hyeolyeong_geom",
+        "rank": 2,
+        "merit": 35
+      },
+      {
+        "artId": "heuksal_jang",
+        "rank": 2,
+        "merit": 40
+      },
+      {
+        "artId": "hyeolma_gong",
+        "rank": 2,
+        "merit": 45
+      }
+    ]
   },
   {
     "id": "gwanbu",
@@ -65,9 +211,13 @@
     "power": 85,
     "aggression": 0.2,
     "memberTitle": "포졸",
-    "arts": ["ohodan_do", "samjae_geom"],
+    "arts": ["gwangun_changsul", "ohodan_do"],
     "members": 16,
-    "relations": { "mangeum": 40 }
+    "relations": {
+      "mangeum": 40
+    },
+    "ranks": [],
+    "teachings": []
   },
   {
     "id": "mangeum",
@@ -79,8 +229,10 @@
     "power": 60,
     "aggression": 0.05,
     "memberTitle": "표사",
-    "arts": ["ohodan_do", "taejo_jangkwon"],
+    "arts": ["ohodan_do", "yuyeop_bido"],
     "members": 14,
-    "relations": {}
+    "relations": {},
+    "ranks": [],
+    "teachings": []
   }
 ]

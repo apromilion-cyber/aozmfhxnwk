@@ -119,8 +119,10 @@ async function play(io: Prompter, initial: GameState, content: Content): Promise
 
 function statusBar(s: GameState): string {
   const p = s.player;
-  const tag = s.status === 'combat' && s.combat ? `⚔${s.combat.hp} ` : '';
-  return `[기혈 ${p.hp} 내력 ${p.internalEnergy}] ${tag}`;
+  const tag =
+    s.status === 'combat' && s.combat ? `⚔${s.combat.hp} ` : s.status === 'event' ? '✧선택 ' : '';
+  const injury = p.injury > 0 ? ` 내상 ${p.injury}` : '';
+  return `[기혈 ${p.hp} 내력 ${p.internalEnergy}${injury}] ${tag}`;
 }
 
 function print(lines: string[]): void {

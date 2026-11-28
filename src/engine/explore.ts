@@ -90,6 +90,7 @@ export function locationLines(ctx: Ctx): string[] {
   if (site?.kind === 'hq' && site.factionId) {
     lines.push(
       `${getFaction(ctx.c, site.factionId).name}의 본산이다. 문도들이 오가며 경계를 선다.`,
+      '문파(sect) · 입문 · 배움 [번호] · 과제',
     );
   } else if (site?.kind === 'town') {
     const host = site.factionId
@@ -97,7 +98,7 @@ export function locationLines(ctx: Ctx): string[] {
       : '';
     lines.push(
       `${region.description}${host}`,
-      '객잔(inn) · 소문(rumor) · 상점(shop) · 의뢰(board)',
+      '객잔(inn) · 소문(rumor) · 상점(shop) · 의뢰(board) · 서책(노점) · 감정 [번호]',
     );
   } else {
     lines.push(region.description);

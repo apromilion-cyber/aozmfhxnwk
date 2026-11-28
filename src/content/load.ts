@@ -10,6 +10,9 @@ import factions from '../../data/factions.json' with { type: 'json' };
 import names from '../../data/names.json' with { type: 'json' };
 import items from '../../data/items.json' with { type: 'json' };
 import worldText from '../../data/world-text.json' with { type: 'json' };
+import styleMatchups from '../../data/style-matchups.json' with { type: 'json' };
+import manuals from '../../data/manuals.json' with { type: 'json' };
+import fortunes from '../../data/fortunes.json' with { type: 'json' };
 import { ContentSchema, type Content } from './schema.js';
 
 /** 원시 데이터를 스키마·참조 무결성 검증 후 반환. 실패 시 즉시 예외 (fail-fast). */
@@ -23,6 +26,8 @@ export function parseContent(raw: unknown): Content {
   assertUniqueIds('encounters', c.encounters);
   assertUniqueIds('factions', c.factions);
   assertUniqueIds('items', c.items);
+  assertUniqueIds('manuals', c.manuals);
+  assertUniqueIds('fortunes', c.fortunes);
 
   const artIds = new Set(c.martialArts.map((a) => a.id));
   const enemyIds = new Set(c.enemies.map((e) => e.id));
@@ -48,6 +53,35 @@ export function parseContent(raw: unknown): Content {
     for (const a of f.arts) ref(artIds.has(a), `factions.${f.id} → ${a}`);
     for (const other of Object.keys(f.relations))
       ref(factionIds.has(other) && other !== f.id, `factions.${f.id}.relations → ${other}`);
+  }
+  for (const f of c.factions) {
+    for (const t of f.teachings) {
+      ref(artIds.has(t.artId), `factions.${f.id}.teachings → ${t.artId}`);
+      ref(t.rank < Math.max(1, f.ranks.length), `factions.${f.id}.teachings ${t.artId} rank 범위`);
+    }
+    if (f.join) ref(f.ranks.length > 0, `factions.${f.id} 입문 가능 문파는 ranks 필요`);
+  }
+  ref(c.balance.sectRankMerit[0] === 0, 'balance.sectRankMerit[0] 은 0 이어야 합니다');
+  const manualIds = new Set(c.manuals.map((m) => m.id));
+  const itemIds = new Set(c.items.map((i) => i.id));
+  for (const m of c.manuals) ref(artIds.has(m.artId), `manuals.${m.id} → ${m.artId}`);
+  for (const fo of c.fortunes) {
+    ref(fo.start in fo.nodes, `fortunes.${fo.id}.start → ${fo.start}`);
+    for (const [nodeId, node] of Object.entries(fo.nodes)) {
+      for (const ch of node.choices) {
+        for (const o of [ch.success, ch.failure]) {
+          if (!o) continue;
+          const at = `fortunes.${fo.id}.${nodeId}`;
+          if (o.goto) ref(o.goto in fo.nodes, `${at} goto → ${o.goto}`);
+          if (o.winGoto) ref(o.winGoto in fo.nodes && !!o.combat, `${at} winGoto → ${o.winGoto}`);
+          if (o.combat) ref(enemyIds.has(o.combat), `${at} combat → ${o.combat}`);
+          if (o.learnArt) ref(artIds.has(o.learnArt), `${at} learnArt → ${o.learnArt}`);
+          if (o.manual) ref(manualIds.has(o.manual.id), `${at} manual → ${o.manual.id}`);
+          if (o.item) ref(itemIds.has(o.item), `${at} item → ${o.item}`);
+        }
+        if (ch.check) ref(!!ch.failure, `fortunes.${fo.id}.${nodeId} 판정 선택지는 failure 필요`);
+      }
+    }
   }
   for (const t of ['평야', '산악', '강호', '사막', '밀림', '설원', '도시'] as const)
     ref(terrains.has(t), `지형 '${t}' 에 해당하는 지역이 없습니다`);
@@ -93,6 +127,9 @@ export function loadContent(): Content {
     names,
     items,
     worldText,
+    styleMatchups,
+    manuals,
+    fortunes,
   });
 }
 

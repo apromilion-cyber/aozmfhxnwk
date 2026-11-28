@@ -31,6 +31,18 @@ export const MartialArtSchema = z.object({
   internalCost: z.number().int().min(0),
   power: z.number().int().min(0),
   description: z.string(),
+  /** 다른 계열의 성취가 이 무공의 위력을 높인다 (예: 검법 + 신법 연계) */
+  synergy: z.object({ style: MartialStyle, perStage: z.number().min(0) }).optional(),
+  /** 적중 시 부가 효과 */
+  onHit: z
+    .object({
+      status: z.enum(['bleed', 'stun', 'injury']),
+      chance: z.number().min(0).max(1),
+      power: z.number().int().min(1),
+    })
+    .optional(),
+  /** 내공 계열: 수련 시 주화입마 추가 위험 */
+  deviationRisk: z.number().min(0).max(1).optional(),
 });
 export type MartialArt = z.infer<typeof MartialArtSchema>;
 
@@ -85,6 +97,11 @@ export const EffectsSchema = z.object({
   internalEnergy: z.number().int().optional(),
   silver: z.number().int().optional(),
   insight: z.number().int().optional(),
+  injury: z.number().int().optional(), // 내상 (+ 악화 / - 치유)
+  exp: z.number().int().min(0).optional(), // 무공 수위
+  fame: z.number().int().optional(),
+  virtue: z.number().int().optional(),
+  stats: StatsSchema.partial().optional(), // 영구 자질 변화 (영약 등)
 });
 export type Effects = z.infer<typeof EffectsSchema>;
 
@@ -116,6 +133,20 @@ export const FactionSchema = z.object({
   arts: z.array(Id).min(1),
   members: z.number().int().min(0),
   relations: z.record(z.string(), z.number().min(-100).max(100)),
+  /** 직위 이름 (낮은 순). 입문 가능한 문파만 */
+  ranks: z.array(z.string().min(1)),
+  /** 입문 조건. 없으면 입문할 수 없다 */
+  join: z
+    .object({
+      minRep: z.number().int(),
+      minVirtue: z.number().int().optional(),
+      maxVirtue: z.number().int().optional(),
+    })
+    .optional(),
+  /** 본산에서 공적을 바쳐 배울 수 있는 무공 */
+  teachings: z.array(
+    z.object({ artId: Id, rank: z.number().int().min(0), merit: z.number().int().min(0) }),
+  ),
 });
 export type Faction = z.infer<typeof FactionSchema>;
 
@@ -136,6 +167,72 @@ export const ItemSchema = z.object({
   effects: EffectsSchema,
 });
 export type Item = z.infer<typeof ItemSchema>;
+
+/** 비급: 단편을 모두 모아 해독하면 무공을 얻는다 */
+export const ManualSchema = z.object({
+  id: Id,
+  name: z.string().min(1),
+  artId: Id,
+  fragments: z.number().int().min(1).max(6),
+  difficulty: z.number().int().min(1), // 해독에 필요한 진척도
+  price: z.number().int().min(0), // 서책 노점 단편 1장 가격 (0 = 팔지 않음)
+  description: z.string(),
+});
+export type Manual = z.infer<typeof ManualSchema>;
+
+/** 기연의 결과 */
+export const OutcomeSchema = z.object({
+  text: z.string().min(1),
+  effects: EffectsSchema.optional(),
+  learnArt: Id.optional(),
+  manual: z.object({ id: Id, fragments: z.number().int().min(1) }).optional(),
+  item: Id.optional(),
+  flag: z.string().min(1).optional(),
+  combat: Id.optional(), // 적 id. 이기면 winGoto 로 이어진다
+  winGoto: z.string().optional(),
+  goto: z.string().optional(),
+});
+export type Outcome = z.infer<typeof OutcomeSchema>;
+
+const StatKey = z.enum(['str', 'agi', 'con', 'wis']);
+
+export const ChoiceSchema = z.object({
+  label: z.string().min(1),
+  /** 선택지 노출 조건 */
+  require: z
+    .object({
+      silver: z.number().int().min(0).optional(),
+      style: MartialStyle.optional(), // 이 계열 무공을 익혔을 것
+      minVirtue: z.number().int().optional(),
+      maxVirtue: z.number().int().optional(),
+    })
+    .optional(),
+  /** 자질 판정. 없으면 항상 success */
+  check: z.object({ stat: StatKey, difficulty: z.number().int() }).optional(),
+  success: OutcomeSchema,
+  failure: OutcomeSchema.optional(),
+});
+export type Choice = z.infer<typeof ChoiceSchema>;
+
+export const FortuneNodeSchema = z.object({
+  text: z.string().min(1),
+  choices: z.array(ChoiceSchema).min(1),
+});
+
+export const FortuneSchema = z.object({
+  id: Id,
+  name: z.string().min(1),
+  terrains: z.array(Terrain).min(1),
+  minDanger: z.number().int().min(0).max(10),
+  weight: z.number().positive(),
+  once: z.boolean(),
+  requiresFlag: z.string().optional(),
+  forbidsFlag: z.string().optional(),
+  intro: Texts,
+  start: z.string(),
+  nodes: z.record(z.string(), FortuneNodeSchema),
+});
+export type Fortune = z.infer<typeof FortuneSchema>;
 
 export const WorldTextSchema = z.object({
   clash: Texts,
@@ -210,6 +307,41 @@ export const BalanceSchema = z.object({
   factionMinPower: z.number().positive(),
   territoryRadius: z.number().positive(),
   territoryMinInfluence: z.number().min(0),
+  // M3: 상성·상태이상
+  counterMultiplier: z.number().min(1),
+  counteredMultiplier: z.number().min(0).max(1),
+  bleedRounds: z.number().int().min(1),
+  passiveTierWeight: z.number().min(0),
+  // M3: 내상·주화입마
+  injuryMax: z.number().int().positive(),
+  injuryInternalPenalty: z.number().min(0).max(1), // 내상 1당 최대 내력 감소 비율 (injuryMax 기준)
+  injuryWarn: z.number().int().min(0),
+  restInjuryHeal: z.number().int().min(0),
+  innInjuryHeal: z.number().int().min(0),
+  deviationBaseChance: z.number().min(0).max(1),
+  deviationPerInjury: z.number().min(0),
+  deviationPerInsight: z.number().min(0),
+  deviationInjury: z.tuple([z.number().int(), z.number().int()]),
+  // M3: 비급
+  decodeBaseProgress: z.number().min(0),
+  decodeProgressPerWis: z.number().min(0),
+  forgeryNoticePerWis: z.number().min(0).max(1),
+  forgeryInjury: z.number().int().min(0),
+  bookstallForgeryChance: z.number().min(0).max(1),
+  bookstallSize: z.number().int().min(0),
+  appraisePrice: z.number().int().min(0),
+  npcFragmentDropChance: z.number().min(0).max(1),
+  // M3: 기연
+  fortuneChance: z.number().min(0).max(1),
+  checkBase: z.number().min(0).max(1),
+  checkPerPoint: z.number().min(0),
+  // M3: 문파
+  sectRankMerit: z.array(z.number().int().min(0)).min(1),
+  sectTaskDays: z.number().int().min(1),
+  sectTaskMerit: z.number().int().min(0),
+  sectKillMerit: z.number().int().min(0),
+  sectVirtueSlack: z.number().int().min(0),
+  sectExpelRep: z.number().int(),
 });
 export type Balance = z.infer<typeof BalanceSchema>;
 
@@ -225,6 +357,13 @@ export const NarrationSchema = z.object({
   fleeFail: Texts,
   victory: Texts,
   death: Texts,
+  counter: Texts, // 상대 자세의 상극을 찔렀을 때
+  countered: Texts, // 상대 자세에 막혔을 때
+  bleed: Texts,
+  stun: Texts,
+  stunned: Texts,
+  injuryInflicted: Texts,
+  qiDeviation: Texts,
 });
 export type Narration = z.infer<typeof NarrationSchema>;
 
@@ -241,5 +380,9 @@ export const ContentSchema = z.object({
   names: NamesSchema,
   items: z.array(ItemSchema),
   worldText: WorldTextSchema,
+  /** 계열 상성: key 계열이 value 계열의 자세를 깨뜨린다 */
+  styleMatchups: z.record(MartialStyle, z.array(MartialStyle)),
+  manuals: z.array(ManualSchema),
+  fortunes: z.array(FortuneSchema),
 });
 export type Content = z.infer<typeof ContentSchema>;

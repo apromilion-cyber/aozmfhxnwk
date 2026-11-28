@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import { Rng } from '../core/rng.js';
-import { StatsSchema, Terrain, type Content } from '../content/schema.js';
+import { MartialStyle, StatsSchema, Terrain, type Content } from '../content/schema.js';
 import { getArt, getBackground } from '../content/lookup.js';
 import { maxHp, maxInternal } from './character.js';
 
 /** 세이브 포맷 버전. 구조 변경 시 반드시 올리고 save.ts 에 마이그레이션을 추가한다. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /** 용도별 RNG 스트림. 한 시스템의 변경이 다른 시스템의 난수열을 흔들지 않게 분리한다. */
 export const RNG_STREAMS = ['encounter', 'combat', 'growth', 'narration', 'world'] as const;
@@ -36,6 +36,36 @@ export const QuestSchema = z.object({
 });
 export type Quest = z.infer<typeof QuestSchema>;
 
+/** 소지한 비급 사본 (단편을 모으는 중이거나 해독 중) */
+export const ManualCopySchema = z.object({
+  manualId: z.string(),
+  fragments: z.number().int().min(0),
+  progress: z.number().min(0), // 해독 진척도
+  forged: z.boolean(), // 위작 여부 (플레이어에게는 숨겨진 정보)
+  knownForged: z.boolean(), // 감정·간파로 위작임을 알았는지
+});
+export type ManualCopy = z.infer<typeof ManualCopySchema>;
+
+export const SectTaskSchema = z.object({
+  kind: z.enum(['hunt', 'train']),
+  title: z.string(),
+  targetNpcId: z.string().nullable(), // hunt
+  artId: z.string().nullable(), // train
+  stage: z.number().int().nullable(), // train: 도달해야 할 성
+  deadlineDay: z.number().int(),
+  done: z.boolean(),
+});
+export type SectTask = z.infer<typeof SectTaskSchema>;
+
+const SectSchema = z.object({
+  factionId: z.string(),
+  rank: z.number().int().min(0),
+  merit: z.number().int().min(0), // 공적
+  task: SectTaskSchema.nullable(),
+  joinedDay: z.number().int().min(0),
+});
+export type SectMembership = z.infer<typeof SectSchema>;
+
 const PlayerSchema = z.object({
   name: z.string(),
   backgroundId: z.string(),
@@ -53,6 +83,11 @@ const PlayerSchema = z.object({
   inventory: z.array(z.object({ id: z.string(), qty: z.number().int().min(1) })),
   quests: z.array(QuestSchema),
   rumorCursor: z.number().int().min(0), // 이미 들은 소문 id
+  injury: z.number().int().min(0), // 내상
+  manuals: z.array(ManualCopySchema),
+  flags: z.array(z.string()), // 기연 진행 기록 등
+  sect: SectSchema.nullable(),
+  formerSects: z.array(z.string()), // 파문당한 문파 (재입문 불가)
 });
 export type Player = z.infer<typeof PlayerSchema>;
 
@@ -72,11 +107,24 @@ export const FoeSchema = z.object({
 });
 export type Foe = z.infer<typeof FoeSchema>;
 
+const StatusSchema = z.object({
+  bleed: z.number().int().min(0), // 남은 출혈 라운드
+  bleedDmg: z.number().int().min(0),
+  stunned: z.boolean(), // 다음 행동을 잃는다
+});
+export type CombatStatus = z.infer<typeof StatusSchema>;
+
+export const noStatus = (): CombatStatus => ({ bleed: 0, bleedDmg: 0, stunned: false });
+
 const CombatSchema = z.object({
   foe: FoeSchema,
   hp: z.number().int(),
   internalEnergy: z.number().int(),
   round: z.number().int().min(1),
+  playerStance: MartialStyle.nullable(), // 마지막으로 펼친 초식의 계열 = 현재 자세
+  foeStance: MartialStyle.nullable(),
+  playerStatus: StatusSchema,
+  foeStatus: StatusSchema,
 });
 export type CombatState = z.infer<typeof CombatSchema>;
 
@@ -155,7 +203,7 @@ export const GameStateSchema = z.object({
   }),
   tick: z.number().int().min(0), // 1 tick = 1 시진(2시간)
   day: z.number().int().min(0), // 월드 시뮬레이션이 처리한 마지막 날
-  status: z.enum(['exploring', 'combat', 'dead']),
+  status: z.enum(['exploring', 'combat', 'event', 'dead']),
   world: WorldSchema,
   explored: z.array(z.boolean()),
   territory: z.array(z.string()), // 타일별 지배 세력 id ('' = 무주지)
@@ -167,6 +215,10 @@ export const GameStateSchema = z.object({
   questSeq: z.number().int().min(0),
   player: PlayerSchema,
   combat: CombatSchema.nullable(),
+  /** 진행 중인 기연. afterWin: 전투에 이기면 이어질 노드 */
+  event: z
+    .object({ fortuneId: z.string(), node: z.string(), afterWin: z.string().nullable() })
+    .nullable(),
   record: RecordSchema,
 });
 export type GameState = z.infer<typeof GameStateSchema>;
@@ -213,6 +265,11 @@ export function newPlayer(
     inventory: [],
     quests: [],
     rumorCursor: 0,
+    injury: 0,
+    manuals: [],
+    flags: [],
+    sect: null,
+    formerSects: [],
   };
   player.hp = maxHp(player, content);
   player.internalEnergy = maxInternal(player, content);

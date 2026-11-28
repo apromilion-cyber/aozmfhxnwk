@@ -74,7 +74,12 @@
     "maxStage": 10,
     "internalCost": 5,
     "power": 16,
-    "description": "장력에 음독한 기운을 실어 내장을 상하게 하는 사파의 장법."
+    "description": "장력에 음독한 기운을 실어 내장을 상하게 하는 사파의 장법.",
+    "onHit": {
+      "status": "injury",
+      "chance": 0.3,
+      "power": 5
+    }
   },
   {
     "id": "yeonhwa_bo",
@@ -97,5 +102,386 @@
     "internalCost": 0,
     "power": 0,
     "description": "호흡으로 기를 모으는 가장 기초적인 내공심법. 내력의 그릇을 키운다."
+  },
+  {
+    "id": "cheongun_geom",
+    "name": "청운유수검",
+    "style": "검법",
+    "alignment": "정파",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 3,
+    "power": 11,
+    "description": "구름이 흐르듯 끊김 없이 이어지는 청운검문의 검법. 보법과 어우러질 때 진가가 드러난다.",
+    "synergy": {
+      "style": "신법",
+      "perStage": 0.03
+    }
+  },
+  {
+    "id": "nakhwa_geom",
+    "name": "낙화검",
+    "style": "검법",
+    "alignment": "정파",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 13,
+    "description": "꽃잎이 지듯 흩날리는 검영(劍影)이 상대의 살을 벤다.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.3,
+      "power": 3
+    }
+  },
+  {
+    "id": "swaewol_geom",
+    "name": "쇄월검",
+    "style": "검법",
+    "alignment": "중립",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "달빛마저 부순다는 패도의 검. 깊은 내공을 실어야 제 위력이 난다.",
+    "synergy": {
+      "style": "내공",
+      "perStage": 0.02
+    }
+  },
+  {
+    "id": "hyeolyeong_geom",
+    "name": "혈영검",
+    "style": "검법",
+    "alignment": "마교",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 5,
+    "power": 14,
+    "description": "붉은 그림자처럼 스며드는 마교의 쾌검. 베인 상처가 쉬이 아물지 않는다.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.35,
+      "power": 4
+    }
+  },
+  {
+    "id": "muyeong_geom",
+    "name": "무영검",
+    "style": "검법",
+    "alignment": "중립",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 22,
+    "description": "그림자조차 남기지 않는다는 전설의 검. 신법이 받쳐 주지 않으면 펼칠 수조차 없다.",
+    "synergy": {
+      "style": "신법",
+      "perStage": 0.04
+    }
+  },
+  {
+    "id": "gwangpung_do",
+    "name": "광풍도법",
+    "style": "도법",
+    "alignment": "사파",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 3,
+    "power": 12,
+    "description": "미친 바람처럼 휘몰아치는 흑랑채의 도법."
+  },
+  {
+    "id": "pasan_do",
+    "name": "파산도법",
+    "style": "도법",
+    "alignment": "중립",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 5,
+    "power": 15,
+    "description": "산을 쪼갠다는 일격. 맞은 자는 정신이 아득해진다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.2,
+      "power": 1
+    }
+  },
+  {
+    "id": "heukrang_ado",
+    "name": "흑랑아도",
+    "style": "도법",
+    "alignment": "사파",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 14,
+    "description": "굶주린 늑대의 이빨처럼 물어뜯는 칼질.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.3,
+      "power": 3
+    }
+  },
+  {
+    "id": "nahan_gwon",
+    "name": "나한권",
+    "style": "권장",
+    "alignment": "정파",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 2,
+    "power": 10,
+    "description": "백련사 승려들이 아침마다 수련하는 권법. 묵직한 주먹이 상대를 멈춰 세운다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.15,
+      "power": 1
+    }
+  },
+  {
+    "id": "baengnyeon_jang",
+    "name": "백련장",
+    "style": "권장",
+    "alignment": "정파",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 14,
+    "description": "맑은 내력을 손바닥에 실어 내치는 장법.",
+    "synergy": {
+      "style": "내공",
+      "perStage": 0.02
+    }
+  },
+  {
+    "id": "cheolsa_jang",
+    "name": "철사장",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 2,
+    "power": 10,
+    "description": "모래와 쇳가루에 손을 단련해 쇠처럼 굳힌 장법."
+  },
+  {
+    "id": "geumgang_gwon",
+    "name": "금강부동권",
+    "style": "권장",
+    "alignment": "정파",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "금강처럼 흔들림 없는 자세에서 뻗는 일권. 백련사의 비전이다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.2,
+      "power": 1
+    }
+  },
+  {
+    "id": "jikdo_chang",
+    "name": "직도창",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 8,
+    "internalCost": 1,
+    "power": 8,
+    "description": "곧게 찌르고 곧게 거둔다. 창술의 기초."
+  },
+  {
+    "id": "nakseong_chang",
+    "name": "낙성창",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 3,
+    "power": 11,
+    "description": "별이 떨어지듯 위에서 내리꽂는 창법."
+  },
+  {
+    "id": "biryong_chang",
+    "name": "비룡창법",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 5,
+    "power": 15,
+    "description": "용이 날아오르듯 몸과 창이 함께 솟구친다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.15,
+      "power": 1
+    },
+    "synergy": {
+      "style": "신법",
+      "perStage": 0.02
+    }
+  },
+  {
+    "id": "gwangun_changsul",
+    "name": "관군창술",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 2,
+    "power": 11,
+    "description": "진무사 군관들이 익히는 실전 창술. 화려하지 않지만 빈틈이 없다."
+  },
+  {
+    "id": "bido_sul",
+    "name": "비도술",
+    "style": "암기",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 8,
+    "internalCost": 1,
+    "power": 7,
+    "description": "작은 비도를 던지는 기초 암기술."
+  },
+  {
+    "id": "yuyeop_bido",
+    "name": "유엽비도",
+    "style": "암기",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 2,
+    "power": 10,
+    "description": "버들잎처럼 얇은 비도가 살을 가른다.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.25,
+      "power": 2
+    }
+  },
+  {
+    "id": "sanhwa_bichim",
+    "name": "산화비침",
+    "style": "암기",
+    "alignment": "사파",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 3,
+    "power": 10,
+    "description": "한 줌의 침을 흩뿌려 꽃처럼 퍼뜨린다.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.3,
+      "power": 3
+    }
+  },
+  {
+    "id": "dokchim_sul",
+    "name": "독침술",
+    "style": "암기",
+    "alignment": "마교",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 12,
+    "description": "독을 먹인 침이 경맥을 어지럽혀 내상을 입힌다.",
+    "onHit": {
+      "status": "injury",
+      "chance": 0.3,
+      "power": 4
+    }
+  },
+  {
+    "id": "gyeongun_bo",
+    "name": "경운보",
+    "style": "신법",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 8,
+    "internalCost": 0,
+    "power": 0,
+    "description": "구름을 밟듯 가볍게 디디는 기초 보법."
+  },
+  {
+    "id": "gwiyeong_bo",
+    "name": "귀영보",
+    "style": "신법",
+    "alignment": "마교",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 0,
+    "power": 0,
+    "description": "귀신의 그림자처럼 종적을 감추는 마교의 신법."
+  },
+  {
+    "id": "unryu_sinbeop",
+    "name": "운류신법",
+    "style": "신법",
+    "alignment": "중립",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 0,
+    "power": 0,
+    "description": "흐르는 구름처럼 형체를 잡을 수 없는 상승 신법."
+  },
+  {
+    "id": "cheongun_simbeop",
+    "name": "청운심법",
+    "style": "내공",
+    "alignment": "정파",
+    "tier": 2,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "청운검문의 내공심법. 기운이 맑고 곧다."
+  },
+  {
+    "id": "baengnyeon_simgyeong",
+    "name": "백련심경",
+    "style": "내공",
+    "alignment": "정파",
+    "tier": 3,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "마음을 비워 기를 채운다는 백련사의 심경."
+  },
+  {
+    "id": "heukrang_simbeop",
+    "name": "흑랑심법",
+    "style": "내공",
+    "alignment": "사파",
+    "tier": 2,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "거칠지만 빠르게 쌓이는 사파의 내공.",
+    "deviationRisk": 0.03
+  },
+  {
+    "id": "hyeolma_gong",
+    "name": "혈마공",
+    "style": "내공",
+    "alignment": "마교",
+    "tier": 4,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "피를 끓여 내력을 쥐어짜는 마공. 빠르지만 위태롭다.",
+    "deviationRisk": 0.08
+  },
+  {
+    "id": "taeheo_singong",
+    "name": "태허신공",
+    "style": "내공",
+    "alignment": "중립",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "태허(太虛)의 이치를 담았다는 전설의 신공.",
+    "deviationRisk": 0.02
   }
 ]
