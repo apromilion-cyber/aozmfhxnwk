@@ -5,7 +5,17 @@
 import { loadContent } from '../src/content/load.js';
 import { realmFor } from '../src/content/lookup.js';
 import { newGame } from '../src/engine/newgame.js';
-import { simulateRun } from '../src/sim/bot.js';
+import { botChoices, simulateRun } from '../src/sim/bot.js';
+import { Rng } from '../src/core/rng.js';
+import {
+  buildSetup,
+  emptyLegacy,
+  recordLife,
+  spend,
+  unlockedContent,
+  type Legacy,
+} from '../src/engine/legacy.js';
+import { resolveEnding } from '../src/engine/ending.js';
 
 const runs = Number(process.argv[2] ?? 200);
 const c = loadContent();
@@ -24,6 +34,8 @@ const category = (cause: string) =>
     : cause.endsWith('입은 상처')
       ? '출혈'
       : 'NPC 무인';
+const endings = new Map<string, number>();
+const points: number[] = [];
 const m3 = { learned: 0, fortune: 0, sect: 0, expelled: 0, injury: 0, manualsHeld: 0 };
 
 for (let i = 0; i < runs; i++) {
@@ -42,6 +54,13 @@ for (let i = 0; i < runs; i++) {
   if (p.formerSects.length) m3.expelled++;
   m3.injury += p.injury;
   m3.manualsHeld += p.manuals.length;
+  const endingId = resolveEnding(
+    state.status === 'dead' || state.status === 'ended' ? state : { ...state, status: 'dead' },
+    c,
+  );
+  endings.set(endingId, (endings.get(endingId) ?? 0) + 1);
+  if (state.status === 'dead' || state.status === 'ended')
+    points.push(recordLife(emptyLegacy(), state, c).record.points);
   const realm = realmFor(c, state.player.exp).name;
   realms.set(realm, (realms.get(realm) ?? 0) + 1);
   if (state.status === 'dead') {
@@ -75,4 +94,53 @@ console.log(
   `M3: 새로 익힌 무공 평균 ${(m3.learned / runs).toFixed(2)}종 · 일회성 기연 경험 ${per(m3.fortune)} · ` +
     `입문 ${per(m3.sect)} (파문 ${per(m3.expelled)}) · 사망 시 내상 평균 ${(m3.injury / runs).toFixed(1)} · ` +
     `미해독 비급 평균 ${(m3.manualsHeld / runs).toFixed(2)}`,
+);
+console.log(
+  `M4: 엔딩 ${fmt(endings)} · 생애 포인트 평균 ${avg(points).toFixed(1)} (중앙 ${[...points].sort((a, b) => a - b)[Math.floor(points.length / 2)] ?? 0})`,
+);
+
+// ── 계승 사슬: 같은 계승 기록으로 여러 생애를 이어 본다 ──
+const CHAINS = Math.max(4, Math.floor(runs / 20));
+const LIVES = 8;
+const perLife: number[][] = Array.from({ length: LIVES }, () => []);
+const unlockAt = new Map<string, number[]>();
+const plain: number[] = []; // 2생 이후, 수정자·험한 시작 없이 계승만 받은 생애
+for (let k = 0; k < CHAINS; k++) {
+  let legacy: Legacy = emptyLegacy();
+  const rng = new Rng(9000 + k);
+  for (let life = 0; life < LIVES; life++) {
+    const open = unlockedContent(legacy, c);
+    const bg = rng.pick(open.backgrounds);
+    const { setup, cost } = buildSetup(legacy, botChoices(legacy, c, rng), c);
+    legacy = spend(legacy, cost);
+    const seed = 50000 + k * 100 + life;
+    const { state } = simulateRun(newGame(seed, `봇${life}`, bg.id, c, setup), c, seed);
+    const ended =
+      state.status === 'dead' || state.status === 'ended'
+        ? state
+        : { ...state, status: 'dead' as const };
+    const res = recordLife(legacy, ended, c);
+    legacy = res.legacy;
+    perLife[life]?.push(state.tick / c.balance.ticksPerDay);
+    if (life > 0 && setup.modifiers.length === 0 && setup.start.kind === 'default')
+      plain.push(state.tick / c.balance.ticksPerDay);
+    const fresh = [
+      ...res.newlyUnlocked.backgrounds,
+      ...res.newlyUnlocked.perks,
+      ...res.newlyUnlocked.modifiers,
+      ...res.newlyUnlocked.starts,
+    ];
+    for (const u of fresh) unlockAt.set(u.name, [...(unlockAt.get(u.name) ?? []), life + 1]);
+  }
+}
+console.log(
+  `계승 사슬 ${CHAINS}개 × ${LIVES}생: 생애별 평균 생존일 ${perLife.map((d) => avg(d).toFixed(0)).join(' → ')}`,
+);
+console.log(
+  `  2생 이후 수정자·험한 시작 없이 계승만 받은 생애: 평균 ${avg(plain).toFixed(1)}일 (${plain.length}판)`,
+);
+console.log(
+  `  해금 (도달 비율 · 평균 생애): ${[...unlockAt]
+    .map(([k, v]) => `${k} ${((v.length / CHAINS) * 100).toFixed(0)}%·${avg(v).toFixed(1)}생`)
+    .join(', ')}`,
 );

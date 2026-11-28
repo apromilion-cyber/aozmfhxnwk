@@ -59,6 +59,16 @@ export const RegionSchema = z.object({
 });
 export type Region = z.infer<typeof RegionSchema>;
 
+/** 계승 해금 조건: 지난 생애 중 하나가 모든 항목을 만족하면 열린다 (lives 는 총 생애 수) */
+export const UnlockSchema = z.object({
+  realm: Id.optional(), // 이 경지 이상에 도달한 생애
+  ending: Id.optional(), // 이 엔딩을 맞은 생애
+  days: z.number().int().min(0).optional(), // 이만큼 생존한 생애
+  sect: z.boolean().optional(), // 문파에 입문했던 생애
+  lives: z.number().int().min(1).optional(), // 지금까지의 생애 수
+});
+export type Unlock = z.infer<typeof UnlockSchema>;
+
 export const BackgroundSchema = z.object({
   id: Id,
   name: z.string().min(1),
@@ -66,6 +76,7 @@ export const BackgroundSchema = z.object({
   statBonus: StatsSchema,
   startingArts: z.array(Id).min(1),
   silver: z.number().int().min(0),
+  unlock: UnlockSchema.optional(),
 });
 export type Background = z.infer<typeof BackgroundSchema>;
 
@@ -342,6 +353,21 @@ export const BalanceSchema = z.object({
   sectKillMerit: z.number().int().min(0),
   sectVirtueSlack: z.number().int().min(0),
   sectExpelRep: z.number().int(),
+  // M4: 계승
+  legacyPerDay: z.number().min(0),
+  legacyPerRealm: z.number().min(0), // 경지 단계당
+  legacyPerFame: z.number().min(0), // 명성·악명 1당
+  legacyPerKill: z.number().min(0),
+  rememberCostPerTier: z.number().int().min(0), // 전생 기억 무공 비용 (품계당)
+  rememberMaxArts: z.number().int().min(0),
+  heirSilverRatio: z.number().min(0).max(1),
+  heirSilverCap: z.number().int().min(0),
+  heirFameRatio: z.number().min(0).max(1),
+  legendMax: z.number().int().min(0), // 다음 생에 전해지는 전설 수
+  graveFragments: z.number().int().min(0),
+  graveSilver: z.number().int().min(0),
+  sectGateRep: z.number().int(),
+  altStartMaxDanger: z.number().min(0), // 대안 시작 마을 주변 평균 위험도 상한
 });
 export type Balance = z.infer<typeof BalanceSchema>;
 
@@ -367,6 +393,77 @@ export const NarrationSchema = z.object({
 });
 export type Narration = z.infer<typeof NarrationSchema>;
 
+// ── M4: 계승 ──
+const Variants = z.array(z.string().min(1)).min(3); // RULES 6.3: 변주 3개 이상
+
+export const EndingSchema = z.object({
+  id: Id,
+  name: z.string().min(1),
+  /** death: 사망 시 · retire: 은거 명령 · found: 창파 명령 */
+  trigger: z.enum(['death', 'retire', 'found']),
+  priority: z.number().int(), // 같은 trigger 중 조건을 만족하는 가장 높은 것
+  require: z.object({
+    minRealm: Id.optional(),
+    minFame: z.number().int().optional(),
+    minInfamy: z.number().int().optional(),
+    minVirtue: z.number().int().optional(),
+    maxVirtue: z.number().int().optional(),
+    minSilver: z.number().int().optional(),
+    minDays: z.number().int().optional(),
+  }),
+  bonus: z.number().int().min(0), // 계승 포인트 가산
+  multiplier: z.number().positive(),
+  text: Variants,
+  legend: Variants, // 다음 생애의 강호에 전해지는 전설
+});
+export type Ending = z.infer<typeof EndingSchema>;
+
+export const PerkSchema = z.object({
+  id: Id,
+  name: z.string().min(1),
+  description: z.string(),
+  cost: z.number().int().min(0),
+  unlock: UnlockSchema.optional(),
+  effect: z.object({
+    stats: StatsSchema.optional(),
+    silver: z.number().int().min(0).optional(),
+    insight: z.number().int().min(0).optional(),
+    exp: z.number().int().min(0).optional(),
+    items: z.array(Id).optional(),
+  }),
+});
+export type Perk = z.infer<typeof PerkSchema>;
+
+export const ModifierSchema = z.object({
+  id: Id,
+  name: z.string().min(1),
+  description: z.string(),
+  unlock: UnlockSchema.optional(),
+  pointMultiplier: z.number().min(1),
+  foeScale: z.number().positive(),
+  encounterMultiplier: z.number().positive(),
+  startSilverMultiplier: z.number().min(0),
+});
+export type Modifier = z.infer<typeof ModifierSchema>;
+
+export const StartSchema = z.object({
+  id: Id,
+  name: z.string().min(1),
+  description: z.string(),
+  kind: z.enum(['default', 'far_town', 'hq']),
+  pointMultiplier: z.number().min(1),
+  unlock: UnlockSchema.optional(),
+});
+export type Start = z.infer<typeof StartSchema>;
+
+export const LegacyContentSchema = z.object({
+  endings: z.array(EndingSchema).min(1),
+  perks: z.array(PerkSchema),
+  modifiers: z.array(ModifierSchema),
+  starts: z.array(StartSchema).min(1),
+});
+export type LegacyContent = z.infer<typeof LegacyContentSchema>;
+
 export const ContentSchema = z.object({
   martialArts: z.array(MartialArtSchema),
   regions: z.array(RegionSchema),
@@ -384,5 +481,6 @@ export const ContentSchema = z.object({
   styleMatchups: z.record(MartialStyle, z.array(MartialStyle)),
   manuals: z.array(ManualSchema),
   fortunes: z.array(FortuneSchema),
+  legacy: LegacyContentSchema,
 });
 export type Content = z.infer<typeof ContentSchema>;

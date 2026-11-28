@@ -3,3 +3,4 @@ dist
 coverage
 package-lock.json
 tests/fixtures/save-v2.json
+tests/fixtures/save-v3.json

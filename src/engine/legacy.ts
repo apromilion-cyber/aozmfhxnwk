@@ -1,0 +1,445 @@
+import { z } from 'zod';
+import type {
+  Background,
+  Content,
+  Modifier,
+  Perk,
+  Stats,
+  Start,
+  Unlock,
+} from '../content/schema.js';
+import { getArt, getEnding, realmFor, realmIndex } from '../content/lookup.js';
+import { resolveEnding } from './ending.js';
+import type { GameState } from './state.js';
+
+/**
+ * 계승(繼承): 생애와 생애 사이에 남는 것.
+ * 세이브(한 생애)와 달리 영구 죽음으로 지워지지 않으며, 별도 파일에 저장된다.
+ * 이 모듈은 순수 함수만 담는다. 파일 IO 는 ui/storage.ts 가 맡는다.
+ */
+export const LEGACY_VERSION = 1;
+
+export const LifeRecordSchema = z.object({
+  name: z.string(),
+  backgroundId: z.string(),
+  seed: z.number().int(),
+  days: z.number().int().min(0),
+  realmId: z.string(),
+  exp: z.number().int().min(0),
+  endingId: z.string(),
+  cause: z.string().nullable(),
+  fame: z.number().int().min(0),
+  infamy: z.number().int().min(0),
+  virtue: z.number().int(),
+  kills: z.number().int().min(0),
+  silver: z.number().int().min(0),
+  bestArt: z.object({ id: z.string(), stage: z.number().int() }).nullable(),
+  arts: z.array(z.string()),
+  sects: z.array(z.string()), // 몸담았던 문파 (현재 + 파문)
+  modifiers: z.array(z.string()),
+  lineage: z.object({ family: z.string(), generation: z.number().int() }).nullable(),
+  points: z.number().int().min(0),
+});
+export type LifeRecord = z.infer<typeof LifeRecordSchema>;
+
+export const LegacySchema = z.object({
+  version: z.literal(LEGACY_VERSION),
+  points: z.number().int().min(0), // 쓰지 않고 남은 계승 포인트
+  lives: z.array(LifeRecordSchema), // 오래된 생애부터
+});
+export type Legacy = z.infer<typeof LegacySchema>;
+
+export class LegacyError extends Error {}
+
+export const emptyLegacy = (): Legacy => ({ version: LEGACY_VERSION, points: 0, lives: [] });
+
+export function parseLegacy(text: string): Legacy {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new LegacyError('계승 기록이 손상되었습니다 (JSON 파싱 실패).');
+  }
+  const parsed = LegacySchema.safeParse(raw);
+  if (!parsed.success) throw new LegacyError(`계승 기록 검증 실패: ${parsed.error.message}`);
+  return parsed.data;
+}
+
+// ───────────────────────── 생애 결산 ─────────────────────────
+
+export const daysLived = (s: GameState, c: Content) => Math.floor(s.tick / c.balance.ticksPerDay);
+
+function bestArt(s: GameState) {
+  const best = [...s.player.arts]
+    .filter((a) => a.id !== 'bare_hand')
+    .sort((a, b) => b.stage - a.stage || a.id.localeCompare(b.id))[0];
+  return best ? { id: best.id, stage: best.stage } : null;
+}
+
+/** 생애 결산 포인트. 같은 기록 → 같은 포인트. */
+export function lifePoints(s: GameState, c: Content, endingId: string): number {
+  const b = c.balance;
+  const p = s.player;
+  const ending = getEnding(c, endingId);
+  const realm = c.realms.indexOf(realmFor(c, p.exp));
+  const base =
+    daysLived(s, c) * b.legacyPerDay +
+    realm * b.legacyPerRealm +
+    (p.fame + p.infamy) * b.legacyPerFame +
+    s.record.kills * b.legacyPerKill +
+    ending.bonus;
+  const start = c.legacy.starts.find((x) => x.id === s.run.startId)?.pointMultiplier ?? 1;
+  const mods = s.run.modifiers.reduce(
+    (m, id) => m * (c.legacy.modifiers.find((x) => x.id === id)?.pointMultiplier ?? 1),
+    start,
+  );
+  return Math.floor(base * ending.multiplier * mods);
+}
+
+/** 끝난 생애(사망·엔딩)를 기록으로 */
+export function lifeRecord(s: GameState, c: Content): LifeRecord {
+  if (s.status !== 'dead' && s.status !== 'ended') {
+    throw new LegacyError('아직 끝나지 않은 생애는 기록할 수 없습니다.');
+  }
+  const p = s.player;
+  const endingId = resolveEnding(s, c);
+  const sects = [...(p.sect ? [p.sect.factionId] : []), ...p.formerSects];
+  return {
+    name: p.name,
+    backgroundId: p.backgroundId,
+    seed: s.seed,
+    days: daysLived(s, c),
+    realmId: realmFor(c, p.exp).id,
+    exp: p.exp,
+    endingId,
+    cause: s.record.causeOfDeath,
+    fame: p.fame,
+    infamy: p.infamy,
+    virtue: p.virtue,
+    kills: s.record.kills,
+    silver: p.silver,
+    bestArt: bestArt(s),
+    arts: p.arts.map((a) => a.id).filter((id) => id !== 'bare_hand'),
+    sects: [...new Set(sects)],
+    modifiers: [...s.run.modifiers],
+    lineage: s.run.lineage,
+    points: lifePoints(s, c, endingId),
+  };
+}
+
+export interface Unlocked {
+  backgrounds: Background[];
+  perks: Perk[];
+  modifiers: Modifier[];
+  starts: Start[];
+}
+
+/** 생애를 계승 기록에 더한다. 새로 열린 것들을 함께 돌려준다. */
+export function recordLife(
+  legacy: Legacy,
+  s: GameState,
+  c: Content,
+): { legacy: Legacy; record: LifeRecord; newlyUnlocked: Unlocked } {
+  const record = lifeRecord(s, c);
+  const next: Legacy = {
+    ...legacy,
+    points: legacy.points + record.points,
+    lives: [...legacy.lives, record],
+  };
+  const before = unlockedContent(legacy, c);
+  const after = unlockedContent(next, c);
+  const fresh = <T extends { id: string }>(a: T[], b: T[]) =>
+    b.filter((x) => !a.some((y) => y.id === x.id));
+  return {
+    legacy: next,
+    record,
+    newlyUnlocked: {
+      backgrounds: fresh(before.backgrounds, after.backgrounds),
+      perks: fresh(before.perks, after.perks),
+      modifiers: fresh(before.modifiers, after.modifiers),
+      starts: fresh(before.starts, after.starts),
+    },
+  };
+}
+
+// ───────────────────────── 해금 ─────────────────────────
+
+export function isUnlocked(u: Unlock | undefined, legacy: Legacy, c: Content): boolean {
+  if (!u) return true;
+  if (u.lives !== undefined && legacy.lives.length < u.lives) return false;
+  const perLife = u.realm !== undefined || u.ending !== undefined || u.days !== undefined || u.sect;
+  if (!perLife) return true;
+  return legacy.lives.some(
+    (l) =>
+      (u.realm === undefined || realmIndex(c, l.realmId) >= realmIndex(c, u.realm)) &&
+      (u.ending === undefined || l.endingId === u.ending) &&
+      (u.days === undefined || l.days >= u.days) &&
+      (!u.sect || l.sects.length > 0),
+  );
+}
+
+export function unlockText(u: Unlock | undefined, c: Content): string {
+  if (!u) return '';
+  const parts: string[] = [];
+  if (u.realm) parts.push(`${c.realms.find((r) => r.id === u.realm)?.name ?? u.realm} 경지 도달`);
+  if (u.ending) parts.push(`「${getEnding(c, u.ending).name}」 엔딩`);
+  if (u.days !== undefined) parts.push(`${u.days}일 생존`);
+  if (u.sect) parts.push('문파 입문');
+  const one = parts.length ? `한 생애에서 ${parts.join(' · ')}` : '';
+  const lives = u.lives !== undefined ? `생애 ${u.lives}회` : '';
+  return [one, lives].filter(Boolean).join(', ');
+}
+
+export function unlockedContent(legacy: Legacy, c: Content): Unlocked {
+  const open = <T extends { unlock?: Unlock | undefined }>(xs: T[]) =>
+    xs.filter((x) => isUnlocked(x.unlock, legacy, c));
+  return {
+    backgrounds: open(c.backgrounds),
+    perks: open(c.legacy.perks),
+    modifiers: open(c.legacy.modifiers),
+    starts: open(c.legacy.starts),
+  };
+}
+
+// ───────────────────────── 전생 기억 · 후손 ─────────────────────────
+
+export interface Memory {
+  artId: string;
+  cost: number;
+  from: string; // 그 무공을 익혔던 전생의 이름
+}
+
+/**
+ * 전생에 가장 깊이 익혔던 무공들 (최근 생애부터, 중복 제외).
+ * heir 면 가전무공으로 물려받는 것은 뺀다.
+ */
+export function rememberedArts(legacy: Legacy, c: Content, heir = false): Memory[] {
+  const inherited = heir ? (heirOption(legacy, c)?.arts ?? []) : [];
+  const out: Memory[] = [];
+  for (const life of [...legacy.lives].reverse()) {
+    const id = life.bestArt?.id;
+    if (!id || inherited.includes(id) || out.some((m) => m.artId === id)) continue;
+    const art = c.martialArts.find((a) => a.id === id);
+    if (!art) continue; // 콘텐츠에서 사라진 무공
+    out.push({ artId: id, cost: art.tier * c.balance.rememberCostPerTier, from: life.name });
+    if (out.length >= c.balance.rememberMaxArts) break;
+  }
+  return out;
+}
+
+export interface Heir {
+  family: string;
+  generation: number;
+  silver: number;
+  fame: number;
+  arts: string[]; // 가전(家傳) 무공
+}
+
+/** 직전 생애가 살아서 끝났다면(은거·창파·군림) 그 후손으로 태어날 수 있다 */
+export function heirOption(legacy: Legacy, c: Content): Heir | null {
+  const last = legacy.lives.at(-1);
+  if (!last || getEnding(c, last.endingId).trigger === 'death') return null;
+  const b = c.balance;
+  const arts = last.bestArt && c.martialArts.some((a) => a.id === last.bestArt?.id);
+  const founderBonus = last.endingId === 'sect_founder';
+  // 문파를 세웠다면 둘째 무공까지 가전으로 남는다
+  const second = founderBonus
+    ? last.arts.find((id) => id !== last.bestArt?.id && c.martialArts.some((a) => a.id === id))
+    : undefined;
+  return {
+    family: last.lineage?.family ?? last.name,
+    generation: (last.lineage?.generation ?? 1) + 1,
+    silver: Math.min(b.heirSilverCap, Math.floor(last.silver * b.heirSilverRatio)),
+    fame: Math.floor(last.fame * b.heirFameRatio),
+    arts: [...(arts && last.bestArt ? [last.bestArt.id] : []), ...(second ? [second] : [])],
+  };
+}
+
+// ───────────────────────── 새 생애 준비 ─────────────────────────
+
+/** 캐릭터 생성 시 플레이어가 고르는 계승 선택 */
+export interface LifeChoices {
+  perks: string[];
+  modifiers: string[];
+  startId: string;
+  /** start.kind === 'hq' 일 때 어느 문파의 산문인지 */
+  startFactionId?: string | null;
+  memories: string[]; // 전생 기억으로 되살릴 무공 id
+  heir: boolean;
+}
+
+export const defaultChoices = (c: Content): LifeChoices => ({
+  perks: [],
+  modifiers: [],
+  startId: c.legacy.starts.find((s) => s.kind === 'default' && !s.unlock)?.id ?? '',
+  startFactionId: null,
+  memories: [],
+  heir: false,
+});
+
+/** newGame 에 넘기는 생애 설정. 계승 기록 없이도(=기본값) 게임을 시작할 수 있다. */
+export interface LifeSetup {
+  modifiers: string[];
+  statBonus: Stats;
+  silver: number; // 추가 은자
+  insight: number;
+  exp: number;
+  fame: number;
+  items: string[];
+  arts: string[]; // 추가로 익히고 시작하는 무공
+  start: { id: string; kind: Start['kind']; factionId: string | null };
+  lineage: { family: string; generation: number } | null;
+  legends: LegendSeed[];
+}
+
+/** 지난 생애 중 이번 강호에 전해지는 것 */
+export interface LegendSeed {
+  name: string;
+  endingId: string;
+  backgroundId: string;
+  realmId: string;
+  exp: number;
+  artId: string | null;
+  livesAgo: number;
+}
+
+export function emptySetup(): LifeSetup {
+  return {
+    modifiers: [],
+    statBonus: { str: 0, agi: 0, con: 0, wis: 0 },
+    silver: 0,
+    insight: 0,
+    exp: 0,
+    fame: 0,
+    items: [],
+    arts: [],
+    start: { id: 'hometown', kind: 'default', factionId: null },
+    lineage: null,
+    legends: [],
+  };
+}
+
+/** 최근 생애들을 전설로 (가장 최근이 livesAgo 1) */
+export function legendSeeds(legacy: Legacy, c: Content): LegendSeed[] {
+  const lives = legacy.lives.slice(-c.balance.legendMax).reverse();
+  return lives.map((l, i) => ({
+    name: l.name,
+    endingId: l.endingId,
+    backgroundId: l.backgroundId,
+    realmId: l.realmId,
+    exp: l.exp,
+    artId: l.bestArt?.id ?? null,
+    livesAgo: i + 1,
+  }));
+}
+
+/** 선택의 비용 (계승 포인트) */
+export function choicesCost(ch: LifeChoices, legacy: Legacy, c: Content): number {
+  const perkCost = ch.perks.reduce(
+    (sum, id) => sum + (c.legacy.perks.find((p) => p.id === id)?.cost ?? 0),
+    0,
+  );
+  const memories = rememberedArts(legacy, c);
+  const memCost = ch.memories.reduce(
+    (sum, id) => sum + (memories.find((m) => m.artId === id)?.cost ?? 0),
+    0,
+  );
+  return perkCost + memCost;
+}
+
+/** 선택을 검증하고 생애 설정으로 바꾼다. 잘못된 선택은 LegacyError. */
+export function buildSetup(
+  legacy: Legacy,
+  ch: LifeChoices,
+  c: Content,
+): { setup: LifeSetup; cost: number } {
+  const open = unlockedContent(legacy, c);
+  const fail = (msg: string) => {
+    throw new LegacyError(msg);
+  };
+  const unique = (xs: string[]) => new Set(xs).size === xs.length;
+  if (!unique(ch.perks) || !unique(ch.modifiers) || !unique(ch.memories)) fail('중복 선택');
+
+  const setup = emptySetup();
+  for (const id of ch.perks) {
+    const perk = open.perks.find((p) => p.id === id) ?? fail(`고를 수 없는 계승: ${id}`);
+    const e = perk.effect;
+    if (e.stats)
+      for (const k of ['str', 'agi', 'con', 'wis'] as const) setup.statBonus[k] += e.stats[k];
+    setup.silver += e.silver ?? 0;
+    setup.insight += e.insight ?? 0;
+    setup.exp += e.exp ?? 0;
+    setup.items.push(...(e.items ?? []));
+  }
+  for (const id of ch.modifiers) {
+    if (!open.modifiers.some((m) => m.id === id)) fail(`고를 수 없는 수정자: ${id}`);
+    setup.modifiers.push(id);
+  }
+  const memories = rememberedArts(legacy, c);
+  const inherited = ch.heir ? (heirOption(legacy, c)?.arts ?? []) : [];
+  for (const id of ch.memories) {
+    if (inherited.includes(id)) fail('가전무공으로 이미 물려받는 무공이다');
+    if (!memories.some((m) => m.artId === id)) fail(`기억나지 않는 무공: ${id}`);
+    setup.arts.push(id);
+  }
+
+  const start =
+    open.starts.find((s) => s.id === ch.startId) ?? fail(`고를 수 없는 시작점: ${ch.startId}`);
+  if (start.kind === 'hq') {
+    const fid = ch.startFactionId ?? null;
+    if (!fid || !pastSects(legacy).includes(fid)) fail('전생에 몸담은 문파가 아니다');
+    setup.start = { id: start.id, kind: 'hq', factionId: fid };
+  } else {
+    setup.start = { id: start.id, kind: start.kind, factionId: null };
+  }
+
+  if (ch.heir) {
+    const heir = heirOption(legacy, c) ?? fail('이을 가문이 없다');
+    setup.lineage = { family: heir.family, generation: heir.generation };
+    setup.silver += heir.silver;
+    setup.fame += heir.fame;
+    for (const id of heir.arts) if (!setup.arts.includes(id)) setup.arts.push(id);
+  }
+  setup.legends = legendSeeds(legacy, c);
+
+  const cost = choicesCost(ch, legacy, c);
+  if (cost > legacy.points) fail(`계승 포인트가 모자란다 (${cost}/${legacy.points})`);
+  return { setup, cost };
+}
+
+/** 전생에 몸담았던 문파들 (산문 시작점 후보, 최근 순) */
+export function pastSects(legacy: Legacy): string[] {
+  const out: string[] = [];
+  for (const l of [...legacy.lives].reverse())
+    for (const f of l.sects) if (!out.includes(f)) out.push(f);
+  return out;
+}
+
+export function spend(legacy: Legacy, cost: number): Legacy {
+  if (cost > legacy.points) throw new LegacyError('계승 포인트가 모자란다');
+  return { ...legacy, points: legacy.points - cost };
+}
+
+// ───────────────────────── 연대기 ─────────────────────────
+
+export function chronicleLines(legacy: Legacy, c: Content, limit = 10): string[] {
+  if (legacy.lives.length === 0) return ['아직 기록된 전생이 없다.'];
+  const total = legacy.lives.length;
+  return legacy.lives.slice(-limit).map((l, i) => {
+    const n = total - Math.min(limit, total) + i + 1;
+    const bg = c.backgrounds.find((b) => b.id === l.backgroundId)?.name ?? l.backgroundId;
+    const realm = c.realms.find((r) => r.id === l.realmId)?.name ?? l.realmId;
+    const ending = c.legacy.endings.find((e) => e.id === l.endingId)?.name ?? l.endingId;
+    const art = l.bestArt ? ` · ${artName(c, l.bestArt.id)} ${l.bestArt.stage}성` : '';
+    const family = l.lineage ? ` (${l.lineage.family}가 ${l.lineage.generation}대)` : '';
+    return `  제${n}생 ${l.name}${family} — ${bg} · ${realm} · ${l.days}일 · 「${ending}」${art} · +${l.points}`;
+  });
+}
+
+function artName(c: Content, id: string): string {
+  try {
+    return getArt(c, id).name;
+  } catch {
+    return id;
+  }
+}

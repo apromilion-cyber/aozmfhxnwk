@@ -89,5 +89,19 @@
   "sectTaskMerit": 12,
   "sectKillMerit": 3,
   "sectVirtueSlack": 30,
-  "sectExpelRep": -70
+  "sectExpelRep": -70,
+  "legacyPerDay": 1,
+  "legacyPerRealm": 10,
+  "legacyPerFame": 0.1,
+  "legacyPerKill": 0.5,
+  "rememberCostPerTier": 15,
+  "rememberMaxArts": 5,
+  "heirSilverRatio": 0.3,
+  "heirSilverCap": 150,
+  "heirFameRatio": 0.2,
+  "legendMax": 5,
+  "graveFragments": 2,
+  "graveSilver": 25,
+  "sectGateRep": 15,
+  "altStartMaxDanger": 4
 }

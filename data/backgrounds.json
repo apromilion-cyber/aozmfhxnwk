@@ -50,5 +50,37 @@
     },
     "startingArts": ["taejo_jangkwon", "yeonhwa_bo"],
     "silver": 0
+  },
+  {
+    "id": "cult_deserter",
+    "name": "흑도 탈주자",
+    "description": "사파 무리에서 칼밥을 먹다 도망쳤다. 손에 익은 비도와 음험한 심법이 전부다.",
+    "statBonus": {
+      "str": 1,
+      "agi": 2,
+      "con": 0,
+      "wis": 1
+    },
+    "startingArts": ["bido_sul", "heukrang_simbeop"],
+    "silver": 10,
+    "unlock": {
+      "lives": 3
+    }
+  },
+  {
+    "id": "ex_constable",
+    "name": "파직된 포졸",
+    "description": "관부에서 창을 들던 포졸. 상관의 비리를 들추다 쫓겨났다. 규율 잡힌 창술이 몸에 배어 있다.",
+    "statBonus": {
+      "str": 1,
+      "agi": 1,
+      "con": 2,
+      "wis": 0
+    },
+    "startingArts": ["gwangun_changsul"],
+    "silver": 20,
+    "unlock": {
+      "days": 40
+    }
   }
 ]

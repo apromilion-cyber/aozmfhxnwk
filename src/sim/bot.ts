@@ -4,6 +4,17 @@ import { attackArts, maxHp, synergyMultiplier } from '../engine/character.js';
 import { assessThreat, matchup } from '../engine/combat.js';
 import { Ctx } from '../engine/context.js';
 import { availableChoices } from '../engine/fortune.js';
+import { bestEnding } from '../engine/ending.js';
+import {
+  choicesCost,
+  defaultChoices,
+  heirOption,
+  pastSects,
+  rememberedArts,
+  unlockedContent,
+  type Legacy,
+  type LifeChoices,
+} from '../engine/legacy.js';
 import { atOwnHq, hqHere, joinBlocker } from '../engine/sect.js';
 import type { Command, Direction } from '../engine/commands.js';
 import { step } from '../engine/step.js';
@@ -46,6 +57,16 @@ export function heuristicCommand(s: GameState, c: Content, rng: Rng): Command {
       if (score(i) > score(best)) best = i;
     });
     return { type: 'attack', index: best };
+  }
+  // 엔딩: 큰 엔딩은 조건이 되면 바로, 은거는 오래 산 뒤 가끔
+  if (s.status === 'exploring') {
+    const site = siteAt(s.world, p.x, p.y);
+    if (site?.kind === 'town' && !p.sect && bestEnding(s, c, 'found'))
+      return { type: 'found', confirm: true };
+    const retire = bestEnding(s, c, 'retire');
+    const days = s.tick / c.balance.ticksPerDay;
+    if (retire && (retire.priority >= 30 || (days >= 45 && rng.chance(0.01))))
+      return { type: 'retire', confirm: true };
   }
   // 비급 해독
   const readable = p.manuals.findIndex((m) => {
@@ -176,9 +197,32 @@ export function simulateRun(
   const rng = new Rng(botSeed);
   let state = initial;
   let steps = 0;
-  while (state.status !== 'dead' && steps < maxSteps) {
+  while (state.status !== 'dead' && state.status !== 'ended' && steps < maxSteps) {
     state = step(state, policy(state, c, rng), c).state;
     steps++;
   }
   return { state, steps };
+}
+
+/** 봇의 계승 선택: 후손이 될 수 있으면 잇고, 전생 기억 → 계승 특성 순으로 포인트를 쓴다 */
+export function botChoices(legacy: Legacy, c: Content, rng: Rng): LifeChoices {
+  const open = unlockedContent(legacy, c);
+  const ch = defaultChoices(c);
+  ch.heir = !!heirOption(legacy, c) && rng.chance(0.7);
+  const afford = (extra: Partial<LifeChoices>) =>
+    choicesCost({ ...ch, ...extra }, legacy, c) <= legacy.points;
+  for (const m of rememberedArts(legacy, c, ch.heir)) {
+    if (afford({ memories: [...ch.memories, m.artId] })) ch.memories.push(m.artId);
+  }
+  for (const perk of [...open.perks].sort((a, b) => b.cost - a.cost || a.id.localeCompare(b.id))) {
+    if (afford({ perks: [...ch.perks, perk.id] })) ch.perks.push(perk.id);
+  }
+  for (const mod of open.modifiers) if (rng.chance(0.3)) ch.modifiers.push(mod.id);
+  const sects = pastSects(legacy);
+  const gate = open.starts.find((st) => st.kind === 'hq');
+  if (gate && sects[0] && rng.chance(0.25)) {
+    ch.startId = gate.id;
+    ch.startFactionId = sects[0];
+  }
+  return ch;
 }

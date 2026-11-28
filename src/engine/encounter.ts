@@ -18,7 +18,11 @@ export function currentDanger(ctx: Ctx): number {
 export function moveEncounterChance(ctx: Ctx): number {
   const b = ctx.c.balance;
   const tile = tileAt(ctx.s.world, ctx.s.player.x, ctx.s.player.y);
-  const base = b.encounterBaseChance + currentDanger(ctx) * b.encounterPerDanger;
+  const mods = ctx.s.run.modifiers.reduce(
+    (m, id) => m * (ctx.c.legacy.modifiers.find((x) => x.id === id)?.encounterMultiplier ?? 1),
+    1,
+  );
+  const base = (b.encounterBaseChance + currentDanger(ctx) * b.encounterPerDanger) * mods;
   return tile?.road ? base * b.roadEncounterMultiplier : base;
 }
 

@@ -1,6 +1,7 @@
 import type {
   Background,
   Content,
+  Ending,
   Enemy,
   Faction,
   Fortune,
@@ -24,6 +25,7 @@ export const getFaction = (c: Content, id: string): Faction => find('세력', c.
 export const getItem = (c: Content, id: string): Item => find('아이템', c.items, id);
 export const getManual = (c: Content, id: string): Manual => find('비급', c.manuals, id);
 export const getFortune = (c: Content, id: string): Fortune => find('기연', c.fortunes, id);
+export const getEnding = (c: Content, id: string): Ending => find('엔딩', c.legacy.endings, id);
 export const getBackground = (c: Content, id: string): Background =>
   find('출신', c.backgrounds, id);
 
@@ -32,4 +34,9 @@ export function realmFor(c: Content, exp: number): Realm {
   let current = c.realms[0] as Realm;
   for (const r of c.realms) if (exp >= r.expRequired) current = r;
   return current;
+}
+
+/** 경지 단계 (0 = 첫 경지) */
+export function realmIndex(c: Content, realmId: string): number {
+  return c.realms.findIndex((r) => r.id === realmId);
 }

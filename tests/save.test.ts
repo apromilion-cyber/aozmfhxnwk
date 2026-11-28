@@ -100,3 +100,26 @@ describe('세이브 마이그레이션 v2 → v3', () => {
     expect(load(serialize(next))).toEqual(next);
   });
 });
+
+describe('세이브 마이그레이션 v3 → v4', () => {
+  const v3Text = readFileSync(new URL('./fixtures/save-v3.json', import.meta.url), 'utf8');
+  const v3 = JSON.parse(v3Text);
+
+  it('M3 세이브는 그대로 보존되고 계승 필드는 비어 있는 채로 이어진다', () => {
+    const s = load(v3Text);
+    expect(s.version).toBe(SAVE_VERSION);
+    expect(s.player).toEqual(v3.player);
+    expect(s.event).toEqual(v3.event);
+    expect(s.npcs).toEqual(v3.npcs);
+    expect(s.record.endingId).toBeNull();
+    expect(s.run).toEqual({ modifiers: [], startId: 'hometown', lineage: null });
+    expect(s.legends).toEqual([]);
+  });
+
+  it('변환 후에도 진행 중이던 기연을 이어 갈 수 있다', () => {
+    const s = load(v3Text);
+    expect(s.status).toBe('event');
+    const next = step(s, { type: 'choose', index: 0 }, content).state;
+    expect(load(serialize(next))).toEqual(next);
+  });
+});

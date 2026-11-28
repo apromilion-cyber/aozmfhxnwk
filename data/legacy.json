@@ -1,0 +1,254 @@
+{
+  "endings": [
+    {
+      "id": "heaven_peak",
+      "name": "천하제일인",
+      "trigger": "retire",
+      "priority": 40,
+      "require": {
+        "minRealm": "peak",
+        "minFame": 120
+      },
+      "bonus": 40,
+      "multiplier": 1.5,
+      "text": [
+        "{name}의 이름 석 자 앞에서 강호의 고수들이 검을 거둔다. 더 오를 곳이 없는 자는 조용히 산을 내려와 구름 속으로 사라진다.",
+        "천하제일(天下第一). 누구도 입 밖에 내지 못하던 그 네 글자가 {name}의 별호가 되었다. {name}은(는) 마지막 결투를 마치고 검을 꺾는다.",
+        "도전자들이 줄지어 찾아왔으나 누구도 {name}의 삼초(三招)를 넘기지 못했다. 강호는 그를 천하제일인이라 부르며, 그가 떠난 자리를 오래도록 우러른다."
+      ],
+      "legend": [
+        "전대의 천하제일인 {name}이(가) 남긴 일화가 아직도 객잔마다 오르내린다.",
+        "{name}이라는 이름을 들으면 늙은 무인들은 지금도 고개를 숙인다. 한 시대를 평정한 천하제일인이었다고.",
+        "옛날 {name}이라는 고수가 있었는데, 그의 삼초를 받아 낸 자가 하나도 없었다지."
+      ]
+    },
+    {
+      "id": "demon_lord",
+      "name": "마두로 군림",
+      "trigger": "retire",
+      "priority": 30,
+      "require": {
+        "minRealm": "first_rate",
+        "minInfamy": 80,
+        "maxVirtue": -40
+      },
+      "bonus": 30,
+      "multiplier": 1.3,
+      "text": [
+        "{name}의 이름은 아이 울음을 그치게 하는 주문이 되었다. 피로 쌓은 권좌 위에서 {name}은(는) 강호를 내려다본다.",
+        "정파의 고수들이 연합해 토벌을 외쳤으나 누구도 먼저 나서지 못했다. {name}은(는) 검은 깃발 아래 군림하는 마두가 되었다.",
+        "{name}이(가) 지나간 자리에는 풀 한 포기 남지 않는다. 사파의 무리들이 그 앞에 무릎을 꿇고, 강호는 새로운 마두의 시대를 맞는다."
+      ],
+      "legend": [
+        "전대 마두 {name}이(가) 아직 살아 어딘가를 떠돈다는 흉흉한 소문이 돈다.",
+        "{name}의 이름을 함부로 입에 올리지 마라. 그 마두는 죽지 않았다는 말이 있다.",
+        "피의 시대를 연 마두 {name}. 그의 잔당이 아직도 변방에 숨어 있다고 한다."
+      ]
+    },
+    {
+      "id": "sect_founder",
+      "name": "문파 창설",
+      "trigger": "found",
+      "priority": 35,
+      "require": {
+        "minRealm": "first_rate",
+        "minFame": 60,
+        "minSilver": 200
+      },
+      "bonus": 35,
+      "multiplier": 1.4,
+      "text": [
+        "{name}은(는) 마을 어귀의 낡은 장원을 사들여 현판을 건다. 첫 제자 셋이 무릎을 꿇는 날, 강호에 새 문파가 열린다.",
+        "평생 떠돌며 익힌 무공을 한 권의 비급으로 엮어 문파의 근본으로 삼았다. {name}의 문하에 젊은이들이 모여든다.",
+        "{name}이(가) 세운 문파의 깃발이 오른다. 처음엔 비웃던 자들도 이내 그 문하의 매서운 검을 알게 된다."
+      ],
+      "legend": [
+        "{name}이(가) 세운 문파의 제자들이 지금도 그 가르침을 지킨다고 한다.",
+        "어느 마을에는 {name}이라는 개파조사(開派祖師)의 초상이 걸린 장원이 있다지.",
+        "개파조사 {name}의 무공은 대를 이어 전해지고 있다."
+      ]
+    },
+    {
+      "id": "hermit",
+      "name": "은거",
+      "trigger": "retire",
+      "priority": 10,
+      "require": {
+        "minDays": 15
+      },
+      "bonus": 10,
+      "multiplier": 1.1,
+      "text": [
+        "{name}은(는) 검을 풀어 강물에 던지고 산중 초막으로 들어간다. 강호의 소식은 더 이상 그곳까지 닿지 않는다.",
+        "어느 날부터 {name}을(를) 본 사람이 없다. 깊은 골짜기에서 차를 달이는 노인을 보았다는 나무꾼의 말만 남았다.",
+        "피와 은원(恩怨)에 지친 {name}은(는) 이름을 버리고 작은 마을의 훈장이 된다. 아이들은 그가 한때 무인이었다는 것을 모른다."
+      ],
+      "legend": [
+        "{name}이라는 무인이 은거했다는 골짜기를 찾아 헤매는 젊은이들이 있다.",
+        "강호를 등진 {name}이(가) 어딘가 산중에서 아직 살아 있을지도 모른다.",
+        "한때 이름을 날리던 {name}은(는) 어느 날 홀연히 자취를 감추었다고 한다."
+      ]
+    },
+    {
+      "id": "death",
+      "name": "객사",
+      "trigger": "death",
+      "priority": 0,
+      "require": {},
+      "bonus": 0,
+      "multiplier": 1,
+      "text": [
+        "강호의 바람이 식은 몸 위로 낙엽을 덮는다. {name}의 이야기는 여기서 끝난다.",
+        "이름 없는 무덤 하나가 길가에 생긴다. 지나는 이들은 그것이 {name}의 것인 줄 모른다.",
+        "{name}의 눈이 감긴다. 이루지 못한 꿈은 다음 생으로 넘어간다."
+      ],
+      "legend": [
+        "{name}이라는 무인이 이 근방 어딘가에서 객사했다는 이야기가 전한다. 그의 유품이 아직 묻혀 있을지도 모른다.",
+        "길가의 이름 없는 무덤이 실은 {name}의 것이라는 소문이 있다.",
+        "{name}은(는) 뜻을 다 펴지 못하고 쓰러졌다지. 그가 지니던 무공의 단서가 무덤과 함께 묻혔다고 한다."
+      ]
+    }
+  ],
+  "perks": [
+    {
+      "id": "strong_bones",
+      "name": "타고난 근골",
+      "description": "전생에 단련한 몸의 기억. 근력·체질 +1.",
+      "cost": 20,
+      "effect": {
+        "stats": {
+          "str": 1,
+          "agi": 0,
+          "con": 1,
+          "wis": 0
+        }
+      }
+    },
+    {
+      "id": "nimble_body",
+      "name": "날랜 몸",
+      "description": "민첩 +2.",
+      "cost": 20,
+      "effect": {
+        "stats": {
+          "str": 0,
+          "agi": 2,
+          "con": 0,
+          "wis": 0
+        }
+      }
+    },
+    {
+      "id": "bright_mind",
+      "name": "숙혜(宿慧)",
+      "description": "전생의 지혜가 남아 있다. 오성 +2, 깨달음 2로 시작.",
+      "cost": 25,
+      "effect": {
+        "stats": {
+          "str": 0,
+          "agi": 0,
+          "con": 0,
+          "wis": 2
+        },
+        "insight": 2
+      }
+    },
+    {
+      "id": "hidden_purse",
+      "name": "묻어 둔 전낭",
+      "description": "전생에 숨겨 둔 은자를 찾아낸다. 은자 +30.",
+      "cost": 8,
+      "effect": {
+        "silver": 30
+      }
+    },
+    {
+      "id": "elixir_pouch",
+      "name": "비상 약낭",
+      "description": "금창약 2개와 청심환 1개를 지니고 태어난다.",
+      "cost": 10,
+      "effect": {
+        "items": ["wound_salve", "wound_salve", "clear_heart_pill"]
+      }
+    },
+    {
+      "id": "veteran_eye",
+      "name": "노강호의 눈",
+      "description": "강호의 길을 기억한다. 첫 수위 30 (삼류)으로 시작.",
+      "cost": 30,
+      "unlock": {
+        "realm": "first_rate"
+      },
+      "effect": {
+        "exp": 30
+      }
+    }
+  ],
+  "modifiers": [
+    {
+      "id": "heavenly_tribulation",
+      "name": "천겁(天劫)",
+      "description": "하늘이 시련을 내린다. 모든 적의 기혈·근력이 30% 강해진다. 계승 포인트 ×1.5.",
+      "unlock": {
+        "realm": "peak"
+      },
+      "pointMultiplier": 1.5,
+      "foeScale": 1.3,
+      "encounterMultiplier": 1,
+      "startSilverMultiplier": 1
+    },
+    {
+      "id": "penniless",
+      "name": "무일푼",
+      "description": "가진 것 하나 없이 시작한다. 시작 은자 0. 계승 포인트 ×1.15.",
+      "unlock": {
+        "lives": 3
+      },
+      "pointMultiplier": 1.15,
+      "foeScale": 1,
+      "encounterMultiplier": 1,
+      "startSilverMultiplier": 0
+    },
+    {
+      "id": "bloody_wind",
+      "name": "혈풍(血風)",
+      "description": "강호에 피바람이 분다. 이동 중 조우 확률 +40%. 계승 포인트 ×1.3.",
+      "unlock": {
+        "days": 40
+      },
+      "pointMultiplier": 1.3,
+      "foeScale": 1,
+      "encounterMultiplier": 1.4,
+      "startSilverMultiplier": 1
+    }
+  ],
+  "starts": [
+    {
+      "id": "hometown",
+      "name": "고향 마을",
+      "description": "강호의 중심에 가까운 평범한 마을에서 시작한다.",
+      "kind": "default",
+      "pointMultiplier": 1
+    },
+    {
+      "id": "far_town",
+      "name": "먼 객지",
+      "description": "고향에서 먼 낯선 마을에서 시작한다. 주변이 험하다. 계승 포인트 ×1.2.",
+      "kind": "far_town",
+      "unlock": {
+        "days": 30
+      },
+      "pointMultiplier": 1.2
+    },
+    {
+      "id": "sect_gate",
+      "name": "옛 사문의 그늘",
+      "description": "전생에 몸담았던 문파의 본산 가까운 마을에서 시작한다. 그 문파 평판 +15, 주변이 험하다. 계승 포인트 ×1.1.",
+      "kind": "hq",
+      "unlock": {
+        "sect": true
+      },
+      "pointMultiplier": 1.1
+    }
+  ]
+}

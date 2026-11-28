@@ -35,7 +35,10 @@ export type Command =
   | { type: 'learn'; index: number | null }
   | { type: 'task' }
   | { type: 'leave' }
-  | { type: 'choose'; index: number };
+  | { type: 'choose'; index: number }
+  | { type: 'retire'; confirm: boolean }
+  | { type: 'found'; confirm: boolean }
+  | { type: 'legends' };
 
 const DIR_ALIASES: Record<string, Direction> = {
   n: 'n',
@@ -138,7 +141,16 @@ const VERBS: Record<string, Verb> = {
   c: 'choose',
   choose: 'choose',
   선택: 'choose',
+  retire: 'retire',
+  은거: 'retire',
+  found: 'found',
+  창파: 'found',
+  legends: 'legends',
+  전설: 'legends',
+  연대기: 'legends',
 };
+
+const CONFIRM = new Set(['확정', 'y', 'yes', 'confirm']);
 
 /** "3" → 2 (1-based 입력을 0-based 로). 숫자가 아니면 null */
 function toIndex(arg: string): number | null {
@@ -171,6 +183,9 @@ export function parseCommand(input: string): Command | null {
       return { type, index: arg ? (index ?? -1) : 0 };
     case 'choose':
       return { type, index: index ?? -1 };
+    case 'retire':
+    case 'found':
+      return { type, confirm: CONFIRM.has(arg) };
     case 'train':
     case 'decode':
     case 'appraise':

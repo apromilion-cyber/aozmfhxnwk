@@ -5,7 +5,7 @@ import { getArt, getBackground } from '../content/lookup.js';
 import { maxHp, maxInternal } from './character.js';
 
 /** 세이브 포맷 버전. 구조 변경 시 반드시 올리고 save.ts 에 마이그레이션을 추가한다. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** 용도별 RNG 스트림. 한 시스템의 변경이 다른 시스템의 난수열을 흔들지 않게 분리한다. */
 export const RNG_STREAMS = ['encounter', 'combat', 'growth', 'narration', 'world'] as const;
@@ -134,6 +134,7 @@ const RecordSchema = z.object({
   steps: z.number().int().min(0),
   questsDone: z.number().int().min(0),
   causeOfDeath: z.string().nullable(),
+  endingId: z.string().nullable(), // 은거·창파로 맺은 엔딩 (사망은 null → death 엔딩)
 });
 export type RunRecord = z.infer<typeof RecordSchema>;
 
@@ -187,6 +188,28 @@ export const NpcSchema = z.object({
 });
 export type Npc = z.infer<typeof NpcSchema>;
 
+/** 지난 생애가 이번 강호에 남긴 전설. 객사한 생애는 무덤(x,y)을 남긴다. */
+export const LegendSchema = z.object({
+  name: z.string(),
+  endingId: z.string(),
+  backgroundId: z.string(),
+  realmId: z.string(),
+  artId: z.string().nullable(), // 가장 깊이 익힌 무공
+  x: z.number().int().nullable(),
+  y: z.number().int().nullable(),
+  found: z.boolean(), // 무덤을 이미 찾았는지
+  livesAgo: z.number().int().min(1),
+});
+export type Legend = z.infer<typeof LegendSchema>;
+
+/** 이번 생애의 계승 설정 */
+export const RunSchema = z.object({
+  modifiers: z.array(z.string()),
+  startId: z.string(), // 시작 지점 (계승 포인트 배율)
+  lineage: z.object({ family: z.string(), generation: z.number().int().min(2) }).nullable(),
+});
+export type RunConfig = z.infer<typeof RunSchema>;
+
 const RumorSchema = z.object({ id: z.number().int(), day: z.number().int(), text: z.string() });
 export type Rumor = z.infer<typeof RumorSchema>;
 
@@ -203,7 +226,7 @@ export const GameStateSchema = z.object({
   }),
   tick: z.number().int().min(0), // 1 tick = 1 시진(2시간)
   day: z.number().int().min(0), // 월드 시뮬레이션이 처리한 마지막 날
-  status: z.enum(['exploring', 'combat', 'event', 'dead']),
+  status: z.enum(['exploring', 'combat', 'event', 'dead', 'ended']),
   world: WorldSchema,
   explored: z.array(z.boolean()),
   territory: z.array(z.string()), // 타일별 지배 세력 id ('' = 무주지)
@@ -220,6 +243,8 @@ export const GameStateSchema = z.object({
     .object({ fortuneId: z.string(), node: z.string(), afterWin: z.string().nullable() })
     .nullable(),
   record: RecordSchema,
+  run: RunSchema,
+  legends: z.array(LegendSchema),
 });
 export type GameState = z.infer<typeof GameStateSchema>;
 

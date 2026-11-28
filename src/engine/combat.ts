@@ -153,7 +153,25 @@ const THREAT_TEXT: Record<Threat, string> = {
   deadly: '숨이 막힐 듯한 살기! 지금의 나로서는 감당할 수 없는 상대다. 도주를 고려하라.',
 };
 
-export function startCombat(ctx: Ctx, foe: Foe): void {
+/** 생애 수정자(천겁 등)에 따른 적 강화 배율 */
+export function foeScale(ctx: Ctx): number {
+  return ctx.s.run.modifiers.reduce(
+    (m, id) => m * (ctx.c.legacy.modifiers.find((x) => x.id === id)?.foeScale ?? 1),
+    1,
+  );
+}
+
+function scaleFoe(foe: Foe, k: number): Foe {
+  if (k === 1) return foe;
+  return {
+    ...foe,
+    maxHp: Math.round(foe.maxHp * k),
+    stats: { ...foe.stats, str: Math.round(foe.stats.str * k) },
+  };
+}
+
+export function startCombat(ctx: Ctx, rawFoe: Foe): void {
+  const foe = scaleFoe(rawFoe, foeScale(ctx));
   ctx.s.status = 'combat';
   ctx.s.combat = {
     foe,

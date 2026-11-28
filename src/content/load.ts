@@ -13,7 +13,8 @@ import worldText from '../../data/world-text.json' with { type: 'json' };
 import styleMatchups from '../../data/style-matchups.json' with { type: 'json' };
 import manuals from '../../data/manuals.json' with { type: 'json' };
 import fortunes from '../../data/fortunes.json' with { type: 'json' };
-import { ContentSchema, type Content } from './schema.js';
+import legacy from '../../data/legacy.json' with { type: 'json' };
+import { ContentSchema, type Content, type Unlock } from './schema.js';
 
 /** 원시 데이터를 스키마·참조 무결성 검증 후 반환. 실패 시 즉시 예외 (fail-fast). */
 export function parseContent(raw: unknown): Content {
@@ -83,6 +84,40 @@ export function parseContent(raw: unknown): Content {
       }
     }
   }
+  // M4: 계승
+  const L = c.legacy;
+  assertUniqueIds('legacy.endings', L.endings);
+  assertUniqueIds('legacy.perks', L.perks);
+  assertUniqueIds('legacy.modifiers', L.modifiers);
+  assertUniqueIds('legacy.starts', L.starts);
+  const realmIds = new Set(c.realms.map((r) => r.id));
+  const endingIds = new Set(L.endings.map((e) => e.id));
+  const checkUnlock = (at: string, u: Unlock | undefined) => {
+    if (u?.realm) ref(realmIds.has(u.realm), `${at}.unlock.realm → ${u.realm}`);
+    if (u?.ending) ref(endingIds.has(u.ending), `${at}.unlock.ending → ${u.ending}`);
+  };
+  for (const b of c.backgrounds) checkUnlock(`backgrounds.${b.id}`, b.unlock);
+  ref(
+    c.backgrounds.some((b) => !b.unlock),
+    'backgrounds 에 처음부터 열린 출신이 하나 이상 필요합니다',
+  );
+  for (const e of L.endings)
+    if (e.require.minRealm) ref(realmIds.has(e.require.minRealm), `endings.${e.id} → realm`);
+  ref(
+    L.endings.some((e) => e.trigger === 'death'),
+    'legacy.endings 에 death 엔딩이 필요합니다',
+  );
+  for (const p of L.perks) {
+    checkUnlock(`perks.${p.id}`, p.unlock);
+    for (const i of p.effect.items ?? []) ref(itemIds.has(i), `perks.${p.id} → ${i}`);
+  }
+  for (const m of L.modifiers) checkUnlock(`modifiers.${m.id}`, m.unlock);
+  for (const st of L.starts) checkUnlock(`starts.${st.id}`, st.unlock);
+  ref(
+    L.starts.some((st) => st.id === 'hometown' && st.kind === 'default' && !st.unlock),
+    "legacy.starts 에 잠기지 않은 default 시작점 'hometown' 이 필요합니다 (계승 없는 생애의 기본값)",
+  );
+
   for (const t of ['평야', '산악', '강호', '사막', '밀림', '설원', '도시'] as const)
     ref(terrains.has(t), `지형 '${t}' 에 해당하는 지역이 없습니다`);
   ref(
@@ -130,6 +165,7 @@ export function loadContent(): Content {
     styleMatchups,
     manuals,
     fortunes,
+    legacy,
   });
 }
 

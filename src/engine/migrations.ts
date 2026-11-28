@@ -75,4 +75,15 @@ export const MIGRATIONS: Record<number, (old: Raw, content: Content) => Raw> = {
       event: null,
     };
   },
+
+  /**
+   * v3(M3) → v4(M4): 엔딩·계승·전설이 생겼다.
+   * 이어 하는 생애는 계승 없이 시작한 것으로 본다 (수정자·가문·전설 없음).
+   */
+  3: (old) => ({
+    ...old,
+    record: { ...obj(old.record), endingId: null },
+    run: { modifiers: [], startId: 'hometown', lineage: null },
+    legends: [],
+  }),
 };

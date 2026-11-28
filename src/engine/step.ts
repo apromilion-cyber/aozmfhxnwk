@@ -15,6 +15,8 @@ import { Ctx } from './context.js';
 import { checkNpcAmbush, currentDanger, moveEncounterChance, rollEncounter } from './encounter.js';
 import { locationLines, mapLines, revealAround } from './explore.js';
 import { choose, resumeAfterCombat, rollFortune, showNode } from './fortune.js';
+import { endingHint, endingName, foundSect, resolveEnding, retire } from './ending.js';
+import { checkGrave, graveLine, legendLines } from './legends.js';
 import { train } from './growth.js';
 import { deviationChance, healInjury, injuryLabel } from './injury.js';
 import { appraise, bookstall, buyBook, decode, manualLines } from './manuals.js';
@@ -52,7 +54,7 @@ export function step(state: GameState, cmd: Command, content: Content): StepResu
   const ctx = new Ctx(structuredClone(state), content);
   dispatch(ctx, cmd);
   resumeAfterCombat(ctx);
-  if (ctx.s.status !== 'dead') advanceWorld(ctx);
+  if (ctx.s.status !== 'dead' && ctx.s.status !== 'ended') advanceWorld(ctx);
   return { state: ctx.commit(), messages: ctx.out };
 }
 
@@ -75,10 +77,14 @@ function dispatch(ctx: Ctx, cmd: Command): void {
       return journal(ctx);
     case 'manuals':
       return ctx.say(...manualLines(ctx));
+    case 'legends':
+      return ctx.say(...legendLines(ctx));
   }
   switch (ctx.s.status) {
     case 'dead':
       return ctx.say('이미 숨이 끊어졌다.');
+    case 'ended':
+      return ctx.say('이 생애는 이미 막을 내렸다.');
     case 'combat':
       return dispatchCombat(ctx, cmd);
     case 'event':
@@ -124,7 +130,8 @@ function dispatchCombat(ctx: Ctx, cmd: Command): void {
 }
 
 function describeHere(ctx: Ctx): void {
-  ctx.say(...locationLines(ctx), ...npcListLines(ctx.s, ctx.c));
+  const grave = graveLine(ctx);
+  ctx.say(...locationLines(ctx), ...(grave ? [grave] : []), ...npcListLines(ctx.s, ctx.c));
 }
 
 function dispatchExplore(ctx: Ctx, cmd: Command): void {
@@ -145,6 +152,7 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       describeHere(ctx);
       const site = siteAt(ctx.s.world, p.x, p.y);
       if (site?.kind === 'town') checkArrival(ctx, site.id);
+      if (checkGrave(ctx)) return;
       if (!checkNpcAmbush(ctx) && !rollFortune(ctx)) rollEncounter(ctx, moveEncounterChance(ctx));
       return;
     }
@@ -197,6 +205,10 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       return leaveSect(ctx);
     case 'choose':
       return ctx.say('고를 것이 없다.');
+    case 'retire':
+      return retire(ctx, cmd.confirm);
+    case 'found':
+      return foundSect(ctx, cmd.confirm);
 
     case 'train':
       if (cmd.index === null) return describeArts(ctx, '수련할 무공 번호를 고르라. 예) 수련 1');
@@ -253,6 +265,14 @@ function describeStatus(ctx: Ctx): void {
       : '사문: 없음',
     `강호 출도 ${day}일째 · 처치 ${s.record.kills} · 완수한 의뢰 ${s.record.questsDone}`,
   );
+  const extra = [
+    s.run.lineage ? `가문: ${s.run.lineage.family}가(家) ${s.run.lineage.generation}대손` : '',
+    s.run.modifiers.length
+      ? `수정자: ${s.run.modifiers.map((id) => c.legacy.modifiers.find((m) => m.id === id)?.name ?? id).join(' · ')}`
+      : '',
+    endingHint(s, c),
+  ].filter(Boolean);
+  if (extra.length) ctx.say(...extra);
   if (s.combat) ctx.say(`상대: 【${s.combat.foe.name}】 기혈 ${s.combat.hp}/${s.combat.foe.maxHp}`);
 }
 
@@ -292,12 +312,13 @@ function describeHelp(ctx: Ctx): void {
     '비급: 비급(b) · 해독 [번호] · 서책(마을 노점) · 서책구매 [번호] · 감정 [번호](마을)',
     '문파: 문파(sect) · 입문(본산) · 배움 [번호] · 과제 · 탈문',
     '기연: 숫자 또는 선택 [번호]',
+    '생애: 은거 [확정] · 창파 [확정](마을) · 전설(연대기)',
     '정보: 상태(st) · 무공(m) · 소지품(i) · 일지(j) · 평판(rep)',
     '기타: 저장(save) · 종료(q, 자동 저장)',
   );
 }
 
-/** 사망 시 런 요약 */
+/** 생애가 끝났을 때(사망·엔딩) 요약 */
 export function runSummary(state: GameState, content: Content): string[] {
   const p = state.player;
   const day = Math.floor(state.tick / content.balance.ticksPerDay) + 1;
@@ -309,7 +330,10 @@ export function runSummary(state: GameState, content: Content): string[] {
     `명성 ${p.fame} · 악명 ${p.infamy} · 성향 ${p.virtue}`,
     best ? `가장 깊이 익힌 무공: ${getArt(content, best.id).name} ${best.stage}성` : '',
     `익힌 무공 ${p.arts.length}종${p.sect ? ` · 사문 ${getFaction(content, p.sect.factionId).name}` : ''}${p.formerSects.length ? ` · 파문 ${p.formerSects.length}회` : ''}`,
-    `사인: ${state.record.causeOfDeath ?? '알 수 없음'}`,
+    `엔딩: 「${endingName(content, resolveEnding(state, content))}」${state.status === 'dead' ? ` · 사인: ${state.record.causeOfDeath ?? '알 수 없음'}` : ''}`,
+    state.run.lineage
+      ? `가문: ${state.run.lineage.family}가(家) ${state.run.lineage.generation}대손`
+      : '',
     `시드: ${state.seed}`,
     '══════════════════════════════',
   ].filter(Boolean);
