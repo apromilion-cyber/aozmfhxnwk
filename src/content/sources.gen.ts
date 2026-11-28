@@ -16,6 +16,7 @@ import worldText0 from '../../data/world-text.json' with { type: 'json' };
 import styleMatchups0 from '../../data/style-matchups.json' with { type: 'json' };
 import manuals0 from '../../data/manuals.json' with { type: 'json' };
 import fortunes0 from '../../data/fortunes.json' with { type: 'json' };
+import delves0 from '../../data/delves.json' with { type: 'json' };
 import legacy0 from '../../data/legacy.json' with { type: 'json' };
 import tutorial0 from '../../data/tutorial.json' with { type: 'json' };
 
@@ -36,6 +37,7 @@ export const rawContent: Record<string, unknown> = {
   styleMatchups: styleMatchups0,
   manuals: manuals0,
   fortunes: fortunes0,
+  delves: delves0,
   legacy: legacy0,
   tutorial: tutorial0,
 };

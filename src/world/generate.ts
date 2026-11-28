@@ -237,6 +237,9 @@ export function generateWorld(rng: Rng, content: Content): WorldMap {
   // 역참·나루 (M14.3): 다른 배치를 흔들지 않게 따로 난수를 쓰고 맨 나중에 놓는다
   const tr = rng.fork('travel');
   for (const z of content.zones) placeTravelSites(world, tr.fork(z.id), z);
+  // 비경 (M14.4)
+  const dr = rng.fork('delve');
+  for (const d of content.delves) placeFixedSite(world, dr.fork(d.id), content, d, 'delve');
   return world;
 }
 
@@ -486,6 +489,39 @@ function placeTravelSites(world: WorldMap, rng: Rng, zone: Zone): void {
     used.add(base);
     add(t, 'ferry', name);
   }
+}
+
+/** 데이터에 이름이 정해진 장소 (비경·명승) */
+export interface FixedSiteDef {
+  id: string;
+  name: string;
+  zone?: string | undefined;
+  terrains: readonly Terrain[];
+  minDanger: number;
+}
+
+/**
+ * 비경·명승을 그 권역의 맞는 지형·위험도 칸에 세운다 (관도·다른 장소와 겹치지 않게).
+ * 맞는 칸이 없으면 조건을 차례로 푼다: 위험도 → 지형. 권역이 없으면 시작 권역.
+ */
+export function placeFixedSite(
+  world: WorldMap,
+  rng: Rng,
+  content: Content,
+  def: FixedSiteDef,
+  kind: 'delve' | 'landmark',
+): void {
+  const zone = content.zones.find((z) => z.id === def.zone) ?? startZone(content);
+  const free = zoneTiles(world, zone).filter((t) => !t.siteId && !t.road && t.terrain !== '도시');
+  const danger = (t: Tile) => content.regions.find((r) => r.id === t.regionId)?.danger ?? 0;
+  const fits = free.filter((t) => def.terrains.includes(t.terrain));
+  const best = fits.filter((t) => danger(t) >= def.minDanger);
+  const pool = best.length ? best : fits.length ? fits : free;
+  if (!pool.length) return;
+  const t = rng.pick(pool);
+  const id = `${kind}_${def.id}`;
+  world.sites.push({ id, name: def.name, kind, factionId: null, refId: def.id, x: t.x, y: t.y });
+  t.siteId = id;
 }
 
 /** 관문: 바깥 권역 쪽 칸에 세운다 */

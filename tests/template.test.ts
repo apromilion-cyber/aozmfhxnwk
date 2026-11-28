@@ -148,6 +148,9 @@ describe('서술 데이터의 변수', () => {
     travelAmbushRoad: ['dest'],
     travelAmbushRiver: ['dest'],
     zoneBorder: ['zone'],
+    delveEnter: ['name'],
+    delveEscape: ['name'],
+    delveClear: ['name'],
   };
 
   it('전투 서술은 엔진이 넘기는 변수만 쓴다', () => {

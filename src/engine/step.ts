@@ -1,6 +1,15 @@
 import type { Content } from '../content/schema.js';
 import { siteAt, tileAt, zoneAt } from '../world/generate.js';
 import { travel, travelLines, zoneEntryLines, zoneMapLines } from './travel.js';
+import {
+  clearDelveOnDeath,
+  enterDelve,
+  escapeDelve,
+  getDelve,
+  goExit,
+  resumeDelve,
+  showRoom,
+} from './delve.js';
 import { maxHp, maxInternal } from './character.js';
 import {
   combatMenu,
@@ -65,6 +74,8 @@ export function step(state: GameState, cmd: Command, content: Content): StepResu
   const ctx = new Ctx(structuredClone(state), content);
   dispatch(ctx, cmd);
   resumeAfterCombat(ctx);
+  resumeDelve(ctx, state.record.kills);
+  clearDelveOnDeath(ctx);
   if (ctx.s.status !== 'dead' && ctx.s.status !== 'ended') advanceWorld(ctx);
   const moved = ctx.s.record.steps > state.record.steps;
   if (cmd.type === 'move' && moved && ctx.s.status === 'exploring') {
@@ -115,6 +126,8 @@ function dispatch(ctx: Ctx, cmd: Command): void {
       return dispatchCombat(ctx, cmd);
     case 'event':
       return dispatchEvent(ctx, cmd);
+    case 'delve':
+      return dispatchDelve(ctx, cmd);
     case 'exploring':
       return dispatchExplore(ctx, cmd);
   }
@@ -128,6 +141,40 @@ function dispatchEvent(ctx: Ctx, cmd: Command): void {
     default:
       ctx.say('지금은 선택을 내려야 한다.');
       return showNode(ctx);
+  }
+}
+
+/** 비경 안 (M14.4): 번호로 나아가고, 탈출하고, 소지품을 쓴다 */
+function dispatchDelve(ctx: Ctx, cmd: Command): void {
+  switch (cmd.type) {
+    case 'choose':
+    case 'attack': // 숫자만 입력한 경우
+      return goExit(ctx, cmd.index);
+    case 'look':
+      return showRoom(ctx);
+    case 'escape':
+      return escapeDelve(ctx);
+    case 'use':
+      if (cmd.index === null) return ctx.say(...inventoryLines(ctx));
+      useItem(ctx, cmd.index);
+      return;
+    case 'equip':
+      if (cmd.index === null) return ctx.say(...inventoryLines(ctx));
+      equip(ctx, cmd.index);
+      return;
+    case 'unequip':
+      return unequip(ctx, parseSlot(cmd.slot));
+    case 'rest':
+      if (ctx.s.delve?.room === getDelve(ctx.c, ctx.s.delve?.id ?? '').start) {
+        ctx.say('입구의 빛 아래에서 숨을 고른다.');
+        return dispatchExplore(ctx, cmd);
+      }
+      return ctx.say(
+        '비경 깊은 곳에서는 마음 놓고 운기조식할 수 없다. (입구로 돌아가거나 탈출하라)',
+      );
+    default:
+      ctx.say('비경 안이다. (번호로 나아가기 · 보기 · 사용 · 탈출)');
+      return showRoom(ctx);
   }
 }
 
@@ -249,6 +296,10 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
     case 'travel':
       if (cmd.index === null) return ctx.say(...travelLines(ctx));
       return travel(ctx, cmd.index);
+    case 'enter':
+      return enterDelve(ctx, cmd.confirm);
+    case 'escape':
+      return ctx.say('빠져나올 곳이 없다.');
 
     case 'train':
       if (cmd.index === null) return describeArts(ctx, '수련할 무공 번호를 고르라. 예) 수련 1');

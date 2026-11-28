@@ -329,6 +329,62 @@ export const FortuneSchema = z.object({
 });
 export type Fortune = z.infer<typeof FortuneSchema>;
 
+// ── M14.4: 비경 (방 여러 개로 된 탐색 장소) ──
+export const DELVE_ROOM_KINDS = [
+  'entrance',
+  'passage',
+  'fork',
+  'trap',
+  'treasure',
+  'guardian',
+] as const;
+
+/** 보물 방의 보상 (기연 결과에서 싸움·이동을 뺀 것) */
+export const DelveRewardSchema = OutcomeSchema.pick({
+  text: true,
+  effects: true,
+  learnArt: true,
+  manual: true,
+  item: true,
+});
+
+export const DelveRoomSchema = z.object({
+  kind: z.enum(DELVE_ROOM_KINDS),
+  name: z.string().min(1),
+  /** 방에 들어설 때의 서술 (변주 3개 이상) */
+  text: Texts,
+  exits: z.array(z.object({ to: Id, label: z.string().min(1) })).default([]),
+  /** trap: 자질 판정. 실패하면 effects (피해는 쓰러뜨릴 뿐 죽이지 않는다) */
+  trap: z
+    .object({
+      stat: StatKey,
+      difficulty: z.number().int(),
+      success: z.string().min(1),
+      failure: z.string().min(1),
+      effects: EffectsSchema,
+    })
+    .optional(),
+  treasure: DelveRewardSchema.optional(),
+  guardian: Id.optional(), // 적 id
+  /** 이 방의 보물을 거두면 비경을 정복한 것으로 친다 */
+  final: z.boolean().default(false),
+});
+export type DelveRoom = z.infer<typeof DelveRoomSchema>;
+
+export const DelveSchema = z.object({
+  id: Id,
+  name: z.string().min(1),
+  /** 놓일 권역 (없거나 그 권역이 없으면 시작 권역) */
+  zone: Id.optional(),
+  terrains: z.array(Terrain).min(1),
+  minDanger: z.number().int().min(0).max(10),
+  /** 입구에서 보이는 모습 */
+  description: z.string().min(1),
+  start: Id,
+  rooms: z.record(Id, DelveRoomSchema),
+});
+export type Delve = z.infer<typeof DelveSchema>;
+
 export const WorldTextSchema = z.object({
   /** 하루의 시진 이름 (tick % ticksPerDay 번째) */
   hours: z.array(z.string().min(1)).min(1),
@@ -528,6 +584,7 @@ export const BalanceSchema = z.object({
   familySectMembers: z.number().int().min(0),
   familySectHeirRep: z.number().int().min(0), // 가문을 이은 후손의 시작 평판
   familySectHqNear: z.number().positive(), // 가문 문파의 본산은 시작 마을에서 이 거리 안에
+  delveEscapeTicks: z.number().int().min(0), // M14.4 비경 중간 탈출에 드는 시간
   /** M14.3 먼 길: 말·배의 속도(시진당 칸), 칸당 삯, 길 위의 일 확률(하루치 기본 + 평균 위험도당, 상한) */
   travel: z.object({
     horseSpeed: z.number().positive(),
@@ -568,6 +625,10 @@ export const NarrationSchema = z.object({
   travelAmbushRoad: Texts, // 말길 위에서 일이 생겨 내릴 때
   travelAmbushRiver: Texts, // 뱃길 위에서 일이 생겨 내릴 때
   zoneBorder: Texts, // 걸어서 권역 경계를 넘을 때: {zone}
+  // M14.4 비경: {name} 비경 이름
+  delveEnter: Texts,
+  delveEscape: Texts,
+  delveClear: Texts,
 });
 export type Narration = z.infer<typeof NarrationSchema>;
 
@@ -684,6 +745,7 @@ export const ContentSchema = z.object({
   styleMatchups: z.record(MartialStyle, z.array(MartialStyle)),
   manuals: z.array(ManualSchema),
   fortunes: z.array(FortuneSchema),
+  delves: z.array(DelveSchema),
   legacy: LegacyContentSchema,
   tutorial: z.array(TutorialTipSchema),
 });

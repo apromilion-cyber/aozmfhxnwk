@@ -49,7 +49,9 @@ export type Command =
   | { type: 'news' }
   | { type: 'tourney' }
   | { type: 'tutorial'; on: boolean | null }
-  | { type: 'travel'; index: number | null };
+  | { type: 'travel'; index: number | null }
+  | { type: 'enter'; confirm: boolean }
+  | { type: 'escape' };
 
 const DIR_ALIASES: Record<string, Direction> = {
   n: 'n',
@@ -190,6 +192,11 @@ const VERBS: Record<string, Verb> = {
   비무대회: 'tourney',
   tutorial: 'tutorial',
   travel: 'travel',
+  enter: 'enter',
+  들어가기: 'enter',
+  진입: 'enter',
+  escape: 'escape',
+  탈출: 'escape',
   여정: 'travel',
   역마: 'travel',
   승선: 'travel',
@@ -260,10 +267,12 @@ export function parseCommand(input: string): Command | null {
       return { type, index: index ?? -1 };
     case 'retire':
     case 'found':
+    case 'enter':
       return { type, confirm: CONFIRM.has(arg) };
     case 'map':
       return ZONES.has(arg) ? { type, list: false, zones: true } : { type, list: LIST.has(arg) };
     case 'master':
+    case 'escape':
       return { type }; // (기본 분기의 유니온이 TS 판별 한도 25개를 넘지 않도록 따로)
     case 'unequip':
       return { type, slot: arg };

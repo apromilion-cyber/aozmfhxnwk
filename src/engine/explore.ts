@@ -256,6 +256,12 @@ export function locationLines(ctx: Ctx): string[] {
         : '나루다. 사공들이 배를 묶어 두고 손님을 기다린다.',
       `여정(travel): ${site.kind === 'station' ? '말을 빌려 다른 역참으로' : '배를 타고 다른 나루로'} 먼 길을 간다`,
     );
+  } else if (site?.kind === 'delve') {
+    const d = ctx.c.delves.find((x) => x.id === site.refId);
+    lines.push(
+      d?.description ?? region.description,
+      '비경의 입구다. 들어가기(enter): 안의 위험을 먼저 살핀다 · 들어가기 확정: 들어간다',
+    );
   } else if (site?.kind === 'gate') {
     const zone = ctx.c.zones.find((z) => z.id === site.refId);
     lines.push(

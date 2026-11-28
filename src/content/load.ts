@@ -79,6 +79,60 @@ export function parseContent(raw: unknown): Content {
       }
     }
   }
+  // M14.4: 비경
+  assertUniqueIds('delves', c.delves);
+  const zoneIds = new Set(c.zones.map((z) => z.id));
+  for (const d of c.delves) {
+    const at = `delves.${d.id}`;
+    if (d.zone) ref(zoneIds.has(d.zone), `${at}.zone → ${d.zone}`);
+    const start = d.rooms[d.start];
+    ref(start?.kind === 'entrance', `${at}.start → ${d.start} (입구 방이어야 합니다)`);
+    ref(
+      Object.values(d.rooms).some((r) => r.final),
+      `${at}: 정복 표시(final) 방이 하나 이상 필요합니다`,
+    );
+    for (const [id, r] of Object.entries(d.rooms)) {
+      const ra = `${at}.${id}`;
+      for (const e of r.exits) ref(e.to in d.rooms, `${ra} exit → ${e.to}`);
+      ref((r.kind === 'trap') === !!r.trap, `${ra}: trap 방과 trap 필드는 함께 써야 합니다`);
+      ref(
+        (r.kind === 'guardian') === !!r.guardian,
+        `${ra}: guardian 방과 guardian 필드는 함께 써야 합니다`,
+      );
+      ref(
+        (r.kind === 'treasure') === !!r.treasure,
+        `${ra}: treasure 방과 treasure 필드는 함께 써야 합니다`,
+      );
+      if (r.final) ref(r.kind === 'treasure', `${ra}: final 은 보물 방에만`);
+      if (r.guardian) ref(enemyIds.has(r.guardian), `${ra} guardian → ${r.guardian}`);
+      const t = r.treasure;
+      if (t?.learnArt) ref(artIds.has(t.learnArt), `${ra} learnArt → ${t.learnArt}`);
+      if (t?.manual) ref(manualIds.has(t.manual.id), `${ra} manual → ${t.manual.id}`);
+      if (t?.item) ref(itemIds.has(t.item), `${ra} item → ${t.item}`);
+    }
+    // 모든 방은 입구에서 닿고, 모든 방에서 입구로 돌아갈 수 있어야 한다 (탈출 말고도 걸어 나갈 길)
+    const reach = (from: string, next: (id: string) => string[]) => {
+      const seen = new Set([from]);
+      const queue = [from];
+      while (queue.length)
+        for (const n of next(queue.shift() as string))
+          if (!seen.has(n)) {
+            seen.add(n);
+            queue.push(n);
+          }
+      return seen;
+    };
+    const fwd = reach(d.start, (id) => d.rooms[id]?.exits.map((e) => e.to) ?? []);
+    const back = reach(d.start, (id) =>
+      Object.entries(d.rooms)
+        .filter(([, r]) => r.exits.some((e) => e.to === id))
+        .map(([k]) => k),
+    );
+    for (const id of Object.keys(d.rooms)) {
+      ref(fwd.has(id), `${at}.${id}: 입구에서 닿지 않는 방`);
+      ref(back.has(id), `${at}.${id}: 입구로 돌아갈 길이 없는 방`);
+    }
+  }
   // M4: 계승
   const L = c.legacy;
   assertUniqueIds('legacy.endings', L.endings);

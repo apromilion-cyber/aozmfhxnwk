@@ -1,7 +1,8 @@
 import { Rng } from '../core/rng.js';
 import type { Content } from '../content/schema.js';
 import { attackArts, maxHp, synergyMultiplier } from '../engine/character.js';
-import { assessThreat, matchup } from '../engine/combat.js';
+import { assessThreat, enemyFoe, matchup } from '../engine/combat.js';
+import { delveCleared } from '../engine/delve.js';
 import { Ctx } from '../engine/context.js';
 import { availableChoices } from '../engine/fortune.js';
 import { bestEnding } from '../engine/ending.js';
@@ -26,7 +27,7 @@ import { npcFoe, npcsHere } from '../engine/npc.js';
 import type { Command, Direction } from '../engine/commands.js';
 import { step } from '../engine/step.js';
 import type { GameState } from '../engine/state.js';
-import { getArt, getFaction, getItem, getRegion, realmFor } from '../content/lookup.js';
+import { getArt, getEnemy, getFaction, getItem, getRegion, realmFor } from '../content/lookup.js';
 import { siteAt, steps, tileAt } from '../world/generate.js';
 import { routesFrom } from '../engine/travel.js';
 
@@ -58,6 +59,7 @@ export function heuristicCommand(
     const n = availableChoices(new Ctx(s, c)).length;
     return { type: 'choose', index: rng.int(0, Math.max(0, n - 1)) };
   }
+  if (s.status === 'delve') return delveCommand(s, c, hpRatio, salve);
   if (s.status === 'combat') {
     if (hpRatio < 0.3 && salve >= 0) return { type: 'use', index: salve };
     if (hpRatio < 0.25 && rng.chance(0.6)) return { type: 'flee' };
@@ -225,6 +227,9 @@ export function heuristicCommand(
   if (trainable.length && (p.insight > 0 || rng.chance(0.2))) {
     return { type: 'train', index: rng.pick(trainable).i };
   }
+  // 비경 (M14.4): 입구의 경고를 읽고, 수호자가 모두 해볼 만하면 들어간다
+  if (here?.kind === 'delve' && hpRatio >= 0.9 && delveWorth(s, c))
+    return { type: 'enter', confirm: true };
   // 먼 길 (M14.3): 역참·나루에서 감당할 만한 곳이면 아직 못 가 본 권역으로 떠난다
   if (hpRatio >= 0.8) {
     const ride = travelPick(s, c, rng);
@@ -296,6 +301,51 @@ function travelGoal(s: GameState, c: Content, today: number): { x: number; y: nu
     if (port) return port;
   }
   return null;
+}
+
+/** 비경에 들어갈 만한가: 정복하지 않았고, 남은 수호자가 모두 해볼 만한 상대 */
+function delveWorth(s: GameState, c: Content): boolean {
+  const site = siteAt(s.world, s.player.x, s.player.y);
+  const d = c.delves.find((x) => x.id === site?.refId);
+  if (!d || delveCleared(s, d)) return false;
+  return Object.entries(d.rooms).every(
+    ([id, r]) =>
+      !r.guardian ||
+      s.record.delveRooms.includes(`${d.id}:${id}`) ||
+      ['trivial', 'even'].includes(assessThreat(s.player, enemyFoe(getEnemy(c, r.guardian)), c)),
+  );
+}
+
+/** 비경 안: 기혈이 모자라면 탈출, 아니면 가 보지 않은 방으로, 다 봤으면 밖으로 */
+function delveCommand(s: GameState, c: Content, hpRatio: number, salve: number): Command {
+  const dv = s.delve;
+  const d = dv ? c.delves.find((x) => x.id === dv.id) : undefined;
+  const room = d && dv ? d.rooms[dv.room] : undefined;
+  if (!dv || !d || !room) return { type: 'escape' };
+  if (hpRatio < 0.35 && salve >= 0) return { type: 'use', index: salve };
+  if (hpRatio < 0.35) return { type: 'escape' };
+  const fresh = room.exits.findIndex((e) => !dv.visited.includes(e.to));
+  if (fresh >= 0) return { type: 'choose', index: fresh };
+  // 지나온 방들을 되짚어, 아직 안 가 본 길이 남은 방으로 (사람이 기억하는 만큼만: 가 본 방)
+  const open = (id: string) => d.rooms[id]?.exits.some((e) => !dv.visited.includes(e.to)) ?? false;
+  const first = new Map<string, number>();
+  const queue: string[] = [];
+  room.exits.forEach((e, i) => {
+    if (dv.visited.includes(e.to) && !first.has(e.to)) {
+      first.set(e.to, i);
+      queue.push(e.to);
+    }
+  });
+  while (queue.length) {
+    const id = queue.shift() as string;
+    if (open(id)) return { type: 'choose', index: first.get(id) ?? 0 };
+    for (const e of d.rooms[id]?.exits ?? [])
+      if (dv.visited.includes(e.to) && !first.has(e.to) && e.to !== dv.room) {
+        first.set(e.to, first.get(id) ?? 0);
+        queue.push(e.to);
+      }
+  }
+  return { type: 'escape' };
 }
 
 /** 역참·나루에서 떠날 곳: 못 가 본 권역을 먼저, 길과 도착지가 감당할 만할 때만 (없으면 null) */
@@ -397,6 +447,8 @@ export function randomCommand(rng: Rng): Command {
         { type: 'board' },
         { type: 'travel', index: rng.chance(0.3) ? null : rng.int(0, 3) },
         { type: 'map', list: false, zones: true },
+        { type: 'enter', confirm: rng.chance(0.5) },
+        { type: 'escape' },
       ]);
     case 11:
       return rng.pick<Command>([

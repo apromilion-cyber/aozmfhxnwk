@@ -39,6 +39,13 @@ export function fortuneOutcomes(c: Content) {
   );
 }
 
+/** 비경 보물 방의 보상 (M14.4) */
+export function delveRewards(c: Content) {
+  return c.delves.flatMap((d) =>
+    Object.values(d.rooms).flatMap((r) => (r.treasure ? [r.treasure] : [])),
+  );
+}
+
 /** 얻을 길도 없고 적도 쓰지 않는 무공 id */
 export function orphanArts(c: Content): string[] {
   const obtainable = new Set<string>([
@@ -46,6 +53,7 @@ export function orphanArts(c: Content): string[] {
     ...c.factions.flatMap((f) => f.teachings.map((t) => t.artId)),
     ...c.manuals.map((m) => m.artId),
     ...fortuneOutcomes(c).flatMap((o) => (o.learnArt ? [o.learnArt] : [])),
+    ...delveRewards(c).flatMap((o) => (o.learnArt ? [o.learnArt] : [])),
     ...c.enemies.flatMap((e) => e.arts),
     ...c.factions.flatMap((f) => f.arts),
   ]);
@@ -57,7 +65,9 @@ export function orphanArts(c: Content): string[] {
 
 /** 노점(가격 0이면 안 팖)·기연·적의 낙하 어디로도 단편을 얻을 수 없는 비급 id */
 export function orphanManuals(c: Content): string[] {
-  const fromFortune = new Set(fortuneOutcomes(c).flatMap((o) => (o.manual ? [o.manual.id] : [])));
+  const fromFortune = new Set(
+    [...fortuneOutcomes(c), ...delveRewards(c)].flatMap((o) => (o.manual ? [o.manual.id] : [])),
+  );
   const foeArts = new Set([
     ...c.enemies.flatMap((e) => e.arts),
     ...c.factions.flatMap((f) => f.arts),
@@ -72,6 +82,9 @@ export function unseenEnemies(c: Content): string[] {
   const appears = new Set([
     ...c.encounters.flatMap((e) => (e.kind === 'combat' ? [e.enemyId] : [])),
     ...fortuneOutcomes(c).flatMap((o) => (o.combat ? [o.combat] : [])),
+    ...c.delves.flatMap((d) =>
+      Object.values(d.rooms).flatMap((r) => (r.guardian ? [r.guardian] : [])),
+    ),
   ]);
   return c.enemies.filter((e) => !appears.has(e.id)).map((e) => e.id);
 }
