@@ -2,7 +2,10 @@ import { loadContent } from '../src/content/load.js';
 
 try {
   const c = loadContent();
-  console.log(`✔ 데이터 검증 통과 — 무공 ${c.martialArts.length}, 지역 ${c.regions.length}`);
+  console.log(
+    `✔ 데이터 검증 통과 — 무공 ${c.martialArts.length}, 지역 ${c.regions.length}, ` +
+      `출신 ${c.backgrounds.length}, 적 ${c.enemies.length}, 인카운터 ${c.encounters.length}`,
+  );
 } catch (err) {
   console.error('✘ 데이터 검증 실패\n', err);
   process.exit(1);

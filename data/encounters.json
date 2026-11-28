@@ -1,0 +1,129 @@
+[
+  {
+    "id": "enc_wild_dog",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 5,
+    "weight": 4,
+    "enemyId": "wild_dog",
+    "text": [
+      "풀숲이 흔들리더니 으르렁거리는 소리가 들린다.",
+      "멀리서 개 짖는 소리가 점점 가까워진다.",
+      "썩은 고기 냄새와 함께 들개들이 앞을 막는다."
+    ]
+  },
+  {
+    "id": "enc_nokrim_thug",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 6,
+    "weight": 5,
+    "enemyId": "nokrim_thug",
+    "text": [
+      "\"이 길은 내가 닦았다! 통행세를 내놓아라!\"",
+      "나무 위에서 누군가 뛰어내린다. 녹림도다.",
+      "길목에 쓰러진 수레 뒤에서 칼을 든 사내가 나타난다."
+    ]
+  },
+  {
+    "id": "enc_nokrim_chief",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 8,
+    "weight": 2,
+    "enemyId": "nokrim_chief",
+    "text": [
+      "졸개들이 흩어지며 길을 연다. 산채의 두목이 직접 나섰다.",
+      "\"내 형제들을 건드린 놈이 너냐?\" 굵은 목소리가 울린다.",
+      "땅이 울릴 듯한 발걸음과 함께 거한이 다가온다."
+    ]
+  },
+  {
+    "id": "enc_black_assassin",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 10,
+    "weight": 2,
+    "enemyId": "black_assassin",
+    "text": [
+      "등 뒤로 서늘한 살기가 스친다.",
+      "바람 소리에 섞여 옷자락 스치는 소리가 들린다.",
+      "그림자 하나가 소리 없이 앞을 가로막는다."
+    ]
+  },
+  {
+    "id": "enc_snow_beast",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 10,
+    "weight": 2,
+    "enemyId": "snow_beast",
+    "text": [
+      "눈밭에 사람 머리만 한 발자국이 찍혀 있다.",
+      "눈보라 너머에서 낮은 포효가 울린다.",
+      "등골이 서늘해진다. 무언가가 나를 지켜보고 있다."
+    ]
+  },
+  {
+    "id": "evt_wounded_martialist",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 2,
+    "text": [
+      "길가에 쓰러진 무인을 돌봐 주었다. 그는 고맙다며 운기 요결 한 구절을 일러 주고 떠났다.",
+      "부상당한 낭인에게 물을 건네자, 그가 검을 쥐는 법에 대해 몇 마디 조언했다.",
+      "숨이 넘어가던 노인이 마지막으로 무리(武理) 한 자락을 전하고 눈을 감았다."
+    ],
+    "effects": {
+      "insight": 3
+    }
+  },
+  {
+    "id": "evt_peddler",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 4,
+    "weight": 3,
+    "text": [
+      "떠돌이 행상이 산 약초를 건넨다. 은자 몇 냥이 아깝지 않다.",
+      "행상에게서 금창약을 샀다. 상처가 한결 낫다.",
+      "보따리장수가 파는 환약을 하나 삼켰다. 속이 따뜻해진다."
+    ],
+    "effects": {
+      "silver": -2,
+      "hp": 25
+    }
+  },
+  {
+    "id": "evt_hidden_coin",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 2,
+    "text": [
+      "무너진 사당 아래서 녹슨 전낭을 주웠다.",
+      "나무 밑동에 누군가 숨겨 둔 은자를 발견했다.",
+      "개울가에서 반짝이는 은자 몇 닢을 건졌다."
+    ],
+    "effects": {
+      "silver": 6
+    }
+  },
+  {
+    "id": "evt_spirit_herb",
+    "kind": "event",
+    "minDanger": 5,
+    "maxDanger": 10,
+    "weight": 1,
+    "text": [
+      "절벽 틈에 자란 영초를 캐 먹었다. 단전이 뜨겁게 달아오른다.",
+      "기이한 향을 따라가니 붉은 열매가 열린 나무가 있었다. 한 알을 삼키자 내력이 들끓는다.",
+      "얼음 속에 핀 설련화를 찾았다. 삼키자 온몸의 혈맥이 시원하게 뚫린다."
+    ],
+    "effects": {
+      "internalEnergy": 10,
+      "insight": 5
+    }
+  }
+]

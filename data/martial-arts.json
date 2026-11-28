@@ -1,5 +1,27 @@
 [
   {
+    "id": "bare_hand",
+    "name": "맨손",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 1,
+    "internalCost": 0,
+    "power": 3,
+    "description": "무공이라 부르기도 민망한 막싸움."
+  },
+  {
+    "id": "beast_fang",
+    "name": "이빨과 발톱",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 1,
+    "internalCost": 0,
+    "power": 5,
+    "description": "짐승의 본능적인 공격."
+  },
+  {
     "id": "taejo_jangkwon",
     "name": "태조장권",
     "style": "권장",
@@ -7,7 +29,7 @@
     "tier": 1,
     "maxStage": 10,
     "internalCost": 0,
-    "power": 5,
+    "power": 6,
     "description": "강호 어디서나 배울 수 있는 기초 권법. 기본기를 다지기에 좋다."
   },
   {
@@ -18,8 +40,52 @@
     "tier": 1,
     "maxStage": 10,
     "internalCost": 2,
-    "power": 7,
+    "power": 9,
     "description": "천(天)·지(地)·인(人) 세 초식으로 이루어진 입문 검법."
+  },
+  {
+    "id": "ohodan_do",
+    "name": "오호단문도",
+    "style": "도법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 3,
+    "power": 11,
+    "description": "표국 쟁자수들이 익히는 투박하지만 묵직한 도법."
+  },
+  {
+    "id": "nokrim_do",
+    "name": "녹림도법",
+    "style": "도법",
+    "alignment": "사파",
+    "tier": 1,
+    "maxStage": 8,
+    "internalCost": 1,
+    "power": 8,
+    "description": "녹림도들이 산채에서 전해 내려오는 거친 칼질."
+  },
+  {
+    "id": "heuksal_jang",
+    "name": "흑살장",
+    "style": "권장",
+    "alignment": "사파",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 5,
+    "power": 16,
+    "description": "장력에 음독한 기운을 실어 내장을 상하게 하는 사파의 장법."
+  },
+  {
+    "id": "yeonhwa_bo",
+    "name": "연화보",
+    "style": "신법",
+    "alignment": "정파",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 0,
+    "power": 0,
+    "description": "연꽃잎 위를 걷듯 가벼운 보법. 회피에 도움이 된다."
   },
   {
     "id": "toenap_simbeop",
@@ -30,6 +96,6 @@
     "maxStage": 12,
     "internalCost": 0,
     "power": 0,
-    "description": "호흡으로 기를 모으는 가장 기초적인 내공심법."
+    "description": "호흡으로 기를 모으는 가장 기초적인 내공심법. 내력의 그릇을 키운다."
   }
 ]

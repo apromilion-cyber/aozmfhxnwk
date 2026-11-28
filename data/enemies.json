@@ -1,0 +1,87 @@
+[
+  {
+    "id": "wild_dog",
+    "name": "들개 무리",
+    "description": "굶주린 들개들이 이빨을 드러낸다.",
+    "stats": {
+      "str": 3,
+      "agi": 6,
+      "con": 3,
+      "wis": 1
+    },
+    "hp": 30,
+    "internalEnergy": 0,
+    "arts": ["beast_fang"],
+    "artStage": 1,
+    "exp": 6,
+    "silver": [0, 0]
+  },
+  {
+    "id": "nokrim_thug",
+    "name": "녹림도",
+    "description": "누더기 차림에 녹슨 박도를 든 산적.",
+    "stats": {
+      "str": 5,
+      "agi": 4,
+      "con": 5,
+      "wis": 2
+    },
+    "hp": 45,
+    "internalEnergy": 6,
+    "arts": ["nokrim_do"],
+    "artStage": 2,
+    "exp": 12,
+    "silver": [2, 8]
+  },
+  {
+    "id": "nokrim_chief",
+    "name": "녹림 산채 두목",
+    "description": "얼굴에 칼자국이 가득한 거한. 제법 내공도 쌓았다.",
+    "stats": {
+      "str": 8,
+      "agi": 5,
+      "con": 8,
+      "wis": 3
+    },
+    "hp": 90,
+    "internalEnergy": 15,
+    "arts": ["nokrim_do", "ohodan_do"],
+    "artStage": 4,
+    "exp": 35,
+    "silver": [15, 40]
+  },
+  {
+    "id": "black_assassin",
+    "name": "흑의 자객",
+    "description": "검은 복면 아래 살기가 번뜩인다. 사파의 독장을 쓴다.",
+    "stats": {
+      "str": 7,
+      "agi": 9,
+      "con": 6,
+      "wis": 6
+    },
+    "hp": 70,
+    "internalEnergy": 30,
+    "arts": ["heuksal_jang", "taejo_jangkwon"],
+    "artStage": 5,
+    "exp": 60,
+    "silver": [20, 60]
+  },
+  {
+    "id": "snow_beast",
+    "name": "설산 백호",
+    "description": "눈보라 속에서 거대한 백호가 모습을 드러낸다.",
+    "stats": {
+      "str": 12,
+      "agi": 8,
+      "con": 12,
+      "wis": 2
+    },
+    "hp": 160,
+    "internalEnergy": 0,
+    "arts": ["beast_fang"],
+    "artStage": 1,
+    "exp": 120,
+    "silver": [0, 0]
+  }
+]

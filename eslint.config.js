@@ -15,7 +15,7 @@ export default tseslint.config(
   },
   {
     // 결정론 보장: 엔진/월드 로직에서 Math.random, Date.now 사용 금지 (core/rng 사용)
-    files: ['src/core/**', 'src/engine/**', 'src/world/**'],
+    files: ['src/core/**', 'src/engine/**', 'src/world/**', 'src/sim/**'],
     rules: {
       'no-restricted-properties': [
         'error',
@@ -30,7 +30,7 @@ export default tseslint.config(
   },
   {
     // 엔진은 UI/IO에 의존하지 않는다
-    files: ['src/core/**', 'src/engine/**', 'src/world/**', 'src/content/**'],
+    files: ['src/core/**', 'src/engine/**', 'src/world/**', 'src/content/**', 'src/sim/**'],
     rules: {
       'no-restricted-imports': [
         'error',

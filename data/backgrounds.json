@@ -1,0 +1,54 @@
+[
+  {
+    "id": "farmer_son",
+    "name": "농부의 아들",
+    "description": "논밭에서 자라 몸 하나는 튼튼하다. 무공은 장터에서 어깨너머로 배운 것이 전부.",
+    "statBonus": {
+      "str": 2,
+      "agi": 0,
+      "con": 3,
+      "wis": 0
+    },
+    "startingArts": ["taejo_jangkwon"],
+    "silver": 5
+  },
+  {
+    "id": "escort_porter",
+    "name": "표국 쟁자수",
+    "description": "표국에서 짐을 지며 칼 쓰는 법을 배웠다. 강호의 험한 꼴을 많이 보았다.",
+    "statBonus": {
+      "str": 2,
+      "agi": 1,
+      "con": 1,
+      "wis": 0
+    },
+    "startingArts": ["ohodan_do"],
+    "silver": 15
+  },
+  {
+    "id": "fallen_clan",
+    "name": "몰락 세가의 후손",
+    "description": "멸문당한 세가의 마지막 핏줄. 가문의 검법과 심법 일부를 기억한다.",
+    "statBonus": {
+      "str": 0,
+      "agi": 1,
+      "con": 0,
+      "wis": 3
+    },
+    "startingArts": ["samjae_geom", "toenap_simbeop"],
+    "silver": 30
+  },
+  {
+    "id": "beggar_orphan",
+    "name": "고아 거지",
+    "description": "개방 거지들 틈에서 자랐다. 가진 건 없지만 날래고 눈치가 빠르다.",
+    "statBonus": {
+      "str": 0,
+      "agi": 2,
+      "con": 1,
+      "wis": 1
+    },
+    "startingArts": ["taejo_jangkwon", "yeonhwa_bo"],
+    "silver": 0
+  }
+]

@@ -1,0 +1,7 @@
+[
+  { "id": "unranked", "name": "삼류 이하", "expRequired": 0, "statBonus": 0 },
+  { "id": "third_rate", "name": "삼류", "expRequired": 30, "statBonus": 1 },
+  { "id": "second_rate", "name": "이류", "expRequired": 100, "statBonus": 2 },
+  { "id": "first_rate", "name": "일류", "expRequired": 250, "statBonus": 3 },
+  { "id": "peak", "name": "절정", "expRequired": 600, "statBonus": 4 }
+]

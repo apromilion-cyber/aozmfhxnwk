@@ -1,0 +1,20 @@
+import type { Background, Content, Enemy, MartialArt, Realm, Region } from './schema.js';
+
+function find<T extends { id: string }>(kind: string, list: readonly T[], id: string): T {
+  const found = list.find((x) => x.id === id);
+  if (!found) throw new Error(`[content] 존재하지 않는 ${kind} id: ${id}`);
+  return found;
+}
+
+export const getArt = (c: Content, id: string): MartialArt => find('무공', c.martialArts, id);
+export const getRegion = (c: Content, id: string): Region => find('지역', c.regions, id);
+export const getEnemy = (c: Content, id: string): Enemy => find('적', c.enemies, id);
+export const getBackground = (c: Content, id: string): Background =>
+  find('출신', c.backgrounds, id);
+
+/** 누적 경험치에 해당하는 경지 (오름차순 정렬 보장은 로더가 검증) */
+export function realmFor(c: Content, exp: number): Realm {
+  let current = c.realms[0] as Realm;
+  for (const r of c.realms) if (exp >= r.expRequired) current = r;
+  return current;
+}
