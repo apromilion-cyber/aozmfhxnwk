@@ -13,7 +13,13 @@ import {
 import type { Command } from './commands.js';
 import { Ctx } from './context.js';
 import { checkNpcAmbush, currentDanger, moveEncounterChance, rollEncounter } from './encounter.js';
-import { locationLines, mapLines, revealAround, siteListLines } from './explore.js';
+import {
+  dangerShiftWarning,
+  locationLines,
+  mapLines,
+  revealAround,
+  siteListLines,
+} from './explore.js';
 import { equip, equipmentLines, parseSlot, unequip } from './equipment.js';
 import { choose, fortuneLogLines, resumeAfterCombat, rollFortune, showNode } from './fortune.js';
 import { endingHint, endingName, foundSect, resolveEnding, retire } from './ending.js';
@@ -157,12 +163,15 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
     case 'move': {
       const [dx, dy] = DELTA[cmd.dir];
       if (!tileAt(ctx.s.world, p.x + dx, p.y + dy)) return ctx.say('더 이상 갈 수 없는 곳이다.');
+      const beforeDanger = currentDanger(ctx);
       p.x += dx;
       p.y += dy;
       ctx.s.tick += 1;
       ctx.s.record.steps += 1;
       revealAround(ctx);
       describeHere(ctx);
+      const warning = dangerShiftWarning(ctx, beforeDanger);
+      if (warning) ctx.say(warning);
       const site = siteAt(ctx.s.world, p.x, p.y);
       if (site?.kind === 'town') checkArrival(ctx, site.id);
       if (checkGrave(ctx)) return;
@@ -338,7 +347,7 @@ function describeHelp(ctx: Ctx): void {
     '기연: 숫자 또는 선택 [번호]',
     '생애: 은거 [확정] · 창파 [확정](마을) · 전설(연대기)',
     '정보: 상태(st) · 무공(m) · 소지품(i) · 장비(eq) · 일지(j) · 평판(rep) · 기연록',
-    '지도: 지도(map) · 지도 목록(아는 장소를 방향·거리로)',
+    '지도: 지도(map) · 지도 목록(주변 지형·아는 장소를 글로)',
     '기타: 저장(save) · 종료(q, 자동 저장) · 안내 [켜기/끄기] · 모드 [색/흑백/낭독] · .(직전 명령 반복)',
     '팁: Tab 자동완성 · ↑/↓ 이전 명령 · 한글 자판 상태의 단축키(ㅣ=l, ㅁ=a …)도 알아듣는다',
   );

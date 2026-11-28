@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getFaction } from '../src/content/lookup.js';
 import { npcFoe } from '../src/engine/npc.js';
-import { dailySectCheck, joinBlocker, onSectKill } from '../src/engine/sect.js';
+import { dailySectCheck, joinBlocker, onSectKill, sectWarnFlag } from '../src/engine/sect.js';
 import { step } from '../src/engine/step.js';
 import type { GameState } from '../src/engine/state.js';
 import { content, ctxOf, game } from './helpers/fixtures.js';
@@ -140,12 +140,31 @@ describe('파문', () => {
     );
   });
 
-  it('성향이 사문과 크게 어긋나면 파문당한다', () => {
+  it('성향이 사문과 크게 어긋나면 한 번 경고한 뒤 파문한다', () => {
     const s = member('cheongun');
     s.player.virtue = -60;
     const ctx = ctxOf(s);
     dailySectCheck(ctx);
+    expect(ctx.s.player.sect).not.toBeNull();
+    expect(ctx.out.join('\n')).toContain('사문의 경고');
+    dailySectCheck(ctx);
     expect(ctx.s.player.sect).toBeNull();
+    expect(ctx.s.player.flags).not.toContain(sectWarnFlag('cheongun'));
+  });
+
+  it('경고를 받고 행실을 바로잡으면 경고가 사라진다', () => {
+    const s = member('cheongun');
+    const min = getFaction(content, 'cheongun').join?.minVirtue ?? 0;
+    s.player.virtue = min - 5; // 기준은 벗어났지만 여유 폭 안
+    const ctx = ctxOf(s);
+    dailySectCheck(ctx);
+    expect(ctx.s.player.flags).toContain(sectWarnFlag('cheongun'));
+    dailySectCheck(ctx);
+    expect(ctx.out.filter((l) => l.includes('사문의 경고'))).toHaveLength(1); // 매일 반복하지 않는다
+    ctx.s.player.virtue = min + 10;
+    dailySectCheck(ctx);
+    expect(ctx.s.player.flags).not.toContain(sectWarnFlag('cheongun'));
+    expect(ctx.s.player.sect).not.toBeNull();
   });
 
   it('파문당한 문파에는 다시 입문할 수 없다', () => {

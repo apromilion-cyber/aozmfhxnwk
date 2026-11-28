@@ -110,9 +110,10 @@ describe('지도 목록', () => {
 
   it('아는 마을을 가까운 순으로 보여 준다 (시작 마을이 맨 앞)', () => {
     const lines = siteListLines(new Ctx(game(1), content));
-    expect(lines[0]).toContain('가까운 순');
-    expect(lines[1]).toContain('지금 있는 곳');
-    expect(lines.length).toBeGreaterThan(2);
+    const head = lines.findIndex((l) => l.includes('가까운 순'));
+    expect(head).toBeGreaterThan(0);
+    expect(lines[head + 1]).toContain('지금 있는 곳');
+    expect(lines.length).toBeGreaterThan(head + 1);
   });
 });
 

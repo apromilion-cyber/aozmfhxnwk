@@ -16,12 +16,13 @@ import {
   type LifeChoices,
 } from '../engine/legacy.js';
 import { atOwnHq, hqHere, joinBlocker } from '../engine/sect.js';
+import { dangerLevel } from '../engine/explore.js';
 import { isGear, shopStock } from '../engine/equipment.js';
 import { itemPrice } from '../engine/town.js';
 import type { Command, Direction } from '../engine/commands.js';
 import { step } from '../engine/step.js';
 import type { GameState } from '../engine/state.js';
-import { getArt, getItem, getRegion, realmFor } from '../content/lookup.js';
+import { getArt, getItem, getRegion } from '../content/lookup.js';
 import { siteAt, tileAt } from '../world/generate.js';
 
 const DIRS: Direction[] = ['n', 's', 'e', 'w'];
@@ -129,11 +130,10 @@ const DELTA = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] } as const;
 
 /** 위험 표시를 읽는 플레이어처럼: 감당할 수 있는 위험도의 칸을 우선한다. */
 function chooseDirection(s: GameState, c: Content, rng: Rng): Direction {
-  const realmIndex = c.realms.indexOf(realmFor(c, s.player.exp));
-  const tolerance = 2 + realmIndex * 2;
+  // 화면에 보이는 경지 기준 평가("버거움"·"무모함")를 읽고 감당할 만한 칸을 고른다
   const safe = DIRS.filter((d) => {
     const tile = tileAt(s.world, s.player.x + DELTA[d][0], s.player.y + DELTA[d][1]);
-    return tile && getRegion(c, tile.regionId).danger <= tolerance;
+    return tile && dangerLevel(s.player, c, getRegion(c, tile.regionId).danger) === 0;
   });
   // 사방의 위험도가 보이므로, 사람처럼 대부분 안전한 쪽을 고른다
   return rng.pick(safe.length && rng.chance(0.95) ? safe : DIRS);

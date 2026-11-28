@@ -203,6 +203,7 @@ export function expel(ctx: Ctx, reason: string): void {
   const f = getFaction(ctx.c, sect.factionId);
   p.sect = null;
   p.formerSects.push(f.id);
+  p.flags = p.flags.filter((x) => x !== sectWarnFlag(f.id));
   const fs = ctx.s.factions.find((x) => x.id === f.id);
   if (fs) fs.playerRep = Math.min(fs.playerRep, ctx.c.balance.sectExpelRep);
   ctx.say(
@@ -235,6 +236,48 @@ export function onSectKill(ctx: Ctx, foe: Foe): void {
   }
 }
 
+/** 성향 경고를 받았다는 표시 (세이브 구조를 바꾸지 않고 player.flags 에 둔다) */
+export const sectWarnFlag = (factionId: string) => `sect-warned:${factionId}`;
+
+/**
+ * 성향이 사문의 기준에서 벗어나면 먼저 한 번 경고하고, 경고 뒤에도 여유 폭(sectVirtueSlack)을
+ * 넘어 있으면 파문한다. 기준 안으로 돌아오면 경고는 없던 일이 된다. 파문했으면 true.
+ */
+function checkSectVirtue(ctx: Ctx, f: Faction): boolean {
+  const p = ctx.s.player;
+  const j = f.join;
+  const over = Math.max(
+    j?.minVirtue !== undefined ? j.minVirtue - p.virtue : 0,
+    j?.maxVirtue !== undefined ? p.virtue - j.maxVirtue : 0,
+  );
+  const flag = sectWarnFlag(f.id);
+  const warned = p.flags.includes(flag);
+  if (over <= 0) {
+    if (warned) p.flags = p.flags.filter((x) => x !== flag);
+    return false;
+  }
+  const tooFar = over > ctx.c.balance.sectVirtueSlack;
+  if (tooFar && warned) {
+    expel(
+      ctx,
+      j?.minVirtue !== undefined && p.virtue < j.minVirtue
+        ? '정도를 저버린 행실이 사문의 이름을 더럽혔다.'
+        : '"협객 놀음을 하려거든 나가라!"',
+    );
+    return true;
+  }
+  if (!warned) {
+    p.flags.push(flag);
+    const way = j?.minVirtue !== undefined && p.virtue < j.minVirtue ? '악행' : '협행';
+    ctx.say(
+      tooFar
+        ? `⚠ 사문의 경고: 그간의 ${way}이(가) 도를 넘었다. 행실을 바로잡지 않으면 내일이라도 파문이다.`
+        : `⚠ 사문의 경고: 그간의 ${way}을(를) 사문이 곱게 보지 않는다. 이대로 더 나가면 파문당할 수 있다.`,
+    );
+  }
+  return false;
+}
+
 /** 하루가 지날 때: 과제 기한, 사문의 눈 밖에 났는지 확인 */
 export function dailySectCheck(ctx: Ctx): void {
   const p = ctx.s.player;
@@ -255,12 +298,7 @@ export function dailySectCheck(ctx: Ctx): void {
       changeRep(ctx, f.id, -5);
     }
   }
-  const slack = ctx.c.balance.sectVirtueSlack;
-  const j = f.join;
-  if (j?.minVirtue !== undefined && p.virtue < j.minVirtue - slack)
-    return expel(ctx, '정도를 저버린 행실이 사문의 이름을 더럽혔다.');
-  if (j?.maxVirtue !== undefined && p.virtue > j.maxVirtue + slack)
-    return expel(ctx, '"협객 놀음을 하려거든 나가라!"');
+  if (checkSectVirtue(ctx, f)) return;
   const rep = ctx.s.factions.find((x) => x.id === f.id)?.playerRep ?? 0;
   if (rep <= HOSTILE) expel(ctx, '사문의 신망을 잃었다.');
 }

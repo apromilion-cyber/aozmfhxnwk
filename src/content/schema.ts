@@ -421,6 +421,9 @@ export const BalanceSchema = z.object({
   sellRatio: z.number().min(0).max(1), // 되팔 때 받는 값 (정가 대비)
   gearDropChance: z.number().min(0).max(1), // 적이 장비를 남길 확률
   gearDropChanceNpc: z.number().min(0).max(1), // 이름난 무인이 장비를 남길 확률
+  // M8: 공정성
+  realmSafeDanger: z.array(z.number().int().min(0).max(10)).min(1), // 경지별로 감당할 만한 지역 위험도 (경지 순)
+  dangerRecklessMargin: z.number().int().min(1), // 감당할 만한 위험도를 이만큼 넘으면 "무모함"
 });
 export type Balance = z.infer<typeof BalanceSchema>;
 

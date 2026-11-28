@@ -20,6 +20,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `npm run simulate -- 2000` (`--report`)             | 봇 시뮬레이션 통계 (`docs/balance-report.md` 재생성)                     |
 | `npm run build` / `npm run build:sea`               | 배포 빌드 / 단일 실행 파일 (`docs/RELEASE.md`)                           |
 | `npm run replay:crash`                              | 크래시 기록(상태+명령) 재현                                              |
+| `npm run beta:stats -- <폴더> [--bot N]`            | 베타 제보 묶음·계승 기록 집계, 봇과 비교 (`docs/BETA.md`)                |
 
 ## 아키텍처
 
@@ -40,6 +41,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **무공서·기연·문파:** `manuals.ts`(비급·노점·감정) · `fortune.ts`(기연, 노드·선택지는 `data/fortunes.json`, 참조는 로더가 검증) · `sect.ts`(입문·전수·과제·파문).
 - **계승·엔딩:** `legacy.ts`(계승 기록·포인트·해금·전생 기억·후손·`buildSetup`) · `ending.ts`(은거·창파·엔딩 판정) · `legends.ts`(전생 전설·무덤·노마두). 계승 기록(`Legacy`)은 세이브와 별개 파일(`saves/legacy.json`, `ui/storage.ts`)이며 생애 사이에만 바뀐다. 데이터는 `data/legacy.json`.
 - **세력·월드:** `worldsim.ts`(일일 틱·리스폰) · `territory.ts` · `world/generate.ts`. 구버전 세이브의 강호에는 M7 세력(장강수채·북해빙궁·만독곡)의 본거지가 없으므로 리스폰은 `s.factions`에 없는 세력을 건너뛴다. 세력을 추가할 때도 같은 원칙.
+- **공정성(M8):** `explore.ts`의 `safeDanger`/`dangerLevel`이 경지별 감당할 만한 위험도(`balance.realmSafeDanger`)로 지역에 `버거움`·`무모함`을 붙이고, 더 험한 급으로 넘어갈 때 경고한다. 봇도 같은 평가로 길을 고른다. 위협도(`combat.ts`의 `threatRatio`/`assessThreat`)는 출혈·기절·상성을 반영하고 `threatNotes`가 이유를 글로 붙인다. 기연 판정 난이도는 엔진이 선택지 옆에 붙이므로 데이터 `label`에 "(X 판정)"을 쓰지 않는다. 사문 성향 경고는 `player.flags`의 `sect-warned:<id>`로 한 번만.
+- **베타 도구:** `ui/bundle.ts`(`--bundle`: 계승·크래시 기록 묶음, 세이브·히스토리 제외) · `sim/beta.ts`(사람 생존 통계, 첫 생애 기준 3일 내 사망).
 - **안내:** `tutorial.ts` + `data/tutorial.json`. `s.tutorial.on`(첫 생애에 UI가 켬)일 때 `step()` 끝에서 조건이 맞는 안내 하나를 띄운다. 난수·시간을 쓰지 않는다.
 
 ## 콘텐츠와 서술
@@ -50,6 +53,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 밸런스와 테스트
 
-- 밸런스를 바꾸면 `npm run simulate -- 2000`으로 전후 비교한다. 기준선(M7): 생존 중앙값 20일 안팎 · 3일 내 사망 5% 이하 · 30일째 경지 중앙값 일류.
+- 밸런스를 바꾸면 `npm run simulate -- 2000`으로 전후 비교한다. 기준선(M8): 생존 중앙값 27일 안팎 · 3일 내 사망 5% 이하 · 30일째 경지 중앙값 일류.
 - 테스트 공통 헬퍼는 `tests/helpers/fixtures.ts`(`game`, `ctxOf`, `inCombat`, `content`). 새 시스템에는 결정론 테스트(같은 시드 → 같은 결과)와 경계값 테스트를 넣는다.
 - import 경로는 `.js` 확장자를 붙인다 (NodeNext ESM).

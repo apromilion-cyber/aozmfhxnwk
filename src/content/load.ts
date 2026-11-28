@@ -127,6 +127,10 @@ export function parseContent(raw: unknown): Content {
     c.regions.some((r) => r.id === 'town' && r.terrain === '도시'),
     "regions 에 'town'(도시) 이 필요합니다",
   );
+  ref(
+    c.balance.realmSafeDanger.length === c.realms.length,
+    'balance.realmSafeDanger 는 경지 수만큼 있어야 합니다',
+  );
   ref(c.realms[0]?.expRequired === 0, 'realms[0].expRequired 는 0 이어야 합니다');
   for (let i = 1; i < c.realms.length; i++) {
     const prev = c.realms[i - 1];

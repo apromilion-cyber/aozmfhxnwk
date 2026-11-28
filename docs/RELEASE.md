@@ -40,4 +40,5 @@ OS 별 파일은 `.github/workflows/release.yml` 이 Linux·macOS·Windows 에�
 6. 아티팩트를 받아 각 OS 에서 한 판 시작·저장·이어하기 확인
 7. 게시는 사람이 한다: `package.json` 의 `"private": true` 를 풀고 `npm publish`, GitHub 릴리스에 실행 파일 첨부
 
+> 베타 버전은 `0.3.0-beta.N` 처럼 프리릴리스 꼬리를 붙인다 (`v0.3.0-beta.0` 태그).
 > 베타 동안은 `private: true` 로 둬서 실수로 npm 에 올라가지 않게 한다. 베타 배포는 tgz·실행 파일을 직접 건넨다.

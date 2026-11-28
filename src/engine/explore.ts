@@ -1,6 +1,8 @@
-import { getFaction, getRegion } from '../content/lookup.js';
+import type { Content } from '../content/schema.js';
+import { getFaction, getRegion, realmFor } from '../content/lookup.js';
 import { siteAt, tileAt } from '../world/generate.js';
 import type { Ctx } from './context.js';
+import type { Player } from './state.js';
 import { territoryAt } from './territory.js';
 
 /** 플레이어 주변을 지도에 밝힌다 */
@@ -48,7 +50,7 @@ export function mapLines(ctx: Ctx): string[] {
     ...lines,
     border,
     '@ 나  # 마을  & 문파 본산  = 관도  . 평야  ^ 산악  ~ 물가  : 사막  % 밀림  * 설원',
-    '(지도 목록: 아는 장소를 방향·거리로 본다)',
+    '(지도 목록: 주변 지형과 아는 장소를 글로 본다)',
   ];
 }
 
@@ -73,8 +75,10 @@ export function siteListLines(ctx: Ctx): string[] {
       return { site, dx, dy, dist: Math.abs(dx) + Math.abs(dy) };
     })
     .sort((a, b) => a.dist - b.dist || a.site.id.localeCompare(b.site.id));
-  if (known.length === 0) return ['아는 장소가 없다.'];
+  const surroundings = surroundingLines(ctx);
+  if (known.length === 0) return [...surroundings, '아는 장소가 없다.'];
   return [
+    ...surroundings,
     '알고 있는 장소 (가까운 순)',
     ...known.map(({ site, dx, dy, dist }) => {
       const kind = site.kind === 'hq' ? '본산' : '마을';
@@ -86,6 +90,81 @@ export function siteListLines(ctx: Ctx): string[] {
 
 const dangerMark = (danger: number) =>
   danger === 0 ? '평온' : '위험 ' + '!'.repeat(Math.max(1, Math.ceil(danger / 2)));
+
+/** 지금 경지로 감당할 만한 지역 위험도 (`balance.realmSafeDanger`) */
+export function safeDanger(p: Player, c: Content): number {
+  const list = c.balance.realmSafeDanger;
+  const i = Math.max(0, c.realms.indexOf(realmFor(c, p.exp)));
+  return list[Math.min(i, list.length - 1)] ?? 0;
+}
+
+/** 경지에 견준 위험: 0 감당할 만함 · 1 버거움 · 2 무모함 */
+export function dangerLevel(p: Player, c: Content, danger: number): 0 | 1 | 2 {
+  const over = danger - safeDanger(p, c);
+  if (over <= 0) return 0;
+  return over > c.balance.dangerRecklessMargin ? 2 : 1;
+}
+
+const LEVEL_WORD = ['', '버거움', '무모함'] as const;
+
+/** "위험 !!" 에 경지 기준 평가를 붙인다: "위험 !!! · 버거움" (색 없이도 글자로 전달) */
+function dangerTag(ctx: Ctx, danger: number): string {
+  const word = LEVEL_WORD[dangerLevel(ctx.s.player, ctx.c, danger)];
+  return word ? `${dangerMark(danger)} · ${word}` : dangerMark(danger);
+}
+
+/**
+ * 경지에 비해 더 험한 땅으로 넘어왔으면 경고한다 (공정한 죽음, RULES 5.3).
+ * 같은 급의 땅을 계속 걸을 때는 반복하지 않는다.
+ */
+export function dangerShiftWarning(ctx: Ctx, beforeDanger: number): string | null {
+  const p = ctx.s.player;
+  const tile = tileAt(ctx.s.world, p.x, p.y);
+  if (!tile) return null;
+  const now = dangerLevel(p, ctx.c, getRegion(ctx.c, tile.regionId).danger);
+  if (now === 0 || now <= dangerLevel(p, ctx.c, beforeDanger)) return null;
+  const realm = realmFor(ctx.c, p.exp).name;
+  return now === 2
+    ? `⚠ 무모한 걸음이다. 지금 경지(${realm})로는 이 땅의 적을 당해 내기 어렵다. 물러서기를 권한다.`
+    : `⚠ 지금 경지(${realm})에는 버거운 땅이다. 기혈을 넉넉히 두고 움직여라.`;
+}
+
+/** 지형 요약이 내다보는 걸음 수 */
+const SURVEY_RANGE = 3;
+
+/**
+ * 사방으로 몇 걸음 안의 지형을 문장으로: "북쪽 — 1걸음 대평원(평온), 2~3걸음 흑풍령(위험 !! · 버거움)".
+ * 격자 지도를 읽을 수 없는 화면낭독기 사용자를 위한 것이다. 가 보지 않은 칸은 "알 수 없음".
+ */
+export function surroundingLines(ctx: Ctx): string[] {
+  const { world, explored, player } = ctx.s;
+  const lines = DIRS.map(([label, dx, dy]) => {
+    const runs: { from: number; to: number; text: string }[] = [];
+    for (let k = 1; k <= SURVEY_RANGE; k++) {
+      const t = tileAt(world, player.x + dx * k, player.y + dy * k);
+      if (!t) {
+        runs.push({ from: k, to: k, text: '강호의 끝' });
+        break;
+      }
+      let text = '알 수 없음';
+      if (explored[t.y * world.width + t.x]) {
+        const site = siteAt(world, t.x, t.y);
+        const region = getRegion(ctx.c, t.regionId);
+        text = `${site?.name ?? region.name}(${dangerTag(ctx, region.danger)})${t.road && !site ? ' 관도' : ''}`;
+      }
+      const last = runs[runs.length - 1];
+      if (last && last.text === text) last.to = k;
+      else runs.push({ from: k, to: k, text });
+    }
+    const parts = runs.map((r) =>
+      r.text === '강호의 끝'
+        ? '그 너머는 강호의 끝'
+        : `${r.from === r.to ? r.from : `${r.from}~${r.to}`}걸음 ${r.text}`,
+    );
+    return `  ${label}쪽 — ${parts.join(', ')}`;
+  });
+  return [`주변 지형 (${SURVEY_RANGE}걸음 안)`, ...lines];
+}
 
 const DIRS = [
   ['북', 0, -1],
@@ -102,7 +181,7 @@ export function exitsLine(ctx: Ctx): string {
     if (!t) return [];
     const site = siteAt(ctx.s.world, t.x, t.y);
     const region = getRegion(ctx.c, t.regionId);
-    return [`${label}: ${site?.name ?? region.name}(${dangerMark(region.danger)})`];
+    return [`${label}: ${site?.name ?? region.name}(${dangerTag(ctx, region.danger)})`];
   });
   return `  ${parts.join(' · ')}`;
 }
@@ -115,7 +194,7 @@ export function locationLines(ctx: Ctx): string[] {
   const region = getRegion(ctx.c, tile.regionId);
   const site = siteAt(ctx.s.world, x, y);
   const owner = territoryAt(ctx.s, x, y);
-  const tags = [dangerMark(region.danger)];
+  const tags = [dangerTag(ctx, region.danger)];
   if (tile.road) tags.push('관도');
   if (owner) tags.push(`${getFaction(ctx.c, owner).name}의 영역`);
   const title = site ? `${site.name}` : region.name;

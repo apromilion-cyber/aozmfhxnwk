@@ -5,7 +5,7 @@ import { pickMode } from './ui/display.js';
 import { DATA_DIR } from './ui/paths.js';
 import { runTerminal } from './ui/terminal.js';
 
-// 사용법: murim-rogue [시드] [--plain | --reader | --color] [--version] [--where]
+// 사용법: murim-rogue [시드] [--plain | --reader | --color] [--version] [--where] [--bundle]
 const args = process.argv.slice(2);
 
 /** 처리하지 못한 오류: 로컬 크래시 기록을 남기고 종료한다 (세이브는 마지막 저장 시점 그대로) */
@@ -30,6 +30,16 @@ async function main(): Promise<void> {
   }
   if (args.includes('--where')) {
     console.log(`세이브·설정·오류 기록 폴더: ${DATA_DIR}`);
+    return;
+  }
+  if (args.includes('--bundle')) {
+    const { writeBundle } = await import('./ui/bundle.js');
+    const path = writeBundle();
+    console.log(`베타 제보 묶음을 만들었습니다: ${path}`);
+    console.log(
+      '  들어 있는 것: 게임 버전·OS, 계승 기록(캐릭터 이름·생존일·경지·사인 등 생애 기록), 오류 기록.',
+    );
+    console.log('  자동으로 보내지 않습니다. 내용을 확인한 뒤 제보에 직접 첨부해 주세요.');
     return;
   }
   const seed = args.find((a) => !a.startsWith('-'));

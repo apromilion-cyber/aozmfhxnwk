@@ -76,7 +76,10 @@ export function showNode(ctx: Ctx): void {
   if (!ev) return;
   const node = getFortune(ctx.c, ev.fortuneId).nodes[ev.node];
   if (!node) return endEvent(ctx);
-  ctx.say(node.text, ...availableChoices(ctx).map((ch, i) => `  ${i + 1}. ${ch.label}`));
+  ctx.say(
+    node.text,
+    ...availableChoices(ctx).map((ch, i) => `  ${i + 1}. ${ch.label}${checkHint(ctx, ch)}`),
+  );
   ctx.say('(번호를 골라 선택 — 예: 1)');
 }
 
@@ -90,6 +93,22 @@ export function checkChance(ctx: Ctx, stat: keyof typeof STAT_NAME, difficulty: 
   const b = ctx.c.balance;
   const v = effectiveStats(ctx.s.player, ctx.c)[stat];
   return Math.max(0.05, Math.min(0.95, b.checkBase + (v - difficulty) * b.checkPerPoint));
+}
+
+/** 판정 난이도: 지금 내 자질로 본 성공 확률을 세 단계 말로 */
+export function difficultyWord(chance: number): '쉬움' | '보통' | '어려움' {
+  if (chance >= DIFFICULTY_EASY) return '쉬움';
+  return chance >= DIFFICULTY_HARD ? '보통' : '어려움';
+}
+/** 성공 확률 문턱 (표시용 구간이지 판정 수치가 아니다) */
+const DIFFICULTY_EASY = 0.7;
+const DIFFICULTY_HARD = 0.4;
+
+/** 판정이 걸린 선택지 옆에 붙는 표시: " (오성 판정 · 어려움)" */
+function checkHint(ctx: Ctx, ch: Choice): string {
+  if (!ch.check || !ch.failure) return '';
+  const chance = checkChance(ctx, ch.check.stat, ch.check.difficulty);
+  return ` (${STAT_NAME[ch.check.stat]} 판정 · ${difficultyWord(chance)})`;
 }
 
 /** 선택지 고르기 */

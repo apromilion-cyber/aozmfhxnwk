@@ -111,5 +111,7 @@
   "shopMaxTier": 4,
   "sellRatio": 0.4,
   "gearDropChance": 0.07,
-  "gearDropChanceNpc": 0.35
+  "gearDropChanceNpc": 0.35,
+  "realmSafeDanger": [2, 3, 5, 6, 8],
+  "dangerRecklessMargin": 3
 }
