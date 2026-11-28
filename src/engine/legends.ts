@@ -89,7 +89,7 @@ export function legendText(ctx: Ctx, l: Legend): string {
 
 /** 새 생애가 시작될 때 전설을 소문으로 퍼뜨린다 */
 export function spreadLegends(ctx: Ctx): void {
-  for (const l of ctx.s.legends) addRumor(ctx, `[전설] ${legendText(ctx, l)}`);
+  for (const l of ctx.s.legends) addRumor(ctx, `[전설] ${legendText(ctx, l)}`, 2);
 }
 
 /** 무덤 위에 서면: 처음이면 유품을 얻는다. 찾으면 true. */

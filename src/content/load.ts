@@ -131,6 +131,11 @@ export function parseContent(raw: unknown): Content {
     c.balance.realmSafeDanger.length === c.realms.length,
     'balance.realmSafeDanger 는 경지 수만큼 있어야 합니다',
   );
+  ref(
+    c.balance.tournamentFame.length === c.balance.tournamentSilver.length,
+    'balance.tournamentFame 과 tournamentSilver 는 길이(라운드 수)가 같아야 합니다',
+  );
+  ref(c.balance.warDays[0] <= c.balance.warDays[1], 'balance.warDays 는 [최소, 최대]');
   ref(c.realms[0]?.expRequired === 0, 'realms[0].expRequired 는 0 이어야 합니다');
   for (let i = 1; i < c.realms.length; i++) {
     const prev = c.realms[i - 1];

@@ -21,6 +21,7 @@ import {
   siteListLines,
 } from './explore.js';
 import { equip, equipmentLines, parseSlot, unequip } from './equipment.js';
+import { newsLines, tournament } from './events.js';
 import { choose, fortuneLogLines, resumeAfterCombat, rollFortune, showNode } from './fortune.js';
 import { endingHint, endingName, foundSect, resolveEnding, retire } from './ending.js';
 import { checkGrave, graveLine, legendLines } from './legends.js';
@@ -93,6 +94,8 @@ function dispatch(ctx: Ctx, cmd: Command): void {
       return ctx.say(...manualLines(ctx));
     case 'legends':
       return ctx.say(...legendLines(ctx));
+    case 'news':
+      return ctx.say(...newsLines(ctx));
     case 'tutorial':
       return tutorialCommand(ctx, cmd.on);
   }
@@ -173,7 +176,7 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       const warning = dangerShiftWarning(ctx, beforeDanger);
       if (warning) ctx.say(warning);
       const site = siteAt(ctx.s.world, p.x, p.y);
-      if (site?.kind === 'town') checkArrival(ctx, site.id);
+      if (site) checkArrival(ctx, site.id);
       if (checkGrave(ctx)) return;
       if (!checkNpcAmbush(ctx) && !rollFortune(ctx)) rollEncounter(ctx, moveEncounterChance(ctx));
       return;
@@ -231,6 +234,8 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       return retire(ctx, cmd.confirm);
     case 'found':
       return foundSect(ctx, cmd.confirm);
+    case 'tourney':
+      return tournament(ctx);
 
     case 'train':
       if (cmd.index === null) return describeArts(ctx, '수련할 무공 번호를 고르라. 예) 수련 1');
@@ -346,6 +351,7 @@ function describeHelp(ctx: Ctx): void {
     '문파: 문파(sect) · 입문(본산) · 배움 [번호] · 과제 · 탈문',
     '기연: 숫자 또는 선택 [번호]',
     '생애: 은거 [확정] · 창파 [확정](마을) · 전설(연대기)',
+    '강호: 정세(news, 전쟁·대회·수장) · 대회(무림대회 안내·참가)',
     '정보: 상태(st) · 무공(m) · 소지품(i) · 장비(eq) · 일지(j) · 평판(rep) · 기연록',
     '지도: 지도(map) · 지도 목록(주변 지형·아는 장소를 글로)',
     '기타: 저장(save) · 종료(q, 자동 저장) · 안내 [켜기/끄기] · 모드 [색/흑백/낭독] · .(직전 명령 반복)',

@@ -5,7 +5,7 @@ import { getArt, getBackground } from '../content/lookup.js';
 import { maxHp, maxInternal } from './character.js';
 
 /** 세이브 포맷 버전. 구조 변경 시 반드시 올리고 save.ts 에 마이그레이션을 추가한다. */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 /** 용도별 RNG 스트림. 한 시스템의 변경이 다른 시스템의 난수열을 흔들지 않게 분리한다. */
 export const RNG_STREAMS = ['encounter', 'combat', 'growth', 'narration', 'world'] as const;
@@ -33,6 +33,9 @@ export const QuestSchema = z.object({
   rewardFame: z.number().int().min(0),
   rewardFactionId: z.string().nullable(),
   rewardRep: z.number().int(),
+  rewardInfamy: z.number().int().min(0), // 흑도 청부·사파 편 전쟁 의뢰
+  enemyFactionId: z.string().nullable(), // 전쟁 의뢰: 적 세력 (완수하면 평판 하락)
+  eventId: z.number().int().nullable(), // 전쟁 의뢰: 어느 사건의 의뢰인지
 });
 export type Quest = z.infer<typeof QuestSchema>;
 
@@ -133,6 +136,8 @@ const CombatSchema = z.object({
   foeStance: MartialStyle.nullable(),
   playerStatus: StatusSchema,
   foeStatus: StatusSchema,
+  /** 무림대회 비무: 지면 죽지 않고 탈락한다 */
+  bout: z.object({ eventId: z.number().int(), round: z.number().int().min(0) }).nullable(),
 });
 export type CombatState = z.infer<typeof CombatSchema>;
 
@@ -175,6 +180,7 @@ const FactionStateSchema = z.object({
   power: z.number(),
   relations: z.record(z.string(), z.number()),
   playerRep: z.number().int().min(-100).max(100),
+  leader: z.string(), // 장문인(수장)
 });
 export type FactionState = z.infer<typeof FactionStateSchema>;
 
@@ -221,9 +227,38 @@ export type RunConfig = z.infer<typeof RunSchema>;
 export const TutorialSchema = z.object({ on: z.boolean(), seen: z.array(z.string()) });
 export type Tutorial = z.infer<typeof TutorialSchema>;
 
-const RumorSchema = z.object({ id: z.number().int(), day: z.number().int(), text: z.string() });
+/** weight: 중요도 1(잡담)~3(강호의 큰 사건). 하루치 소문은 중요한 것부터 남는다. */
+const RumorSchema = z.object({
+  id: z.number().int(),
+  day: z.number().int(),
+  text: z.string(),
+  weight: z.number().int().min(1).max(3),
+});
 export type Rumor = z.infer<typeof RumorSchema>;
 
+export const EVENT_KINDS = ['war', 'alliance', 'succession', 'fall', 'tournament'] as const;
+export type EventKind = (typeof EVENT_KINDS)[number];
+
+/**
+ * 강호의 사건 (M9). 전쟁·무림대회는 여러 날에 걸치고, 나머지는 그날로 끝난다.
+ * - war: factions = [공격, 방어], score > 0 이면 공격 측 우세
+ * - alliance: factions = [원군, 편든 쪽, 적]
+ * - tournament: siteId = 열리는 마을, field = 출전 NPC id, playerRound = 플레이어가 이긴 판 수 (-1 탈락)
+ */
+export const WorldEventSchema = z.object({
+  id: z.number().int(),
+  kind: z.enum(EVENT_KINDS),
+  factions: z.array(z.string()),
+  siteId: z.string().nullable(),
+  startDay: z.number().int().min(0),
+  endDay: z.number().int().min(0),
+  done: z.boolean(),
+  score: z.number(),
+  winner: z.string().nullable(), // 세력 id 또는 우승자 이름
+  field: z.array(z.string()),
+  playerRound: z.number().int().min(-1),
+});
+export type WorldEvent = z.infer<typeof WorldEventSchema>;
 /** 게임 전체 상태. 순수 데이터(JSON 직렬화 가능)만 담는다. 세이브 검증에도 쓰인다. */
 export const GameStateSchema = z.object({
   version: z.literal(SAVE_VERSION),
@@ -245,6 +280,9 @@ export const GameStateSchema = z.object({
   npcs: z.array(NpcSchema),
   rumors: z.array(RumorSchema),
   rumorSeq: z.number().int().min(0),
+  /** 강호의 사건 (최근 balance.eventKeep 개) */
+  events: z.array(WorldEventSchema),
+  eventSeq: z.number().int().min(0),
   questBoard: z.array(QuestSchema),
   questSeq: z.number().int().min(0),
   player: PlayerSchema,

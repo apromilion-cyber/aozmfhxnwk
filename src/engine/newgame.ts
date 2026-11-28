@@ -2,7 +2,7 @@ import { Rng } from '../core/rng.js';
 import type { Content } from '../content/schema.js';
 import { generateWorld } from '../world/generate.js';
 import { Ctx } from './context.js';
-import { generateNpcs } from './npc.js';
+import { factionLeaderName, generateNpcs } from './npc.js';
 import { refreshBoards } from './quests.js';
 import { newPlayer, SAVE_VERSION, type GameState } from './state.js';
 import { maxHp, maxInternal } from './character.js';
@@ -49,6 +49,7 @@ export function newGame(
       power: f.power,
       relations: { ...f.relations },
       playerRep: 0,
+      leader: factionLeaderName(seed, f.id, 0, content),
     })),
     npcs: [
       ...generateNpcs(root.fork('npcs'), world, content),
@@ -56,6 +57,8 @@ export function newGame(
     ],
     rumors: [],
     rumorSeq: 0,
+    events: [],
+    eventSeq: 0,
     questBoard: [],
     questSeq: 0,
     player: newPlayer(seed, playerName, backgroundId, world.start, content),

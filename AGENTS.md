@@ -13,7 +13,7 @@
 1. `git status`와 `git log --oneline -10`으로 다른 에이전트가 남긴 최근 작업을 확인한다. 남의 미커밋 변경을 지우거나 덮어쓰지 않는다.
 2. 다음 문서를 읽는다.
    - `docs/RULES.md` — 필수 수칙 (아키텍처·결정론·데이터·품질·디자인·문체)
-   - `docs/ROADMAP.md` — 마일스톤과 현재 진척 (2기 M8~M12, 다음은 M8 클로즈드 베타. M0~M7 기록은 `docs/history/ROADMAP-M0-M7.md`)
+   - `docs/ROADMAP.md` — 마일스톤과 현재 진척 (2기 M8~M12. M8 베타 대기, M9 강호의 사건 완료, 다음은 M10 인연. M0~M7 기록은 `docs/history/ROADMAP-M0-M7.md`)
    - `CLAUDE.md` — 명령·아키텍처·시스템별 모듈 요약
    - 작업 영역에 따라: `docs/lore/style-guide.md`(문체), `docs/RELEASE.md`(배포), `docs/BETA.md`, `docs/ideas.md`
 3. 의존성: `npm ci` (Node 22 이상).
@@ -61,13 +61,15 @@
 - 무공·비급·적·기연을 추가하면 `tests/volume.test.ts`가 "얻을 길이 있는가·등장하는가·노드가 닿는가"를 검사한다. 고아 콘텐츠를 만들지 않는다.
 - 아이템: `kind`(consumable·weapon·armor·trinket), `tier`(1~5), `shop`, `gear`. 상점에서 팔지 않는 소모품은 기연이나 전리품으로 얻을 길이 있어야 한다.
 - 위험 판단에 쓰는 정보는 플레이어와 봇이 같은 것을 본다 (예: `explore.ts`의 `dangerLevel`). 봇만 아는 정보로 밸런스를 맞추지 않는다.
-- 세력을 추가할 때: 구버전 세이브의 세계에는 새 세력의 본거지가 없다. `worldsim` 리스폰처럼 `s.factions`에 없는 세력은 건너뛰는 원칙을 지킨다.
+- 세력을 추가할 때: 구버전 세이브의 세계에는 새 세력의 본거지가 없다. 세이브 변환에서 `world/generate.ts`의 `placeFactionHq`로 세우고(v6→v7 참고), 그 전까지는 `worldsim` 리스폰처럼 `s.factions`에 없는 세력은 건너뛴다.
+- 강호의 사건(`src/engine/events.ts`)은 `world` 스트림만 쓰고, 일어나면 `⚑ 강호 소식`으로 플레이어에게 알린다. 봇은 같은 소식·`정세`·`대회` 안내로 움직인다. 빈도·규모는 `data/balance.json`(`war*`·`tournament*`·`succession*`).
+- 소문은 `addRumor(ctx, text, 중요도 1~3)`로 남긴다. 하루 상한(`rumorDailyCap`)을 넘으면 가벼운 것이 밀려난다.
 - 기존 무협 작품의 고유명사(특정 소설의 인물·문파·무공 이름)는 쓰지 않는다. 구파일방 같은 장르 공용 개념은 괜찮다.
 
 ## 5. 세이브 호환
 
 - `GameState` 구조를 바꾸면 반드시 세 가지를 함께 한다.
-  1. `src/engine/state.ts`의 `SAVE_VERSION`을 올린다 (현재 **6**).
+  1. `src/engine/state.ts`의 `SAVE_VERSION`을 올린다 (현재 **7**).
   2. `src/engine/migrations.ts`에 `N → N+1` 변환 함수를 추가한다.
   3. `tests/fixtures/save-vN.json` 픽스처를 추가한다 (살아 있는 캐릭터로 몇 턴 진행한 상태).
 - `tests/compat.test.ts`가 v1부터 현재까지 모든 픽스처를 불러와 이어 플레이한다. 기존 픽스처는 고치지 않는다.
@@ -76,7 +78,7 @@
 ## 6. 밸런스
 
 - 밸런스 수치(`data/balance.json`, 적·무공 수치, 출신 보너스 등)를 바꾸면 **변경 전후로** `npm run simulate -- 2000`을 돌려 비교하고, 결과를 커밋 메시지나 보고에 적는다.
-- 현재 기준선(M8): **생존 중앙값 27일 안팎 · 3일 내 사망 5% 이하 · 30일째 경지 중앙값 일류.** 기준선을 벗어나면 사용자에게 보고하고, 기준선 자체를 바꾸면 `CLAUDE.md`, 이 문서, `docs/ROADMAP.md`를 모두 갱신한다.
+- 현재 기준선(M8): **생존 중앙값 27일 안팎 · 3일 내 사망 5% 이하 · 30일째 경지 중앙값 일류.** (M9 결과 24.2일, 기준선 변경 여부는 사용자 결정 대기) 기준선을 벗어나면 사용자에게 보고하고, 기준선 자체를 바꾸면 `CLAUDE.md`, 이 문서, `docs/ROADMAP.md`를 모두 갱신한다.
 - 마일스톤 단위 변경 뒤에는 `--report`로 `docs/balance-report.md`를 다시 만든다.
 
 ## 7. 서술과 문체

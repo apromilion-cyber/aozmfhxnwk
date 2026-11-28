@@ -3,6 +3,7 @@ import { tileAt } from '../world/generate.js';
 import type { Ctx } from './context.js';
 import { createNpc, factionHome, npcLabel, npcPower, npcRealmIndex } from './npc.js';
 import { expireQuests, refreshBoards } from './quests.js';
+import { dailyEvents } from './events.js';
 import { addRumor } from './rumor.js';
 import { dailySectCheck } from './sect.js';
 import type { Npc } from './state.js';
@@ -29,6 +30,7 @@ export function dailyTick(ctx: Ctx): void {
   resolveDuels(ctx);
   resolveClashes(ctx);
   respawn(ctx);
+  dailyEvents(ctx);
   ctx.s.territory = computeTerritory(ctx.s, ctx.c);
   expireQuests(ctx);
   dailySectCheck(ctx);
@@ -125,13 +127,13 @@ function resolveDuels(ctx: Ctx): void {
           loser.alive = false;
           const lf = ctx.s.factions.find((f) => f.id === loser.factionId);
           if (lf) lf.power = Math.max(b.factionMinPower, lf.power - 2);
-          addRumor(ctx, ctx.worldText('npcDeath', vars));
+          addRumor(ctx, ctx.worldText('npcDeath', vars), npcRealmIndex(loser, ctx.c) >= 3 ? 2 : 1);
         } else {
           // 패자는 본거지로 물러난다
           const home = loser.factionId ? factionHome(ctx.s.world, loser.factionId) : undefined;
           loser.goalKind = 'travel';
           loser.goalSiteId = home?.id ?? loser.goalSiteId;
-          if (npcRealmIndex(winner, ctx.c) >= 2) addRumor(ctx, ctx.worldText('duel', vars));
+          if (npcRealmIndex(winner, ctx.c) >= 2) addRumor(ctx, ctx.worldText('duel', vars), 1);
         }
       }
     }
@@ -183,6 +185,7 @@ function resolveClashes(ctx: Ctx): void {
         loser: getFaction(ctx.c, loser.id).name,
         place: t ? placeName(ctx, t.x, t.y) : '어딘가',
       }),
+      2,
     );
   }
 }

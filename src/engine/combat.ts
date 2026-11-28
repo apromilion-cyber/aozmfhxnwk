@@ -21,6 +21,7 @@ import {
 } from './character.js';
 import type { Ctx } from './context.js';
 import { gainArtExp, gainExp } from './growth.js';
+import { boutLost, boutWon } from './events.js';
 import { checkBounty } from './quests.js';
 import { onFoeDefeated } from './reputation.js';
 import { addInjury } from './injury.js';
@@ -288,6 +289,7 @@ export function startCombat(ctx: Ctx, rawFoe: Foe): void {
     foeStance: null,
     playerStatus: noStatus(),
     foeStatus: noStatus(),
+    bout: null,
   };
   ctx.say(
     `⚔ 【${foe.name}】 — ${foe.description}`,
@@ -438,6 +440,11 @@ export function foeTurn(ctx: Ctx, defending: boolean): boolean {
 }
 
 function playerDies(ctx: Ctx, cause: string): true {
+  const bout = ctx.s.combat?.bout;
+  if (bout) {
+    boutLost(ctx, bout, false);
+    return true;
+  }
   ctx.narrate('death');
   ctx.s.status = 'dead';
   ctx.s.combat = null;
@@ -503,8 +510,14 @@ function victory(ctx: Ctx, foe: Foe): void {
     close: p.hp <= maxHp(p, ctx.c) * LOW_HP,
     named: !!foe.npcId,
   });
+  const bout = ctx.s.combat?.bout;
   ctx.s.status = 'exploring';
   ctx.s.combat = null;
+  if (bout) {
+    // 무림대회 비무: 상대는 죽지 않고, 전리품·평판 변화도 없다
+    gainExp(ctx, foe.exp);
+    return boutWon(ctx, bout, foe);
+  }
   ctx.s.record.kills += 1;
   ctx.s.player.silver += silver;
   ctx.say(`무공 수위 +${foe.exp}${silver > 0 ? ` · 은자 ${silver}냥을 챙겼다.` : ''}`);
@@ -518,6 +531,7 @@ function victory(ctx: Ctx, foe: Foe): void {
         player: ctx.s.player.name,
         place: placeName(ctx),
       }),
+      2,
     );
     checkBounty(ctx, foe.npcId);
     dropFragment(ctx, foe);
@@ -595,6 +609,7 @@ export function playerDefend(ctx: Ctx): void {
 export function playerFlee(ctx: Ctx): void {
   const combat = ctx.s.combat;
   if (!combat) return;
+  if (combat.bout) return boutLost(ctx, combat.bout, true);
   const b = ctx.c.balance;
   const agiDiff = effectiveStats(ctx.s.player, ctx.c).agi - combat.foe.stats.agi;
   const chance = Math.max(0.05, Math.min(0.95, b.fleeBaseChance + agiDiff * b.fleePerAgiDiff));

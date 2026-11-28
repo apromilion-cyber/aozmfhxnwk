@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 무협 오픈월드 샌드박스 로그라이트 텍스트 RPG 「무림 로그」 (TypeScript / Node 22 / ESM).
 
-- 작업 전 `docs/RULES.md`(협상 불가 수칙)와 `docs/ROADMAP.md`(2기 M8~M12, 다음은 M8 클로즈드 베타. 1기 기록은 `docs/history/`)를 확인한다.
+- 작업 전 `docs/RULES.md`(협상 불가 수칙)와 `docs/ROADMAP.md`(2기 M8~M12. M8 베타 대기, M9 강호의 사건 완료, 다음은 M10 인연. 1기 기록은 `docs/history/`)를 확인한다.
 - 다른 코딩 에이전트(Codex 등)용 가이드는 `AGENTS.md`. 규칙을 바꾸면 `CLAUDE.md`와 `AGENTS.md`를 함께 고친다.
 - 사용자 보고는 한국어. 새 기능 아이디어는 바로 구현하지 말고 `docs/ideas.md`에 적는다.
 
@@ -29,7 +29,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **진입점:** `engine/step.ts`의 `step(state, command, content) → { state, messages }`. 입력 상태를 바꾸지 않는다. `engine/context.ts`의 `Ctx`가 상태의 깊은 복사본(`ctx.s`)과 지연 생성 RNG를 들고, 하위 시스템은 `Ctx`를 받아 `ctx.s`를 수정하고 `ctx.say()`/`ctx.narrate()`로 평문을 낸다. 시간이 흐르면 `step()` 끝에서 `advanceWorld()`(`worldsim.ts`)가 일일 틱을 돈다.
 - **난수 스트림:** `ctx.rng('encounter'|'combat'|'growth'|'narration'|'world')`. 용도에 맞는 스트림을 써서 다른 시스템의 난수를 흔들지 않는다. 상태와 무관한 결정적 난수는 ``new Rng(Rng.hashSeed(`${seed}:...`))`` (예: 상점 진열은 시드·마을·주 단위).
 - **상태(`status`):** `exploring` · `combat` · `event`(기연 선택지 대기) · `dead` · `ended`(은거·창파 엔딩). 기연 중 전투에 이기면 `step()`의 `resumeAfterCombat()`이 다음 노드로 잇는다.
-- **`GameState`**(`engine/state.ts`)는 JSON 왕복 가능한 순수 데이터. 구조를 바꾸면 `SAVE_VERSION`(현재 6)을 올리고 `engine/migrations.ts`에 `N→N+1` 변환 + `tests/fixtures/save-vN.json` 픽스처를 추가한다. `tests/compat.test.ts`가 v1~현재 픽스처를 모두 불러와 이어 플레이한다 (기존 픽스처는 고치지 않는다).
+- **`GameState`**(`engine/state.ts`)는 JSON 왕복 가능한 순수 데이터. 구조를 바꾸면 `SAVE_VERSION`(현재 7)을 올리고 `engine/migrations.ts`에 `N→N+1` 변환 + `tests/fixtures/save-vN.json` 픽스처를 추가한다. `tests/compat.test.ts`가 v1~현재 픽스처를 모두 불러와 이어 플레이한다 (기존 픽스처는 고치지 않는다).
 - **새 게임:** `engine/newgame.ts`의 `newGame(seed, name, bg, content, setup?)`. `setup`(LifeSetup)은 `buildSetup(legacy, choices)`의 결과이며, 생략하면 계승 없는 첫 생애.
 - **명령 추가:** `engine/commands.ts`(파서·별칭) → `engine/step.ts`(디스패치·도움말) → 번호 인자를 받으면 `engine/args.ts`의 `argOptions` → `src/sim/bot.ts` 퍼즈 목록 → 테스트. `args.ts`는 이름 목록·Tab 완성·"이름 → 번호" 변환을 제공하고, UI가 입력을 엔진에 넘기기 전에 변환한다.
 - **UI:** `ui/terminal.ts`가 루프를 돌며, 엔진 예외를 잡아 직전 상태를 저장하고 `ui/crash.ts`로 재현 기록을 남긴다. 색·낭독 변환은 `ui/display.ts`(`formatLine`), 상태바는 `ui/statusbar.ts`. 색에만 의미를 싣지 않는다 (같은 정보를 글자로도). 저장 폴더는 `ui/paths.ts`(`MURIM_HOME` > 설치본 `~/.murim-rogue` > 개발 `./saves`).
@@ -42,6 +42,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **계승·엔딩:** `legacy.ts`(계승 기록·포인트·해금·전생 기억·후손·`buildSetup`) · `ending.ts`(은거·창파·엔딩 판정) · `legends.ts`(전생 전설·무덤·노마두). 계승 기록(`Legacy`)은 세이브와 별개 파일(`saves/legacy.json`, `ui/storage.ts`)이며 생애 사이에만 바뀐다. 데이터는 `data/legacy.json`.
 - **세력·월드:** `worldsim.ts`(일일 틱·리스폰) · `territory.ts` · `world/generate.ts`. 구버전 세이브의 강호에는 M7 세력(장강수채·북해빙궁·만독곡)의 본거지가 없으므로 리스폰은 `s.factions`에 없는 세력을 건너뛴다. 세력을 추가할 때도 같은 원칙.
 - **공정성(M8):** `explore.ts`의 `safeDanger`/`dangerLevel`이 경지별 감당할 만한 위험도(`balance.realmSafeDanger`)로 지역에 `버거움`·`무모함`을 붙이고, 더 험한 급으로 넘어갈 때 경고한다. 봇도 같은 평가로 길을 고른다. 위협도(`combat.ts`의 `threatRatio`/`assessThreat`)는 출혈·기절·상성을 반영하고 `threatNotes`가 이유를 글로 붙인다. 기연 판정 난이도는 엔진이 선택지 옆에 붙이므로 데이터 `label`에 "(X 판정)"을 쓰지 않는다. 사문 성향 경고는 `player.flags`의 `sect-warned:<id>`로 한 번만.
+- **강호의 사건(M9):** `events.ts`가 `worldsim`의 일일 틱에서 전쟁(한 번에 하나)·동맹(원군)·멸문·수장 교체·무림대회를 일으키고 `s.events`(최근 `eventKeep`개)에 남긴다. 큰일은 중요도 3 소문 + `⚑ 강호 소식`으로 플레이어에게 바로 알린다. 전쟁 의뢰(`quests.ts`의 `postWarQuests`, `eventId`·`enemyFactionId`)를 완수하면 `score`가 기운다. 무림대회 비무는 `combat.bout`이 있으면 지거나 도주해도 죽지 않고 탈락한다(`boutWon`/`boutLost`). 흑도 청부(`rewardInfamy`)는 악행 루트. 세력 수장은 `factionLeaderName`(시드로 결정). v6→v7 변환은 구 강호에 없던 세력의 본거지도 세운다(`placeFactionHq`).
+- **소문:** `addRumor(ctx, text, weight)` — 하루 `rumorDailyCap`건까지 무거운 것부터 남는다. `ctx.worldText`는 `season`·`hour`·`top`(가장 강한 세력) 변수를 늘 채운다.
 - **베타 도구:** `ui/bundle.ts`(`--bundle`: 계승·크래시 기록 묶음, 세이브·히스토리 제외) · `sim/beta.ts`(사람 생존 통계, 첫 생애 기준 3일 내 사망).
 - **안내:** `tutorial.ts` + `data/tutorial.json`. `s.tutorial.on`(첫 생애에 UI가 켬)일 때 `step()` 끝에서 조건이 맞는 안내 하나를 띄운다. 난수·시간을 쓰지 않는다.
 
@@ -53,6 +55,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 밸런스와 테스트
 
-- 밸런스를 바꾸면 `npm run simulate -- 2000`으로 전후 비교한다. 기준선(M8): 생존 중앙값 27일 안팎 · 3일 내 사망 5% 이하 · 30일째 경지 중앙값 일류.
+- 밸런스를 바꾸면 `npm run simulate -- 2000`으로 전후 비교한다. 기준선(M8): 생존 중앙값 27일 안팎 · 3일 내 사망 5% 이하 · 30일째 경지 중앙값 일류. (M9에서 봇이 의뢰·대회·악행 루트를 쓰면서 24.2일 — 기준선 변경 여부는 사용자 결정 대기)
 - 테스트 공통 헬퍼는 `tests/helpers/fixtures.ts`(`game`, `ctxOf`, `inCombat`, `content`). 새 시스템에는 결정론 테스트(같은 시드 → 같은 결과)와 경계값 테스트를 넣는다.
 - import 경로는 `.js` 확장자를 붙인다 (NodeNext ESM).

@@ -1,7 +1,10 @@
+import { Rng } from '../core/rng.js';
 import type { Content } from '../content/schema.js';
 import { getEnemy } from '../content/lookup.js';
+import { placeFactionHq, type WorldMap } from '../world/generate.js';
 import { enemyFoe } from './combat.js';
 import { newGame } from './newgame.js';
+import { factionLeaderName } from './npc.js';
 
 type Raw = Record<string, unknown>;
 const obj = (v: unknown): Raw => (typeof v === 'object' && v !== null ? (v as Raw) : {});
@@ -104,4 +107,50 @@ export const MIGRATIONS: Record<number, (old: Raw, content: Content) => Raw> = {
     ...old,
     player: { ...obj(old.player), equipment: { weapon: null, armor: null, trinket: null } },
   }),
+
+  /**
+   * v6(M8) → v7(M9): 강호의 사건·세력 수장·소문 중요도·전쟁/청부 의뢰·무림대회 비무가 생겼다.
+   * 이 강호가 생길 때 없던 세력(M7 에 추가된 장강수채·북해빙궁·만독곡 등)의 본거지도 이때 세운다.
+   * 본거지 자리는 시드로 정해지므로 같은 세이브는 언제 변환해도 같은 강호가 된다.
+   */
+  6: (old, content) => {
+    const seed = Number(old.seed);
+    const world = structuredClone(obj(old.world)) as unknown as WorldMap;
+    const leader = (id: string) => factionLeaderName(seed, id, 0, content);
+    const factions: Raw[] = (Array.isArray(old.factions) ? old.factions : []).map((f) => {
+      const o = obj(f);
+      return { ...o, leader: leader(String(o.id)) };
+    });
+    const rng = new Rng(Rng.hashSeed(`${seed}:v7-factions`));
+    for (const f of content.factions) {
+      if (factions.some((x) => x.id === f.id)) continue;
+      placeFactionHq(world, f, rng, content);
+      factions.push({
+        id: f.id,
+        power: f.power,
+        relations: { ...f.relations },
+        playerRep: 0,
+        leader: leader(f.id),
+      });
+    }
+    const quest = (q: unknown) => ({
+      ...obj(q),
+      rewardInfamy: 0,
+      enemyFactionId: null,
+      eventId: null,
+    });
+    const list = (v: unknown) => (Array.isArray(v) ? v : []);
+    const p = obj(old.player);
+    return {
+      ...old,
+      world,
+      factions,
+      rumors: list(old.rumors).map((r) => ({ ...obj(r), weight: 1 })),
+      events: [],
+      eventSeq: 0,
+      questBoard: list(old.questBoard).map(quest),
+      player: { ...p, quests: list(p.quests).map(quest) },
+      combat: old.combat ? { ...obj(old.combat), bout: null } : null,
+    };
+  },
 };

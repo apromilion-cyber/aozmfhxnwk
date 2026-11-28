@@ -300,6 +300,17 @@ export const WorldTextSchema = z.object({
   greetHostile: Texts,
   npcAmbush: Texts,
   noRumor: Texts,
+  // M9: 강호의 사건
+  warStart: Texts,
+  warEnd: Texts,
+  alliance: Texts,
+  fall: Texts,
+  succession: Texts,
+  tourneyNotice: Texts,
+  tourneyOpen: Texts,
+  tourneyWinner: Texts,
+  tourneyPlayer: Texts,
+  hearsay: Texts,
 });
 export type WorldText = z.infer<typeof WorldTextSchema>;
 
@@ -424,6 +435,28 @@ export const BalanceSchema = z.object({
   // M8: 공정성
   realmSafeDanger: z.array(z.number().int().min(0).max(10)).min(1), // 경지별로 감당할 만한 지역 위험도 (경지 순)
   dangerRecklessMargin: z.number().int().min(1), // 감당할 만한 위험도를 이만큼 넘으면 "무모함"
+  // M9: 강호의 사건
+  eventKeep: z.number().int().min(1), // 상태에 남겨 두는 사건 기록 수
+  warRelation: z.number().int(), // 관계가 이 이하인 두 세력은 전쟁을 벌일 수 있다
+  warChance: z.number().min(0).max(1), // 적대 세력 쌍마다 하루에 전쟁이 터질 확률 (호전성 배율)
+  warDays: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
+  warAttrition: z.number().min(0), // 전쟁 중 양쪽 세력이 하루에 잃는 세력값
+  warLoss: z.number().min(0), // 패전 세력이 잃는 세력값
+  warWinGain: z.number().min(0),
+  warQuestScore: z.number().min(0), // 전쟁 의뢰 하나가 전황에 보태는 값
+  fallPower: z.number().min(0), // 패전 뒤 세력값이 이 이하면 멸문
+  fallMemberLoss: z.number().min(0).max(1), // 멸문 때 죽는 문도 비율
+  allyRelation: z.number().int(), // 전쟁 당사자와 관계가 이 이상이면 동맹으로 참전할 수 있다
+  successionChance: z.number().min(0).max(1), // 세력마다 하루에 장문인이 바뀔 확률
+  successionShift: z.number().int().min(0), // 새 장문인이 다른 세력과의 관계를 흔드는 폭
+  tournamentFirstDay: z.number().int().min(1), // 첫 무림대회가 열리는 날 (0부터)
+  tournamentInterval: z.number().int().min(1),
+  tournamentNotice: z.number().int().min(0), // 며칠 전에 알리는지
+  tournamentFame: z.array(z.number().int().min(0)).min(1), // 라운드별 승리 명성 (길이 = 라운드 수)
+  tournamentSilver: z.array(z.number().int().min(0)).min(1),
+  rumorDailyCap: z.number().int().min(1), // 하루에 남는 소문 수 (중요한 것부터)
+  seasonDays: z.number().int().min(1), // 계절 하나의 길이
+  contractInfamy: z.number().int().min(0), // 흑도 청부 완수 시 악명
 });
 export type Balance = z.infer<typeof BalanceSchema>;
 

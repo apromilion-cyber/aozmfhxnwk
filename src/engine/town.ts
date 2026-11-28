@@ -6,6 +6,7 @@ import { applyEffects } from './effects.js';
 import { equip, isGear, itemTag, sell, sellPrice, shopStock } from './equipment.js';
 import { healInjury } from './injury.js';
 import { deliveryDays } from './quests.js';
+import { freshRumors } from './rumor.js';
 
 function currentTown(ctx: Ctx) {
   const site = siteAt(ctx.s.world, ctx.s.player.x, ctx.s.player.y);
@@ -42,11 +43,12 @@ export function inn(ctx: Ctx): void {
 export function hearRumors(ctx: Ctx): void {
   if (!currentTown(ctx) || !pay(ctx, ctx.c.balance.rumorPrice)) return;
   const p = ctx.s.player;
-  const fresh = ctx.s.rumors.filter((r) => r.id > p.rumorCursor).slice(-4);
+  const fresh = freshRumors(ctx, 4);
   p.rumorCursor = ctx.s.rumorSeq;
   ctx.say('점소이에게 은자 한 닢을 쥐여 주고 귀를 기울인다.');
-  if (fresh.length === 0) return ctx.say(`  ${ctx.worldText('noRumor')}`);
-  for (const r of fresh) ctx.say(`  · (${r.day + 1}일) ${r.text}`);
+  if (fresh.length === 0) ctx.say(`  ${ctx.worldText('noRumor')}`);
+  for (const r of fresh) ctx.say(`  · (${r.day + 1}일)${r.weight >= 3 ? ' ⚑' : ''} ${r.text}`);
+  ctx.say(`  ${ctx.worldText('hearsay')}`);
 }
 
 export function itemPrice(ctx: Ctx, base: number): number {

@@ -1,5 +1,5 @@
 import type { Rng } from '../core/rng.js';
-import type { Content, Region, Terrain } from '../content/schema.js';
+import type { Content, Faction, Region, Terrain } from '../content/schema.js';
 import { valueNoiseGrid } from './noise.js';
 
 export interface Tile {
@@ -159,22 +159,38 @@ function placeSites(world: WorldMap, rng: Rng, content: Content): void {
   }
 
   // 세력 본거지
+  for (const f of content.factions) placeFactionHq(world, f, rng, content);
+}
+
+/**
+ * 세력 하나의 본거지를 세운다. 도시를 본거지로 삼는 세력은 주인 없는 마을을 차지하고,
+ * 나머지는 맞는 지형에 본산을 연다. 구버전 세이브의 강호에 새 세력을 들일 때도 쓴다.
+ */
+export function placeFactionHq(world: WorldMap, f: Faction, rng: Rng, content: Content): void {
   const towns = world.sites.filter((s) => s.kind === 'town');
-  for (const f of content.factions) {
-    if (f.hqTerrain.includes('도시')) {
-      // 아직 주인이 없는 마을 중 시작 마을이 아닌 곳을 우선
-      const free = towns.filter((s) => s.factionId === null);
-      const town = free.find((s) => s.id !== towns[0]?.id) ?? free[0] ?? towns[0];
-      if (town) town.factionId = f.id;
-      continue;
-    }
-    const candidates = world.tiles.filter(
-      (t) => !t.siteId && f.hqTerrain.includes(t.terrain) && farFromSites(t),
-    );
-    const pool = candidates.length ? candidates : world.tiles.filter((t) => !t.siteId);
-    const t = rng.pick(pool);
-    occupy(t, { id: `hq_${f.id}`, name: f.hqName, kind: 'hq', factionId: f.id });
+  if (f.hqTerrain.includes('도시')) {
+    // 아직 주인이 없는 마을 중 시작 마을이 아닌 곳을 우선
+    const free = towns.filter((s) => s.factionId === null);
+    const town = free.find((s) => s.id !== towns[0]?.id) ?? free[0] ?? towns[0];
+    if (town) town.factionId = f.id;
+    return;
   }
+  const far = (t: Tile) =>
+    world.sites.every((s) => distance(s, t) >= content.balance.siteMinDistance);
+  const candidates = world.tiles.filter(
+    (t) => !t.siteId && f.hqTerrain.includes(t.terrain) && far(t),
+  );
+  const pool = candidates.length ? candidates : world.tiles.filter((t) => !t.siteId);
+  const t = rng.pick(pool);
+  world.sites.push({
+    id: `hq_${f.id}`,
+    name: f.hqName,
+    kind: 'hq',
+    factionId: f.id,
+    x: t.x,
+    y: t.y,
+  });
+  t.siteId = `hq_${f.id}`;
 }
 
 /** 마을들을 최소 신장 트리(Prim)로 연결하고, 맨해튼 경로로 관도를 깐다 */

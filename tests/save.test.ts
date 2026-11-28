@@ -134,7 +134,7 @@ describe('세이브 마이그레이션 v4 → v5', () => {
     const s = load(v4Text);
     expect(s.version).toBe(SAVE_VERSION);
     expect(s.player).toEqual({ ...v4.player, equipment: NO_GEAR });
-    expect(s.combat).toEqual(v4.combat);
+    expect(s.combat).toEqual({ ...v4.combat, bout: null });
     expect(s.legends).toEqual(v4.legends);
     expect(s.legends.length).toBeGreaterThan(0);
     expect(s.textMemory).toEqual({});

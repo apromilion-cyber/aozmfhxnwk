@@ -19,11 +19,13 @@ import { atOwnHq, hqHere, joinBlocker } from '../engine/sect.js';
 import { dangerLevel } from '../engine/explore.js';
 import { isGear, shopStock } from '../engine/equipment.js';
 import { itemPrice } from '../engine/town.js';
+import { currentTournament } from '../engine/events.js';
+import { npcFoe, npcsHere } from '../engine/npc.js';
 import type { Command, Direction } from '../engine/commands.js';
 import { step } from '../engine/step.js';
 import type { GameState } from '../engine/state.js';
-import { getArt, getItem, getRegion } from '../content/lookup.js';
-import { siteAt, tileAt } from '../world/generate.js';
+import { getArt, getItem, getRegion, realmFor } from '../content/lookup.js';
+import { siteAt, steps, tileAt } from '../world/generate.js';
 
 const DIRS: Direction[] = ['n', 's', 'e', 'w'];
 
@@ -70,6 +72,57 @@ export function heuristicCommand(s: GameState, c: Content, rng: Rng): Command {
     const days = s.tick / c.balance.ticksPerDay;
     if (retire && (retire.priority >= 30 || (days >= 45 && rng.chance(0.01))))
       return { type: 'retire', confirm: true };
+  }
+  const today = Math.floor(s.tick / c.balance.ticksPerDay);
+  const here = siteAt(s.world, p.x, p.y);
+  // 무림대회: 그날 그 마을에 있으면 기혈을 채우고 비무대에 오른다
+  const tour = currentTournament(new Ctx(s, c));
+  const rounds = c.balance.tournamentFame.length;
+  const atTour = !!tour && here?.id === tour.siteId && today === tour.startDay;
+  if (tour && atTour && tour.playerRound >= 0 && tour.playerRound < rounds) {
+    if (hpRatio < 0.9 && p.silver >= c.balance.innPrice) return { type: 'inn' };
+    if (hpRatio < 0.9) return { type: 'rest' };
+    return { type: 'tourney' };
+  }
+  // 악인의 길: 같은 칸의 협객을 감당할 만하면 친다
+  const villain = isVillain(s);
+  if (villain) {
+    const mark = npcsHere(s).findIndex((n) => {
+      const align = n.factionId ? c.factions.find((f) => f.id === n.factionId)?.alignment : null;
+      const good = align === '정파' || (n.factionId === null && n.honor > 0.3);
+      return good && assessThreat(p, npcFoe(n, c), c) === 'trivial';
+    });
+    if (mark >= 0 && hpRatio >= 0.7) return { type: 'challenge', index: mark };
+  }
+  // 수배 대상과 마주치면 (감당할 만할 때) 친다
+  const targets = new Set(p.quests.map((q) => q.targetNpcId).filter(Boolean));
+  const quarry = npcsHere(s).findIndex(
+    (n) => targets.has(n.id) && easy(assessThreat(p, npcFoe(n, c), c)),
+  );
+  if (quarry >= 0 && hpRatio >= 0.6) return { type: 'challenge', index: quarry };
+  // 의뢰: 마을 게시판에서 감당할 만한 것을 맡는다
+  if (here?.kind === 'town' && p.quests.length < c.balance.maxActiveQuests) {
+    const myRealm = c.realms.indexOf(realmFor(c, p.exp));
+    const board = s.questBoard.filter((q) => q.siteId === here.id);
+    const pick = board.findIndex((q) => {
+      const evil = q.rewardInfamy > 0;
+      if (evil !== villain) return false;
+      if (q.kind === 'delivery') {
+        // 먼 길은 맡지 않는다: 목적지까지 감당할 만한 땅으로만 걸을 수 있을 때
+        const dest = s.world.sites.find((x) => x.id === q.destSiteId);
+        return !!dest && steps(dest, p) <= 10;
+      }
+      const t = s.npcs.find((n) => n.id === q.targetNpcId);
+      // 평판 화면을 보는 사람처럼: 그 세력과 원수가 될 만한 목은 사지 않는다 (악인은 개의치 않는다)
+      const rep = s.factions.find((f) => f.id === t?.factionId)?.playerRep ?? 0;
+      return (
+        !!t &&
+        (villain || rep > -20) &&
+        c.realms.indexOf(realmFor(c, t.exp)) <= myRealm &&
+        easy(assessThreat(p, npcFoe(t, c), c))
+      );
+    });
+    if (pick >= 0) return { type: 'accept', index: pick };
   }
   // 비급 해독
   const readable = p.manuals.findIndex((m) => {
@@ -123,7 +176,63 @@ export function heuristicCommand(s: GameState, c: Content, rng: Rng): Command {
   if (trainable.length && (p.insight > 0 || rng.chance(0.2))) {
     return { type: 'train', index: rng.pick(trainable).i };
   }
+  // 갈 곳: 무림대회 → 의뢰 목적지·수배 대상 → 발길 닿는 대로
+  const goal = travelGoal(s, c, today);
+  if (goal && rng.chance(0.8)) {
+    const d = toward(s, c, goal, rng);
+    if (d) return { type: 'move', dir: d };
+  }
   return { type: 'move', dir: chooseDirection(s, c, rng) };
+}
+
+const easy = (t: string) => t === 'trivial';
+
+/** 악인의 길을 걷는 봇: 시드로 다섯 중 하나 */
+export function isVillain(s: GameState): boolean {
+  return Rng.hashSeed(`${s.seed}:villain`) % 5 === 0;
+}
+
+/** 화면에 보이는 정보(정세·대회 안내·일지)로 정한 목적지 */
+function travelGoal(s: GameState, c: Content, today: number): { x: number; y: number } | null {
+  const tour = currentTournament(new Ctx(s, c));
+  if (tour && tour.playerRound === 0 && today <= tour.startDay) {
+    const site = s.world.sites.find((x) => x.id === tour.siteId);
+    // 하루에 대여섯 걸음은 쉬어 가며 걸을 수 있다
+    if (site && steps(site, s.player) <= (tour.startDay - today + 1) * 6) return site;
+  }
+  for (const q of s.player.quests) {
+    if (q.kind === 'delivery') {
+      const d = s.world.sites.find((x) => x.id === q.destSiteId);
+      if (d) return d;
+    } else {
+      const n = s.npcs.find((x) => x.id === q.targetNpcId && x.alive);
+      if (n) return n;
+    }
+  }
+  return null;
+}
+
+/** 목적지 쪽으로 감당할 만한 칸만 골라 한 걸음 (없으면 null) */
+function toward(
+  s: GameState,
+  c: Content,
+  goal: { x: number; y: number },
+  rng: Rng,
+): Direction | null {
+  const p = s.player;
+  const now = steps(goal, p);
+  if (now === 0) return null;
+  const ok = DIRS.filter((d) => {
+    const x = p.x + DELTA[d][0];
+    const y = p.y + DELTA[d][1];
+    const tile = tileAt(s.world, x, y);
+    return (
+      tile &&
+      steps(goal, { x, y }) < now &&
+      dangerLevel(p, c, getRegion(c, tile.regionId).danger) === 0
+    );
+  });
+  return ok.length ? rng.pick(ok) : null;
 }
 
 const DELTA = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] } as const;
@@ -171,6 +280,8 @@ export function randomCommand(rng: Rng): Command {
         { type: 'unequip', slot: rng.pick(['무기', '호신구', '장신구', '3', '모자']) },
         { type: 'sell', index: rng.chance(0.2) ? null : rng.int(0, 4) },
         { type: 'journal' },
+        { type: 'news' },
+        { type: 'tourney' },
         { type: 'inn' },
         { type: 'rumor' },
         { type: 'shop' },

@@ -44,6 +44,8 @@ export type Command =
   | { type: 'retire'; confirm: boolean }
   | { type: 'found'; confirm: boolean }
   | { type: 'legends' }
+  | { type: 'news' }
+  | { type: 'tourney' }
   | { type: 'tutorial'; on: boolean | null };
 
 const DIR_ALIASES: Record<string, Direction> = {
@@ -172,6 +174,12 @@ const VERBS: Record<string, Verb> = {
   legends: 'legends',
   전설: 'legends',
   연대기: 'legends',
+  news: 'news',
+  정세: 'news',
+  tourney: 'tourney',
+  대회: 'tourney',
+  무림대회: 'tourney',
+  비무대회: 'tourney',
   tutorial: 'tutorial',
   안내: 'tutorial',
   튜토리얼: 'tutorial',

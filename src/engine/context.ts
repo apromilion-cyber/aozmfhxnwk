@@ -8,6 +8,7 @@ import {
   type Vars,
 } from '../core/template.js';
 import type { Content, Narration, WorldText } from '../content/schema.js';
+import { hourName, seasonName } from './clock.js';
 import type { GameState, RngStream } from './state.js';
 
 /**
@@ -56,9 +57,24 @@ export class Ctx {
     this.say(this.compose(this.c.narration[key], vars, `n.${key}`));
   }
 
-  /** 월드 서술(소문·NPC 대사) 템플릿을 골라 조사까지 처리한 문자열을 반환 */
-  worldText(key: keyof WorldText, vars: Vars = {}): string {
-    return this.compose(this.c.worldText[key], vars, `w.${key}`);
+  /**
+   * 월드 서술(소문·NPC 대사) 템플릿을 골라 조사까지 처리한 문자열을 반환.
+   * 계절(season)·시진(hour)·가장 강한 세력(top) 변수는 언제나 채워 준다.
+   */
+  worldText(key: Exclude<keyof WorldText, 'hours'>, vars: Vars = {}): string {
+    return this.compose(this.c.worldText[key], { ...this.worldVars(), ...vars }, `w.${key}`);
+  }
+
+  /** 강호의 판도·때를 나타내는 공통 서술 변수 */
+  worldVars(): Vars {
+    const top = [...this.s.factions].sort(
+      (a, b) => b.power - a.power || a.id.localeCompare(b.id),
+    )[0];
+    return {
+      season: seasonName(this.s.tick, this.c),
+      hour: hourName(this.s.tick, this.c),
+      top: this.c.factions.find((f) => f.id === top?.id)?.name ?? '강호',
+    };
   }
 
   /** 데이터에 정의된 변주 중 하나 (memoKey: 반복 방지용 키, 예: 'enc.bandit') */

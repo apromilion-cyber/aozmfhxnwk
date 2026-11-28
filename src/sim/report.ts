@@ -18,6 +18,14 @@ import { newGame } from '../engine/newgame.js';
 import type { GameState } from '../engine/state.js';
 import { botChoices, simulateRun } from './bot.js';
 
+const EVENT_NAME: Record<string, string> = {
+  war: '전쟁',
+  alliance: '동맹',
+  succession: '수장 교체',
+  fall: '멸문',
+  tournament: '무림대회',
+};
+
 /** 성장 곡선을 재는 날 */
 export const CHECKPOINT_DAYS = [1, 3, 5, 10, 15, 20, 30, 40, 50] as const;
 
@@ -41,6 +49,22 @@ export interface RunSummary {
   reach: number[];
   /** CHECKPOINT_DAYS 각 날의 무공 수위 (그 전에 끝났으면 -1) */
   expAt: number[];
+  /** M9: 생애 동안 알려진 강호의 큰 사건 수 (모두 "강호 소식"으로 플레이어에게 전해진다) */
+  events: number;
+  eventKinds: Record<string, number>;
+  /** 무림대회에서 이긴 판 수의 최댓값 (-1: 출전 안 함) */
+  tourney: number;
+  rumorsPerDay: number;
+  fame: number;
+  infamy: number;
+}
+
+/** 남아 있는 소문 기록으로 하루 평균 소문 수 (오늘은 아직 끝나지 않았으니 뺀다) */
+export function rumorsPerDay(s: GameState): number {
+  const past = s.rumors.filter((r) => r.day < s.day);
+  const first = past[0]?.day;
+  if (first === undefined) return 0;
+  return past.length / Math.max(1, s.day - first);
 }
 
 const SPECIAL_CAUSES = new Set(['주화입마', '위작 비급', '내상']);
@@ -92,6 +116,20 @@ export function summarizeRun(i: number, c: Content, maxSteps = 3000): RunSummary
     manuals: p.manuals.length,
     reach,
     expAt,
+    events: state.eventSeq,
+    eventKinds: state.events.reduce<Record<string, number>>((m, e) => {
+      m[e.kind] = (m[e.kind] ?? 0) + 1;
+      return m;
+    }, {}),
+    tourney: Math.max(
+      -1,
+      ...state.events
+        .filter((e) => e.kind === 'tournament' && e.playerRound !== 0)
+        .map((e) => (e.playerRound < 0 ? 0 : e.playerRound)),
+    ),
+    rumorsPerDay: rumorsPerDay(state),
+    fame: p.fame,
+    infamy: p.infamy,
   };
 }
 
@@ -173,6 +211,16 @@ export interface Report {
     manuals: number;
   };
   chains: { count: number; lives: number; perLife: number[]; plain: number; plainN: number };
+  m9: {
+    events: number;
+    twoPlus: number; // 큰 사건을 2건 이상 겪은 판 비율
+    kinds: [string, number][]; // 종류별 판당 평균
+    rumorsPerDay: number;
+    entered: number; // 무림대회 출전 비율
+    champion: number;
+    fame: { mean: number; p90: number };
+    infamy: { mean: number; p90: number };
+  };
   unlocks: { name: string; ratio: number; meanLife: number }[];
 }
 
@@ -264,6 +312,32 @@ export function aggregate(
       injury: mean(runs.map((r) => r.injury)),
       manuals: mean(runs.map((r) => r.manuals)),
     },
+    m9: {
+      events: mean(runs.map((r) => r.events)),
+      twoPlus: runs.filter((r) => r.events >= 2).length / Math.max(1, n),
+      kinds: ['war', 'alliance', 'succession', 'fall', 'tournament'].map((k): [string, number] => [
+        EVENT_NAME[k] ?? k,
+        mean(runs.map((r) => r.eventKinds[k] ?? 0)),
+      ]),
+      rumorsPerDay: mean(runs.map((r) => r.rumorsPerDay)),
+      entered: runs.filter((r) => r.tourney >= 0).length / Math.max(1, n),
+      champion:
+        runs.filter((r) => r.tourney >= c.balance.tournamentFame.length).length / Math.max(1, n),
+      fame: {
+        mean: mean(runs.map((r) => r.fame)),
+        p90: quantile(
+          runs.map((r) => r.fame),
+          0.9,
+        ),
+      },
+      infamy: {
+        mean: mean(runs.map((r) => r.infamy)),
+        p90: quantile(
+          runs.map((r) => r.infamy),
+          0.9,
+        ),
+      },
+    },
     chains: {
       count: chains.length,
       lives,
@@ -286,6 +360,10 @@ const pctOf = (v: number, n: number) => `${((v / Math.max(1, n)) * 100).toFixed(
 const pct = (r: number) => `${(r * 100).toFixed(0)}%`;
 const list = (xs: [string, number][], n: number) =>
   xs.map(([k, v]) => `${k} ${pctOf(v, n)}`).join(', ');
+/** 드문 결과(엔딩·우승)는 소수 첫째 자리까지 */
+const pct1 = (r: number) => `${(r * 100).toFixed(1)}%`;
+const listFine = (xs: [string, number][], n: number) =>
+  xs.map(([k, v]) => `${k} ${pct1(v / Math.max(1, n))}`).join(', ');
 
 /** 콘솔용 요약 (기존 simulate 출력과 같은 항목) */
 export function formatSummary(r: Report): string[] {
@@ -300,7 +378,8 @@ export function formatSummary(r: Report): string[] {
       (b) => `  ${b.name}: 평균 ${b.mean.toFixed(1)}일 · 3일 내 사망 ${pct(b.early)}`,
     ),
     `M3: 새로 익힌 무공 평균 ${r.m3.learned.toFixed(2)}종 · 일회성 기연 ${pct(r.m3.fortune)} · 입문 ${pct(r.m3.sect)} (파문 ${pct(r.m3.expelled)}) · 사망 시 내상 ${r.m3.injury.toFixed(1)} · 미해독 비급 ${r.m3.manuals.toFixed(2)}`,
-    `M4: 엔딩 ${list(r.endings, r.runs)} · 생애 포인트 평균 ${r.points.mean.toFixed(1)} (중앙 ${r.points.p50})`,
+    `M9: 판당 큰 사건 ${r.m9.events.toFixed(1)}건 (2건+ ${pct(r.m9.twoPlus)}) · 소문/일 ${r.m9.rumorsPerDay.toFixed(2)} · 대회 출전 ${pct(r.m9.entered)} 우승 ${pct1(r.m9.champion)} · 명성 평균 ${r.m9.fame.mean.toFixed(0)} · 악명 평균 ${r.m9.infamy.mean.toFixed(0)}`,
+    `M4: 엔딩 ${listFine(r.endings, r.runs)} · 생애 포인트 평균 ${r.points.mean.toFixed(1)} (중앙 ${r.points.p50})`,
     `성장: ${r.growth
       .filter((g) => g.alive > 0)
       .map((g) => `${g.day}일 ${g.realm}`)
@@ -388,13 +467,21 @@ export function formatMarkdown(r: Report, meta: { contentStats: string[] }): str
     `- 사인: ${list(r.causes, r.runs)}`,
     `- 3일 내 사인: ${list(r.earlyCauses, r.runs) || '없음'}`,
     `- 최종 경지: ${list(r.realms, r.runs)}`,
-    `- 엔딩: ${list(r.endings, r.runs)}`,
+    `- 엔딩: ${listFine(r.endings, r.runs)}`,
     '',
     '## 시스템 이용률',
     '',
     `- 새로 익힌 무공 평균 ${r.m3.learned.toFixed(2)}종 · 미해독 비급 평균 ${r.m3.manuals.toFixed(2)}권`,
     `- 일회성 기연 경험 ${pct(r.m3.fortune)} · 문파 입문 ${pct(r.m3.sect)} (파문 ${pct(r.m3.expelled)})`,
     `- 사망 시 내상 평균 ${r.m3.injury.toFixed(1)}`,
+    '',
+    '## 강호의 사건',
+    '',
+    `- 판당 큰 사건 ${r.m9.events.toFixed(1)}건 · 2건 이상 겪은 판 ${pct(r.m9.twoPlus)}`,
+    `- 종류별 판당: ${r.m9.kinds.map(([k, v]) => `${k} ${v.toFixed(2)}`).join(' · ')}`,
+    `- 소문 하루 평균 ${r.m9.rumorsPerDay.toFixed(2)}건`,
+    `- 무림대회 출전 ${pct(r.m9.entered)} · 우승 ${pct1(r.m9.champion)}`,
+    `- 최종 명성 평균 ${r.m9.fame.mean.toFixed(1)} (p90 ${r.m9.fame.p90}) · 악명 평균 ${r.m9.infamy.mean.toFixed(1)} (p90 ${r.m9.infamy.p90})`,
     '',
     '## 계승 사슬',
     '',

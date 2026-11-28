@@ -36,12 +36,20 @@ describe('M7 새 세력', () => {
     }
   });
 
-  it('새 세력이 생기기 전의 세이브에서는 그 세력의 문도가 생겨나지 않는다', () => {
+  it('새 세력이 생기기 전의 세이브도 v7 변환에서 본거지가 세워지고 문도가 생겨난다 (M9)', () => {
     const text = readFileSync(new URL('./fixtures/save-v5.json', import.meta.url), 'utf8');
     let s = deserialize(text, content);
+    expect(deserialize(text, content)).toEqual(s); // 언제 변환해도 같은 강호
+    for (const id of NEW) {
+      expect(s.factions.some((f) => f.id === id)).toBe(true);
+      const home = s.world.sites.find((x) => x.factionId === id);
+      expect(home, id).toBeDefined();
+      if (home?.kind === 'hq')
+        expect(s.world.tiles[home.y * s.world.width + home.x]?.siteId).toBe(home.id);
+    }
     const rng = new Rng(5);
     for (let i = 0; i < 400 && s.status !== 'dead' && s.status !== 'ended'; i++)
       s = step(s, heuristicCommand(s, content, rng), content).state;
-    expect(s.npcs.some((n) => n.factionId !== null && NEW.includes(n.factionId))).toBe(false);
+    expect(s.npcs.some((n) => n.factionId !== null && NEW.includes(n.factionId))).toBe(true);
   });
 });

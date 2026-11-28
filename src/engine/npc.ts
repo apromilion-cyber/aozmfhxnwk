@@ -1,4 +1,4 @@
-import type { Rng } from '../core/rng.js';
+import { Rng } from '../core/rng.js';
 import type { Content, Stats } from '../content/schema.js';
 import { getArt, getFaction, realmFor } from '../content/lookup.js';
 import type { WorldMap } from '../world/generate.js';
@@ -71,6 +71,11 @@ export function npcName(rng: Rng, c: Content): string {
   const n = c.names;
   const given = rng.pick(n.given) + (rng.chance(0.7) ? rng.pick(n.given) : '');
   return rng.pick(n.surnames) + given;
+}
+
+/** 세력의 n 대 수장 이름. 시드·세력·대수로 정해진다 (구버전 세이브 변환에도 같은 이름). */
+export function factionLeaderName(seed: number, factionId: string, n: number, c: Content): string {
+  return npcName(new Rng(Rng.hashSeed(`${seed}:leader:${factionId}:${n}`)), c);
 }
 
 /** 경지 분포: 대부분 하수, 소수의 고수 */

@@ -96,7 +96,7 @@ export function join(ctx: Ctx): void {
     '  (문파: 정보 · 배움 [번호]: 무공 전수 · 과제: 사문 과제 · 탈문: 사문을 떠남)',
   );
   changeRep(ctx, f.id, 10);
-  addRumor(ctx, `${ctx.s.player.name}이(가) ${f.name}에 입문했다고 한다.`);
+  addRumor(ctx, `${ctx.s.player.name}이(가) ${f.name}에 입문했다고 한다.`, 2);
 }
 
 function addMerit(ctx: Ctx, amount: number): void {
@@ -210,7 +210,7 @@ export function expel(ctx: Ctx, reason: string): void {
     `✘ 파문(破門)! ${reason} ${f.name}은(는) 더 이상 나를 문도로 여기지 않는다.`,
     `  익힌 무공까지 거둘 수는 없지만, 이제 ${f.name}의 문도들은 나를 배신자로 쫓을 것이다.`,
   );
-  addRumor(ctx, `${f.name}이(가) 배신자 ${p.name}을(를) 파문했다고 한다.`);
+  addRumor(ctx, `${f.name}이(가) 배신자 ${p.name}을(를) 파문했다고 한다.`, 2);
 }
 
 export function leaveSect(ctx: Ctx): void {
