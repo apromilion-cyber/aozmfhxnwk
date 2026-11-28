@@ -59,18 +59,22 @@ describe('월드 시뮬레이션', () => {
   });
 
   it('자정에 마을에 들어갈 때 표시된 1번 인물에게 다음 명령으로 도전할 수 있다', () => {
-    let s = game(Rng.hashSeed('동틀녘'), 'escort_porter');
-    s = step(s, { type: 'buy', index: 0 }, content).state;
-    for (let i = 0; i < 7; i++) {
-      if (i === 2) s = step(s, { type: 'train', index: 0 }, content).state;
-      s = step(s, { type: 'move', dir: 'e' }, content).state;
-    }
-    const arrived = step(s, { type: 'move', dir: 's' }, content);
+    // 시작 마을에서 한 걸음 나갔다가, 자정 직전(11시진)에 마을로 돌아온다
+    let s = game(Rng.hashSeed('동틀녘26'), 'escort_porter');
+    s = step(s, { type: 'move', dir: 'e' }, content).state;
+    while (s.tick % content.balance.ticksPerDay !== 11 && s.status === 'exploring')
+      s = step(s, { type: 'rest' }, content).state;
+    const home = { x: s.player.x - 1, y: s.player.y };
+    const before = s.npcs.filter((n) => n.alive && n.x === home.x && n.y === home.y);
+    const arrived = step(s, { type: 'move', dir: 'w' }, content);
     expect(arrived.state.day).toBe(s.day + 1);
     const first = npcsHere(arrived.state)[0];
-    expect(first?.name).toBe('장월율');
+    expect(first).toBeDefined();
     expect(arrived.messages.find((line) => line.startsWith('  1. '))).toContain(first?.name);
-    expect(arrived.messages.join('\n')).not.toContain('목현서');
+    // 자정에 마을을 떠난 인물은 목록에 없다
+    const left = before.find((n) => !npcsHere(arrived.state).some((m) => m.id === n.id));
+    expect(left).toBeDefined();
+    expect(arrived.messages.join('\n')).not.toContain(left?.name);
     const challenged = step(arrived.state, { type: 'challenge', index: 0 }, content);
     expect(challenged.state.combat?.foe.npcId).toBe(first?.id);
   });

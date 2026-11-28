@@ -1,5 +1,6 @@
 import type { Rng } from '../core/rng.js';
-import type { Content, Faction, Region, Terrain } from '../content/schema.js';
+import type { Content, Faction, Region, Terrain, Zone } from '../content/schema.js';
+import { zonesTouch } from '../content/geometry.js';
 import { valueNoiseGrid } from './noise.js';
 
 export interface Tile {
@@ -92,75 +93,229 @@ function terrainFor(elevation: number, moisture: number): Exclude<Terrain, '도�
   return '평야';
 }
 
+/** 시작 권역 (콘텐츠 로더가 꼭 하나임을 검증한다) */
+export function startZone(c: Content): Zone {
+  const z = c.zones.find((x) => x.start) ?? c.zones[0];
+  if (!z) throw new Error('권역이 없습니다');
+  return z;
+}
+
+/** 권역 안의 칸들을 권역 안 행 우선 순서로 (시작 권역의 생성 순서를 지키기 위해) */
+function zoneTiles(world: WorldMap, z: ZonePlacement): Tile[] {
+  const out: Tile[] = [];
+  for (let y = z.y; y < z.y + z.height; y++)
+    for (let x = z.x; x < z.x + z.width; x++) {
+      const t = tileAt(world, x, y);
+      if (t) out.push(t);
+    }
+  return out;
+}
+
+/**
+ * 권역마다 어느 권역과 이어지는가 (시작 권역에서 너비 우선, 콘텐츠 순서).
+ * 시작 권역이 아닌 권역은 저보다 시작에 가까운 이웃 하나와 관문으로 이어진다.
+ */
+export function zoneParents(c: Content): Map<string, string> {
+  const parents = new Map<string, string>();
+  const start = startZone(c);
+  const queue = [start];
+  const seen = new Set([start.id]);
+  while (queue.length) {
+    const cur = queue.shift() as Zone;
+    for (const z of c.zones) {
+      if (seen.has(z.id) || !zonesTouch(cur, z)) continue;
+      seen.add(z.id);
+      parents.set(z.id, cur.id);
+      queue.push(z);
+    }
+  }
+  return parents;
+}
+
+/** 두 권역의 맞댄 변 위의 칸들: [바깥 권역 쪽 칸, 안쪽 권역 쪽 칸] */
+function borderPairs(
+  outer: Zone,
+  inner: Zone,
+): [{ x: number; y: number }, { x: number; y: number }][] {
+  const pairs: [{ x: number; y: number }, { x: number; y: number }][] = [];
+  const ys = [Math.max(outer.y, inner.y), Math.min(outer.y + outer.height, inner.y + inner.height)];
+  const xs = [Math.max(outer.x, inner.x), Math.min(outer.x + outer.width, inner.x + inner.width)];
+  if (outer.x + outer.width === inner.x)
+    for (let y = ys[0] as number; y < (ys[1] as number); y++)
+      pairs.push([
+        { x: inner.x - 1, y },
+        { x: inner.x, y },
+      ]);
+  else if (inner.x + inner.width === outer.x)
+    for (let y = ys[0] as number; y < (ys[1] as number); y++)
+      pairs.push([
+        { x: outer.x, y },
+        { x: outer.x - 1, y },
+      ]);
+  else if (outer.y + outer.height === inner.y)
+    for (let x = xs[0] as number; x < (xs[1] as number); x++)
+      pairs.push([
+        { x, y: inner.y - 1 },
+        { x, y: inner.y },
+      ]);
+  else if (inner.y + inner.height === outer.y)
+    for (let x = xs[0] as number; x < (xs[1] as number); x++)
+      pairs.push([
+        { x, y: outer.y },
+        { x, y: outer.y - 1 },
+      ]);
+  return pairs;
+}
+
+/** 권역에 놓일 지역 후보: 이 권역 것 → 권역 없는 것 → 같은 지형 전부 (빈칸은 content:report 가 경고) */
+export function zoneRegions(c: Content, zone: Zone, terrain: Terrain): Region[] {
+  const same = c.regions.filter((r) => r.terrain === terrain);
+  const own = same.filter((r) => r.zone === zone.id);
+  if (own.length) return own;
+  const free = same.filter((r) => !r.zone);
+  return free.length ? free : same;
+}
+
 /**
  * 시드 기반 월드 생성. 동일 시드 + 동일 콘텐츠 → 동일 월드.
- * 1) 노이즈로 지형  2) 시작점에서 멀수록 위험한 지역 배정
- * 3) 마을·본산 배치  4) 마을을 최소 신장 트리로 잇는 관도
+ * 강호는 권역(`data/zones.json`) 직사각형을 이어 붙인 한 장의 지도다.
+ * 1) 시작 권역: 노이즈 지형, 시작 마을에서 멀수록 위험 (M13 까지의 강호와 같은 방식)
+ * 2) 다른 권역: 지형 성향을 더한 노이즈, 관문에서 멀수록 위험
+ * 3) 권역마다 마을·본산, 마을을 잇는 관도  4) 관문과 그 양쪽 마을을 잇는 길
  */
 export function generateWorld(rng: Rng, content: Content): WorldMap {
-  const zone = content.zones.find((z) => z.start) ?? content.zones[0];
-  if (!zone) throw new Error('권역이 없습니다');
+  const size = worldSize(content);
+  const start = startZone(content);
+  const world: WorldMap = {
+    width: size.width,
+    height: size.height,
+    tiles: [],
+    sites: [],
+    start: { x: start.x + Math.floor(start.width / 2), y: start.y + Math.floor(start.height / 2) },
+    zones: content.zones.map((z) => ({
+      id: z.id,
+      x: z.x,
+      y: z.y,
+      width: z.width,
+      height: z.height,
+    })),
+  };
+  for (let y = 0; y < size.height; y++)
+    for (let x = 0; x < size.width; x++)
+      world.tiles.push({ x, y, terrain: '평야', regionId: 'town', road: false, siteId: null });
+
+  // 시작 권역: 난수 스트림까지 M13 의 강호와 같다
+  terrainStart(world, rng, content, start);
+  const parents = zoneParents(content);
+  const gates = new Map<string, { x: number; y: number }>();
+  for (const z of content.zones) {
+    if (z.start) continue;
+    const parent = content.zones.find((p) => p.id === parents.get(z.id));
+    if (!parent) continue;
+    gates.set(z.id, terrainOuter(world, rng.fork(`zone:${z.id}`), content, z, parent));
+  }
+
+  const names = new Set<string>();
+  const homeZone = (f: Faction) =>
+    f.zone && content.zones.some((z) => z.id === f.zone) ? f.zone : start.id;
+  const sr = rng.fork('sites');
+  placeStartSites(world, sr, content, start, names);
+  for (const f of content.factions)
+    if (homeZone(f) === start.id) placeFactionHq(world, f, sr, content, zoneTiles(world, start));
+  buildRoads(world, start);
+  // 관문은 바깥 권역 쪽 칸에 서므로 시작 권역의 배치와 겹치지 않는다. 바깥 권역의 마을보다 먼저 세운다.
+  for (const [zoneId, g] of gates) placeGate(world, content, zoneId, g);
+  for (const z of content.zones) {
+    if (z.start) continue;
+    const zr = rng.fork(`zone:${z.id}`).fork('sites');
+    placeOuterSites(world, zr, content, z, names);
+    for (const f of content.factions)
+      if (homeZone(f) === z.id) placeFactionHq(world, f, zr, content, zoneTiles(world, z));
+    buildRoads(world, z);
+  }
+  for (const [zoneId, g] of gates) connectGate(world, g, [zoneId, parents.get(zoneId) ?? start.id]);
+  return world;
+}
+
+/** 시작 권역의 지형·지역 (시작 마을에서 멀수록 위험). 권역 안 좌표로 계산해 자리만 옮긴다. */
+function terrainStart(world: WorldMap, rng: Rng, content: Content, zone: Zone): void {
   const { width, height } = zone;
   const elevation = valueNoiseGrid(rng.fork('elevation'), width, height, 3, 6);
   const moisture = valueNoiseGrid(rng.fork('moisture'), width, height, 2, 8);
   const center = { x: Math.floor(width / 2), y: Math.floor(height / 2) };
   const maxDist = distance({ x: 0, y: 0 }, center);
   const regionRng = rng.fork('region');
-
-  const tiles: Tile[] = [];
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x;
       // 시작 요람: 중앙 근처는 고도를 낮추고 습도를 중간으로 당겨 평야가 되게 한다.
       // (갓 출도한 무인이 첫걸음에 설산·독무 늪으로 떨어지지 않도록)
       const cradle = Math.min(1, distance({ x, y }, center) / CRADLE_RADIUS);
-      const e = (elevation[i] ?? 0.5) * (0.55 + 0.45 * cradle);
-      const m = 0.5 + ((moisture[i] ?? 0.5) - 0.5) * cradle;
+      const e = (elevation[i] ?? 0.5) * (0.55 + 0.45 * cradle) + zone.terrain.elevation * cradle;
+      const m = 0.5 + ((moisture[i] ?? 0.5) - 0.5) * cradle + zone.terrain.moisture * cradle;
       const terrain = terrainFor(Math.max(e, 0.25 * (1 - cradle) + e * cradle), m);
       const targetDanger = (distance({ x, y }, center) / maxDist) * 9;
-      tiles.push({
-        x,
-        y,
-        terrain,
-        regionId: pickRegion(regionRng, content.regions, terrain, targetDanger).id,
-        road: false,
-        siteId: null,
-      });
+      const t = tileAt(world, zone.x + x, zone.y + y) as Tile;
+      t.terrain = terrain;
+      t.regionId = pickRegion(regionRng, zoneRegions(content, zone, terrain), targetDanger).id;
     }
   }
-  const world: WorldMap = {
-    width,
-    height,
-    tiles,
-    sites: [],
-    start: center,
-    zones: [{ id: zone.id, x: 0, y: 0, width, height }],
-  };
-  placeSites(world, rng.fork('sites'), content, zone.towns);
-  buildRoads(world);
-  return world;
 }
 
-function pickRegion(
+/** 다른 권역의 지형·지역. 관문 자리를 정해 돌려준다 (관문에서 멀수록 위험). */
+function terrainOuter(
+  world: WorldMap,
   rng: Rng,
-  regions: readonly Region[],
-  terrain: Terrain,
-  target: number,
-): Region {
-  const candidates = regions.filter((r) => r.terrain === terrain);
+  content: Content,
+  zone: Zone,
+  parent: Zone,
+): { x: number; y: number } {
+  const { width, height } = zone;
+  const elevation = valueNoiseGrid(rng.fork('elevation'), width, height, 3, 6);
+  const moisture = valueNoiseGrid(rng.fork('moisture'), width, height, 2, 8);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      const t = tileAt(world, zone.x + x, zone.y + y) as Tile;
+      t.terrain = terrainFor(
+        (elevation[i] ?? 0.5) + zone.terrain.elevation,
+        (moisture[i] ?? 0.5) + zone.terrain.moisture,
+      );
+    }
+  // 관문: 맞댄 변의 가운데 절반에서, 양쪽 모두 물·설원이 아닌 칸 (없으면 가운데)
+  const pairs = borderPairs(zone, parent);
+  const mid = pairs.slice(Math.floor(pairs.length / 4), Math.ceil((pairs.length * 3) / 4));
+  const passable = (p: { x: number; y: number }) => {
+    const t = tileAt(world, p.x, p.y);
+    return !!t && t.terrain !== '강호' && t.terrain !== '설원';
+  };
+  const good = mid.filter(([o, i]) => passable(o) && passable(i));
+  const pick = good.length ? rng.pick(good) : (pairs[Math.floor(pairs.length / 2)] ?? pairs[0]);
+  if (!pick) throw new Error(`권역 ${zone.id} 이(가) ${parent.id} 와 맞닿지 않습니다`);
+  const gate = pick[0];
+  const g = tileAt(world, gate.x, gate.y) as Tile;
+  if (g.terrain === '강호' || g.terrain === '설원') g.terrain = '평야';
+  let maxDist = 1;
+  for (let y = zone.y; y < zone.y + height; y++)
+    for (let x = zone.x; x < zone.x + width; x++)
+      maxDist = Math.max(maxDist, distance({ x, y }, gate));
+  const [lo, hi] = zone.danger;
+  const regionRng = rng.fork('region');
+  for (const t of zoneTiles(world, zone)) {
+    const target = lo + (hi - lo) * (distance(t, gate) / maxDist);
+    t.regionId = pickRegion(regionRng, zoneRegions(content, zone, t.terrain), target).id;
+  }
+  return gate;
+}
+
+function pickRegion(rng: Rng, candidates: readonly Region[], target: number): Region {
   return rng.weighted(
     candidates.map((r) => ({ item: r, weight: r.weight / (1 + (r.danger - target) ** 2) })),
   );
 }
 
-function placeSites(world: WorldMap, rng: Rng, content: Content, townCount: number): void {
-  const b = content.balance;
-  const farFromSites = (t: Tile) => world.sites.every((s) => distance(s, t) >= b.siteMinDistance);
-  const occupy = (t: Tile, site: Omit<Site, 'x' | 'y'>) => {
-    world.sites.push({ ...site, x: t.x, y: t.y });
-    t.siteId = site.id;
-  };
-  const usedNames = new Set<string>();
+/** 마을 만들기 도구 (이름은 강호 전체에서 겹치지 않는다) */
+function townMaker(world: WorldMap, rng: Rng, content: Content, usedNames: Set<string>) {
   const townName = () => {
     const n = content.names;
     for (let i = 0; i < 50; i++) {
@@ -172,25 +327,50 @@ function placeSites(world: WorldMap, rng: Rng, content: Content, townCount: numb
     }
     return `마을${usedNames.size + 1}`;
   };
-  const makeTown = (t: Tile) => {
-    occupy(t, {
-      id: `town_${world.sites.length}`,
+  return (t: Tile) => {
+    const id = `town_${world.sites.length}`;
+    world.sites.push({
+      id,
       name: townName(),
       kind: 'town',
       factionId: null,
       refId: null,
+      x: t.x,
+      y: t.y,
     });
+    t.siteId = id;
     t.terrain = '도시';
     t.regionId = 'town';
   };
+}
+
+const farFrom = (world: WorldMap, min: number) => (t: Tile) =>
+  world.sites.every((s) => distance(s, t) >= min);
+
+function placeStartSites(
+  world: WorldMap,
+  rng: Rng,
+  content: Content,
+  zone: Zone,
+  names: Set<string>,
+): void {
+  const b = content.balance;
+  const tiles = zoneTiles(world, zone);
+  const farFromSites = farFrom(world, b.siteMinDistance);
+  const makeTown = townMaker(world, rng, content, names);
+  let towns = 0;
+  const add = (t: Tile) => {
+    makeTown(t);
+    towns++;
+  };
 
   // 시작 마을: 중앙에서 가장 가까운 물이 아닌 칸
-  const land = world.tiles.filter((t) => t.terrain !== '강호');
-  const startTile = [...(land.length ? land : world.tiles)].sort(
+  const land = tiles.filter((t) => t.terrain !== '강호');
+  const startTile = [...(land.length ? land : tiles)].sort(
     (a, b2) => distance(a, world.start) - distance(b2, world.start) || a.y - b2.y || a.x - b2.x,
   )[0];
   if (!startTile) throw new Error('월드에 타일이 없습니다');
-  makeTown(startTile);
+  add(startTile);
   world.start = { x: startTile.x, y: startTile.y };
 
   // 길목 마을 (M11): 시작 마을에서 적당히 떨어진 고리(waypointMin~Max)에, 서로 다른 방향으로.
@@ -202,8 +382,8 @@ function placeSites(world: WorldMap, rng: Rng, content: Content, townCount: numb
     return Math.min(d, 2 * Math.PI - d);
   };
   const ring: number[] = [];
-  for (let k = 0; k < b.waypointTowns && world.sites.length < townCount; k++) {
-    const pool = world.tiles.filter((t) => {
+  for (let k = 0; k < b.waypointTowns && towns < zone.towns; k++) {
+    const pool = tiles.filter((t) => {
       if (t.siteId || t.terrain === '강호' || t.terrain === '설원' || !farFromSites(t))
         return false;
       const d = distance(t, world.start);
@@ -216,28 +396,89 @@ function placeSites(world: WorldMap, rng: Rng, content: Content, townCount: numb
     if (!pool.length) break;
     const t = rng.pick(pool);
     ring.push(angle(t));
-    makeTown(t);
+    add(t);
   }
 
   // 나머지 마을: 거리 제약을 지키며 무작위 배치 (실패하면 제약 완화)
-  for (let attempt = 0; world.sites.length < townCount && attempt < 2000; attempt++) {
-    const t = rng.pick(world.tiles);
+  for (let attempt = 0; towns < zone.towns && attempt < 2000; attempt++) {
+    const t = rng.pick(tiles);
     const relaxed = attempt > 1000;
     if (t.siteId || t.terrain === '강호' || t.terrain === '설원') continue;
     if (!relaxed && !farFromSites(t)) continue;
-    makeTown(t);
+    add(t);
   }
+}
 
-  // 세력 본거지
-  for (const f of content.factions) placeFactionHq(world, f, rng, content);
+/** 다른 권역의 마을 */
+function placeOuterSites(
+  world: WorldMap,
+  rng: Rng,
+  content: Content,
+  zone: Zone,
+  names: Set<string>,
+): void {
+  const tiles = zoneTiles(world, zone);
+  const farFromSites = farFrom(world, content.balance.siteMinDistance);
+  const makeTown = townMaker(world, rng, content, names);
+  let towns = 0;
+  for (let attempt = 0; towns < zone.towns && attempt < 2000; attempt++) {
+    const t = rng.pick(tiles);
+    if (t.siteId || t.terrain === '강호' || t.terrain === '설원') continue;
+    if (attempt <= 1000 && !farFromSites(t)) continue;
+    makeTown(t);
+    towns++;
+  }
+}
+
+/** 관문: 바깥 권역 쪽 칸에 세운다 */
+function placeGate(
+  world: WorldMap,
+  content: Content,
+  zoneId: string,
+  at: { x: number; y: number },
+): void {
+  const zone = content.zones.find((z) => z.id === zoneId);
+  const t = tileAt(world, at.x, at.y);
+  if (!zone || !t) return;
+  const id = `gate_${zoneId}`;
+  world.sites.push({
+    id,
+    name: zone.gate ?? `${zone.name} 관문`,
+    kind: 'gate',
+    factionId: null,
+    refId: zoneId,
+    x: t.x,
+    y: t.y,
+  });
+  t.siteId = id;
+}
+
+/** 관문과 양쪽 권역에서 가장 가까운 마을을 길로 잇는다 */
+function connectGate(world: WorldMap, gate: { x: number; y: number }, zoneIds: string[]): void {
+  for (const zid of zoneIds) {
+    const towns = world.sites.filter((s) => s.kind === 'town' && zoneAt(world, s.x, s.y) === zid);
+    const near = [...towns].sort(
+      (a, b) => steps(a, gate) - steps(b, gate) || a.id.localeCompare(b.id),
+    )[0];
+    if (near) layRoad(world, near, gate);
+  }
 }
 
 /**
  * 세력 하나의 본거지를 세운다. 도시를 본거지로 삼는 세력은 주인 없는 마을을 차지하고,
  * 나머지는 맞는 지형에 본산을 연다. 구버전 세이브의 강호에 새 세력을 들일 때도 쓴다.
  */
-export function placeFactionHq(world: WorldMap, f: Faction, rng: Rng, content: Content): void {
-  const towns = world.sites.filter((s) => s.kind === 'town');
+export function placeFactionHq(
+  world: WorldMap,
+  f: Faction,
+  rng: Rng,
+  content: Content,
+  tiles: readonly Tile[] = world.tiles,
+): void {
+  const inArea = new Set(tiles);
+  const towns = world.sites.filter(
+    (s) => s.kind === 'town' && inArea.has(tileAt(world, s.x, s.y) as Tile),
+  );
   if (f.hqTerrain.includes('도시')) {
     // 아직 주인이 없는 마을 중 시작 마을이 아닌 곳을 우선
     const free = towns.filter((s) => s.factionId === null);
@@ -248,9 +489,9 @@ export function placeFactionHq(world: WorldMap, f: Faction, rng: Rng, content: C
   const far = (t: Tile) =>
     world.sites.every((s) => distance(s, t) >= content.balance.siteMinDistance);
   const near = (t: Tile) => f.hqNear === undefined || distance(t, world.start) <= f.hqNear;
-  const fits = world.tiles.filter((t) => !t.siteId && f.hqTerrain.includes(t.terrain) && far(t));
+  const fits = tiles.filter((t) => !t.siteId && f.hqTerrain.includes(t.terrain) && far(t));
   const candidates = fits.filter(near).length ? fits.filter(near) : fits;
-  const pool = candidates.length ? candidates : world.tiles.filter((t) => !t.siteId);
+  const pool = candidates.length ? candidates : tiles.filter((t) => !t.siteId);
   const t = rng.pick(pool);
   world.sites.push({
     id: `hq_${f.id}`,
@@ -264,9 +505,9 @@ export function placeFactionHq(world: WorldMap, f: Faction, rng: Rng, content: C
   t.siteId = `hq_${f.id}`;
 }
 
-/** 마을들을 최소 신장 트리(Prim)로 연결하고, 맨해튼 경로로 관도를 깐다 */
-function buildRoads(world: WorldMap): void {
-  const towns = world.sites.filter((s) => s.kind === 'town');
+/** 권역의 마을들을 최소 신장 트리(Prim)로 연결하고, 맨해튼 경로로 관도를 깐다 */
+function buildRoads(world: WorldMap, zone: ZonePlacement): void {
+  const towns = world.sites.filter((s) => s.kind === 'town' && zoneAt(world, s.x, s.y) === zone.id);
   if (towns.length < 2) return;
   const connected = [towns[0] as Site];
   const rest = towns.slice(1);
@@ -287,7 +528,7 @@ function buildRoads(world: WorldMap): void {
   }
 }
 
-function layRoad(world: WorldMap, a: Site, b: Site): void {
+function layRoad(world: WorldMap, a: { x: number; y: number }, b: { x: number; y: number }): void {
   let { x, y } = a;
   const mark = () => {
     const t = tileAt(world, x, y);

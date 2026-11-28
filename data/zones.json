@@ -4,10 +4,26 @@
     "name": "중원",
     "description": "마을과 관도가 촘촘한 강호의 한가운데. 관부의 눈이 닿는 곳이라 갓 출도한 무인도 발을 붙일 만하다.",
     "start": true,
-    "x": 0,
+    "x": 14,
     "y": 0,
     "width": 24,
     "height": 16,
     "towns": 6
+  },
+  {
+    "id": "seoyeok",
+    "name": "서역",
+    "description": "모래와 바람의 땅. 반쯤 묻힌 옛 성과 석굴 사이로 소금 상단과 마적이 오간다. 적염교의 불꽃이 이 땅에서 타오른다.",
+    "x": 0,
+    "y": 0,
+    "width": 14,
+    "height": 16,
+    "towns": 3,
+    "terrain": {
+      "elevation": 0.04,
+      "moisture": -0.32
+    },
+    "danger": [2, 8],
+    "gate": "사관(沙關)"
   }
 ]

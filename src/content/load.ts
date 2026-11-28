@@ -1,5 +1,6 @@
 import { rawContent } from './sources.gen.js';
 import { checkCondition, checkTemplate, TemplateError } from '../core/template.js';
+import { zonesTouch } from './geometry.js';
 import { ContentSchema, type Content, type Unlock } from './schema.js';
 
 /** 원시 데이터를 스키마·참조 무결성 검증 후 반환. 실패 시 즉시 예외 (fail-fast). */
@@ -216,20 +217,6 @@ function checkZones(c: Content, ref: (ok: boolean, msg: string) => void): void {
       }
   }
   ref(seen.size === c.zones.length, 'zones 는 모두 맞닿아 이어져 있어야 합니다');
-}
-
-type Rect = { x: number; y: number; width: number; height: number };
-/** 두 권역이 변을 맞대고 있는가 (맞댄 길이 2칸 이상) */
-export function zonesTouch(a: Rect, b: Rect): boolean {
-  const overlap = (a0: number, a1: number, b0: number, b1: number) =>
-    Math.min(a1, b1) - Math.max(a0, b0);
-  const vertical =
-    (a.x + a.width === b.x || b.x + b.width === a.x) &&
-    overlap(a.y, a.y + a.height, b.y, b.y + b.height) >= 2;
-  const horizontal =
-    (a.y + a.height === b.y || b.y + b.height === a.y) &&
-    overlap(a.x, a.x + a.width, b.x, b.x + b.width) >= 2;
-  return vertical || horizontal;
 }
 
 function assertUniqueIds(kind: string, list: readonly { id: string }[]): void {

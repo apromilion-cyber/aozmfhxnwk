@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { Rng } from '../src/core/rng.js';
-import { generateWorld, siteAt, tileAt, worldSize, type WorldMap } from '../src/world/generate.js';
+import {
+  generateWorld,
+  siteAt,
+  tileAt,
+  worldSize,
+  zoneAt,
+  type WorldMap,
+} from '../src/world/generate.js';
 import { valueNoiseGrid } from '../src/world/noise.js';
 import { computeTerritory } from '../src/engine/territory.js';
 import { content, game } from './helpers/fixtures.js';
@@ -130,5 +137,87 @@ describe('세력 영역', () => {
     const before = count('heukrang');
     s.factions.find((f) => f.id === 'heukrang')!.power *= 2;
     expect(count('heukrang')).toBeGreaterThan(before);
+  });
+});
+
+describe('권역 (M14)', () => {
+  const start = content.zones.find((z) => z.start)!;
+  const outer = content.zones.filter((z) => !z.start);
+
+  it('표본 권역이 둘 이상이고 강호 지도는 권역들의 바깥 직사각형이다', () => {
+    expect(content.zones.length).toBeGreaterThanOrEqual(2);
+    const w = world(3);
+    expect(w.zones.map((z) => z.id)).toEqual(content.zones.map((z) => z.id));
+    expect(w.width * w.height).toBe(content.zones.reduce((n, z) => n + z.width * z.height, 0));
+  });
+
+  it.each([1, 2, 3, 4, 5, 6, 7, 8])(
+    '시드 %i: 권역마다 마을 수, 관문은 바깥 권역 쪽에서 길로 이어진다',
+    (seed) => {
+      const w = world(seed);
+      for (const z of content.zones) {
+        const towns = w.sites.filter((s) => s.kind === 'town' && zoneAt(w, s.x, s.y) === z.id);
+        expect(towns).toHaveLength(z.towns);
+      }
+      expect(zoneAt(w, w.start.x, w.start.y)).toBe(start.id);
+      for (const z of outer) {
+        const gate = w.sites.find((s) => s.kind === 'gate' && s.refId === z.id);
+        expect(gate?.name).toBe(z.gate);
+        expect(zoneAt(w, gate!.x, gate!.y)).toBe(z.id);
+        expect(tileAt(w, gate!.x, gate!.y)?.road).toBe(true);
+      }
+    },
+  );
+
+  it('권역에 매인 지역은 그 권역에만 놓인다 (그 지형의 다른 지역이 없을 때만 빌려 쓴다)', () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const w = world(seed);
+      for (const t of w.tiles) {
+        const r = content.regions.find((x) => x.id === t.regionId)!;
+        const z = zoneAt(w, t.x, t.y);
+        if (!r.zone || r.zone === z) continue;
+        const local = content.regions.filter(
+          (x) => x.terrain === t.terrain && (x.zone === z || !x.zone),
+        );
+        expect(local, `${t.regionId} @ ${z}`).toHaveLength(0);
+      }
+    }
+  });
+
+  it('세력의 본거지는 그 세력의 권역에 선다', () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const w = world(seed);
+      for (const f of content.factions.filter((x) => x.zone)) {
+        const hq = w.sites.find((s) => s.factionId === f.id);
+        expect(zoneAt(w, hq!.x, hq!.y)).toBe(f.zone);
+      }
+    }
+  });
+
+  it('바깥 권역은 관문 곁이 가장 안전하고 멀수록 험해진다', () => {
+    for (const z of outer) {
+      let near = 0;
+      let far = 0;
+      let nn = 0;
+      let nf = 0;
+      for (const seed of [1, 2, 3, 4, 5, 6]) {
+        const w = world(seed);
+        const gate = w.sites.find((s) => s.kind === 'gate' && s.refId === z.id)!;
+        for (const t of w.tiles) {
+          if (zoneAt(w, t.x, t.y) !== z.id || t.siteId) continue;
+          const d = Math.abs(t.x - gate.x) + Math.abs(t.y - gate.y);
+          const danger = content.regions.find((r) => r.id === t.regionId)!.danger;
+          if (d <= 3) {
+            near += danger;
+            nn++;
+          } else if (d >= 12) {
+            far += danger;
+            nf++;
+          }
+        }
+      }
+      expect(near / nn).toBeLessThan(far / nf);
+      expect(near / nn).toBeLessThanOrEqual(z.danger[0] + 2.5);
+    }
   });
 });

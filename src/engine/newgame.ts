@@ -11,7 +11,7 @@ import { noteZone, revealAround } from './explore.js';
 import { emptySetup, type LifeSetup } from './legacy.js';
 import { legendNpcs, placeLegends, spreadLegends } from './legends.js';
 import { getArt, getItem, getRegion } from '../content/lookup.js';
-import { distance } from '../world/generate.js';
+import { distance, zoneAt } from '../world/generate.js';
 import { FAMILY_SECT_ID, familyFaction, withFamilySect } from './family.js';
 import { addRumor } from './rumor.js';
 
@@ -99,9 +99,11 @@ export function newGame(
   spreadLegends(ctx);
   refreshBoards(ctx);
   revealAround(ctx, 2);
-  // 마을 위치는 누구나 안다
+  // 시작 권역의 마을과 권역 사이 관문은 누구나 안다 (먼 권역의 마을은 가 봐야 안다)
+  const home = zoneAt(world, world.start.x, world.start.y);
   for (const site of world.sites) {
-    if (site.kind === 'town') ctx.s.explored[site.y * world.width + site.x] = true;
+    const local = site.kind === 'town' && zoneAt(world, site.x, site.y) === home;
+    if (local || site.kind === 'gate') ctx.s.explored[site.y * world.width + site.x] = true;
   }
   return ctx.commit();
 }

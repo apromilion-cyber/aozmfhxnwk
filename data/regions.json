@@ -85,7 +85,8 @@
     "danger": 5,
     "terrain": "사막",
     "weight": 3,
-    "description": "모래바람이 시야를 가린다. 낙타의 백골이 길잡이다."
+    "description": "모래바람이 시야를 가린다. 낙타의 백골이 길잡이다.",
+    "zone": "seoyeok"
   },
   {
     "id": "scorching_canyon",
@@ -93,7 +94,8 @@
     "danger": 8,
     "terrain": "사막",
     "weight": 1,
-    "description": "바위마저 녹아내릴 듯한 열기. 적염교의 붉은 깃발이 보인다."
+    "description": "바위마저 녹아내릴 듯한 열기. 적염교의 붉은 깃발이 보인다.",
+    "zone": "seoyeok"
   },
   {
     "id": "cheonsan_peak",
@@ -125,7 +127,8 @@
     "danger": 2,
     "terrain": "평야",
     "weight": 3,
-    "description": "소금 수레가 오가는 옛 역참길. 버려진 봉화대가 띄엄띄엄 서 있다."
+    "description": "소금 수레가 오가는 옛 역참길. 버려진 봉화대가 띄엄띄엄 서 있다.",
+    "zone": "seoyeok"
   },
   {
     "id": "burned_village",
@@ -181,7 +184,8 @@
     "danger": 5,
     "terrain": "산악",
     "weight": 2,
-    "description": "검은 바람이 분다는 고갯마루. 산적들이 길목마다 돌무더기를 쌓아 두었다."
+    "description": "검은 바람이 분다는 고갯마루. 산적들이 길목마다 돌무더기를 쌓아 두었다.",
+    "zone": "seoyeok"
   },
   {
     "id": "waterfall_cliff",
@@ -197,7 +201,8 @@
     "danger": 8,
     "terrain": "산악",
     "weight": 1,
-    "description": "수많은 검이 꽂힌 능선. 이름 모를 고수들이 이곳에 검을 묻었다고 한다."
+    "description": "수많은 검이 꽂힌 능선. 이름 모를 고수들이 이곳에 검을 묻었다고 한다.",
+    "zone": "seoyeok"
   },
   {
     "id": "bamboo_grove",
@@ -221,7 +226,8 @@
     "danger": 2,
     "terrain": "사막",
     "weight": 2,
-    "description": "사막 한가운데 샘이 솟는 곳. 대상(隊商)들이 낙타를 쉬게 한다."
+    "description": "사막 한가운데 샘이 솟는 곳. 대상(隊商)들이 낙타를 쉬게 한다.",
+    "zone": "seoyeok"
   },
   {
     "id": "sand_sea",
@@ -229,7 +235,8 @@
     "danger": 7,
     "terrain": "사막",
     "weight": 1.5,
-    "description": "발을 디디면 모래가 빨아들인다. 해골이 반쯤 묻혀 있다."
+    "description": "발을 디디면 모래가 빨아들인다. 해골이 반쯤 묻혀 있다.",
+    "zone": "seoyeok"
   },
   {
     "id": "hermit_snowfield",

@@ -1,6 +1,6 @@
 import type { Content } from '../content/schema.js';
 import { getFaction, getRegion, realmFor } from '../content/lookup.js';
-import { siteAt, tileAt, zoneAt } from '../world/generate.js';
+import { siteAt, tileAt, zoneAt, type SiteKind } from '../world/generate.js';
 import type { Ctx } from './context.js';
 import type { GameState, Player } from './state.js';
 import { territoryAt } from './territory.js';
@@ -24,6 +24,28 @@ export function revealAround(ctx: Ctx, radius = ctx.c.balance.revealRadius): voi
   }
 }
 
+/** 장소 종류의 이름 */
+export const SITE_WORD: Record<SiteKind, string> = {
+  town: '마을',
+  hq: '본산',
+  gate: '관문',
+  station: '역참',
+  ferry: '나루',
+  landmark: '명승',
+  delve: '비경',
+};
+
+/** 지도 기호 (마을·본산은 지형 기호 대신) */
+const SITE_SYMBOL: Record<SiteKind, string> = {
+  town: '#',
+  hq: '&',
+  gate: 'H',
+  station: 'S',
+  ferry: 'F',
+  landmark: 'L',
+  delve: 'D',
+};
+
 const SYMBOL: Record<string, string> = {
   평야: '.',
   산악: '^',
@@ -46,8 +68,10 @@ export function mapLines(ctx: Ctx): string[] {
       if (!t) continue;
       if (x === player.x && y === player.y) line += '@';
       else if (!explored[i]) line += ' ';
-      else if (t.siteId) line += t.siteId.startsWith('hq') ? '&' : '#';
-      else if (t.road) line += '=';
+      else if (t.siteId) {
+        const site = siteAt(world, x, y);
+        line += site ? SITE_SYMBOL[site.kind] : '?';
+      } else if (t.road) line += '=';
       else line += SYMBOL[t.terrain] ?? '?';
     }
     lines.push(`|${line}|`);
@@ -57,7 +81,8 @@ export function mapLines(ctx: Ctx): string[] {
     border,
     ...lines,
     border,
-    '@ 나  # 마을  & 문파 본산  = 관도  . 평야  ^ 산악  ~ 물가  : 사막  % 밀림  * 설원',
+    '@ 나  # 마을  & 문파 본산  H 관문  S 역참  F 나루  L 명승  D 비경  = 관도',
+    '. 평야  ^ 산악  ~ 물가  : 사막  % 밀림  * 설원',
     '(지도 목록: 주변 지형과 아는 장소를 글로 본다)',
   ];
 }
@@ -89,7 +114,7 @@ export function siteListLines(ctx: Ctx): string[] {
     ...surroundings,
     '알고 있는 장소 (가까운 순)',
     ...known.map(({ site, dx, dy, dist }) => {
-      const kind = site.kind === 'hq' ? '본산' : '마을';
+      const kind = SITE_WORD[site.kind];
       const where = dist === 0 ? '지금 있는 곳' : `${directionWord(dx, dy)} ${dist}걸음`;
       return `  ${site.name} (${kind}) — ${where} · (${site.x}, ${site.y})`;
     }),
@@ -219,6 +244,12 @@ export function locationLines(ctx: Ctx): string[] {
     lines.push(
       `${region.description}${host}`,
       '객잔(inn) · 소문(rumor) · 상점(shop) · 의뢰(board) · 서책(노점) · 감정 [번호]',
+    );
+  } else if (site?.kind === 'gate') {
+    const zone = ctx.c.zones.find((z) => z.id === site.refId);
+    lines.push(
+      `${zone?.name ?? '다른 권역'}과(와) 그 바깥을 가르는 관문이다. 관문지기가 오가는 이의 행색을 살핀다.`,
+      '(지도 권역: 권역마다 방향과 관문을 글로 본다)',
     );
   } else {
     lines.push(region.description);
