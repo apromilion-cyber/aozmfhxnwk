@@ -10,7 +10,9 @@ import {
   attackArts,
   effectiveStats,
   evasion,
-  synergyMultiplier,
+  artMultiplier,
+  heartAffinity,
+  heartArt,
   weaponBonus,
 } from './character.js';
 import { type Foe, type Player } from './state.js';
@@ -70,7 +72,7 @@ function playerSwing(
           art,
           stage,
           defending: false,
-          multiplier: matchup(c, art.style, foeStance) * synergyMultiplier(p, c, art),
+          multiplier: matchup(c, art.style, foeStance) * artMultiplier(p, c, art),
           bonus: weaponBonus(p, c, art),
           armor: foeArmor(foe.gear, c),
         }) + expectedBleed(b, art, hit),
@@ -154,6 +156,16 @@ export function threatNotes(p: Player, foe: Foe, c: Content): string[] {
   const myStyle = mine?.art.style;
   if (myStyle && matchup(c, theirs.art.style, myStyle) > 1)
     notes.push(`상대의 ${theirs.art.style}은(는) 나의 ${myStyle}을(를) 누르는 상극이다.`);
+  if (mine) {
+    const aff = heartAffinity(p, c, mine.art);
+    const heart = heartArt(p, c);
+    if (heart && aff === 'match')
+      notes.push(`${mine.art.name}은(는) 운용하는 ${heart.name}과(와) 성질이 같아 힘이 더 실린다.`);
+    if (heart && aff === 'clash')
+      notes.push(
+        `${mine.art.name}은(는) 운용하는 ${heart.name}과(와) 상극이라 힘이 덜 실리고 펼칠 때마다 내상 위험이 있다.`,
+      );
+  }
   if (effects.includes('내상')) notes.push('내상은 싸움이 끝나도 남는다.');
   return notes;
 }

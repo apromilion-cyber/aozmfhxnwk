@@ -30,7 +30,8 @@
     "maxStage": 10,
     "internalCost": 0,
     "power": 6,
-    "description": "강호 어디서나 배울 수 있는 기초 권법. 기본기를 다지기에 좋다."
+    "description": "강호 어디서나 배울 수 있는 기초 권법. 기본기를 다지기에 좋다.",
+    "nature": "중정"
   },
   {
     "id": "samjae_geom",
@@ -41,7 +42,8 @@
     "maxStage": 10,
     "internalCost": 2,
     "power": 9,
-    "description": "천(天)·지(地)·인(人) 세 초식으로 이루어진 입문 검법."
+    "description": "천(天)·지(地)·인(人) 세 초식으로 이루어진 입문 검법.",
+    "nature": "중정"
   },
   {
     "id": "ohodan_do",
@@ -52,7 +54,8 @@
     "maxStage": 10,
     "internalCost": 3,
     "power": 11,
-    "description": "표국 쟁자수들이 익히는 투박하지만 묵직한 도법."
+    "description": "표국 쟁자수들이 익히는 투박하지만 묵직한 도법.",
+    "nature": "양강"
   },
   {
     "id": "nokrim_do",
@@ -79,7 +82,8 @@
       "status": "injury",
       "chance": 0.3,
       "power": 5
-    }
+    },
+    "nature": "음유"
   },
   {
     "id": "yeonhwa_bo",
@@ -101,7 +105,8 @@
     "maxStage": 12,
     "internalCost": 0,
     "power": 0,
-    "description": "호흡으로 기를 모으는 가장 기초적인 내공심법. 내력의 그릇을 키운다."
+    "description": "호흡으로 기를 모으는 가장 기초적인 내공심법. 내력의 그릇을 키운다.",
+    "nature": "중정"
   },
   {
     "id": "cheongun_geom",
@@ -132,7 +137,8 @@
       "status": "bleed",
       "chance": 0.3,
       "power": 3
-    }
+    },
+    "nature": "음유"
   },
   {
     "id": "swaewol_geom",
@@ -205,7 +211,8 @@
       "status": "stun",
       "chance": 0.2,
       "power": 1
-    }
+    },
+    "nature": "양강"
   },
   {
     "id": "heukrang_ado",
@@ -237,7 +244,8 @@
       "status": "stun",
       "chance": 0.15,
       "power": 1
-    }
+    },
+    "nature": "양강"
   },
   {
     "id": "baengnyeon_jang",
@@ -263,7 +271,8 @@
     "maxStage": 10,
     "internalCost": 2,
     "power": 10,
-    "description": "모래와 쇳가루에 손을 단련해 쇠처럼 굳힌 장법."
+    "description": "모래와 쇳가루에 손을 단련해 쇠처럼 굳힌 장법.",
+    "nature": "양강"
   },
   {
     "id": "geumgang_gwon",
@@ -290,7 +299,8 @@
     "maxStage": 8,
     "internalCost": 1,
     "power": 8,
-    "description": "곧게 찌르고 곧게 거둔다. 창술의 기초."
+    "description": "곧게 찌르고 곧게 거둔다. 창술의 기초.",
+    "nature": "중정"
   },
   {
     "id": "nakseong_chang",
@@ -435,7 +445,8 @@
     "maxStage": 12,
     "internalCost": 0,
     "power": 0,
-    "description": "청운검문의 내공심법. 기운이 맑고 곧다."
+    "description": "청운검문의 내공심법. 기운이 맑고 곧다.",
+    "nature": "양강"
   },
   {
     "id": "baengnyeon_simgyeong",
@@ -572,7 +583,8 @@
     "maxStage": 10,
     "internalCost": 4,
     "power": 14,
-    "description": "물결처럼 굽이치는 검로. 배 위에서 싸우는 수적들이 즐겨 쓴다."
+    "description": "물결처럼 굽이치는 검로. 배 위에서 싸우는 수적들이 즐겨 쓴다.",
+    "nature": "음유"
   },
   {
     "id": "hanbing_geom",
@@ -720,7 +732,8 @@
     "maxStage": 10,
     "internalCost": 5,
     "power": 15,
-    "description": "불길처럼 몰아치는 연환도. 숨 돌릴 틈을 주지 않는다."
+    "description": "불길처럼 몰아치는 연환도. 숨 돌릴 틈을 주지 않는다.",
+    "nature": "양강"
   },
   {
     "id": "heukpung_do",
@@ -751,7 +764,8 @@
     "synergy": {
       "style": "신법",
       "perStage": 0.02
-    }
+    },
+    "nature": "양강"
   },
   {
     "id": "chilsal_do",
@@ -863,7 +877,8 @@
     "synergy": {
       "style": "신법",
       "perStage": 0.02
-    }
+    },
+    "nature": "음유"
   },
   {
     "id": "dokjang",
@@ -1012,7 +1027,8 @@
     "maxStage": 10,
     "internalCost": 2,
     "power": 11,
-    "description": "버들가지처럼 휘어지는 창대로 빈틈을 파고든다."
+    "description": "버들가지처럼 휘어지는 창대로 빈틈을 파고든다.",
+    "nature": "음유"
   },
   {
     "id": "hoeseon_chang",
@@ -1193,7 +1209,8 @@
       "status": "bleed",
       "chance": 0.25,
       "power": 3
-    }
+    },
+    "nature": "음유"
   },
   {
     "id": "hyeolyeong_chim",
@@ -1365,7 +1382,8 @@
     "internalCost": 0,
     "power": 0,
     "description": "마음을 얼음처럼 가라앉혀 내력을 쌓는다.",
-    "deviationRisk": 0.02
+    "deviationRisk": 0.02,
+    "nature": "음유"
   },
   {
     "id": "geumgang_gong",

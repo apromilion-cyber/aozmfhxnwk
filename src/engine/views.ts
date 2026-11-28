@@ -10,7 +10,14 @@ import {
   realmFor,
   realmWall,
 } from '../content/lookup.js';
-import { effectiveStats, maxHp, maxInternal } from './character.js';
+import {
+  AFFINITY_MARK,
+  AFFINITY_WORD,
+  effectiveStats,
+  heartAffinity,
+  maxHp,
+  maxInternal,
+} from './character.js';
 import type { Ctx } from './context.js';
 import { endingHint, endingName, resolveEnding } from './ending.js';
 import { deviationChance, injuryLabel } from './injury.js';
@@ -76,7 +83,15 @@ export function describeArts(ctx: Ctx, header = '익힌 무공'): void {
           : `${a.stage}/${top}성 (${a.exp}/${a.stage * per})`;
       const risk = deviationChance(ctx.s.player, art, Math.min(ctx.s.player.insight, 3), ctx.c);
       const warn = risk >= 0.05 ? ` · ⚠주화입마 ${Math.round(risk * 100)}%` : '';
-      return `  ${i + 1}. ${art.name} [${art.style}] ${progress}${warn}`;
+      const nature = art.nature ? `·${art.nature}` : '';
+      const aff = heartAffinity(ctx.s.player, ctx.c, art);
+      const heartTag =
+        ctx.s.player.heart === art.id
+          ? ' · 주 심법'
+          : aff !== 'none'
+            ? ` · ${AFFINITY_MARK[aff]}${AFFINITY_WORD[aff]}`
+            : '';
+      return `  ${i + 1}. ${art.name} [${art.style}${nature}] ${progress}${heartTag}${warn}`;
     }),
   );
 }
@@ -88,6 +103,7 @@ export function describeHelp(ctx: Ctx): void {
     '마을: 객잔(inn) · 소문(rumor) · 상점(shop) · 구매 [번호](buy) · 판매 [번호](sell) · 의뢰(board) · 수락 [번호](accept)',
     '장비: 장비(eq) · 착용 [소지품 번호](wear) · 해제 [무기/호신구/장신구]',
     '전투: 공격 [번호](a, 또는 숫자만) · 방어(d) · 도주(f) · 사용 [번호](u)',
+    '심법: 심법 [번호](heart) — 주 심법 운용. 초식과의 궁합(◎ 같은 성질 · ○ 무난 · ✕ 상극)이 위력·내상에 영향',
     '비급: 비급(b) · 해독 [번호] · 서책(마을 노점) · 서책구매 [번호] · 감정 [번호](마을)',
     '문파: 문파(sect) · 입문(본산) · 배움 [번호] · 과제 · 탈문',
     '기연: 숫자 또는 선택 [번호]',

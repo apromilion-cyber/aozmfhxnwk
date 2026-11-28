@@ -16,7 +16,10 @@ import {
   evasion,
   maxHp,
   maxInternal,
-  synergyMultiplier,
+  AFFINITY_MARK,
+  artMultiplier,
+  heartAffinity,
+  heartArt,
   weaponBonus,
 } from './character.js';
 import type { Ctx } from './context.js';
@@ -79,11 +82,16 @@ export function combatMenu(p: Player, c: Content, combat: CombatState | null = n
   const arts = attackArts(p, c)
     .map(
       ({ art, stage }, i) =>
-        `${i + 1}.${art.name}${MARK(matchup(c, art.style, stance))}(${art.style} ${stage}성, 내력 ${art.internalCost})`,
+        `${i + 1}.${art.name}${MARK(matchup(c, art.style, stance))}${AFFINITY_MARK[heartAffinity(p, c, art)]}(${art.style} ${stage}성, 내력 ${art.internalCost})`,
     )
     .join('  ');
   const lines = [`초식: ${arts}`];
   if (stance) lines.push(`상대 자세: ${stance} (▲ 상극으로 깨뜨림 · ▼ 상대 자세에 막힘)`);
+  const heart = heartArt(p, c);
+  if (heart)
+    lines.push(
+      `심법: ${heart.name}[${heart.nature}] (◎ 같은 성질 · ○ 무난 · ✕ 상극: 위력이 줄고 내상 위험)`,
+    );
   lines.push('명령: 공격 [번호](a) · 방어(d) · 도주(f) · 사용 [번호](u) · 상태(st)');
   return lines;
 }
@@ -225,7 +233,7 @@ export function playerAttack(ctx: Ctx, index: number): void {
     art,
     stage,
     defending: false,
-    multiplier: m * synergyMultiplier(p, ctx.c, art),
+    multiplier: m * artMultiplier(p, ctx.c, art),
     bonus: weaponBonus(p, ctx.c, art),
     armor: foeArmor(foe.gear, ctx.c),
   });
@@ -249,8 +257,17 @@ export function playerAttack(ctx: Ctx, index: number): void {
       applyOnHit(ctx, art, { name: foe.name, status: combat.foeStatus, isPlayer: false });
   }
   gainArtExp(ctx, art.id, ctx.c.balance.combatArtExp);
+  if (heartAffinity(p, ctx.c, art) === 'clash' && clashBackfire(ctx, art.name)) return;
   if (combat.hp <= 0) return victory(ctx, foe);
   foeTurn(ctx, false);
+}
+
+/** 심법과 상극인 초식을 억지로 펼치면 기운이 엇갈려 내상을 입을 수 있다 (M15.3). 죽으면 true */
+function clashBackfire(ctx: Ctx, artName: string): boolean {
+  const h = ctx.c.balance.heart;
+  if (!ctx.rng('combat').chance(h.clashInjuryChance)) return false;
+  ctx.say(`  (심법과 ${artName}의 기운이 엇갈려 경맥이 저릿하다 — 내상 +${h.clashInjury})`);
+  return addInjury(ctx, h.clashInjury, '심법과 상극인 초식');
 }
 
 export function playerDefend(ctx: Ctx): void {

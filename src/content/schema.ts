@@ -24,6 +24,10 @@ export type Texts = z.infer<typeof Texts>;
 export const MartialStyle = z.enum(['검법', '도법', '권장', '창법', '암기', '신법', '내공']);
 export type MartialStyle = z.infer<typeof MartialStyle>;
 
+/** 내공 성질 (M15.3): 심법과 초식의 궁합. 양강↔음유는 상극, 중정은 어디에나 조금씩 어울린다 */
+export const Nature = z.enum(['양강', '음유', '중정']);
+export type Nature = z.infer<typeof Nature>;
+
 /** 공격에 쓰이지 않는 보조 계열 */
 export const PASSIVE_STYLES: readonly MartialStyle[] = ['신법', '내공'];
 
@@ -60,6 +64,8 @@ export const MartialArtSchema = z.object({
     .optional(),
   /** 내공 계열: 수련 시 주화입마 추가 위험 */
   deviationRisk: z.number().min(0).max(1).optional(),
+  /** M15.3: 내공 성질. 내공 무공에 있으면 주 심법으로 운용할 수 있고, 초식에 있으면 심법과 궁합을 본다 */
+  nature: Nature.optional(),
 });
 export type MartialArt = z.infer<typeof MartialArtSchema>;
 
@@ -612,6 +618,14 @@ export const BalanceSchema = z.object({
     weapon: z.array(z.number().min(0).max(1)),
     armor: z.array(z.number().min(0).max(1)),
     trinket: z.array(z.number().min(0).max(1)),
+  }),
+  /** M15.3 심법 궁합: 같은 성질 · 중정이 낀 짝 · 상극(양강↔음유)의 위력 배율 증감, 상극 초식을 펼칠 때 내상 */
+  heart: z.object({
+    match: z.number().min(0),
+    balanced: z.number().min(0),
+    clash: z.number().min(0).max(1),
+    clashInjuryChance: z.number().min(0).max(1),
+    clashInjury: z.number().int().min(0),
   }),
   /** M15: 강호의 인물이 닿는 최고 경지 (인덱스). 돌파 시련을 겪지 않으므로 고수 원형(M15.6)으로만 넘어선다 */
   npcRealmCap: z.number().int().min(0),

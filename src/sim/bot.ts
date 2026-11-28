@@ -1,6 +1,6 @@
 import { Rng } from '../core/rng.js';
 import type { Content } from '../content/schema.js';
-import { attackArts, maxHp, synergyMultiplier } from '../engine/character.js';
+import { artMultiplier, attackArts, maxHp } from '../engine/character.js';
 import { assessThreat, enemyFoe, matchup } from '../engine/combat.js';
 import { delveCleared } from '../engine/delve.js';
 import { Ctx } from '../engine/context.js';
@@ -40,8 +40,29 @@ import {
 import { siteAt, steps, tileAt } from '../world/generate.js';
 import { routesFrom } from '../engine/travel.js';
 import { trialOdds } from '../engine/breakthrough.js';
+import { heartOptions } from '../engine/heart.js';
 
 const DIRS: Direction[] = ['n', 's', 'e', 'w'];
+/** 바꿀 만한 심법의 번호 (지금이 가장 낫거나 고를 것이 없으면 null) */
+function bestHeart(p: GameState['player'], c: Content): number | null {
+  const options = heartOptions(p, c);
+  if (!options.length) return null;
+  const fit = (h: (typeof options)[number]) =>
+    attackArts(p, c).reduce((sum, { art }) => {
+      if (!art.nature || !h.nature) return sum;
+      if (art.nature === h.nature) return sum + 3;
+      if (art.nature === '중정' || h.nature === '중정') return sum + 1;
+      return sum - 3;
+    }, 0);
+  let best = 0;
+  options.forEach((h, i) => {
+    if (fit(h) > fit(options[best]!)) best = i;
+  });
+  const cur = options.findIndex((h) => h.id === p.heart);
+  if (fit(options[best]!) <= 0) return cur >= 0 && fit(options[cur]!) < 0 ? cur : null; // 해로우면 거둔다
+  return cur >= 0 && fit(options[cur]!) >= fit(options[best]!) ? null : best;
+}
+
 /** 봇이 폐관에 드는 성공률의 하한 */
 const BOT_TRIAL_CHANCE = 0.5;
 
@@ -92,7 +113,7 @@ export function heuristicCommand(
         a.art.power *
         (1 + a.stage * 0.12) *
         matchup(c, a.art.style, stance) *
-        synergyMultiplier(p, c, a.art)
+        artMultiplier(p, c, a.art)
       );
     };
     let best = arts.length - 1;
@@ -218,6 +239,9 @@ export function heuristicCommand(
     return isGear(it) && it.tier > gearTier(it.kind);
   });
   if (upgrade >= 0) return { type: 'equip', index: upgrade };
+  // 심법 (M15.3): 초식과 가장 잘 어울리는 심법을 운용한다 (시간이 들지 않는다)
+  const heart = bestHeart(p, c);
+  if (heart !== null) return { type: 'heart', index: heart };
   const town = siteAt(s.world, p.x, p.y);
   const inTown = town?.kind === 'town';
   if (town && inTown && p.silver >= 50) {
@@ -471,6 +495,7 @@ export function randomCommand(rng: Rng): Command {
         { type: 'enter', confirm: rng.chance(0.5) },
         { type: 'escape' },
         { type: 'breakthrough', confirm: rng.chance(0.5) },
+        { type: 'heart', index: rng.chance(0.3) ? null : rng.int(0, 2) },
       ]);
     case 11:
       return rng.pick<Command>([

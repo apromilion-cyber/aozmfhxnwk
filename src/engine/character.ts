@@ -60,6 +60,57 @@ export function synergyMultiplier(p: Player, c: Content, art: MartialArt): numbe
   return art.synergy ? 1 + art.synergy.perStage * styleScore(p, c, art.synergy.style) : 1;
 }
 
+/** 주 심법과 초식의 궁합 (M15.3) */
+export type Affinity = 'match' | 'balanced' | 'clash' | 'none';
+
+/** 운용 중인 주 심법 (익힌 내공 무공이고 성질이 있어야 한다) */
+export function heartArt(p: Player, c: Content): MartialArt | null {
+  if (!p.heart || !p.arts.some((a) => a.id === p.heart)) return null;
+  const art = getArt(c, p.heart);
+  return art.style === '내공' && art.nature ? art : null;
+}
+
+/** 이 초식이 주 심법과 어떻게 어울리는가 */
+export function heartAffinity(p: Player, c: Content, art: MartialArt): Affinity {
+  const heart = heartArt(p, c);
+  if (!heart?.nature || !art.nature || PASSIVE_STYLES.includes(art.style)) return 'none';
+  if (heart.nature === art.nature) return 'match';
+  if (heart.nature === '중정' || art.nature === '중정') return 'balanced';
+  return 'clash';
+}
+
+/** 궁합에 따른 위력 배율 */
+export function heartMultiplier(p: Player, c: Content, art: MartialArt): number {
+  const h = c.balance.heart;
+  const a = heartAffinity(p, c, art);
+  return a === 'match'
+    ? 1 + h.match
+    : a === 'balanced'
+      ? 1 + h.balanced
+      : a === 'clash'
+        ? 1 - h.clash
+        : 1;
+}
+
+/** 초식 위력 배율: 연계 × 심법 궁합 */
+export function artMultiplier(p: Player, c: Content, art: MartialArt): number {
+  return synergyMultiplier(p, c, art) * heartMultiplier(p, c, art);
+}
+
+/** 궁합 표시 (글자로도: ◎ 같은 성질 · ○ 중정 · ✕ 상극) */
+export const AFFINITY_MARK: Record<Affinity, string> = {
+  match: '◎',
+  balanced: '○',
+  clash: '✕',
+  none: '',
+};
+export const AFFINITY_WORD: Record<Affinity, string> = {
+  match: '심법과 같은 성질',
+  balanced: '심법과 무난함',
+  clash: '심법과 상극',
+  none: '',
+};
+
 export function maxHp(p: Player, c: Content): number {
   const b = c.balance;
   return Math.round(b.baseHp + effectiveStats(p, c).con * b.hpPerCon);

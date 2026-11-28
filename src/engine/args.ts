@@ -6,6 +6,7 @@ import { Ctx } from './context.js';
 import { shopStock } from './equipment.js';
 import { contentFor } from './family.js';
 import type { GameState } from './state.js';
+import { heartOptions } from './heart.js';
 import { routesFrom } from './travel.js';
 
 /**
@@ -37,6 +38,8 @@ export function argOptions(s: GameState, raw: Content, type: Command['type']): s
       return ['무기', '호신구', '장신구'];
     case 'travel':
       return routesFrom(s, c).map((r) => r.site.name);
+    case 'heart':
+      return heartOptions(p, c).map((a) => a.name);
     default:
       return [];
   }
