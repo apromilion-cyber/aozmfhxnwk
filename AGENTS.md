@@ -26,11 +26,15 @@
 | ------------------------------------- | -------------------------------------------------------- |
 | `npm run check`                       | 타입·린트·포맷·데이터 검증·테스트 전부. **커밋 전 필수** |
 | `npm test` / `npx vitest run <파일>`  | 테스트 (전체 / 일부, `-t "이름"`으로 필터)               |
-| `npm run validate:data`               | `data/*.json` 스키마·참조 검증                           |
+| `npm run validate:data`               | `data/*.json` 스키마·참조 검증 (+ 콘텐츠 색인 최신 여부) |
+| `npm run content:index`               | 콘텐츠 색인 재생성 (data 파일을 추가·삭제했을 때)        |
+| `npm run content:report`              | 콘텐츠 분포·빈칸 리포트 (`docs/content-report.md`)       |
 | `npm run format`                      | Prettier 적용 (포맷 경고는 이걸로 고친다)                |
 | `npm start`                           | 터미널에서 직접 플레이                                   |
 | `npm run simulate -- 2000`            | 봇 시뮬레이션 통계                                       |
 | `npm run simulate -- 2000 --report`   | `docs/balance-report.md` 재생성                          |
+| `… --long N` / `… --compare 키=값`    | 오래 버티는 봇(후반 곡선) / balance 값 하나를 바꾼 비교  |
+| `npm run bench`                       | 현재·확장 크기 합성 강호의 틱·`step()` 시간              |
 | `npm run build` / `npm run build:sea` | 배포 빌드 / 단일 실행 파일                               |
 | `npm run replay:crash`                | 크래시 기록 재현                                         |
 | `npm run beta:stats -- <폴더>`        | 베타 제보 묶음 집계·봇 비교                              |
@@ -48,6 +52,7 @@
 - **상태(`status`):** `exploring` · `combat` · `event`(기연 선택지) · `dead` · `ended`.
 - **명령 추가 절차:** `engine/commands.ts`(파서·별칭) → `engine/step.ts`(디스패치·도움말) → 번호 인자를 받으면 `engine/args.ts`의 `argOptions`에 이름 목록 추가 → `src/sim/bot.ts`의 퍼즈 목록에 추가 → 테스트.
 - 파일이 300줄을 넘으면 분리를 검토한다. 함수는 한 가지 일만 한다.
+- **모듈 분리(M13.4):** 큰 모듈은 하위 모듈로 나뉘었고 원래 경로가 재수출한다 — `combat`(→ `combat-math`·`threat`·`combat-end`), `legacy`(→ `legacy-unlock`·`legacy-setup`·`legacy-view`), `events`(→ `tournament`·`events-util`), `state`(→ `state-player`·`state-combat`·`state-world`), `step`(→ `views`), `sim/report`(→ `aggregate`·`report-format`). 바깥에서는 원래 경로로 import 한다. 스키마 모듈(`state-*`)은 로딩 시점에 서로를 쓰므로 `state.ts`를 거꾸로 import 하지 않는다(순환 금지).
 
 ## 3. 결정론
 
@@ -59,9 +64,9 @@
 
 ## 4. 콘텐츠와 데이터
 
-- 수치·텍스트는 코드에 하드코딩하지 않는다. `data/*.json`에 넣고 `src/content/schema.ts`(zod 4) 스키마로 검증한다. 밸런스 수치는 `data/balance.json`에 둔다.
+- 수치·텍스트는 코드에 하드코딩하지 않는다. `data/*.json`(또는 `data/<종류>/*.json` 여러 파일, 파일을 추가·삭제하면 `npm run content:index`)에 넣고 `src/content/schema.ts`(zod 4) 스키마로 검증한다. 밸런스 수치는 `data/balance.json`에 둔다.
 - `id`는 `snake_case` 영문이며 **한 번 커밋되면 바꾸거나 지우지 않는다** (세이브가 id로 참조). `name`은 바꿔도 되지만 로직이 `name`으로 분기하면 안 된다.
-- 무공·비급·적·기연을 추가하면 `tests/volume.test.ts`가 "얻을 길이 있는가·등장하는가·노드가 닿는가"를 검사한다. 고아 콘텐츠를 만들지 않는다.
+- 무공·비급·적·기연을 추가하면 `tests/volume.test.ts`가 "얻을 길이 있는가·등장하는가·노드가 닿는가"를 검사한다(판정은 `src/content/coverage.ts`). 고아 콘텐츠를 만들지 않는다. **콘텐츠 추가 절차와 예시는 `docs/CONTENT.md`**, 이름·세력·지역은 `docs/lore/`(권역·연표·경지·용어집)와 맞춘다.
 - 아이템: `kind`(consumable·weapon·armor·trinket), `tier`(1~5), `shop`, `gear`. 상점에서 팔지 않는 소모품은 기연이나 전리품으로 얻을 길이 있어야 한다.
 - 위험 판단에 쓰는 정보는 플레이어와 봇이 같은 것을 본다 (예: `explore.ts`의 `dangerLevel`). 봇만 아는 정보로 밸런스를 맞추지 않는다.
 - 세력을 추가할 때: 구버전 세이브의 세계에는 새 세력의 본거지가 없다. 세이브 변환에서 `world/generate.ts`의 `placeFactionHq`로 세우고(v6→v7 참고), 그 전까지는 `worldsim` 리스폰처럼 `s.factions`에 없는 세력은 건너뛴다.
@@ -84,8 +89,9 @@
 ## 6. 밸런스
 
 - 밸런스 수치(`data/balance.json`, 적·무공 수치, 출신 보너스 등)를 바꾸면 **변경 전후로** `npm run simulate -- 2000`을 돌려 비교하고, 결과를 커밋 메시지나 보고에 적는다.
-- 현재 기준선(M8): **생존 중앙값 27일 안팎 · 3일 내 사망 5% 이하 · 30일째 경지 중앙값 일류.** (M11 결과 28.7일) 기준선을 벗어나면 사용자에게 보고하고, 기준선 자체를 바꾸면 `CLAUDE.md`, 이 문서, `docs/ROADMAP.md`를 모두 갱신한다.
+- 현재 기준선(M8): **생존 중앙값 27일 안팎 · 3일 내 사망 5% 이하 · 30일째 경지 중앙값 일류.** (M11 결과 28.7일) 3기 후반 곡선 출발 기준(오래 버티는 봇 `--long`): 30일 48% · 60일 18% · 100일 7% 생존, 60일 생존자의 86%가 절정. 기준선을 벗어나면 사용자에게 보고하고, 기준선 자체를 바꾸면 `CLAUDE.md`, 이 문서, `docs/ROADMAP.md`를 모두 갱신한다.
 - 마일스톤 단위 변경 뒤에는 `--report`로 `docs/balance-report.md`를 다시 만든다.
+- 새 시스템의 지표는 `src/sim/sections.ts`의 `SECTIONS`에 섹션으로 등록한다. 끌 수 있는 시스템은 balance 플래그로 만들고 `--compare 플래그=false`로 영향을 잰다.
 
 ## 7. 서술과 문체
 

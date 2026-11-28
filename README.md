@@ -107,6 +107,9 @@ docs/        로드맵, 필수 수칙, 세계관
 - [플레이 안내](docs/PLAYING.md) — 플레이어용 (패키지에 포함)
 - [개발 로드맵](docs/ROADMAP.md)
 - [밸런스 리포트](docs/balance-report.md) — 봇 2000판 생존·성장 곡선
+- [콘텐츠 분포 리포트](docs/content-report.md) — 경지·지형·세력별 콘텐츠와 빈칸
+- [콘텐츠 작성 안내서](docs/CONTENT.md) — 무공·적·인카운터·기연을 데이터로 더하는 법
+- [세계관](docs/lore/README.md) — 권역·세력·연표·경지·용어집
 - [배포](docs/RELEASE.md) — 배포 형태 결정, 빌드, 릴리스 체크리스트
 - [클로즈드 베타 운영 안내](docs/BETA.md)
 - [필수 수칙](docs/RULES.md) — 기여 전 반드시 읽을 것
