@@ -38,7 +38,7 @@ export function gainExp(ctx: Ctx, amount: number): void {
   if (wasBelow && p.exp === cap) {
     const wall = ctx.c.realms.find((r) => r.expRequired === cap + 1);
     ctx.say(
-      `☆ 수위가 벽에 막혔다. 【${wall?.name ?? ''}】의 문턱은 쌓은 수위만으로 넘을 수 없다 — 돌파 시련을 거쳐야 한다.`,
+      `☆ 수위가 벽에 막혔다. 【${wall?.name ?? ''}】의 문턱은 쌓은 수위만으로 넘을 수 없다 — 돌파 시련을 거쳐야 한다. (돌파: 마을·본산에서 폐관)`,
     );
   }
   if (after.id !== before.id) {

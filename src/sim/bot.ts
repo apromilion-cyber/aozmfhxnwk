@@ -35,11 +35,15 @@ import {
   getItem,
   getRegion,
   realmFor,
+  realmWall,
 } from '../content/lookup.js';
 import { siteAt, steps, tileAt } from '../world/generate.js';
 import { routesFrom } from '../engine/travel.js';
+import { trialOdds } from '../engine/breakthrough.js';
 
 const DIRS: Direction[] = ['n', 's', 'e', 'w'];
+/** 봇이 폐관에 드는 성공률의 하한 */
+const BOT_TRIAL_CHANCE = 0.5;
 
 /** 봇의 성향 (M13.5). 기본은 지금까지의 봇, LONG_BOT 은 후반 곡선을 재는 "오래 버티는" 봇 */
 export interface BotStyle {
@@ -229,10 +233,19 @@ export function heuristicCommand(
   if (inTown && p.silver >= 30 && salve < 0) return { type: 'buy', index: 0 };
   if (inTown && p.silver >= 60 && rng.chance(0.5)) return { type: 'buybook', index: rng.int(0, 1) };
   if (hpRatio < 0.5) return { type: 'rest' };
+  // 돌파 (M15.2): 벽에 막혔으면 깨달음을 아껴 두었다가, 마을·본산에서 해볼 만할 때 폐관한다
+  const walled = realmWall(c, p.exp);
+  if (walled) {
+    const odds = trialOdds(ctx);
+    const ready = !p.trial || p.trial.realmId !== walled.id || p.trial.nextDay <= s.day;
+    if (odds && ready && !odds.fatal && hpRatio >= 0.9 && odds.chance >= BOT_TRIAL_CHANCE)
+      if (town?.kind === 'town' || town?.kind === 'hq')
+        return { type: 'breakthrough', confirm: true };
+  }
   const trainable = p.arts
     .map((a, i) => ({ a, i }))
     .filter(({ a }) => a.stage < artStageCap(c, getArt(c, a.id), p.exp));
-  if (trainable.length && (p.insight > 0 || rng.chance(0.2))) {
+  if (trainable.length && ((p.insight > 0 && !walled) || rng.chance(0.2))) {
     return { type: 'train', index: rng.pick(trainable).i };
   }
   // 비경 (M14.4): 입구의 경고를 읽고, 수호자가 모두 해볼 만하면 들어간다
@@ -457,6 +470,7 @@ export function randomCommand(rng: Rng): Command {
         { type: 'map', list: false, zones: true },
         { type: 'enter', confirm: rng.chance(0.5) },
         { type: 'escape' },
+        { type: 'breakthrough', confirm: rng.chance(0.5) },
       ]);
     case 11:
       return rng.pick<Command>([

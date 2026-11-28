@@ -133,6 +133,27 @@ export const BackgroundSchema = z.object({
 });
 export type Background = z.infer<typeof BackgroundSchema>;
 
+/**
+ * 돌파 시련 (M15.2): 시련 경지의 문턱을 넘는 폐관수련. 성공률 = 기본 + 깨달음 + 오성(10 기준) +
+ * 거듭한 실패 − 내상 (5%~95%). 실패하면 내상을 입고 며칠 동안 다시 시도할 수 없다.
+ */
+export const BreakthroughSchema = z.object({
+  name: z.string().min(1), // 예: 초절정의 벽
+  description: z.string().min(1),
+  ticks: z.number().int().min(1), // 폐관하는 시간 (시진)
+  baseChance: z.number().min(0).max(1),
+  perInsight: z.number().min(0), // 깨달음 하나당 성공률
+  maxInsight: z.number().int().min(0), // 한 번에 쓰는 깨달음의 상한
+  perWis: z.number().min(0), // 오성이 10에서 1 높을 때마다
+  retryBonus: z.number().min(0), // 실패를 거듭할 때마다 (벽을 아는 만큼)
+  injuryPenalty: z.number().min(0), // 내상 1당 깎이는 성공률
+  failInjury: z.tuple([z.number().int().min(0), z.number().int().min(0)]),
+  cooldownDays: z.number().int().min(0),
+  start: Texts,
+  success: Texts,
+  failure: Texts,
+});
+
 export const RealmSchema = z.object({
   id: Id,
   name: z.string().min(1),
@@ -142,6 +163,8 @@ export const RealmSchema = z.object({
   trial: z.boolean().default(false),
   /** M15: 이 경지에서 무공을 원래 상한(maxStage)보다 몇 성 더 익힐 수 있는가 */
   stageBonus: z.number().int().min(0).default(0),
+  /** M15.2: 시련 경지의 돌파 시련 (없으면 아직 넘을 길이 알려지지 않은 벽) */
+  breakthrough: BreakthroughSchema.optional(),
 });
 export type Realm = z.infer<typeof RealmSchema>;
 

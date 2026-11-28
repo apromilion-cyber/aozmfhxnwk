@@ -341,6 +341,9 @@ export function coverage(c: Content): CoverageReport {
     if (r.enemies < THIN.realmEnemies)
       warnings.push(`경지 ${r.name} 대역에서 처음 나오는 적이 ${r.enemies}종`);
   }
+  for (const r of c.realms)
+    if (r.trial && !r.breakthrough)
+      warnings.push(`돌파 시련 경지 ${r.name}에 시련 정의(breakthrough)가 없음 — 넘을 길이 없다`);
   for (const s of styleTiers)
     s.byTier.forEach((n, i) => {
       if (n === 0) warnings.push(`무공 계열 ${s.style}에 ${i + 1}단계 무공이 없음`);

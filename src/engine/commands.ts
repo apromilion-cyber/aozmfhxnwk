@@ -51,6 +51,7 @@ export type Command =
   | { type: 'tutorial'; on: boolean | null }
   | { type: 'travel'; index: number | null }
   | { type: 'enter'; confirm: boolean }
+  | { type: 'breakthrough'; confirm: boolean }
   | { type: 'escape' };
 
 const DIR_ALIASES: Record<string, Direction> = {
@@ -196,6 +197,9 @@ const VERBS: Record<string, Verb> = {
   들어가기: 'enter',
   진입: 'enter',
   escape: 'escape',
+  breakthrough: 'breakthrough',
+  돌파: 'breakthrough',
+  폐관: 'breakthrough',
   탈출: 'escape',
   여정: 'travel',
   역마: 'travel',
@@ -268,6 +272,7 @@ export function parseCommand(input: string): Command | null {
     case 'retire':
     case 'found':
     case 'enter':
+    case 'breakthrough':
       return { type, confirm: CONFIRM.has(arg) };
     case 'map':
       return ZONES.has(arg) ? { type, list: false, zones: true } : { type, list: LIST.has(arg) };

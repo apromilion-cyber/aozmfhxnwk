@@ -8,6 +8,7 @@ import {
   getFaction,
   getItem,
   realmFor,
+  realmWall,
 } from '../content/lookup.js';
 import { effectiveStats, maxHp, maxInternal } from './character.js';
 import type { Ctx } from './context.js';
@@ -16,6 +17,12 @@ import { deviationChance, injuryLabel } from './injury.js';
 import { repLabel, title } from './reputation.js';
 import type { GameState } from './state.js';
 
+/** 수위가 시련 경지의 문턱에 막혔으면 알린다 (M15) */
+function wallNote(c: Content, exp: number): string {
+  const wall = realmWall(c, exp);
+  return wall ? ` · 【${wall.name}】의 벽에 막힘 (돌파)` : '';
+}
+
 export function describeStatus(ctx: Ctx): void {
   const { s, c } = ctx;
   const p = s.player;
@@ -23,7 +30,7 @@ export function describeStatus(ctx: Ctx): void {
   const day = Math.floor(s.tick / c.balance.ticksPerDay) + 1;
   const lean = p.virtue >= 20 ? '정(正)' : p.virtue <= -20 ? '사(邪)' : '중립';
   ctx.say(
-    `【${p.name}】 「${title(p)}」 ${getBackground(c, p.backgroundId).name} · 경지 ${realmFor(c, p.exp).name} (수위 ${p.exp})`,
+    `【${p.name}】 「${title(p)}」 ${getBackground(c, p.backgroundId).name} · 경지 ${realmFor(c, p.exp).name} (수위 ${p.exp})${wallNote(c, p.exp)}`,
     `기혈 ${p.hp}/${maxHp(p, c)} · 내력 ${p.internalEnergy}/${maxInternal(p, c)} · 은자 ${p.silver}냥 · 깨달음 ${p.insight}`,
     `근력 ${st.str} · 민첩 ${st.agi} · 체질 ${st.con} · 오성 ${st.wis}`,
     `명성 ${p.fame} · 악명 ${p.infamy} · 성향 ${lean}(${p.virtue}) · 내상 ${injuryLabel(p.injury, c)}(${p.injury})`,
@@ -85,6 +92,7 @@ export function describeHelp(ctx: Ctx): void {
     '문파: 문파(sect) · 입문(본산) · 배움 [번호] · 과제 · 탈문',
     '기연: 숫자 또는 선택 [번호]',
     '생애: 은거 [확정] · 창파 [확정](마을) · 전설(연대기)',
+    '경지: 돌파 [확정](breakthrough) — 수위가 벽에 막혔을 때 마을·본산에서 폐관해 다음 경지로',
     '강호: 정세(news, 전쟁·대회·수장) · 대회(무림대회 안내·참가)',
     '정보: 상태(st) · 무공(m) · 소지품(i) · 장비(eq) · 일지(j) · 평판(rep) · 기연록',
     '지도: 지도(map) · 지도 목록(주변 지형·아는 장소를 글로) · 지도 권역(권역마다 방향·관문을 글로)',

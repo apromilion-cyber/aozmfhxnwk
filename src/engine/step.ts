@@ -1,5 +1,6 @@
 import type { Content } from '../content/schema.js';
 import { siteAt, tileAt, zoneAt } from '../world/generate.js';
+import { breakthrough } from './breakthrough.js';
 import { visitLandmark } from './landmark.js';
 import { travel, travelLines, zoneEntryLines, zoneMapLines } from './travel.js';
 import {
@@ -317,6 +318,8 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       return enterDelve(ctx, cmd.confirm);
     case 'escape':
       return ctx.say('빠져나올 곳이 없다.');
+    case 'breakthrough':
+      return breakthrough(ctx, cmd.confirm);
 
     case 'train':
       if (cmd.index === null) return describeArts(ctx, '수련할 무공 번호를 고르라. 예) 수련 1');
