@@ -2,6 +2,7 @@
 
 무협 오픈월드 샌드박스 로그라이트 텍스트 RPG (TypeScript / Node 22 / ESM).
 
+- 다른 코딩 에이전트(Codex 등)용 가이드는 `AGENTS.md`. 규칙을 바꾸면 `CLAUDE.md`와 `AGENTS.md`를 함께 고친다.
 - 작업 전 `docs/RULES.md`(필수 수칙)와 `docs/ROADMAP.md`를 확인한다.
 - 변경 후 반드시 `npm run check` 통과.
 - 엔진 레이어(`src/core|engine|world|content|sim`)는 순수/결정론: `Math.random`·`Date.now`·IO 금지. 플레이 중 난수는 `ctx.rng('combat'|'encounter'|'growth'|'narration')`.

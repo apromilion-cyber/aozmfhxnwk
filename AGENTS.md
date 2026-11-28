@@ -1,0 +1,121 @@
+# AGENTS.md — 코딩 에이전트(Codex/GPT 등) 개발 가이드
+
+이 저장소는 **무협 오픈월드 샌드박스 로그라이트 텍스트 RPG 「무림 로그」**(TypeScript · Node 22 · ESM)다.
+여러 AI 에이전트(Claude Code, Codex 등)가 같은 브랜치에서 번갈아 작업한다. 이 문서는 에이전트가 반드시 지킬 규칙을 한곳에 모은 것이다.
+
+> 우선순위: 사용자의 직접 지시 > `docs/RULES.md`(협상 불가 수칙) > 이 문서 > 기타 문서.
+> 이 문서와 `CLAUDE.md`는 같은 내용을 다룬다. 한쪽에 새 규칙을 넣으면 **다른 쪽도 같이 고친다.**
+
+---
+
+## 0. 작업 시작 전 체크리스트
+
+1. `git status`와 `git log --oneline -10`으로 다른 에이전트가 남긴 최근 작업을 확인한다. 남의 미커밋 변경을 지우거나 덮어쓰지 않는다.
+2. 다음 문서를 읽는다.
+   - `docs/RULES.md` — 필수 수칙 (아키텍처·결정론·데이터·품질·디자인·문체)
+   - `docs/ROADMAP.md` — 마일스톤과 현재 진척 (M0~M7 완료, 다음은 클로즈드 베타)
+   - `CLAUDE.md` — 모듈별 요약 (M3~M7에서 생긴 모듈 설명이 여기 있다)
+   - 작업 영역에 따라: `docs/lore/style-guide.md`(문체), `docs/RELEASE.md`(배포), `docs/BETA.md`, `docs/ideas.md`
+3. 의존성: `npm ci` (Node 22 이상).
+4. 시작 전에 `npm run check`가 통과하는지 확인한다. 이미 깨져 있으면 먼저 사용자에게 알린다.
+
+## 1. 명령어
+
+| 명령                                  | 용도                                                     |
+| ------------------------------------- | -------------------------------------------------------- |
+| `npm run check`                       | 타입·린트·포맷·데이터 검증·테스트 전부. **커밋 전 필수** |
+| `npm test` / `npx vitest run <파일>`  | 테스트 (전체 / 일부)                                     |
+| `npm run validate:data`               | `data/*.json` 스키마·참조 검증                           |
+| `npm run format`                      | Prettier 적용 (포맷 경고는 이걸로 고친다)                |
+| `npm start`                           | 터미널에서 직접 플레이                                   |
+| `npm run simulate -- 2000`            | 봇 시뮬레이션 통계                                       |
+| `npm run simulate -- 2000 --report`   | `docs/balance-report.md` 재생성                          |
+| `npm run build` / `npm run build:sea` | 배포 빌드 / 단일 실행 파일                               |
+| `npm run replay:crash`                | 크래시 기록 재현                                         |
+
+## 2. 아키텍처 (절대 깨지 말 것)
+
+- **레이어 방향:** `ui → engine(+sim) → world / content → core`. 엔진 레이어(`src/core|engine|world|content|sim`)는 UI·터미널·파일 IO를 import하지 않는다. ESLint가 강제한다.
+- **진입점:** `src/engine/step.ts`의 `step(state, command, content) → { state, messages }`.
+  - 입력 `state`를 변경하지 않는다. 하위 시스템은 `Ctx`를 받아 `ctx.s`(복사본)를 수정하고 `ctx.say()`/`ctx.narrate()`로 출력한다.
+  - 엔진에서 `console.log` 금지. 색·상태바·낭독 변환은 `src/ui/display.ts`, `src/ui/statusbar.ts`가 맡는다. 엔진은 평문만 낸다.
+- **`GameState`는 순수 데이터:** 클래스·함수·`Map`/`Set`·순환 참조 금지. `JSON.stringify` 왕복이 성립해야 한다.
+- **새 게임:** `engine/newgame.ts`의 `newGame(seed, name, bg, content, setup?)`. 시간이 흐르면 `step()` 끝에서 `advanceWorld()`가 일일 틱을 돈다.
+- **상태(`status`):** `exploring` · `combat` · `event`(기연 선택지) · `dead` · `ended`.
+- **명령 추가 절차:** `engine/commands.ts`(파서·별칭) → `engine/step.ts`(디스패치·도움말) → 번호 인자를 받으면 `engine/args.ts`의 `argOptions`에 이름 목록 추가 → `src/sim/bot.ts`의 퍼즈 목록에 추가 → 테스트.
+- 파일이 300줄을 넘으면 분리를 검토한다. 함수는 한 가지 일만 한다.
+
+## 3. 결정론
+
+- 엔진 레이어에서 `Math.random()`, `Date.now()`, IO 금지.
+- 플레이 중 난수는 `ctx.rng('combat' | 'encounter' | 'growth' | 'narration' | 'world')` 스트림을 쓴다. 한 시스템의 난수 소비가 다른 스트림을 흔들지 않게 용도에 맞는 스트림을 고른다. 새 스트림이 필요하면 사용자와 상의한다.
+- 상태와 무관한 결정적 난수가 필요하면 ``new Rng(Rng.hashSeed(`${seed}:...`))`` 패턴을 쓴다 (예: 상점 진열).
+- 객체 키 순서에 의존하지 않는다. 정렬 비교 함수에는 동점 규칙을 명시한다.
+- **같은 시드 + 같은 명령 로그 = 같은 결과.** 이 성질을 깨는 변경은 버그다.
+
+## 4. 콘텐츠와 데이터
+
+- 수치·텍스트는 코드에 하드코딩하지 않는다. `data/*.json`에 넣고 `src/content/schema.ts`(zod 4) 스키마로 검증한다. 밸런스 수치는 `data/balance.json`에 둔다.
+- `id`는 `snake_case` 영문이며 **한 번 커밋되면 바꾸거나 지우지 않는다** (세이브가 id로 참조). `name`은 바꿔도 되지만 로직이 `name`으로 분기하면 안 된다.
+- 무공·비급·적·기연을 추가하면 `tests/volume.test.ts`가 "얻을 길이 있는가·등장하는가·노드가 닿는가"를 검사한다. 고아 콘텐츠를 만들지 않는다.
+- 아이템: `kind`(consumable·weapon·armor·trinket), `tier`(1~5), `shop`, `gear`. 상점에서 팔지 않는 소모품은 기연이나 전리품으로 얻을 길이 있어야 한다.
+- 세력을 추가할 때: 구버전 세이브의 세계에는 새 세력의 본거지가 없다. `worldsim` 리스폰처럼 `s.factions`에 없는 세력은 건너뛰는 원칙을 지킨다.
+- 기존 무협 작품의 고유명사(특정 소설의 인물·문파·무공 이름)는 쓰지 않는다. 구파일방 같은 장르 공용 개념은 괜찮다.
+
+## 5. 세이브 호환
+
+- `GameState` 구조를 바꾸면 반드시 세 가지를 함께 한다.
+  1. `src/engine/state.ts`의 `SAVE_VERSION`을 올린다 (현재 **6**).
+  2. `src/engine/migrations.ts`에 `N → N+1` 변환 함수를 추가한다.
+  3. `tests/fixtures/save-vN.json` 픽스처를 추가한다 (살아 있는 캐릭터로 몇 턴 진행한 상태).
+- `tests/compat.test.ts`가 v1부터 현재까지 모든 픽스처를 불러와 이어 플레이한다. 기존 픽스처는 고치지 않는다.
+- 계승 기록(`Legacy`, `saves/legacy.json`)은 세이브와 별개 파일이며 생애 사이에만 바뀐다.
+
+## 6. 밸런스
+
+- 밸런스 수치(`data/balance.json`, 적·무공 수치, 출신 보너스 등)를 바꾸면 **변경 전후로** `npm run simulate -- 2000`을 돌려 비교하고, 결과를 커밋 메시지나 보고에 적는다.
+- 현재 기준선(M7): **생존 중앙값 20일 안팎 · 3일 내 사망 5% 이하 · 30일째 경지 중앙값 일류.** 기준선을 벗어나면 사용자에게 보고하고, 기준선 자체를 바꾸면 `CLAUDE.md`, 이 문서, `docs/ROADMAP.md`를 모두 갱신한다.
+- 마일스톤 단위 변경 뒤에는 `--report`로 `docs/balance-report.md`를 다시 만든다.
+
+## 7. 서술과 문체
+
+- 무협체 3인칭/2인칭 **현재형** ("검기가 허공을 가른다."). 한자어 병기는 처음 한 번만, 남발하지 않는다.
+- 같은 상황의 서술은 **최소 3개 변주**가 필요하다 (스키마가 강제한다).
+- 조사는 `을(를)`, `이(가)`, `은(는)`, `(으)로`로 적는다. `core/korean.ts`가 받침에 맞게 바꾼다.
+- 템플릿 문법(`core/template.ts`): `{var}` · `[가|나]` · `{?cond:참|거짓}`, 조건부 변주 `{text, when, weight}`. 출력은 `ctx.narrate` / `worldText` / `pickText`를 거친다.
+- 새 전투 서술 키나 변수를 추가하면 `tests/template.test.ts`의 허용 변수 목록도 갱신한다.
+- 색에만 의미를 싣지 않는다. 같은 정보를 글자로도 준다 (낭독 모드 지원).
+- 자세한 문체 규칙은 `docs/lore/style-guide.md`, 세계관은 `docs/lore/`. 세계관과 모순되는 콘텐츠는 넣지 않는다.
+
+## 8. 코드 품질과 테스트
+
+- TypeScript `strict` + `noUncheckedIndexedAccess`. `any`, `as` 남용, `@ts-ignore` 금지 (불가피하면 사유 주석).
+- import 경로에는 `.js` 확장자를 붙인다 (NodeNext ESM).
+- 새 규칙·시스템에는 테스트가 따라온다. 최소한 결정론 테스트(같은 시드 → 같은 결과)와 경계값 테스트(0, 최대치, 맵 끝)를 넣는다. 공통 헬퍼는 `tests/helpers/fixtures.ts`(`game`, `ctxOf`, `inCombat`, `content`).
+- 성능 예산: 월드 일일 틱 < 16ms (NPC 100명 이상), `step()` 1회 < 5ms.
+- 매직 넘버 금지. 수치는 `data/`나 이름 있는 상수로 둔다.
+- 테스트를 끄거나 건너뛰거나 기대값을 대충 바꿔서 통과시키지 않는다. 기대값을 바꿔야 한다면 이유를 보고한다.
+
+## 9. 범위 관리
+
+- 사용자가 요청한 범위만 구현한다. 새 기능 아이디어는 바로 구현하지 말고 `docs/ideas.md`에 적는다.
+- 마일스톤을 마치면 `docs/ROADMAP.md`의 해당 항목을 체크하고 결과(밸런스 표 등)를 적는다.
+- 새 모듈·시스템을 만들면 `CLAUDE.md`와 이 문서에 한두 줄 요약을 추가한다.
+- 플레이어용 명령·규칙이 바뀌면 `docs/PLAYING.md`를 갱신한다.
+- **"한 판" 게이트:** 어떤 변경 뒤에도 처음부터 사망·엔딩까지 플레이할 수 있어야 한다. UI를 건드렸다면 `npm start`로 직접 몇 턴 돌려 본다.
+
+## 10. Git
+
+- 사용자가 지정한 작업 브랜치에서만 커밋한다. 지정이 없으면 현재 브랜치를 쓰고 `main`에 직접 push하지 않는다.
+- 커밋 메시지는 Conventional Commits, 본문은 한국어로 쓴다. 예: `feat(combat): 회피 판정 추가`, `fix(save): v6 마이그레이션 누락 필드`.
+- 하나의 커밋·PR에는 하나의 목적만 담는다. 리팩터링과 기능 추가를 섞지 않는다.
+- force push, 히스토리 재작성, 남의 커밋 되돌리기 금지. push가 거절되면 `git fetch` 후 merge하고 사용자에게 알린다.
+- PR은 사용자가 요청할 때만 만든다.
+- 비밀값(토큰·`.env`·개인 이메일 등)을 커밋하거나 외부로 보내지 않는다.
+- 코드·문서·커밋에 AI 모델 이름이나 식별자를 넣지 않는다.
+
+## 11. 보고
+
+- 사용자에게는 한국어로 보고한다.
+- 보고에 넣을 것: 무엇을 바꿨는지, `npm run check` 결과(테스트 수), 밸런스를 건드렸다면 전후 수치, 사용자가 판단해야 할 트레이드오프, 남은 일.
+- 실패나 생략은 숨기지 않는다. 테스트가 깨졌으면 출력과 함께 말한다.
