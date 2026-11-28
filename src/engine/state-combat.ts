@@ -1,0 +1,46 @@
+/** 상태 스키마 — 전투 (상대 스냅샷·상태 이상·진행 중인 전투). `state.ts`에서 분리. */
+import { z } from 'zod';
+import { MartialStyle, StatsSchema } from '../content/schema.js';
+
+/** 전투 상대 스냅샷. 적(데이터) 이든 NPC 든 같은 형태로 다룬다. */
+export const FoeSchema = z.object({
+  name: z.string(),
+  description: z.string(),
+  stats: StatsSchema,
+  maxHp: z.number().int().positive(),
+  internalEnergy: z.number().int().min(0),
+  arts: z.array(z.string()).min(1),
+  artStage: z.number().int().min(1),
+  exp: z.number().int().min(0),
+  silver: z.tuple([z.number().int(), z.number().int()]),
+  factionId: z.string().nullable(),
+  npcId: z.string().nullable(),
+  /** 차고 있는 장비 (아이템 id). 이름난 NPC 는 실제 장비를 들고 싸우고, 쓰러지면 남긴다. */
+  gear: z.array(z.string()),
+});
+export type Foe = z.infer<typeof FoeSchema>;
+
+export const StatusSchema = z.object({
+  bleed: z.number().int().min(0), // 남은 출혈 라운드
+  bleedDmg: z.number().int().min(0),
+  stunned: z.boolean(), // 다음 행동을 잃는다
+});
+export type CombatStatus = z.infer<typeof StatusSchema>;
+
+export const noStatus = (): CombatStatus => ({ bleed: 0, bleedDmg: 0, stunned: false });
+
+export const CombatSchema = z.object({
+  foe: FoeSchema,
+  hp: z.number().int(),
+  internalEnergy: z.number().int(),
+  round: z.number().int().min(1),
+  playerStance: MartialStyle.nullable(), // 마지막으로 펼친 초식의 계열 = 현재 자세
+  foeStance: MartialStyle.nullable(),
+  playerStatus: StatusSchema,
+  foeStatus: StatusSchema,
+  /** 무림대회 비무: 지면 죽지 않고 탈락한다 */
+  bout: z.object({ eventId: z.number().int(), round: z.number().int().min(0) }).nullable(),
+  /** 전생 무덤의 원수와의 싸움: 이기면 그 무덤(legends 인덱스)의 한을 푼다 */
+  revenge: z.number().int().min(0).nullable(),
+});
+export type CombatState = z.infer<typeof CombatSchema>;
