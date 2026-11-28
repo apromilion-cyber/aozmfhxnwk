@@ -1,0 +1,35 @@
+[
+  {
+    "id": "taejo_jangkwon",
+    "name": "태조장권",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 10,
+    "internalCost": 0,
+    "power": 5,
+    "description": "강호 어디서나 배울 수 있는 기초 권법. 기본기를 다지기에 좋다."
+  },
+  {
+    "id": "samjae_geom",
+    "name": "삼재검법",
+    "style": "검법",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 10,
+    "internalCost": 2,
+    "power": 7,
+    "description": "천(天)·지(地)·인(人) 세 초식으로 이루어진 입문 검법."
+  },
+  {
+    "id": "toenap_simbeop",
+    "name": "토납심법",
+    "style": "내공",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "호흡으로 기를 모으는 가장 기초적인 내공심법."
+  }
+]

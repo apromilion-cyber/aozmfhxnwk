@@ -1,0 +1,34 @@
+[
+  {
+    "id": "jungwon_plain",
+    "name": "중원 평야",
+    "danger": 1,
+    "terrain": "평야",
+    "weight": 5,
+    "description": "관도가 이어진 너른 들판. 상단과 표국이 오간다."
+  },
+  {
+    "id": "sangseo_town",
+    "name": "객잔 마을",
+    "danger": 0,
+    "terrain": "도시",
+    "weight": 3,
+    "description": "강호인들이 모여드는 객잔이 있는 작은 마을."
+  },
+  {
+    "id": "black_forest",
+    "name": "흑림",
+    "danger": 4,
+    "terrain": "밀림",
+    "weight": 2,
+    "description": "녹림도가 출몰한다는 울창한 숲."
+  },
+  {
+    "id": "cheonsan_peak",
+    "name": "천산 설봉",
+    "danger": 7,
+    "terrain": "설원",
+    "weight": 1,
+    "description": "만년설이 덮인 봉우리. 은거 고수의 소문이 있다."
+  }
+]
