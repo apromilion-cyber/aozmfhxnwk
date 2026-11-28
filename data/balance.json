@@ -166,5 +166,6 @@
   "delveEscapeTicks": 2,
   "landmarkFortuneChance": 0.6,
   "landmarkRumorDays": 6,
-  "farNpcStride": 2
+  "farNpcStride": 2,
+  "masterFactionRelation": 40
 }

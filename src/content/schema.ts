@@ -588,6 +588,7 @@ export const BalanceSchema = z.object({
   }),
   npcGearMaxTier: z.number().int().min(1).max(5), // NPC 가 차는 장비의 최고 등급 (명품은 기연 몫)
   npcGearDrop: z.number().min(0).max(1), // 쓰러뜨린 인물의 장비가 온전히 남을 확률 (자리마다)
+  masterFactionRelation: z.number().int().min(0), // ◆A: 문파 사람이 스승이 되려면 더 쌓아야 할 친분
   masterRelation: z.number().int().min(-100).max(100), // 사사를 청할 수 있는 관계
   masterLessonTicks: z.number().int().min(1), // 사부의 가르침에 드는 시간
   masterLessonDays: z.number().int().min(1), // 가르침 사이의 날수

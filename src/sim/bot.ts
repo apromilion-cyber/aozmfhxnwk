@@ -118,7 +118,7 @@ export function heuristicCommand(
   if (m && teacher && teacher.x === p.x && teacher.y === p.y) {
     if ((m.avenged && !m.secretTaught) || lessonReady(new Ctx(s, c))) return { type: 'master' };
   }
-  // 사사: 경지 높은 낭인을 만나면 친분을 쌓고 가르침을 청한다
+  // 사사: 받아 줄 인물(낭인·문파 사람)이면 청하고, 경지 높은 낭인과는 친분을 쌓는다
   if (!teacher) {
     const bctx = new Ctx(s, c);
     const people = npcsHere(s);

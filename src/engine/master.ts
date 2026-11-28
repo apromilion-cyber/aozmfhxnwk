@@ -10,13 +10,16 @@ import type { Npc } from './state.js';
 
 /**
  * 사사(師事, M10): 문파 밖의 사제 관계.
- * 경지가 높은 낭인과 친분을 쌓으면 제자로 받아 준다. 사부는 한곳에 머물며 수련하고,
+ * 경지가 높은 인물(낭인이든 문파 사람이든, ◆A 결정)과 친분을 쌓으면 제자로 받아 준다.
+ * 문파 사람은 그 세력이 나를 꺼리거나(평판 음수) 내 사문이 그 세력과 원수지간이면 받지 않는다. 사부는 한곳에 머물며 수련하고,
  * 찾아가면 하루 한 번 가르침을 준다. 사부에게는 오랜 원수가 있어, 그 원수를 쓰러뜨리면 비전을 전한다.
  * 사부가 강호에서 누군가의 손에 쓰러지면, 그 손이 새 원수가 된다.
  */
 
 /** 사부가 될 수 있는 최소 경지 (이류) */
 const MIN_MASTER_REALM = 2;
+/** 사문끼리 이만큼 사이가 나쁘면 상대 문파 사람은 사부가 되어 주지 않는다 */
+const SECT_FEUD = -30;
 
 const clampVirtue = (v: number) => Math.max(-100, Math.min(100, v));
 
@@ -34,14 +37,24 @@ export function apprenticeRefusal(ctx: Ctx, npc: Npc): string | null {
   if (p.master && cur?.alive) return `이미 ${p.master.name}을(를) 사부로 모시고 있다.`;
   if (npc.factionId) {
     const f = getFaction(ctx.c, npc.factionId);
-    return `${npc.name}은(는) ${f.name}의 사람이라 문파 밖 제자를 들이지 않는다. (문파의 무공은 입문으로)`;
+    const rep = ctx.s.factions.find((x) => x.id === npc.factionId)?.playerRep ?? 0;
+    if (rep < 0)
+      return `${npc.name}이(가) 눈살을 찌푸린다. "${f.name}에 밉보인 자를 제자로 둘 수는 없네." (그 세력의 평판을 올려야 한다)`;
+    const mine = p.sect?.factionId;
+    const rel = mine
+      ? (ctx.s.factions.find((x) => x.id === mine)?.relations[npc.factionId] ?? 0)
+      : 0;
+    if (mine && mine !== npc.factionId && rel <= SECT_FEUD)
+      return `${npc.name}이(가) 고개를 돌린다. "원수 문파의 제자를 가르칠 수는 없지."`;
   }
   const realm = npcRealmIndex(npc, ctx.c);
   if (realm < MIN_MASTER_REALM)
     return `${npc.name}이(가) 손사래를 친다. "나도 아직 배우는 처지일세. 남을 가르칠 그릇이 못 되네."`;
   if (realm <= playerRealmIndex(ctx))
     return `${npc.name}의 경지는 나와 크게 다르지 않다. 사부로 모실 만큼의 격차가 없다.`;
-  if (npc.relation < ctx.c.balance.masterRelation)
+  const need =
+    ctx.c.balance.masterRelation + (npc.factionId ? ctx.c.balance.masterFactionRelation : 0);
+  if (npc.relation < need)
     return `${npc.name}이(가) 고개를 젓는다. "자네를 아직 잘 모르네." (대화로 친분을 더 쌓아야 한다)`;
   if ((npc.honor > 0.2 && p.virtue <= -30) || (npc.honor < -0.2 && p.virtue >= 30))
     return `${npc.name}이(가) 차갑게 돌아선다. "걷는 길이 다른 이를 제자로 둘 수는 없지."`;
@@ -138,7 +151,7 @@ export function masterCmd(ctx: Ctx): void {
   const m = ctx.s.player.master;
   if (!m) {
     return ctx.say(
-      '모시는 사부가 없다. 경지 높은 낭인과 친분을 쌓은 뒤 사사 [번호]로 가르침을 청할 수 있다.',
+      '모시는 사부가 없다. 경지 높은 인물과 친분을 쌓은 뒤 사사 [번호]로 가르침을 청할 수 있다.',
     );
   }
   const npc = masterNpc(ctx);

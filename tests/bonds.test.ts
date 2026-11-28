@@ -112,7 +112,7 @@ function withRonin(seed = 4, over: Partial<Npc> = {}): { s: GameState; npc: Npc 
 }
 
 describe('사사(師事)', () => {
-  it('문파 사람·경지가 낮은 이·친분이 얕은 이는 제자를 받지 않는다', () => {
+  it('경지가 낮은 이·친분이 얕은 이는 제자를 받지 않는다. 문파 사람은 친분을 더 쌓아야 하고, 그 세력에 밉보였으면 거절한다', () => {
     const shallow = withRonin(4, { relation: 0 });
     const out1 = step(shallow.s, { type: 'apprentice', index: 0 }, content);
     expect(out1.state.player.master).toBeNull();
@@ -122,11 +122,22 @@ describe('사사(師事)', () => {
     low.npc.exp = 0;
     expect(step(low.s, { type: 'apprentice', index: 0 }, content).state.player.master).toBeNull();
 
-    const sect = withRonin(4);
+    // ◆A: 문파 사람도 스승이 될 수 있다 (친분을 더 쌓아야 한다)
+    const near = withRonin(4);
+    near.npc.factionId = 'cheongun';
+    expect(step(near.s, { type: 'apprentice', index: 0 }, content).state.player.master).toBeNull();
+    const sect = withRonin(4, { relation: b.masterRelation + b.masterFactionRelation });
     sect.npc.factionId = 'cheongun';
-    const out3 = step(sect.s, { type: 'apprentice', index: 0 }, content);
+    expect(step(sect.s, { type: 'apprentice', index: 0 }, content).state.player.master?.npcId).toBe(
+      sect.npc.id,
+    );
+    // 그 세력에 밉보였으면 거절
+    const disliked = withRonin(4, { relation: 100 });
+    disliked.npc.factionId = 'cheongun';
+    disliked.s.factions.find((f) => f.id === 'cheongun')!.playerRep = -10;
+    const out3 = step(disliked.s, { type: 'apprentice', index: 0 }, content);
     expect(out3.state.player.master).toBeNull();
-    expect(out3.messages.join('\n')).toContain('입문');
+    expect(out3.messages.join('\n')).toContain('평판');
   });
 
   it('제자가 되면 사부의 무공을 익히고, 사부에게는 성향이 반대인 원수가 있다', () => {
