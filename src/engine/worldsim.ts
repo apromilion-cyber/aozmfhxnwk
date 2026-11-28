@@ -1,5 +1,5 @@
 import { getFaction, getRegion } from '../content/lookup.js';
-import { tileAt } from '../world/generate.js';
+import { tileAt, zoneAt } from '../world/generate.js';
 import type { Ctx } from './context.js';
 import { onNpcSlain } from './master.js';
 import {
@@ -65,19 +65,32 @@ function growFactions(ctx: Ctx): void {
   }
 }
 
+/**
+ * 인물의 하루. 플레이어와 다른 권역에 있는 인물은 간소하게 (M14.6): `farNpcStride`일에 한 번만
+ * 그 날수만큼 몰아서 움직이고 수련한다. 보는 이가 없는 곳의 결과(얼마나 가고 얼마나 크는가)는 같다.
+ */
 function moveNpcs(ctx: Ctx): void {
   const rng = ctx.rng('world');
   const sites = ctx.s.world.sites;
   const masterId = ctx.s.player.master?.npcId;
+  const b = ctx.c.balance;
+  const w = ctx.s.world;
+  const here = zoneAt(w, ctx.s.player.x, ctx.s.player.y);
+  const multi = w.zones.length > 1;
   for (const n of ctx.s.npcs) {
     if (!n.alive) continue;
     if (n.id === masterId) {
-      n.exp += ctx.c.balance.npcTrainExpPerDay; // 사부는 거처에 머물며 수련한다
+      n.exp += b.npcTrainExpPerDay; // 사부는 거처에 머물며 수련한다
       continue;
     }
+    let days = 1;
+    if (multi && zoneAt(w, n.x, n.y) !== here) {
+      days = b.farNpcStride;
+      if ((ctx.s.day + (Number(n.id.slice(4)) || 0)) % days !== 0) continue;
+    }
     if (n.goalKind === 'train') {
-      n.exp += ctx.c.balance.npcTrainExpPerDay;
-      n.goalDays -= 1;
+      n.exp += b.npcTrainExpPerDay * days;
+      n.goalDays = Math.max(0, n.goalDays - days);
       if (n.goalDays <= 0) {
         n.goalKind = 'travel';
         n.goalSiteId = rng.pick(sites).id;
@@ -89,7 +102,7 @@ function moveNpcs(ctx: Ctx): void {
       n.goalSiteId = rng.pick(sites).id;
       continue;
     }
-    for (let i = 0; i < 3 && (n.x !== goal.x || n.y !== goal.y); i++) {
+    for (let i = 0; i < 3 * days && (n.x !== goal.x || n.y !== goal.y); i++) {
       if (Math.abs(goal.x - n.x) >= Math.abs(goal.y - n.y)) n.x += Math.sign(goal.x - n.x);
       else n.y += Math.sign(goal.y - n.y);
     }

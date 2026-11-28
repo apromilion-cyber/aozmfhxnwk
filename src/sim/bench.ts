@@ -13,38 +13,37 @@ import { worldSize } from '../world/generate.js';
 
 export interface Scale {
   name: string;
-  /** 면적 배율 (가로·세로는 √배) */
-  area: number;
-  towns: number;
+  /** 강호 면적 목표(칸 수). 없으면 콘텐츠 그대로. 권역들을 같은 비율로 키우거나 줄인다 */
+  area?: number;
+  /** 마을 총수 목표 (없으면 그대로) */
+  towns?: number;
+  /** 인물 수 배율 */
   npcs: number;
 }
 
-/** 지금 크기와 3기 M14 목표 크기 */
+/** 지금 콘텐츠 그대로, 그리고 M13.6 에서 정한 확장 크기 (48×32 = 1536칸, 마을 18, 인물 3배) */
 export const SCALES: readonly Scale[] = [
-  { name: '현재', area: 1, towns: 1, npcs: 1 },
-  { name: '확장(M14)', area: 4, towns: 3, npcs: 3 },
+  { name: '현재', npcs: 1 },
+  { name: '확장(1536칸)', area: 48 * 32, towns: 18, npcs: 3 },
 ];
 
-/** 지도·마을·인물 수만 키운 콘텐츠 */
+/** 권역 배치를 같은 비율로 늘이거나 줄인 콘텐츠 (변의 끝점을 반올림해 권역들이 빈틈없이 맞물린다) */
 export function scaledContent(c: Content, s: Scale): Content {
-  const k = Math.sqrt(s.area);
   const b = c.balance;
-  // 시작 권역 하나를 키운다 (권역 배치는 그대로 두면 겹치므로 시작 권역만 남긴다)
-  const start = c.zones.find((z) => z.start) ?? c.zones[0];
-  if (!start) throw new Error('권역이 없습니다');
-  const total = worldSize(c);
+  const size = worldSize(c);
+  const k = s.area ? Math.sqrt(s.area / (size.width * size.height)) : 1;
+  const townK = s.towns ? s.towns / size.towns : 1;
+  const r = (v: number) => Math.round(v * k);
   return {
     ...c,
-    zones: [
-      {
-        ...start,
-        x: 0,
-        y: 0,
-        width: Math.round(total.width * k),
-        height: Math.round(total.height * k),
-        towns: Math.round(total.towns * s.towns),
-      },
-    ],
+    zones: c.zones.map((z) => ({
+      ...z,
+      x: r(z.x),
+      y: r(z.y),
+      width: r(z.x + z.width) - r(z.x),
+      height: r(z.y + z.height) - r(z.y),
+      towns: Math.max(1, Math.round(z.towns * townK)),
+    })),
     balance: { ...b, npcCount: Math.round(b.npcCount * s.npcs) },
   };
 }

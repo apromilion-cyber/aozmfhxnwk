@@ -606,6 +606,7 @@ export const BalanceSchema = z.object({
   delveEscapeTicks: z.number().int().min(0), // M14.4 비경 중간 탈출에 드는 시간
   landmarkFortuneChance: z.number().min(0).max(1), // M14.5 명승에 닿을 때 이어진 기연이 일어날 확률
   landmarkRumorDays: z.number().int().min(1), // M14.5 며칠마다 명승 소문이 도는가
+  farNpcStride: z.number().int().min(1), // M14.6 다른 권역의 인물은 며칠에 한 번 몰아서 움직인다
   /** M14.3 먼 길: 말·배의 속도(시진당 칸), 칸당 삯, 길 위의 일 확률(하루치 기본 + 평균 위험도당, 상한) */
   travel: z.object({
     horseSpeed: z.number().positive(),

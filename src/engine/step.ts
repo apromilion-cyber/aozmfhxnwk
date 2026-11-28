@@ -72,7 +72,7 @@ const DELTA = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] } as const;
  * 행동으로 시간이 흐르면 그만큼 월드 시뮬레이션이 진행된다.
  */
 export function step(state: GameState, cmd: Command, content: Content): StepResult {
-  const ctx = new Ctx(structuredClone(state), content);
+  const ctx = new Ctx(cloneState(state), content);
   dispatch(ctx, cmd);
   resumeAfterCombat(ctx);
   resumeDelve(ctx, state.record.kills);
@@ -85,6 +85,21 @@ export function step(state: GameState, cmd: Command, content: Content): StepResu
   }
   if (cmd.type !== 'tutorial') tutorialHints(ctx);
   return { state: ctx.commit(), messages: ctx.out };
+}
+
+/**
+ * 상태의 작업용 복사본 (M14.6). 지도 타일(`world.tiles`)은 강호가 생긴 뒤 바뀌지 않으므로
+ * 복사하지 않고 같은 배열을 함께 쓴다 — 상태 크기의 대부분이 타일이라 step() 비용이 크게 준다.
+ * 타일을 바꾸는 코드가 생기면 이전 상태까지 바뀌므로, 그런 변경은 세이브 변환에서만 한다
+ * (`tests/perf.test.ts`가 얼린 타일로 봇을 돌려 지킨다).
+ */
+export function cloneState(state: GameState): GameState {
+  const { world, ...rest } = state;
+  const { tiles, ...map } = world;
+  const copy = structuredClone({ ...rest, world: map }) as Omit<GameState, 'world'> & {
+    world: Omit<GameState['world'], 'tiles'>;
+  };
+  return { ...copy, world: { ...copy.world, tiles } } as GameState;
 }
 
 function dispatch(ctx: Ctx, cmd: Command): void {
