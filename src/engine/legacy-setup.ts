@@ -1,0 +1,255 @@
+/** 새 생애 준비: 전생 기억·후손·선택 비용·`buildSetup`. `legacy.ts`에서 분리. */
+import { LegacyError, type Legacy } from './legacy.js';
+import { unlockedContent } from './legacy-unlock.js';
+import { type Content, type Stats, type Start } from '../content/schema.js';
+import { getEnding } from '../content/lookup.js';
+import { type FamilySect, type Foe } from './state.js';
+
+// ───────────────────────── 전생 기억 · 후손 ─────────────────────────
+
+export interface Memory {
+  artId: string;
+  cost: number;
+  from: string; // 그 무공을 익혔던 전생의 이름
+}
+
+/**
+ * 전생에 가장 깊이 익혔던 무공들 (최근 생애부터, 중복 제외).
+ * heir 면 가전무공으로 물려받는 것은 뺀다.
+ */
+export function rememberedArts(legacy: Legacy, c: Content, heir = false): Memory[] {
+  const inherited = heir ? (heirOption(legacy, c)?.arts ?? []) : [];
+  const out: Memory[] = [];
+  for (const life of [...legacy.lives].reverse()) {
+    const id = life.bestArt?.id;
+    if (!id || inherited.includes(id) || out.some((m) => m.artId === id)) continue;
+    const art = c.martialArts.find((a) => a.id === id);
+    if (!art) continue; // 콘텐츠에서 사라진 무공
+    out.push({ artId: id, cost: art.tier * c.balance.rememberCostPerTier, from: life.name });
+    if (out.length >= c.balance.rememberMaxArts) break;
+  }
+  return out;
+}
+
+export interface Heir {
+  family: string;
+  generation: number;
+  silver: number;
+  fame: number;
+  arts: string[]; // 가전(家傳) 무공
+}
+
+/** 직전 생애가 살아서 끝났다면(은거·창파·군림) 그 후손으로 태어날 수 있다 */
+export function heirOption(legacy: Legacy, c: Content): Heir | null {
+  const last = legacy.lives.at(-1);
+  if (!last || getEnding(c, last.endingId).trigger === 'death') return null;
+  const b = c.balance;
+  const arts = last.bestArt && c.martialArts.some((a) => a.id === last.bestArt?.id);
+  const founderBonus = last.endingId === 'sect_founder';
+  // 문파를 세웠다면 둘째 무공까지 가전으로 남는다
+  const second = founderBonus
+    ? last.arts.find((id) => id !== last.bestArt?.id && c.martialArts.some((a) => a.id === id))
+    : undefined;
+  return {
+    family: last.lineage?.family ?? last.name,
+    generation: (last.lineage?.generation ?? 1) + 1,
+    silver: Math.min(b.heirSilverCap, Math.floor(last.silver * b.heirSilverRatio)),
+    fame: Math.floor(last.fame * b.heirFameRatio),
+    arts: [...(arts && last.bestArt ? [last.bestArt.id] : []), ...(second ? [second] : [])],
+  };
+}
+
+// ───────────────────────── 새 생애 준비 ─────────────────────────
+
+/** 캐릭터 생성 시 플레이어가 고르는 계승 선택 */
+export interface LifeChoices {
+  perks: string[];
+  modifiers: string[];
+  startId: string;
+  /** start.kind === 'hq' 일 때 어느 문파의 산문인지 */
+  startFactionId?: string | null;
+  memories: string[]; // 전생 기억으로 되살릴 무공 id
+  heir: boolean;
+}
+
+export const defaultChoices = (c: Content): LifeChoices => ({
+  perks: [],
+  modifiers: [],
+  startId: c.legacy.starts.find((s) => s.kind === 'default' && !s.unlock)?.id ?? '',
+  startFactionId: null,
+  memories: [],
+  heir: false,
+});
+
+/** newGame 에 넘기는 생애 설정. 계승 기록 없이도(=기본값) 게임을 시작할 수 있다. */
+export interface LifeSetup {
+  modifiers: string[];
+  statBonus: Stats;
+  silver: number; // 추가 은자
+  insight: number;
+  exp: number;
+  fame: number;
+  items: string[];
+  arts: string[]; // 추가로 익히고 시작하는 무공
+  start: { id: string; kind: Start['kind']; factionId: string | null };
+  lineage: { family: string; generation: number } | null;
+  legends: LegendSeed[];
+  /** M11: 전생이 세운 문파 (이번 강호에 실제 세력으로 선다) */
+  familySect: FamilySect | null;
+  /** 첫 생애 안내(튜토리얼)를 띄울지. UI 가 정한다. */
+  tutorial: boolean;
+}
+
+/** 지난 생애 중 이번 강호에 전해지는 것 */
+export interface LegendSeed {
+  name: string;
+  endingId: string;
+  backgroundId: string;
+  realmId: string;
+  exp: number;
+  artId: string | null;
+  /** 그 생애를 쓰러뜨린 원수 (객사가 아니거나 내상으로 죽었으면 null) */
+  killer: Foe | null;
+  livesAgo: number;
+}
+
+export function emptySetup(): LifeSetup {
+  return {
+    modifiers: [],
+    statBonus: { str: 0, agi: 0, con: 0, wis: 0 },
+    silver: 0,
+    insight: 0,
+    exp: 0,
+    fame: 0,
+    items: [],
+    arts: [],
+    start: { id: 'hometown', kind: 'default', factionId: null },
+    lineage: null,
+    legends: [],
+    familySect: null,
+    tutorial: false,
+  };
+}
+
+/** 가장 최근에 창파한 생애의 문파 (가문의 문파). 다시 창파하면 새 문파가 대신한다. */
+export function familySectSeed(legacy: Legacy, c: Content): FamilySect | null {
+  for (let i = legacy.lives.length - 1; i >= 0; i--) {
+    const l = legacy.lives[i];
+    if (!l?.founded) continue;
+    const arts = l.arts.filter((id) => c.martialArts.some((a) => a.id === id));
+    const best = l.bestArt?.id;
+    const ordered = best && arts.includes(best) ? [best, ...arts.filter((a) => a !== best)] : arts;
+    return {
+      name: l.founded.name,
+      founder: l.name,
+      alignment: l.founded.alignment,
+      arts: ordered.length ? ordered.slice(0, 6) : ['samjae_geom'],
+      realm: l.founded.realm,
+      livesAgo: legacy.lives.length - i,
+    };
+  }
+  return null;
+}
+
+/** 최근 생애들을 전설로 (가장 최근이 livesAgo 1) */
+export function legendSeeds(legacy: Legacy, c: Content): LegendSeed[] {
+  const lives = legacy.lives.slice(-c.balance.legendMax).reverse();
+  return lives.map((l, i) => ({
+    name: l.name,
+    endingId: l.endingId,
+    backgroundId: l.backgroundId,
+    realmId: l.realmId,
+    exp: l.exp,
+    artId: l.bestArt?.id ?? null,
+    killer: l.killer,
+    livesAgo: i + 1,
+  }));
+}
+
+/** 선택의 비용 (계승 포인트) */
+export function choicesCost(ch: LifeChoices, legacy: Legacy, c: Content): number {
+  const perkCost = ch.perks.reduce(
+    (sum, id) => sum + (c.legacy.perks.find((p) => p.id === id)?.cost ?? 0),
+    0,
+  );
+  const memories = rememberedArts(legacy, c, ch.heir); // 메뉴와 같은 목록 (가전무공은 빠지고 그다음 기억이 들어온다)
+  const memCost = ch.memories.reduce(
+    (sum, id) => sum + (memories.find((m) => m.artId === id)?.cost ?? 0),
+    0,
+  );
+  return perkCost + memCost;
+}
+
+/** 선택을 검증하고 생애 설정으로 바꾼다. 잘못된 선택은 LegacyError. */
+export function buildSetup(
+  legacy: Legacy,
+  ch: LifeChoices,
+  c: Content,
+): { setup: LifeSetup; cost: number } {
+  const open = unlockedContent(legacy, c);
+  const fail = (msg: string) => {
+    throw new LegacyError(msg);
+  };
+  const unique = (xs: string[]) => new Set(xs).size === xs.length;
+  if (!unique(ch.perks) || !unique(ch.modifiers) || !unique(ch.memories)) fail('중복 선택');
+
+  const setup = emptySetup();
+  for (const id of ch.perks) {
+    const perk = open.perks.find((p) => p.id === id) ?? fail(`고를 수 없는 계승: ${id}`);
+    const e = perk.effect;
+    if (e.stats)
+      for (const k of ['str', 'agi', 'con', 'wis'] as const) setup.statBonus[k] += e.stats[k];
+    setup.silver += e.silver ?? 0;
+    setup.insight += e.insight ?? 0;
+    setup.exp += e.exp ?? 0;
+    setup.items.push(...(e.items ?? []));
+  }
+  for (const id of ch.modifiers) {
+    if (!open.modifiers.some((m) => m.id === id)) fail(`고를 수 없는 수정자: ${id}`);
+    setup.modifiers.push(id);
+  }
+  const memories = rememberedArts(legacy, c, ch.heir); // 메뉴와 같은 목록 (가전무공은 빠지고 그다음 기억이 들어온다)
+  const inherited = ch.heir ? (heirOption(legacy, c)?.arts ?? []) : [];
+  for (const id of ch.memories) {
+    if (inherited.includes(id)) fail('가전무공으로 이미 물려받는 무공이다');
+    if (!memories.some((m) => m.artId === id)) fail(`기억나지 않는 무공: ${id}`);
+    setup.arts.push(id);
+  }
+
+  const start =
+    open.starts.find((s) => s.id === ch.startId) ?? fail(`고를 수 없는 시작점: ${ch.startId}`);
+  if (start.kind === 'hq') {
+    const fid = ch.startFactionId ?? null;
+    if (!fid || !pastSects(legacy).includes(fid)) fail('전생에 몸담은 문파가 아니다');
+    setup.start = { id: start.id, kind: 'hq', factionId: fid };
+  } else {
+    setup.start = { id: start.id, kind: start.kind, factionId: null };
+  }
+
+  if (ch.heir) {
+    const heir = heirOption(legacy, c) ?? fail('이을 가문이 없다');
+    setup.lineage = { family: heir.family, generation: heir.generation };
+    setup.silver += heir.silver;
+    setup.fame += heir.fame;
+    for (const id of heir.arts) if (!setup.arts.includes(id)) setup.arts.push(id);
+  }
+  setup.legends = legendSeeds(legacy, c);
+  setup.familySect = familySectSeed(legacy, c);
+
+  const cost = choicesCost(ch, legacy, c);
+  if (cost > legacy.points) fail(`계승 포인트가 모자란다 (${cost}/${legacy.points})`);
+  return { setup, cost };
+}
+
+/** 전생에 몸담았던 문파들 (산문 시작점 후보, 최근 순) */
+export function pastSects(legacy: Legacy): string[] {
+  const out: string[] = [];
+  for (const l of [...legacy.lives].reverse())
+    for (const f of l.sects) if (!out.includes(f)) out.push(f);
+  return out;
+}
+
+export function spend(legacy: Legacy, cost: number): Legacy {
+  if (cost > legacy.points) throw new LegacyError('계승 포인트가 모자란다');
+  return { ...legacy, points: legacy.points - cost };
+}
