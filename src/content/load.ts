@@ -7,6 +7,7 @@ export function parseContent(raw: unknown): Content {
   const c = ContentSchema.parse(raw);
   assertUniqueIds('martialArts', c.martialArts);
   assertUniqueIds('regions', c.regions);
+  assertUniqueIds('zones', c.zones);
   assertUniqueIds('backgrounds', c.backgrounds);
   assertUniqueIds('realms', c.realms);
   assertUniqueIds('enemies', c.enemies);
@@ -26,6 +27,7 @@ export function parseContent(raw: unknown): Content {
   };
 
   ref(artIds.has('bare_hand'), "martialArts 에 'bare_hand' 가 필요합니다");
+  checkZones(c, ref);
   for (const b of c.backgrounds)
     for (const a of b.startingArts) ref(artIds.has(a), `backgrounds.${b.id} → ${a}`);
   for (const e of c.enemies) for (const a of e.arts) ref(artIds.has(a), `enemies.${e.id} → ${a}`);
@@ -179,6 +181,55 @@ function symmetrizeRelations(c: Content): void {
 /** `data/` 의 콘텐츠를 읽어 검증한다. 파일 목록은 `sources.gen.ts`(npm run content:index)가 정한다. */
 export function loadContent(): Content {
   return parseContent(rawContent);
+}
+
+/** 권역 (M14): 시작 권역 하나, 직사각형이 겹치지 않고 빈틈없이 한 장을 이루며 모두 이어져 있다 */
+function checkZones(c: Content, ref: (ok: boolean, msg: string) => void): void {
+  const zoneIds = new Set(c.zones.map((z) => z.id));
+  ref(
+    c.zones.filter((z) => z.start).length === 1,
+    'zones 에 시작 권역(start)이 꼭 하나 있어야 합니다',
+  );
+  for (const r of c.regions)
+    if (r.zone) ref(zoneIds.has(r.zone), `regions.${r.id}.zone → ${r.zone}`);
+  for (const f of c.factions)
+    if (f.zone) ref(zoneIds.has(f.zone), `factions.${f.id}.zone → ${f.zone}`);
+  for (const z of c.zones)
+    if (!z.start) ref(!!z.gate, `zones.${z.id}: 관문 이름(gate)이 필요합니다`);
+  const w = Math.max(...c.zones.map((z) => z.x + z.width));
+  const h = Math.max(...c.zones.map((z) => z.y + z.height));
+  const cover = new Array<number>(w * h).fill(0);
+  for (const z of c.zones)
+    for (let y = z.y; y < z.y + z.height; y++)
+      for (let x = z.x; x < z.x + z.width; x++) cover[y * w + x] = (cover[y * w + x] ?? 0) + 1;
+  ref(
+    cover.every((n) => n === 1),
+    'zones 의 직사각형은 겹치지 않고 (0,0)부터 빈틈없이 한 장을 이루어야 합니다',
+  );
+  const seen = new Set([c.zones[0]?.id]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const a of c.zones)
+      if (!seen.has(a.id) && c.zones.some((b) => seen.has(b.id) && zonesTouch(a, b))) {
+        seen.add(a.id);
+        grew = true;
+      }
+  }
+  ref(seen.size === c.zones.length, 'zones 는 모두 맞닿아 이어져 있어야 합니다');
+}
+
+type Rect = { x: number; y: number; width: number; height: number };
+/** 두 권역이 변을 맞대고 있는가 (맞댄 길이 2칸 이상) */
+export function zonesTouch(a: Rect, b: Rect): boolean {
+  const overlap = (a0: number, a1: number, b0: number, b1: number) =>
+    Math.min(a1, b1) - Math.max(a0, b0);
+  const vertical =
+    (a.x + a.width === b.x || b.x + b.width === a.x) &&
+    overlap(a.y, a.y + a.height, b.y, b.y + b.height) >= 2;
+  const horizontal =
+    (a.y + a.height === b.y || b.y + b.height === a.y) &&
+    overlap(a.x, a.x + a.width, b.x, b.x + b.width) >= 2;
+  return vertical || horizontal;
 }
 
 function assertUniqueIds(kind: string, list: readonly { id: string }[]): void {

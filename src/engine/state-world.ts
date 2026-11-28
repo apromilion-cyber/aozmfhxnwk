@@ -3,6 +3,7 @@ import { Pos } from './state-player.js';
 import { FoeSchema } from './state-combat.js';
 import { z } from 'zod';
 import { Terrain } from '../content/schema.js';
+import { SITE_KINDS } from '../world/generate.js';
 
 export const TileSchema = z.object({
   ...Pos,
@@ -15,10 +16,21 @@ export const TileSchema = z.object({
 export const SiteSchema = z.object({
   id: z.string(),
   name: z.string(),
-  kind: z.enum(['town', 'hq']),
+  kind: z.enum(SITE_KINDS),
   ...Pos,
   factionId: z.string().nullable(),
+  /** 명승·비경의 콘텐츠 id, 관문이면 바깥 권역 id */
+  refId: z.string().nullable(),
 });
+
+/** 권역의 자리 (M14). 콘텐츠의 권역 정의(`data/zones.json`)를 강호가 생길 때의 모양 그대로 남긴다. */
+export const ZonePlacementSchema = z.object({
+  id: z.string(),
+  ...Pos,
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+});
+export type ZonePlacement = z.infer<typeof ZonePlacementSchema>;
 
 export const WorldSchema = z.object({
   width: z.number().int().positive(),
@@ -26,6 +38,7 @@ export const WorldSchema = z.object({
   tiles: z.array(TileSchema),
   sites: z.array(SiteSchema),
   start: z.object(Pos),
+  zones: z.array(ZonePlacementSchema).min(1),
 });
 
 export const FactionStateSchema = z.object({

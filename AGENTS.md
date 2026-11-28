@@ -79,7 +79,7 @@
 ## 5. 세이브 호환
 
 - `GameState` 구조를 바꾸면 반드시 세 가지를 함께 한다.
-  1. `src/engine/state.ts`의 `SAVE_VERSION`을 올린다 (현재 **9**).
+  1. `src/engine/state.ts`의 `SAVE_VERSION`을 올린다 (현재 **10**).
   2. `src/engine/migrations.ts`에 `N → N+1` 변환 함수를 추가한다.
   3. `tests/fixtures/save-vN.json` 픽스처를 추가한다 (살아 있는 캐릭터로 몇 턴 진행한 상태).
 - `tests/compat.test.ts`가 v1부터 현재까지 모든 픽스처를 불러와 이어 플레이한다. 기존 픽스처는 고치지 않는다.

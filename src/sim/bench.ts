@@ -9,6 +9,7 @@ import { newGame } from '../engine/newgame.js';
 import { step } from '../engine/step.js';
 import { dailyTick } from '../engine/worldsim.js';
 import { heuristicCommand } from './bot.js';
+import { worldSize } from '../world/generate.js';
 
 export interface Scale {
   name: string;
@@ -28,15 +29,23 @@ export const SCALES: readonly Scale[] = [
 export function scaledContent(c: Content, s: Scale): Content {
   const k = Math.sqrt(s.area);
   const b = c.balance;
+  // 시작 권역 하나를 키운다 (권역 배치는 그대로 두면 겹치므로 시작 권역만 남긴다)
+  const start = c.zones.find((z) => z.start) ?? c.zones[0];
+  if (!start) throw new Error('권역이 없습니다');
+  const total = worldSize(c);
   return {
     ...c,
-    balance: {
-      ...b,
-      mapWidth: Math.round(b.mapWidth * k),
-      mapHeight: Math.round(b.mapHeight * k),
-      townCount: Math.round(b.townCount * s.towns),
-      npcCount: Math.round(b.npcCount * s.npcs),
-    },
+    zones: [
+      {
+        ...start,
+        x: 0,
+        y: 0,
+        width: Math.round(total.width * k),
+        height: Math.round(total.height * k),
+        towns: Math.round(total.towns * s.towns),
+      },
+    ],
+    balance: { ...b, npcCount: Math.round(b.npcCount * s.npcs) },
   };
 }
 

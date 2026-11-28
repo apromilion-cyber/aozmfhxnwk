@@ -7,7 +7,7 @@ import { refreshBoards } from './quests.js';
 import { newPlayer, SAVE_VERSION, type GameState } from './state.js';
 import { maxHp, maxInternal } from './character.js';
 import { computeTerritory } from './territory.js';
-import { revealAround } from './explore.js';
+import { noteZone, revealAround } from './explore.js';
 import { emptySetup, type LifeSetup } from './legacy.js';
 import { legendNpcs, placeLegends, spreadLegends } from './legends.js';
 import { getArt, getItem, getRegion } from '../content/lookup.js';
@@ -68,6 +68,7 @@ export function newGame(
     player: newPlayer(seed, playerName, backgroundId, world.start, content),
     combat: null,
     event: null,
+    delve: null,
     record: {
       kills: 0,
       encounters: 0,
@@ -78,6 +79,10 @@ export function newGame(
       gearGained: {},
       endingId: null,
       sectName: null,
+      zones: [],
+      travels: 0,
+      landmarks: [],
+      delveRooms: [],
     },
     run: { modifiers: [...setup.modifiers], startId: setup.start.id, lineage: setup.lineage },
     legends,
@@ -86,6 +91,7 @@ export function newGame(
     familySect: setup.familySect,
   };
   applySetup(state, content, setup);
+  noteZone(state);
   state.territory = computeTerritory(state, content);
   const ctx = new Ctx(state, raw);
   // 가문의 문파 소문을 전설보다 먼저: 하루 소문 상한에서 같은 중요도면 먼저 난 것이 남는다

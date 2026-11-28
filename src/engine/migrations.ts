@@ -183,4 +183,30 @@ export const MIGRATIONS: Record<number, (old: Raw, content: Content) => Raw> = {
     familySect: null,
     record: { ...obj(old.record), sectName: null },
   }),
+  /**
+   * v9 → v10 (M14 넓은 강호): 권역·장소 종류 확장·비경.
+   * 옛 강호는 한 장짜리 지도이므로 통째로 시작 권역 하나가 된다 (다른 권역·관문·역참은 없다).
+   */
+  9: (old, content) => {
+    const list = (v: unknown) => (Array.isArray(v) ? v : []);
+    const world = obj(old.world);
+    const start = content.zones.find((z) => z.start) ?? content.zones[0];
+    const zoneId = start?.id ?? 'jungwon';
+    return {
+      ...old,
+      world: {
+        ...world,
+        sites: list(world.sites).map((x) => ({ ...obj(x), refId: null })),
+        zones: [{ id: zoneId, x: 0, y: 0, width: world.width, height: world.height }],
+      },
+      delve: null,
+      record: {
+        ...obj(old.record),
+        zones: [zoneId],
+        travels: 0,
+        landmarks: [],
+        delveRooms: [],
+      },
+    };
+  },
 };

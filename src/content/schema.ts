@@ -73,8 +73,39 @@ export const RegionSchema = z.object({
   terrain: Terrain,
   weight: z.number().positive(),
   description: z.string(),
+  /** M14: 이 지역이 놓이는 권역 (없으면 어느 권역에나) */
+  zone: Id.optional(),
 });
 export type Region = z.infer<typeof RegionSchema>;
+
+/**
+ * 권역 (M14). 강호는 권역 직사각형들을 이어 붙인 한 장의 지도다.
+ * 시작 권역(start)은 시작 마을에서 멀수록, 다른 권역은 관문에서 멀수록 위험해진다.
+ */
+export const ZoneSchema = z.object({
+  id: Id,
+  name: z.string().min(1),
+  description: z.string().min(1),
+  start: z.boolean().default(false),
+  /** 강호 지도 위의 자리 (왼쪽 위 모서리, 칸) */
+  x: z.number().int().min(0),
+  y: z.number().int().min(0),
+  width: z.number().int().min(8),
+  height: z.number().int().min(8),
+  towns: z.number().int().min(1),
+  /** 역참·나루 수 (M14.3 먼 길) */
+  stations: z.number().int().min(0).default(0),
+  ferries: z.number().int().min(0).default(0),
+  /** 지형 성향: 고도·습도 노이즈에 더하는 값 */
+  terrain: z
+    .object({ elevation: z.number().default(0), moisture: z.number().default(0) })
+    .default({ elevation: 0, moisture: 0 }),
+  /** 시작 권역이 아니면: 관문 곁 위험도 → 가장 먼 곳 위험도 */
+  danger: z.tuple([z.number().min(0).max(10), z.number().min(0).max(10)]).default([0, 9]),
+  /** 이 권역으로 들어오는 관문의 이름 (시작 권역이 아니면 필요) */
+  gate: z.string().min(1).optional(),
+});
+export type Zone = z.infer<typeof ZoneSchema>;
 
 /** 계승 해금 조건: 지난 생애 중 하나가 모든 항목을 만족하면 열린다 (lives 는 총 생애 수) */
 export const UnlockSchema = z.object({
@@ -164,6 +195,7 @@ export const FactionSchema = z.object({
   hqName: z.string().min(1),
   hqTerrain: z.array(Terrain).min(1), // '도시' 면 마을 하나를 본거지로 삼는다
   hqNear: z.number().positive().optional(), // 본산을 시작 마을에서 이 거리 안에 (M11 가문의 문파)
+  zone: Id.optional(), // M14: 본거지를 둘 권역 (그 권역이 없으면 시작 권역)
   power: z.number().positive(),
   aggression: z.number().min(0).max(1),
   memberTitle: z.string().min(1),
@@ -368,9 +400,6 @@ export const BalanceSchema = z.object({
   critChance: z.number().min(0).max(1),
   critMultiplier: z.number().min(1),
   ticksPerDay: z.number().int().positive(),
-  mapWidth: z.number().int().min(8),
-  mapHeight: z.number().int().min(8),
-  townCount: z.number().int().min(2),
   siteMinDistance: z.number().int().min(1),
   revealRadius: z.number().int().min(0),
   roadEncounterMultiplier: z.number().min(0),
@@ -624,6 +653,7 @@ export type TutorialTip = z.infer<typeof TutorialTipSchema>;
 export const ContentSchema = z.object({
   martialArts: z.array(MartialArtSchema),
   regions: z.array(RegionSchema),
+  zones: z.array(ZoneSchema).min(1),
   backgrounds: z.array(BackgroundSchema).min(1),
   realms: z.array(RealmSchema).min(1),
   enemies: z.array(EnemySchema),

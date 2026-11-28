@@ -11,14 +11,32 @@ export interface Tile {
   siteId: string | null;
 }
 
+/**
+ * 장소 종류. town 마을 · hq 본산 · gate 권역 사이 관문 (M14) · station 역참 · ferry 나루 (M14.3 먼 길)
+ * · landmark 명승 (M14.5) · delve 비경 (M14.4)
+ */
+export const SITE_KINDS = ['town', 'hq', 'gate', 'station', 'ferry', 'landmark', 'delve'] as const;
+export type SiteKind = (typeof SITE_KINDS)[number];
+
 export interface Site {
   id: string;
   name: string;
-  kind: 'town' | 'hq';
+  kind: SiteKind;
   x: number;
   y: number;
   /** 본산의 주인, 또는 마을을 본거지로 삼은 세력 */
   factionId: string | null;
+  /** 명승·비경의 콘텐츠 id, 관문이면 바깥 권역 id */
+  refId: string | null;
+}
+
+/** 권역의 자리 (M14) */
+export interface ZonePlacement {
+  id: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 export interface WorldMap {
@@ -27,6 +45,22 @@ export interface WorldMap {
   tiles: Tile[]; // row-major: index = y * width + x
   sites: Site[];
   start: { x: number; y: number };
+  zones: ZonePlacement[];
+}
+
+/** 콘텐츠의 권역들이 이루는 강호 지도 크기와 마을 총수 */
+export function worldSize(c: Content): { width: number; height: number; towns: number } {
+  return {
+    width: Math.max(...c.zones.map((z) => z.x + z.width)),
+    height: Math.max(...c.zones.map((z) => z.y + z.height)),
+    towns: c.zones.reduce((n, z) => n + z.towns, 0),
+  };
+}
+
+/** (x, y) 가 속한 권역 id (지도 밖이면 undefined) */
+export function zoneAt(world: WorldMap, x: number, y: number): string | undefined {
+  return world.zones.find((z) => x >= z.x && y >= z.y && x < z.x + z.width && y < z.y + z.height)
+    ?.id;
 }
 
 export function tileAt(world: WorldMap, x: number, y: number): Tile | undefined {
@@ -64,7 +98,9 @@ function terrainFor(elevation: number, moisture: number): Exclude<Terrain, '도�
  * 3) 마을·본산 배치  4) 마을을 최소 신장 트리로 잇는 관도
  */
 export function generateWorld(rng: Rng, content: Content): WorldMap {
-  const { mapWidth: width, mapHeight: height } = content.balance;
+  const zone = content.zones.find((z) => z.start) ?? content.zones[0];
+  if (!zone) throw new Error('권역이 없습니다');
+  const { width, height } = zone;
   const elevation = valueNoiseGrid(rng.fork('elevation'), width, height, 3, 6);
   const moisture = valueNoiseGrid(rng.fork('moisture'), width, height, 2, 8);
   const center = { x: Math.floor(width / 2), y: Math.floor(height / 2) };
@@ -92,8 +128,15 @@ export function generateWorld(rng: Rng, content: Content): WorldMap {
       });
     }
   }
-  const world: WorldMap = { width, height, tiles, sites: [], start: center };
-  placeSites(world, rng.fork('sites'), content);
+  const world: WorldMap = {
+    width,
+    height,
+    tiles,
+    sites: [],
+    start: center,
+    zones: [{ id: zone.id, x: 0, y: 0, width, height }],
+  };
+  placeSites(world, rng.fork('sites'), content, zone.towns);
   buildRoads(world);
   return world;
 }
@@ -110,7 +153,7 @@ function pickRegion(
   );
 }
 
-function placeSites(world: WorldMap, rng: Rng, content: Content): void {
+function placeSites(world: WorldMap, rng: Rng, content: Content, townCount: number): void {
   const b = content.balance;
   const farFromSites = (t: Tile) => world.sites.every((s) => distance(s, t) >= b.siteMinDistance);
   const occupy = (t: Tile, site: Omit<Site, 'x' | 'y'>) => {
@@ -135,6 +178,7 @@ function placeSites(world: WorldMap, rng: Rng, content: Content): void {
       name: townName(),
       kind: 'town',
       factionId: null,
+      refId: null,
     });
     t.terrain = '도시';
     t.regionId = 'town';
@@ -158,7 +202,7 @@ function placeSites(world: WorldMap, rng: Rng, content: Content): void {
     return Math.min(d, 2 * Math.PI - d);
   };
   const ring: number[] = [];
-  for (let k = 0; k < b.waypointTowns && world.sites.length < b.townCount; k++) {
+  for (let k = 0; k < b.waypointTowns && world.sites.length < townCount; k++) {
     const pool = world.tiles.filter((t) => {
       if (t.siteId || t.terrain === '강호' || t.terrain === '설원' || !farFromSites(t))
         return false;
@@ -176,7 +220,7 @@ function placeSites(world: WorldMap, rng: Rng, content: Content): void {
   }
 
   // 나머지 마을: 거리 제약을 지키며 무작위 배치 (실패하면 제약 완화)
-  for (let attempt = 0; world.sites.length < b.townCount && attempt < 2000; attempt++) {
+  for (let attempt = 0; world.sites.length < townCount && attempt < 2000; attempt++) {
     const t = rng.pick(world.tiles);
     const relaxed = attempt > 1000;
     if (t.siteId || t.terrain === '강호' || t.terrain === '설원') continue;
@@ -213,6 +257,7 @@ export function placeFactionHq(world: WorldMap, f: Faction, rng: Rng, content: C
     name: f.hqName,
     kind: 'hq',
     factionId: f.id,
+    refId: null,
     x: t.x,
     y: t.y,
   });

@@ -2,6 +2,7 @@
 // 목록형 콘텐츠는 data/<이름>.json 다음에 data/<이름>/*.json 을 파일 이름순으로 이어 붙인다.
 import martialArts0 from '../../data/martial-arts.json' with { type: 'json' };
 import regions0 from '../../data/regions.json' with { type: 'json' };
+import zones0 from '../../data/zones.json' with { type: 'json' };
 import backgrounds0 from '../../data/backgrounds.json' with { type: 'json' };
 import realms0 from '../../data/realms.json' with { type: 'json' };
 import enemies0 from '../../data/enemies.json' with { type: 'json' };
@@ -21,6 +22,7 @@ import tutorial0 from '../../data/tutorial.json' with { type: 'json' };
 export const rawContent: Record<string, unknown> = {
   martialArts: martialArts0,
   regions: regions0,
+  zones: zones0,
   backgrounds: backgrounds0,
   realms: realms0,
   enemies: enemies0,

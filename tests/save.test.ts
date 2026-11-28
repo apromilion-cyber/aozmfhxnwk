@@ -159,3 +159,33 @@ describe('세이브 마이그레이션 v4 → v5', () => {
     expect(Object.keys(next.textMemory).length).toBeGreaterThan(0);
   });
 });
+
+describe('세이브 마이그레이션 v9 → v10 (M14 넓은 강호)', () => {
+  const v9Text = readFileSync(new URL('./fixtures/save-v9.json', import.meta.url), 'utf8');
+  const v9 = JSON.parse(v9Text);
+
+  it('옛 강호는 통째로 시작 권역 하나가 되고, 장소·성장은 그대로 남는다', () => {
+    const s = load(v9Text);
+    expect(s.world.zones).toEqual([
+      { id: 'jungwon', x: 0, y: 0, width: v9.world.width, height: v9.world.height },
+    ]);
+    expect(s.world.tiles).toEqual(v9.world.tiles);
+    expect(s.world.sites).toEqual(v9.world.sites.map((x: object) => ({ ...x, refId: null })));
+    expect(s.player).toEqual(v9.player);
+    expect(s.delve).toBeNull();
+    expect(s.record).toMatchObject({
+      zones: ['jungwon'],
+      travels: 0,
+      landmarks: [],
+      delveRooms: [],
+    });
+  });
+
+  it('변환 후 이어 플레이하면 권역 기록이 그대로 유지된다', () => {
+    let s = load(v9Text);
+    for (const dir of ['n', 's', 'e', 'w'] as const)
+      if (s.status === 'exploring') s = step(s, { type: 'move', dir }, content).state;
+    expect(s.record.zones).toEqual(['jungwon']);
+    expect(load(serialize(s))).toEqual(s);
+  });
+});

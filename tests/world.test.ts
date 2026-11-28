@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Rng } from '../src/core/rng.js';
-import { generateWorld, siteAt, tileAt, type WorldMap } from '../src/world/generate.js';
+import { generateWorld, siteAt, tileAt, worldSize, type WorldMap } from '../src/world/generate.js';
 import { valueNoiseGrid } from '../src/world/noise.js';
 import { computeTerritory } from '../src/engine/territory.js';
 import { content, game } from './helpers/fixtures.js';
@@ -58,17 +58,17 @@ describe('월드 생성 v2', () => {
 
   it.each([1, 2, 3, 4, 5, 6, 7, 8])('시드 %i: 구조적 불변식', (seed) => {
     const w = world(seed);
-    const b = content.balance;
-    expect(w.tiles).toHaveLength(b.mapWidth * b.mapHeight);
+    const b = worldSize(content);
+    expect(w.tiles).toHaveLength(b.width * b.height);
     // 시작점은 마을
     expect(siteAt(w, w.start.x, w.start.y)?.kind).toBe('town');
     // 마을 수, 세력 본거지
-    expect(w.sites.filter((s) => s.kind === 'town')).toHaveLength(b.townCount);
+    expect(w.sites.filter((s) => s.kind === 'town')).toHaveLength(b.towns);
     for (const f of content.factions) expect(w.sites.some((s) => s.factionId === f.id)).toBe(true);
     // 칸 하나에 장소 하나
     expect(new Set(w.sites.map((s) => `${s.x},${s.y}`)).size).toBe(w.sites.length);
     // 모든 마을은 관도로 이어져 있다
-    expect(townsReachableByRoad(w).size).toBe(b.townCount);
+    expect(townsReachableByRoad(w).size).toBe(b.towns);
     // 지역은 지형과 일치
     for (const t of w.tiles) {
       expect(content.regions.find((r) => r.id === t.regionId)?.terrain).toBe(t.terrain);

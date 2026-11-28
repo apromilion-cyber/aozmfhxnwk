@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 export const SOURCES = [
   { key: 'martialArts', name: 'martial-arts', list: true },
   { key: 'regions', name: 'regions', list: true },
+  { key: 'zones', name: 'zones', list: true },
   { key: 'backgrounds', name: 'backgrounds', list: true },
   { key: 'realms', name: 'realms', list: true },
   { key: 'enemies', name: 'enemies', list: true },

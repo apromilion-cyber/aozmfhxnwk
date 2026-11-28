@@ -1,9 +1,17 @@
 import type { Content } from '../content/schema.js';
 import { getFaction, getRegion, realmFor } from '../content/lookup.js';
-import { siteAt, tileAt } from '../world/generate.js';
+import { siteAt, tileAt, zoneAt } from '../world/generate.js';
 import type { Ctx } from './context.js';
-import type { Player } from './state.js';
+import type { GameState, Player } from './state.js';
 import { territoryAt } from './territory.js';
+
+/** 지금 선 권역을 처음 디뎠으면 기록한다 (M14). 처음이면 그 권역 id 를 돌려준다 */
+export function noteZone(s: Pick<GameState, 'world' | 'player' | 'record'>): string | null {
+  const id = zoneAt(s.world, s.player.x, s.player.y);
+  if (!id || s.record.zones.includes(id)) return null;
+  s.record.zones.push(id);
+  return id;
+}
 
 /** 플레이어 주변을 지도에 밝힌다 */
 export function revealAround(ctx: Ctx, radius = ctx.c.balance.revealRadius): void {

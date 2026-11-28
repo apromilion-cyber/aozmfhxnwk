@@ -11,8 +11,8 @@ import {
   WorldSchema,
 } from './state-world.js';
 
-/** 세이브 포맷 버전. 구조 변경 시 반드시 올리고 save.ts 에 마이그레이션을 추가한다. */
-export const SAVE_VERSION = 9;
+/** 세이브 포맷 버전. 구조 변경 시 반드시 올리고 migrations.ts 에 마이그레이션을 추가한다. */
+export const SAVE_VERSION = 10;
 
 /** 용도별 RNG 스트림. 한 시스템의 변경이 다른 시스템의 난수열을 흔들지 않게 분리한다. */
 export const RNG_STREAMS = ['encounter', 'combat', 'growth', 'narration', 'world'] as const;
@@ -33,6 +33,14 @@ const RecordSchema = z.object({
   endingId: z.string().nullable(), // 은거·창파로 맺은 엔딩 (사망은 null → death 엔딩)
   /** M11: 창파로 연 문파의 이름 (다음 생애의 강호에 가문의 문파로 선다) */
   sectName: z.string().nullable(),
+  /** M14: 발을 디딘 권역 id (처음 디딘 순) */
+  zones: z.array(z.string()),
+  /** M14: 역참·나루로 떠난 먼 길 횟수 */
+  travels: z.number().int().min(0),
+  /** M14: 들른 명승 id */
+  landmarks: z.array(z.string()),
+  /** M14: 비경에서 끝낸 방 ("비경id:방id" — 연 보물·쓰러뜨린 수호자·지난 함정). 다시 들어가도 남는다 */
+  delveRooms: z.array(z.string()),
 });
 export type RunRecord = z.infer<typeof RecordSchema>;
 
@@ -60,7 +68,8 @@ export const GameStateSchema = z.object({
   }),
   tick: z.number().int().min(0), // 1 tick = 1 시진(2시간)
   day: z.number().int().min(0), // 월드 시뮬레이션이 처리한 마지막 날
-  status: z.enum(['exploring', 'combat', 'event', 'dead', 'ended']),
+  /** delve: 비경 안 (M14.4). 비경 안의 싸움은 combat, 끝나면 delve 로 돌아온다 */
+  status: z.enum(['exploring', 'combat', 'event', 'delve', 'dead', 'ended']),
   world: WorldSchema,
   explored: z.array(z.boolean()),
   territory: z.array(z.string()), // 타일별 지배 세력 id ('' = 무주지)
@@ -78,6 +87,16 @@ export const GameStateSchema = z.object({
   /** 진행 중인 기연. afterWin: 전투에 이기면 이어질 노드 */
   event: z
     .object({ fortuneId: z.string(), node: z.string(), afterWin: z.string().nullable() })
+    .nullable(),
+  /** 들어가 있는 비경 (M14.4). from: 직전 방 (수호자에게서 물러날 곳) */
+  delve: z
+    .object({
+      id: z.string(),
+      siteId: z.string(),
+      room: z.string(),
+      from: z.string().nullable(),
+      visited: z.array(z.string()),
+    })
     .nullable(),
   record: RecordSchema,
   run: RunSchema,
