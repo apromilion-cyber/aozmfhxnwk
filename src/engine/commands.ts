@@ -16,6 +16,11 @@ export type Command =
   | { type: 'flee' }
   | { type: 'use'; index: number | null }
   | { type: 'inventory' }
+  | { type: 'equipment' }
+  | { type: 'equip'; index: number | null }
+  | { type: 'unequip'; slot: string }
+  | { type: 'sell'; index: number | null }
+  | { type: 'fortunes' }
   | { type: 'talk'; index: number }
   | { type: 'challenge'; index: number | null }
   | { type: 'inn' }
@@ -102,6 +107,19 @@ const VERBS: Record<string, Verb> = {
   i: 'inventory',
   inv: 'inventory',
   소지품: 'inventory',
+  eq: 'equipment',
+  gear: 'equipment',
+  장비: 'equipment',
+  wear: 'equip',
+  equip: 'equip',
+  착용: 'equip',
+  unequip: 'unequip',
+  remove: 'unequip',
+  해제: 'unequip',
+  sell: 'sell',
+  판매: 'sell',
+  fortunes: 'fortunes',
+  기연록: 'fortunes',
   talk: 'talk',
   대화: 'talk',
   fight: 'challenge',
@@ -223,6 +241,8 @@ export function parseCommand(input: string): Command | null {
       return { type, confirm: CONFIRM.has(arg) };
     case 'map':
       return { type, list: LIST.has(arg) };
+    case 'unequip':
+      return { type, slot: arg };
     case 'tutorial':
       return { type, on: ON.has(arg) ? true : OFF.has(arg) ? false : null };
     case 'train':
@@ -234,6 +254,8 @@ export function parseCommand(input: string): Command | null {
     case 'challenge':
     case 'buy':
     case 'accept':
+    case 'equip':
+    case 'sell':
       return { type, index };
     default:
       return { type };

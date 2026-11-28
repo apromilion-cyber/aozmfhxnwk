@@ -1,5 +1,5 @@
 import type { Content } from '../content/schema.js';
-import { getArt, getBackground, getFaction, realmFor } from '../content/lookup.js';
+import { getArt, getBackground, getFaction, getItem, realmFor } from '../content/lookup.js';
 import { siteAt, tileAt } from '../world/generate.js';
 import { effectiveStats, maxHp, maxInternal } from './character.js';
 import {
@@ -14,7 +14,8 @@ import type { Command } from './commands.js';
 import { Ctx } from './context.js';
 import { checkNpcAmbush, currentDanger, moveEncounterChance, rollEncounter } from './encounter.js';
 import { locationLines, mapLines, revealAround, siteListLines } from './explore.js';
-import { choose, resumeAfterCombat, rollFortune, showNode } from './fortune.js';
+import { equip, equipmentLines, parseSlot, unequip } from './equipment.js';
+import { choose, fortuneLogLines, resumeAfterCombat, rollFortune, showNode } from './fortune.js';
 import { endingHint, endingName, foundSect, resolveEnding, retire } from './ending.js';
 import { checkGrave, graveLine, legendLines } from './legends.js';
 import { train } from './growth.js';
@@ -35,6 +36,7 @@ import {
   journal,
   shop,
   useItem,
+  sellItem,
 } from './town.js';
 import { tutorialCommand, tutorialHints } from './tutorial.js';
 import { advanceWorld } from './worldsim.js';
@@ -75,6 +77,10 @@ function dispatch(ctx: Ctx, cmd: Command): void {
       return describeRep(ctx);
     case 'inventory':
       return ctx.say(...inventoryLines(ctx));
+    case 'equipment':
+      return ctx.say(...equipmentLines(ctx.s.player, ctx.c));
+    case 'fortunes':
+      return ctx.say(...fortuneLogLines(ctx));
     case 'journal':
       return journal(ctx);
     case 'manuals':
@@ -128,6 +134,9 @@ function dispatchCombat(ctx: Ctx, cmd: Command): void {
       if (combat) ctx.say(`【${combat.foe.name}】 기혈 ${combat.hp}/${combat.foe.maxHp}`);
       return ctx.say(...combatMenu(ctx.s.player, ctx.c, combat));
     }
+    case 'equip':
+    case 'unequip':
+      return ctx.say('싸우는 중에는 장비를 바꿀 수 없다.');
     default:
       return ctx.say('싸우는 중이다! (공격 a · 방어 d · 도주 f · 사용 u)');
   }
@@ -245,6 +254,15 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
     case 'accept':
       if (cmd.index === null) return board(ctx);
       return accept(ctx, cmd.index);
+    case 'equip':
+      if (cmd.index === null) return ctx.say(...inventoryLines(ctx));
+      equip(ctx, cmd.index);
+      return;
+    case 'unequip':
+      return unequip(ctx, parseSlot(cmd.slot));
+    case 'sell':
+      if (cmd.index === null) return ctx.say(...inventoryLines(ctx));
+      return sellItem(ctx, cmd.index);
 
     case 'attack':
     case 'defend':
@@ -267,6 +285,7 @@ function describeStatus(ctx: Ctx): void {
     p.sect
       ? `사문: ${getFaction(c, p.sect.factionId).name} ${getFaction(c, p.sect.factionId).ranks[p.sect.rank] ?? ''} · 공적 ${p.sect.merit}`
       : '사문: 없음',
+    `장비: ${(['weapon', 'armor', 'trinket'] as const).map((k) => (p.equipment[k] ? getItem(c, p.equipment[k]).name : '-')).join(' · ')}`,
     `강호 출도 ${day}일째 · 처치 ${s.record.kills} · 완수한 의뢰 ${s.record.questsDone}`,
   );
   const extra = [
@@ -311,13 +330,14 @@ function describeHelp(ctx: Ctx): void {
   ctx.say(
     '탐험: 보기(l) · 북/남/동/서(n/s/e/w) · 휴식(r) · 수련 [번호](t) · 지도(map)',
     '인물: 대화 [번호](talk) · 도전 [번호](fight)',
-    '마을: 객잔(inn) · 소문(rumor) · 상점(shop) · 구매 [번호](buy) · 의뢰(board) · 수락 [번호](accept)',
+    '마을: 객잔(inn) · 소문(rumor) · 상점(shop) · 구매 [번호](buy) · 판매 [번호](sell) · 의뢰(board) · 수락 [번호](accept)',
+    '장비: 장비(eq) · 착용 [소지품 번호](wear) · 해제 [무기/호신구/장신구]',
     '전투: 공격 [번호](a, 또는 숫자만) · 방어(d) · 도주(f) · 사용 [번호](u)',
     '비급: 비급(b) · 해독 [번호] · 서책(마을 노점) · 서책구매 [번호] · 감정 [번호](마을)',
     '문파: 문파(sect) · 입문(본산) · 배움 [번호] · 과제 · 탈문',
     '기연: 숫자 또는 선택 [번호]',
     '생애: 은거 [확정] · 창파 [확정](마을) · 전설(연대기)',
-    '정보: 상태(st) · 무공(m) · 소지품(i) · 일지(j) · 평판(rep)',
+    '정보: 상태(st) · 무공(m) · 소지품(i) · 장비(eq) · 일지(j) · 평판(rep) · 기연록',
     '지도: 지도(map) · 지도 목록(아는 장소를 방향·거리로)',
     '기타: 저장(save) · 종료(q, 자동 저장) · 안내 [켜기/끄기] · 모드 [색/흑백/낭독] · .(직전 명령 반복)',
     '팁: Tab 자동완성 · ↑/↓ 이전 명령 · 한글 자판 상태의 단축키(ㅣ=l, ㅁ=a …)도 알아듣는다',

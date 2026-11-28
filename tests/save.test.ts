@@ -7,6 +7,8 @@ import { simulateRun } from '../src/sim/bot.js';
 import { content, game } from './helpers/fixtures.js';
 
 const load = (text: string) => deserialize(text, content);
+/** v6(M7) 에서 생긴 장비 칸: 구버전 세이브는 빈손으로 이어진다 */
+const NO_GEAR = { weapon: null, armor: null, trinket: null };
 
 describe('세이브', () => {
   it('직렬화 왕복 후 동일하다', () => {
@@ -108,7 +110,7 @@ describe('세이브 마이그레이션 v3 → v4', () => {
   it('M3 세이브는 그대로 보존되고 계승 필드는 비어 있는 채로 이어진다', () => {
     const s = load(v3Text);
     expect(s.version).toBe(SAVE_VERSION);
-    expect(s.player).toEqual(v3.player);
+    expect(s.player).toEqual({ ...v3.player, equipment: NO_GEAR });
     expect(s.event).toEqual(v3.event);
     expect(s.npcs).toEqual(v3.npcs);
     expect(s.record.endingId).toBeNull();
@@ -131,7 +133,7 @@ describe('세이브 마이그레이션 v4 → v5', () => {
   it('M4 세이브(전투 중·전설 있음)는 보존되고, 서술 기억은 비고 안내는 꺼진 채 이어진다', () => {
     const s = load(v4Text);
     expect(s.version).toBe(SAVE_VERSION);
-    expect(s.player).toEqual(v4.player);
+    expect(s.player).toEqual({ ...v4.player, equipment: NO_GEAR });
     expect(s.combat).toEqual(v4.combat);
     expect(s.legends).toEqual(v4.legends);
     expect(s.legends.length).toBeGreaterThan(0);

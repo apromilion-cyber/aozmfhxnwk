@@ -1,5 +1,6 @@
 import { Rng } from '../core/rng.js';
 import type { Content } from '../content/schema.js';
+import { completeArg, resolveArgName } from '../engine/args.js';
 import { COMMAND_WORDS, parseCommand, type Command } from '../engine/commands.js';
 import { SaveError } from '../engine/save.js';
 import { newGame } from '../engine/newgame.js';
@@ -48,6 +49,9 @@ export interface TerminalOptions {
   modeForced: boolean;
 }
 
+/** 진행 중인 생애의 상태 (인자 자동완성용). 생애 밖에서는 null. */
+let current: GameState | null = null;
+
 /** 현재 표시 방식. 게임 중 '모드' 명령으로 바뀐다. */
 let mode: DisplayMode = 'color';
 const tint = (color: Parameters<typeof paint>[1], text: string) => paint(mode, color, text);
@@ -56,7 +60,17 @@ export async function runTerminal(content: Content, opts: TerminalOptions): Prom
   const saved = readSettings().mode;
   mode = opts.modeForced || !saved ? opts.mode : saved;
   const io = new Prompter({
-    complete: (line) => completeCommand([...COMMAND_WORDS, ...UI_WORDS], line),
+    complete: (line) => {
+      // 인자 단계: 지금 상태의 무공·소지품·진열 이름으로 완성한다
+      if (current && /\S\s/.test(line)) {
+        try {
+          return completeArg(current, content, line);
+        } catch {
+          return [];
+        }
+      }
+      return completeCommand([...COMMAND_WORDS, ...UI_WORDS], line);
+    },
     history: readHistory(),
   });
   const seedArg = opts.seed;
@@ -287,7 +301,14 @@ async function play(io: Prompter, initial: GameState, content: Content): Promise
     print(first.messages);
   }
   for (;;) {
-    const line = await io.ask('\n' + prompt());
+    current = state;
+    const raw = await io.ask('\n' + prompt());
+    let line = raw;
+    try {
+      if (raw !== null) line = resolveArgName(state, content, raw); // "착용 청강검" → "착용 3"
+    } catch {
+      line = raw;
+    }
     const [word = '', arg = ''] = (line ?? '').trim().toLowerCase().split(/\s+/);
     if (line === null || META_QUIT.has(word)) {
       writeSave(state);

@@ -17,7 +17,10 @@
 - M5 안내: `engine/tutorial.ts` + `data/tutorial.json`. `s.tutorial.on`(첫 생애에 UI 가 켬)일 때 `step()` 끝에서 조건이 맞는 안내 하나를 띄운다. 안내는 난수·시간을 쓰지 않는다.
 - M5 UI: 엔진은 평문만 낸다. 색·낭독 변환은 `ui/display.ts`(`formatLine`), 상태바는 `ui/statusbar.ts`. 색에만 의미를 싣지 않는다 (같은 정보를 글자로도).
 - M6 콘텐츠: 인카운터는 `terrains`(지형 한정)를 가질 수 있다. 무공·비급·적·기연을 추가하면 `tests/volume.test.ts`가 "얻을 길이 있는가·등장하는가·노드가 닿는가"를 검사한다. 기존 콘텐츠 id 는 지우지 않는다 (세이브 호환: `tests/compat.test.ts`가 v1~현재 픽스처를 불러와 이어 플레이).
-- M6 밸런스: `npm run simulate -- 2000 --report`가 `docs/balance-report.md`를 다시 쓴다 (`src/sim/report.ts`, 워커 병렬, 시드 결정적). 기준선: 생존 중앙값 23일 안팎 · 3일 내 사망 5% 이하.
+- M6 밸런스: `npm run simulate -- 2000 --report`가 `docs/balance-report.md`를 다시 쓴다 (`src/sim/report.ts`, 워커 병렬, 시드 결정적). 기준선(M7 갱신): 생존 중앙값 20일 안팎 · 3일 내 사망 5% 이하 · 30일째 경지 중앙값 일류.
 - M6 배포: 저장 폴더는 `ui/paths.ts`(`MURIM_HOME` > 설치본 `~/.murim-rogue` > 개발 `./saves`). 엔진 예외는 `ui/terminal.ts`가 잡아 직전 상태를 저장하고 `ui/crash.ts`로 재현용 기록(상태+명령)을 남긴다 → `npm run replay:crash`. 배포 형태와 빌드는 `docs/RELEASE.md`.
+- M7 장비: 아이템 `kind`(consumable·weapon·armor·trinket)·`tier`(1~5)·`shop`·`gear`. 착용은 `player.equipment`(세이브 v6), 효과는 `character.ts`의 `effectiveStats`·`weaponBonus`·`armorValue`·`evasion`·`maxInternal`이 반영하고 `resolveAttack`의 `bonus`/`armor`로 들어간다. 진열·전리품·판매는 `engine/equipment.ts`(진열은 시드·마을·주 단위로 결정적).
+- M7 세력: 장강수채·북해빙궁·만독곡. 구버전 세이브의 강호에는 이들의 본거지가 없으므로 `worldsim` 리스폰은 `s.factions`에 없는 세력을 건너뛴다. 세력을 추가할 때도 같은 원칙.
+- M7 인자: `engine/args.ts`가 번호 인자 자리의 이름 목록(`argOptions`)·Tab 완성·"이름 → 번호" 변환을 제공한다 (UI 가 입력을 엔진에 넘기기 전에 변환).
 - 콘텐츠(수치·텍스트)는 `data/*.json` + `src/content/schema.ts` 스키마로 추가한다.
 - import 경로는 `.js` 확장자를 붙인다 (NodeNext ESM).

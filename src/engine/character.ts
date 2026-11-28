@@ -1,13 +1,46 @@
-import type { Content, MartialArt, Stats } from '../content/schema.js';
-import { PASSIVE_STYLES } from '../content/schema.js';
-import { getArt, realmFor } from '../content/lookup.js';
+import type { Content, Gear, MartialArt, Stats } from '../content/schema.js';
+import { GEAR_SLOTS, PASSIVE_STYLES } from '../content/schema.js';
+import { getArt, getItem, realmFor } from '../content/lookup.js';
 import type { Player } from './state.js';
 
-/** 경지 보너스가 반영된 실효 능력치 */
+/** 착용 중인 장비의 효과 목록 */
+export function wornGear(p: Player, c: Content): Gear[] {
+  const out: Gear[] = [];
+  for (const slot of GEAR_SLOTS) {
+    const id = p.equipment[slot];
+    const g = id ? getItem(c, id).gear : undefined;
+    if (g) out.push(g);
+  }
+  return out;
+}
+
+const gearSum = (p: Player, c: Content, f: (g: Gear) => number | undefined): number =>
+  wornGear(p, c).reduce((sum, g) => sum + (f(g) ?? 0), 0);
+
+/** 경지 보너스와 장비 보정이 반영된 실효 능력치 */
 export function effectiveStats(p: Player, c: Content): Stats {
   const bonus = realmFor(c, p.exp).statBonus;
   const s = p.baseStats;
-  return { str: s.str + bonus, agi: s.agi + bonus, con: s.con + bonus, wis: s.wis + bonus };
+  const g = (k: keyof Stats) => gearSum(p, c, (x) => x.stats?.[k]);
+  return {
+    str: s.str + bonus + g('str'),
+    agi: s.agi + bonus + g('agi'),
+    con: s.con + bonus + g('con'),
+    wis: s.wis + bonus + g('wis'),
+  };
+}
+
+/** 무기 보정: 무기 계열과 같은 초식(계열 없는 무기는 모든 초식)에 고정 피해를 더한다 */
+export function weaponBonus(p: Player, c: Content, art: MartialArt): number {
+  const id = p.equipment.weapon;
+  const g = id ? getItem(c, id).gear : undefined;
+  if (!g?.damage || art.id === 'bare_hand') return 0;
+  return !g.style || g.style === art.style ? g.damage : 0;
+}
+
+/** 장비 방어력: 받는 피해에서 뺀다 */
+export function armorValue(p: Player, c: Content): number {
+  return gearSum(p, c, (g) => g.armor);
 }
 
 /**
@@ -37,7 +70,8 @@ export function maxInternal(p: Player, c: Content): number {
   const full =
     b.baseInternal +
     effectiveStats(p, c).wis * b.internalPerWis +
-    styleScore(p, c, '내공') * b.internalPerArtStage;
+    styleScore(p, c, '내공') * b.internalPerArtStage +
+    gearSum(p, c, (g) => g.internal);
   // 내상은 내력의 그릇을 좁힌다
   const injuryRatio = Math.min(1, p.injury / b.injuryMax);
   return Math.max(1, Math.round(full * (1 - injuryRatio * b.injuryInternalPenalty)));
@@ -45,7 +79,9 @@ export function maxInternal(p: Player, c: Content): number {
 
 /** 신법 성취에 따른 회피 보정 */
 export function evasion(p: Player, c: Content): number {
-  return styleScore(p, c, '신법') * c.balance.evasionPerAgilityArtStage;
+  return (
+    styleScore(p, c, '신법') * c.balance.evasionPerAgilityArtStage + gearSum(p, c, (g) => g.evasion)
+  );
 }
 
 /** 전투에서 쓸 수 있는 초식 목록 (보조 계열 제외, 맨손은 항상 마지막) */

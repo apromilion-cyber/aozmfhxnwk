@@ -197,7 +197,8 @@
       "나룻배 사공이 갑자기 노를 내던지고 칼을 뽑는다."
     ],
     "enemyId": "river_pirate",
-    "terrains": ["강호"]
+    "terrains": ["강호"],
+    "faction": "jangang"
   },
   {
     "id": "enc_ronin_swordsman",
@@ -266,7 +267,8 @@
       "\"본 놈은 살려 두지 않는다.\" 밀매꾼이 앞을 막는다."
     ],
     "enemyId": "salt_smuggler",
-    "terrains": ["사막", "평야"]
+    "terrains": ["사막", "평야"],
+    "faction": "jangang"
   },
   {
     "id": "enc_cult_acolyte",
@@ -446,7 +448,8 @@
       "북이 둥둥 울리고, 수채의 깃발이 물안개를 가른다."
     ],
     "enemyId": "pirate_captain",
-    "terrains": ["강호"]
+    "terrains": ["강호"],
+    "faction": "jangang"
   },
   {
     "id": "enc_venom_hermit",
@@ -460,7 +463,8 @@
       "푸른 연기가 피어오르는 오두막에서 노인이 걸어 나온다."
     ],
     "enemyId": "venom_hermit",
-    "terrains": ["밀림"]
+    "terrains": ["밀림"],
+    "faction": "mandok"
   },
   {
     "id": "enc_frost_wolf",
@@ -583,7 +587,8 @@
       "발밑의 눈이 쩍 갈라진다. 한기가 뼛속까지 스민다."
     ],
     "enemyId": "frost_swordsman",
-    "terrains": ["설원"]
+    "terrains": ["설원"],
+    "faction": "bukhae"
   },
   {
     "id": "enc_cult_elder",
@@ -2402,7 +2407,8 @@
       "연기 자욱한 수레에서 연단사가 걸어 나온다. \"내 비법을 엿본 놈이로군.\"",
       "단약을 사 먹고 죽었다는 소문의 주인공이 바로 눈앞에 있다."
     ],
-    "enemyId": "fake_alchemist"
+    "enemyId": "fake_alchemist",
+    "faction": "mandok"
   },
   {
     "id": "enc_mercenary_captain",

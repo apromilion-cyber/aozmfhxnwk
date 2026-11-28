@@ -188,13 +188,37 @@ export const NamesSchema = z.object({
 });
 export type Names = z.infer<typeof NamesSchema>;
 
-export const ItemSchema = z.object({
-  id: Id,
-  name: z.string().min(1),
-  price: z.number().int().positive(),
-  description: z.string(),
-  effects: EffectsSchema,
+export const ItemKind = z.enum(['consumable', 'weapon', 'armor', 'trinket']);
+export type ItemKind = z.infer<typeof ItemKind>;
+export const GEAR_SLOTS = ['weapon', 'armor', 'trinket'] as const;
+export type GearSlot = (typeof GEAR_SLOTS)[number];
+
+/** 장비의 착용 효과. 무기는 style 이 같은 초식에만 damage 가 붙는다 (style 이 없으면 모든 초식). */
+export const GearSchema = z.object({
+  style: MartialStyle.optional(),
+  damage: z.number().int().min(0).optional(), // 초식 위력에 더하는 고정 피해
+  armor: z.number().int().min(0).optional(), // 받는 피해에서 빼는 고정값
+  evasion: z.number().min(0).max(0.2).optional(), // 회피 보정
+  internal: z.number().int().min(0).optional(), // 내력 그릇
+  stats: StatsSchema.partial().optional(), // 착용 중 자질 보정
 });
+export type Gear = z.infer<typeof GearSchema>;
+
+export const ItemSchema = z
+  .object({
+    id: Id,
+    name: z.string().min(1),
+    kind: ItemKind.default('consumable'),
+    tier: z.number().int().min(1).max(5).default(1), // 장비 등급 (전리품·진열 기준)
+    price: z.number().int().positive(),
+    shop: z.boolean().default(true), // false = 전리품·기연으로만 얻는다
+    description: z.string(),
+    effects: EffectsSchema.default({}),
+    gear: GearSchema.optional(),
+  })
+  .refine((it) => (it.kind === 'consumable') === !it.gear, {
+    message: '소모품은 gear 가 없고, 장비는 gear 가 있어야 한다',
+  });
 export type Item = z.infer<typeof ItemSchema>;
 
 /** 비급: 단편을 모두 모아 해독하면 무공을 얻는다 */
@@ -294,6 +318,7 @@ export const BalanceSchema = z.object({
   restInternalRatio: z.number().min(0).max(1),
   trainTicks: z.number().int().positive(),
   trainBaseExp: z.number(),
+  trainRealmExp: z.number().int().min(0), // 수련 한 번에 오르는 무공 수위 (경지)
   trainExpPerWis: z.number(),
   combatArtExp: z.number(),
   artExpPerStage: z.number().positive(),
@@ -390,6 +415,12 @@ export const BalanceSchema = z.object({
   altStartMaxDanger: z.number().min(0), // 대안 시작 마을 주변 평균 위험도 상한
   tutorialDanger: z.number().min(0), // 이 위험도 이상인 곳에 서면 위험 안내
   tutorialLowHp: z.number().min(0).max(1), // 기혈이 최대치의 이 비율 이하면 회복 안내
+  // M7: 장비
+  shopGearCount: z.number().int().min(0), // 상점에 한 번에 진열되는 장비 수
+  shopMaxTier: z.number().int().min(1).max(5), // 상점에서 파는 장비 등급 상한
+  sellRatio: z.number().min(0).max(1), // 되팔 때 받는 값 (정가 대비)
+  gearDropChance: z.number().min(0).max(1), // 적이 장비를 남길 확률
+  gearDropChanceNpc: z.number().min(0).max(1), // 이름난 무인이 장비를 남길 확률
 });
 export type Balance = z.infer<typeof BalanceSchema>;
 
@@ -412,6 +443,7 @@ export const NarrationSchema = z.object({
   stunned: Texts,
   injuryInflicted: Texts,
   qiDeviation: Texts,
+  gearDrop: Texts, // 전리품으로 장비를 얻었을 때
 });
 export type Narration = z.infer<typeof NarrationSchema>;
 

@@ -58,8 +58,8 @@
     "statBonus": {
       "str": 1,
       "agi": 2,
-      "con": 0,
-      "wis": 1
+      "con": 1,
+      "wis": 0
     },
     "startingArts": ["bido_sul", "heukrang_simbeop"],
     "silver": 10,

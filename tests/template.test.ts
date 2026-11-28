@@ -141,6 +141,7 @@ describe('서술 데이터의 변수', () => {
     stunned: ['target'],
     injuryInflicted: ['dmg'],
     qiDeviation: [],
+    gearDrop: ['target', 'item'],
   };
 
   it('전투 서술은 엔진이 넘기는 변수만 쓴다', () => {

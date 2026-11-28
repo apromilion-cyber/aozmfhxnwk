@@ -5,7 +5,7 @@ import { getArt, getBackground } from '../content/lookup.js';
 import { maxHp, maxInternal } from './character.js';
 
 /** 세이브 포맷 버전. 구조 변경 시 반드시 올리고 save.ts 에 마이그레이션을 추가한다. */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 /** 용도별 RNG 스트림. 한 시스템의 변경이 다른 시스템의 난수열을 흔들지 않게 분리한다. */
 export const RNG_STREAMS = ['encounter', 'combat', 'growth', 'narration', 'world'] as const;
@@ -66,6 +66,13 @@ const SectSchema = z.object({
 });
 export type SectMembership = z.infer<typeof SectSchema>;
 
+const EquipmentSchema = z.object({
+  weapon: z.string().nullable(),
+  armor: z.string().nullable(),
+  trinket: z.string().nullable(),
+});
+export type Equipment = z.infer<typeof EquipmentSchema>;
+
 const PlayerSchema = z.object({
   name: z.string(),
   backgroundId: z.string(),
@@ -81,6 +88,7 @@ const PlayerSchema = z.object({
   infamy: z.number().int().min(0), // 악명
   virtue: z.number().int().min(-100).max(100), // 정(+) / 사(-)
   inventory: z.array(z.object({ id: z.string(), qty: z.number().int().min(1) })),
+  equipment: EquipmentSchema, // 착용 중인 장비 (소지품과 별개)
   quests: z.array(QuestSchema),
   rumorCursor: z.number().int().min(0), // 이미 들은 소문 id
   injury: z.number().int().min(0), // 내상
@@ -295,6 +303,7 @@ export function newPlayer(
     infamy: 0,
     virtue: 0,
     inventory: [],
+    equipment: { weapon: null, armor: null, trinket: null },
     quests: [],
     rumorCursor: 0,
     injury: 0,

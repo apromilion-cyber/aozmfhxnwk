@@ -3,6 +3,7 @@ import { siteAt } from '../world/generate.js';
 import { maxHp, maxInternal } from './character.js';
 import type { Ctx } from './context.js';
 import { applyEffects } from './effects.js';
+import { equip, isGear, itemTag, sell, sellPrice, shopStock } from './equipment.js';
 import { healInjury } from './injury.js';
 import { deliveryDays } from './quests.js';
 
@@ -57,37 +58,48 @@ export function itemPrice(ctx: Ctx, base: number): number {
 }
 
 export function shop(ctx: Ctx): void {
-  if (!currentTown(ctx)) return;
+  const town = currentTown(ctx);
+  if (!town) return;
   ctx.say(
-    '상점에 진열된 물건 (구매 [번호])',
-    ...ctx.c.items.map(
-      (it, i) => `  ${i + 1}. ${it.name} — ${itemPrice(ctx, it.price)}냥 · ${it.description}`,
+    '상점에 진열된 물건 (구매 [번호] · 판매 [소지품 번호])',
+    ...shopStock(ctx, town).map(
+      (it, i) =>
+        `  ${i + 1}. ${it.name} — ${itemPrice(ctx, it.price)}냥${itemTag(it)} · ${it.description}`,
     ),
   );
 }
 
 export function buy(ctx: Ctx, index: number): void {
-  if (!currentTown(ctx)) return;
-  const item = ctx.c.items[index];
+  const town = currentTown(ctx);
+  if (!town) return;
+  const item = shopStock(ctx, town)[index];
   if (!item) return ctx.say('그런 물건은 없다. (상점: shop)');
   if (!pay(ctx, itemPrice(ctx, item.price))) return;
   const inv = ctx.s.player.inventory;
   const slot = inv.find((x) => x.id === item.id);
   if (slot) slot.qty += 1;
   else inv.push({ id: item.id, qty: 1 });
-  ctx.say(`${item.name}을(를) 샀다.`);
+  ctx.say(`${item.name}을(를) 샀다.${isGear(item) ? ' (착용 [번호]로 갖춘다)' : ''}`);
+}
+
+export function sellItem(ctx: Ctx, index: number): void {
+  if (!currentTown(ctx)) return;
+  sell(ctx, index);
 }
 
 export function inventoryLines(ctx: Ctx): string[] {
   const inv = ctx.s.player.inventory;
   if (inv.length === 0) return ['소지품이 없다.'];
   return [
-    '소지품 (사용 [번호])',
-    ...inv.map((x, i) => `  ${i + 1}. ${getItem(ctx.c, x.id).name} ×${x.qty}`),
+    '소지품 (사용 [번호] · 착용 [번호] · 판매 [번호](마을))',
+    ...inv.map((x, i) => {
+      const it = getItem(ctx.c, x.id);
+      return `  ${i + 1}. ${it.name} ×${x.qty}${itemTag(it)} · 되팔면 ${sellPrice(ctx.c, it)}냥`;
+    }),
   ];
 }
 
-/** 아이템 사용. 성공하면 true (전투 중이면 호출자가 상대 턴을 진행한다). */
+/** 아이템 사용. 성공하면 true (전투 중이면 호출자가 상대 턴을 진행한다). 장비는 착용한다. */
 export function useItem(ctx: Ctx, index: number): boolean {
   const inv = ctx.s.player.inventory;
   const slot = inv[index];
@@ -96,6 +108,10 @@ export function useItem(ctx: Ctx, index: number): boolean {
     return false;
   }
   const item = getItem(ctx.c, slot.id);
+  if (isGear(item)) {
+    equip(ctx, index);
+    return false; // 장비 교체는 전투 턴을 쓰지 않는다 (전투 중에는 거절된다)
+  }
   ctx.say(`${item.name}을(를) 사용했다.`);
   applyEffects(ctx, item.effects);
   slot.qty -= 1;

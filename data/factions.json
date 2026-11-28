@@ -309,5 +309,163 @@
     "relations": {},
     "ranks": [],
     "teachings": []
+  },
+  {
+    "id": "jangang",
+    "name": "장강수채",
+    "alignment": "사파",
+    "kind": "bandits",
+    "hqName": "장강 수채",
+    "hqTerrain": ["강호"],
+    "power": 50,
+    "aggression": 0.5,
+    "memberTitle": "수적",
+    "arts": ["sangdo_sul", "banwol_do", "sujeon_sul", "haeryong_geom"],
+    "members": 6,
+    "relations": {
+      "mangeum": -60,
+      "gwanbu": -50,
+      "heukrang": 20
+    },
+    "ranks": ["수졸", "두령", "부채주"],
+    "join": {
+      "minRep": 0,
+      "maxVirtue": 20
+    },
+    "teachings": [
+      {
+        "artId": "sangdo_sul",
+        "rank": 0,
+        "merit": 0
+      },
+      {
+        "artId": "sujeon_sul",
+        "rank": 0,
+        "merit": 5
+      },
+      {
+        "artId": "banwol_do",
+        "rank": 0,
+        "merit": 10
+      },
+      {
+        "artId": "sunpung_bo",
+        "rank": 1,
+        "merit": 15
+      },
+      {
+        "artId": "toesu_geom",
+        "rank": 1,
+        "merit": 18
+      },
+      {
+        "artId": "haeryong_geom",
+        "rank": 2,
+        "merit": 32
+      }
+    ]
+  },
+  {
+    "id": "bukhae",
+    "name": "북해빙궁",
+    "alignment": "중립",
+    "kind": "sect",
+    "hqName": "북해 빙궁",
+    "hqTerrain": ["설원"],
+    "power": 60,
+    "aggression": 0.15,
+    "memberTitle": "빙궁 무사",
+    "arts": ["toesu_geom", "palgwae_jang", "hanbing_jang", "hanbing_geom"],
+    "members": 6,
+    "relations": {
+      "jeogyeom": -30,
+      "cheongun": 10
+    },
+    "ranks": ["외궁제자", "내궁제자", "궁주 직전"],
+    "join": {
+      "minRep": 15
+    },
+    "teachings": [
+      {
+        "artId": "toesu_geom",
+        "rank": 0,
+        "merit": 0
+      },
+      {
+        "artId": "palgwae_jang",
+        "rank": 0,
+        "merit": 8
+      },
+      {
+        "artId": "cheonri_haeng",
+        "rank": 1,
+        "merit": 15
+      },
+      {
+        "artId": "bingsim_gyeol",
+        "rank": 1,
+        "merit": 25
+      },
+      {
+        "artId": "hanbing_jang",
+        "rank": 2,
+        "merit": 35
+      },
+      {
+        "artId": "hanbing_geom",
+        "rank": 2,
+        "merit": 40
+      }
+    ]
+  },
+  {
+    "id": "mandok",
+    "name": "만독곡",
+    "alignment": "사파",
+    "kind": "sect",
+    "hqName": "만독곡",
+    "hqTerrain": ["밀림"],
+    "power": 45,
+    "aggression": 0.35,
+    "memberTitle": "독수",
+    "arts": ["bido_sul", "dokryong_chang", "dokjang", "dokdan_sul"],
+    "members": 6,
+    "relations": {
+      "baengnyeon": -40,
+      "cheongun": -30,
+      "jeogyeom": 20
+    },
+    "ranks": ["약동", "독수", "곡주 직전"],
+    "join": {
+      "minRep": 5,
+      "maxVirtue": 0
+    },
+    "teachings": [
+      {
+        "artId": "bido_sul",
+        "rank": 0,
+        "merit": 0
+      },
+      {
+        "artId": "dokryong_chang",
+        "rank": 0,
+        "merit": 10
+      },
+      {
+        "artId": "dokjang",
+        "rank": 1,
+        "merit": 15
+      },
+      {
+        "artId": "dokchim_sul",
+        "rank": 1,
+        "merit": 20
+      },
+      {
+        "artId": "dokdan_sul",
+        "rank": 2,
+        "merit": 40
+      }
+    ]
   }
 ]

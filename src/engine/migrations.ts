@@ -96,4 +96,12 @@ export const MIGRATIONS: Record<number, (old: Raw, content: Content) => Raw> = {
     textMemory: {},
     tutorial: { on: false, seen: [] },
   }),
+
+  /**
+   * v5(M6) → v6(M7): 장비 슬롯이 생겼다. 빈손으로 이어 간다.
+   */
+  5: (old) => ({
+    ...old,
+    player: { ...obj(old.player), equipment: { weapon: null, armor: null, trinket: null } },
+  }),
 };

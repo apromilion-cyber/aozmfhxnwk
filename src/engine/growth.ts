@@ -77,6 +77,6 @@ export function train(ctx: Ctx, index: number): boolean {
       : `${art.name}을(를) 수련한다. 땀이 비 오듯 흐른다. (+${amount})`,
   );
   gainArtExp(ctx, learned.id, amount);
-  gainExp(ctx, 1);
+  gainExp(ctx, b.trainRealmExp);
   return true;
 }

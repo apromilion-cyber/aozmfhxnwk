@@ -149,3 +149,16 @@ export function resumeAfterCombat(ctx: Ctx): void {
   ctx.say('');
   showNode(ctx);
 }
+
+/** 기연록: 이번 생애에 겪은 단 한 번뿐인 기연과, 아직 남은 수 */
+export function fortuneLogLines(ctx: Ctx): string[] {
+  const p = ctx.s.player;
+  const once = ctx.c.fortunes.filter((f) => f.once);
+  const seen = once.filter((f) => p.flags.includes(onceFlag(f.id)));
+  if (seen.length === 0)
+    return [`아직 겪은 기연이 없다. (단 한 번뿐인 기연 ${once.length}가지가 강호 어딘가에 있다)`];
+  return [
+    `기연록 — 단 한 번뿐인 기연 ${seen.length}/${once.length}`,
+    ...seen.map((f) => `  · ${f.name}`),
+  ];
+}

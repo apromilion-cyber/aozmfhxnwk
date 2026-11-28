@@ -1,6 +1,6 @@
 {
   "name": "murim-rogue",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "무협 오픈월드 샌드박스 로그라이트 텍스트 RPG",
   "scripts": {
     "dev": "tsx watch src/index.ts",

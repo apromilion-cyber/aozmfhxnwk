@@ -205,7 +205,8 @@
     "arts": ["banwol_do"],
     "artStage": 1,
     "exp": 10,
-    "silver": [3, 10]
+    "silver": [3, 10],
+    "factionId": "jangang"
   },
   {
     "id": "ronin_swordsman",
@@ -291,7 +292,8 @@
     "arts": ["sangdo_sul"],
     "artStage": 1,
     "exp": 10,
-    "silver": [3, 10]
+    "silver": [3, 10],
+    "factionId": "jangang"
   },
   {
     "id": "cult_acolyte",
@@ -515,7 +517,8 @@
     "arts": ["haeryong_geom", "banwol_do"],
     "artStage": 4,
     "exp": 42,
-    "silver": [8, 25]
+    "silver": [8, 25],
+    "factionId": "jangang"
   },
   {
     "id": "venom_hermit",
@@ -532,7 +535,8 @@
     "arts": ["dokjang", "dokdan_sul"],
     "artStage": 4,
     "exp": 42,
-    "silver": [8, 25]
+    "silver": [8, 25],
+    "factionId": "mandok"
   },
   {
     "id": "frost_wolf",
@@ -686,7 +690,8 @@
     "arts": ["hanbing_geom"],
     "artStage": 4,
     "exp": 58,
-    "silver": [9, 30]
+    "silver": [9, 30],
+    "factionId": "bukhae"
   },
   {
     "id": "cult_elder",
@@ -859,7 +864,8 @@
     "arts": ["dokryong_chang"],
     "artStage": 3,
     "exp": 28,
-    "silver": [6, 20]
+    "silver": [6, 20],
+    "factionId": "mandok"
   },
   {
     "id": "mercenary_captain",

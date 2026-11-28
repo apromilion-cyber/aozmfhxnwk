@@ -44,5 +44,510 @@
     "effects": {
       "injury": -30
     }
+  },
+  {
+    "id": "jerky",
+    "name": "육포",
+    "price": 3,
+    "description": "질긴 말린 고기. 허기를 달래고 기운을 조금 되찾는다.",
+    "effects": {
+      "hp": 15
+    }
+  },
+  {
+    "id": "antidote",
+    "name": "해독단",
+    "price": 14,
+    "description": "흔한 독을 가라앉히는 환약. 내상을 조금 덜고 기혈을 보탠다.",
+    "effects": {
+      "injury": -15,
+      "hp": 10
+    }
+  },
+  {
+    "id": "tiger_bone_wine",
+    "name": "호골주",
+    "price": 25,
+    "description": "범의 뼈를 담근 독한 술. 몸이 후끈 달아오른다.",
+    "effects": {
+      "hp": 30,
+      "internalEnergy": 10
+    }
+  },
+  {
+    "id": "snow_lotus",
+    "name": "천산설련",
+    "price": 120,
+    "shop": false,
+    "description": "만년설 속에서 핀 연꽃. 막힌 경맥이 단번에 뚫린다.",
+    "effects": {
+      "injury": -60,
+      "hp": 100
+    }
+  },
+  {
+    "id": "great_return_pill",
+    "name": "대환단",
+    "price": 400,
+    "shop": false,
+    "description": "소림의 비전 영약이라 전한다. 삼키면 내력의 그릇이 넓어진다.",
+    "effects": {
+      "internalEnergy": 60,
+      "stats": {
+        "wis": 1
+      }
+    }
+  },
+  {
+    "id": "rusty_sword",
+    "name": "녹슨 철검",
+    "kind": "weapon",
+    "tier": 1,
+    "price": 20,
+    "description": "날이 무디지만 그래도 검은 검이다.",
+    "gear": {
+      "style": "검법",
+      "damage": 2
+    }
+  },
+  {
+    "id": "iron_saber",
+    "name": "무쇠 박도",
+    "kind": "weapon",
+    "tier": 1,
+    "price": 20,
+    "description": "장터 대장간에서 두드린 투박한 칼.",
+    "gear": {
+      "style": "도법",
+      "damage": 2
+    }
+  },
+  {
+    "id": "oak_staff",
+    "name": "박달나무 봉",
+    "kind": "weapon",
+    "tier": 1,
+    "price": 18,
+    "description": "단단한 박달나무를 깎아 만든 긴 봉. 창술에 쓸 만하다.",
+    "gear": {
+      "style": "창법",
+      "damage": 2
+    }
+  },
+  {
+    "id": "iron_knuckles",
+    "name": "철권투",
+    "kind": "weapon",
+    "tier": 1,
+    "price": 18,
+    "description": "주먹에 끼우는 쇠고리.",
+    "gear": {
+      "style": "권장",
+      "damage": 2
+    }
+  },
+  {
+    "id": "willow_darts",
+    "name": "유엽비도 한 벌",
+    "kind": "weapon",
+    "tier": 1,
+    "price": 20,
+    "description": "버들잎처럼 얇은 비도 여섯 자루.",
+    "gear": {
+      "style": "암기",
+      "damage": 2
+    }
+  },
+  {
+    "id": "blue_steel_sword",
+    "name": "청강검",
+    "kind": "weapon",
+    "tier": 2,
+    "price": 60,
+    "description": "푸른빛이 도는 강철로 벼린 검.",
+    "gear": {
+      "style": "검법",
+      "damage": 3
+    }
+  },
+  {
+    "id": "ghost_head_saber",
+    "name": "귀두도",
+    "kind": "weapon",
+    "tier": 2,
+    "price": 60,
+    "description": "칼등에 귀신 머리를 새긴 넓적한 도.",
+    "gear": {
+      "style": "도법",
+      "damage": 3
+    }
+  },
+  {
+    "id": "pear_blossom_spear",
+    "name": "이화창",
+    "kind": "weapon",
+    "tier": 2,
+    "price": 60,
+    "description": "창끝 아래 붉은 술이 배꽃처럼 흩날린다.",
+    "gear": {
+      "style": "창법",
+      "damage": 3
+    }
+  },
+  {
+    "id": "plum_needle_case",
+    "name": "매화침통",
+    "kind": "weapon",
+    "tier": 2,
+    "price": 60,
+    "description": "단추를 누르면 침 일곱 대가 매화 모양으로 튀어나간다.",
+    "gear": {
+      "style": "암기",
+      "damage": 3
+    }
+  },
+  {
+    "id": "iron_fan",
+    "name": "철선",
+    "kind": "weapon",
+    "tier": 2,
+    "price": 70,
+    "description": "살을 쇠로 만든 부채. 어느 초식에든 곁들일 수 있고 몸놀림도 가벼워진다.",
+    "gear": {
+      "damage": 2,
+      "stats": {
+        "agi": 1
+      }
+    }
+  },
+  {
+    "id": "pine_pattern_sword",
+    "name": "송문고검",
+    "kind": "weapon",
+    "tier": 3,
+    "price": 160,
+    "description": "솔잎 무늬가 아로새겨진 오래된 명검.",
+    "gear": {
+      "style": "검법",
+      "damage": 5
+    }
+  },
+  {
+    "id": "nine_ring_saber",
+    "name": "구환도",
+    "kind": "weapon",
+    "tier": 3,
+    "price": 160,
+    "description": "칼등에 고리 아홉 개가 달려 휘두를 때마다 운다.",
+    "gear": {
+      "style": "도법",
+      "damage": 5
+    }
+  },
+  {
+    "id": "tiger_claw_gauntlets",
+    "name": "호조수투",
+    "kind": "weapon",
+    "tier": 3,
+    "price": 150,
+    "description": "범 발톱을 본뜬 쇠 장갑.",
+    "gear": {
+      "style": "권장",
+      "damage": 5
+    }
+  },
+  {
+    "id": "silver_dragon_spear",
+    "name": "은룡창",
+    "kind": "weapon",
+    "tier": 3,
+    "price": 160,
+    "description": "은으로 용비늘을 입힌 장창.",
+    "gear": {
+      "style": "창법",
+      "damage": 5
+    }
+  },
+  {
+    "id": "dragon_spring_sword",
+    "name": "용천검",
+    "kind": "weapon",
+    "tier": 4,
+    "price": 360,
+    "description": "용천의 물로 담금질했다는 보검. 쥐면 머리가 맑아진다.",
+    "gear": {
+      "style": "검법",
+      "damage": 6,
+      "stats": {
+        "wis": 1
+      }
+    }
+  },
+  {
+    "id": "heaven_net_darts",
+    "name": "천라지망",
+    "kind": "weapon",
+    "tier": 4,
+    "price": 340,
+    "description": "하늘에 그물을 치듯 한 번에 수십 개를 뿌리는 암기 상자.",
+    "gear": {
+      "style": "암기",
+      "damage": 6
+    }
+  },
+  {
+    "id": "blood_moon_saber",
+    "name": "혈월도",
+    "kind": "weapon",
+    "tier": 4,
+    "price": 380,
+    "shop": false,
+    "description": "베인 자리마다 붉은 달무리가 진다는 마도(魔刀).",
+    "gear": {
+      "style": "도법",
+      "damage": 7
+    }
+  },
+  {
+    "id": "cold_moon_sword",
+    "name": "한월신검",
+    "kind": "weapon",
+    "tier": 5,
+    "price": 900,
+    "shop": false,
+    "description": "달빛을 벼려 만들었다는 신검. 칼날에 서리가 앉는다.",
+    "gear": {
+      "style": "검법",
+      "damage": 8,
+      "stats": {
+        "agi": 1
+      }
+    }
+  },
+  {
+    "id": "thunder_halberd",
+    "name": "뇌정극",
+    "kind": "weapon",
+    "tier": 5,
+    "price": 900,
+    "shop": false,
+    "description": "휘두르면 우레가 운다는 방천극.",
+    "gear": {
+      "style": "창법",
+      "damage": 8,
+      "stats": {
+        "con": 1
+      }
+    }
+  },
+  {
+    "id": "gold_silk_gloves",
+    "name": "금사천잠수투",
+    "kind": "weapon",
+    "tier": 5,
+    "price": 900,
+    "shop": false,
+    "description": "천잠사와 금실로 짠 장갑. 칼날을 맨손으로 받아 낸다.",
+    "gear": {
+      "style": "권장",
+      "damage": 8,
+      "armor": 1
+    }
+  },
+  {
+    "id": "leather_vest",
+    "name": "가죽 조끼",
+    "kind": "armor",
+    "tier": 1,
+    "price": 20,
+    "description": "두꺼운 소가죽 조끼. 스치는 칼날 정도는 막아 준다.",
+    "gear": {
+      "armor": 1
+    }
+  },
+  {
+    "id": "padded_robe",
+    "name": "누비 장포",
+    "kind": "armor",
+    "tier": 1,
+    "price": 16,
+    "description": "솜을 누벼 넣은 두툼한 장포.",
+    "gear": {
+      "armor": 1
+    }
+  },
+  {
+    "id": "rattan_armor",
+    "name": "등갑",
+    "kind": "armor",
+    "tier": 2,
+    "price": 55,
+    "description": "기름 먹인 등나무 줄기로 엮은 갑옷. 가볍고 질기다.",
+    "gear": {
+      "armor": 2
+    }
+  },
+  {
+    "id": "chain_vest",
+    "name": "쇄자갑",
+    "kind": "armor",
+    "tier": 2,
+    "price": 70,
+    "description": "쇠고리를 엮은 속갑옷.",
+    "gear": {
+      "armor": 2,
+      "stats": {
+        "con": 1
+      }
+    }
+  },
+  {
+    "id": "fish_scale_armor",
+    "name": "어린갑",
+    "kind": "armor",
+    "tier": 3,
+    "price": 170,
+    "description": "물고기 비늘처럼 쇳조각을 겹친 갑옷.",
+    "gear": {
+      "armor": 3,
+      "stats": {
+        "con": 1
+      }
+    }
+  },
+  {
+    "id": "soft_gold_vest",
+    "name": "금사연갑",
+    "kind": "armor",
+    "tier": 4,
+    "price": 380,
+    "description": "금실로 짠 얇은 속옷. 입은 듯 안 입은 듯하다.",
+    "gear": {
+      "armor": 4,
+      "evasion": 0.02
+    }
+  },
+  {
+    "id": "heaven_silk_robe",
+    "name": "천잠보의",
+    "kind": "armor",
+    "tier": 5,
+    "price": 900,
+    "shop": false,
+    "description": "천잠사로 지은 보의. 도검이 들지 않는다 한다.",
+    "gear": {
+      "armor": 6,
+      "stats": {
+        "con": 1
+      }
+    }
+  },
+  {
+    "id": "jade_pendant",
+    "name": "청옥패",
+    "kind": "trinket",
+    "tier": 1,
+    "price": 30,
+    "description": "맑은 옥 노리개. 마음이 차분해진다.",
+    "gear": {
+      "stats": {
+        "wis": 1
+      }
+    }
+  },
+  {
+    "id": "light_sandals",
+    "name": "비마혜",
+    "kind": "trinket",
+    "tier": 1,
+    "price": 25,
+    "description": "가볍게 엮은 짚신. 발걸음이 날래진다.",
+    "gear": {
+      "evasion": 0.02
+    }
+  },
+  {
+    "id": "prayer_beads",
+    "name": "백팔염주",
+    "kind": "trinket",
+    "tier": 2,
+    "price": 60,
+    "description": "손에 굴리며 숨을 고르면 내력이 잘 모인다.",
+    "gear": {
+      "internal": 10
+    }
+  },
+  {
+    "id": "wind_chaser_boots",
+    "name": "추풍화",
+    "kind": "trinket",
+    "tier": 2,
+    "price": 80,
+    "description": "바람을 쫓는다는 가죽신.",
+    "gear": {
+      "evasion": 0.02,
+      "stats": {
+        "agi": 1
+      }
+    }
+  },
+  {
+    "id": "warm_jade",
+    "name": "온옥",
+    "kind": "trinket",
+    "tier": 3,
+    "price": 180,
+    "description": "늘 따뜻한 옥. 품으면 경맥이 데워진다.",
+    "gear": {
+      "internal": 20,
+      "stats": {
+        "wis": 1
+      }
+    }
+  },
+  {
+    "id": "tiger_tooth_charm",
+    "name": "호아부",
+    "kind": "trinket",
+    "tier": 3,
+    "price": 170,
+    "description": "범의 송곳니로 만든 부적.",
+    "gear": {
+      "stats": {
+        "str": 1,
+        "con": 1
+      }
+    }
+  },
+  {
+    "id": "cold_jade_ring",
+    "name": "한옥지환",
+    "kind": "trinket",
+    "tier": 4,
+    "price": 360,
+    "description": "한옥을 깎은 가락지. 주화입마의 열기를 식혀 준다.",
+    "gear": {
+      "internal": 30,
+      "stats": {
+        "wis": 1
+      }
+    }
+  },
+  {
+    "id": "night_pearl",
+    "name": "야명주",
+    "kind": "trinket",
+    "tier": 5,
+    "price": 900,
+    "shop": false,
+    "description": "어둠 속에서 스스로 빛나는 구슬. 지닌 이의 기혈을 고르게 한다.",
+    "gear": {
+      "stats": {
+        "str": 1,
+        "agi": 1,
+        "con": 1,
+        "wis": 1
+      }
+    }
   }
 ]

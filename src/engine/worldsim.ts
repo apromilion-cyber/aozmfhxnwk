@@ -201,6 +201,8 @@ function respawn(ctx: Ctx): void {
   const alive = s.npcs.filter((n) => n.alive);
   if (alive.length >= ctx.c.balance.npcCount) return;
   for (const f of ctx.c.factions) {
+    // 이 강호가 생길 때 없던 세력(구버전 세이브 이후 추가된 세력)은 본거지가 없으니 건너뛴다
+    if (!s.factions.some((x) => x.id === f.id)) continue;
     const members = alive.filter((n) => n.factionId === f.id).length;
     if (members >= f.members || !rng.chance(0.3)) continue;
     const home = factionHome(s.world, f.id) ?? s.world.start;
@@ -208,7 +210,9 @@ function respawn(ctx: Ctx): void {
     npc.exp = rng.int(0, 30); // 신입은 하수
     s.npcs.push(npc);
   }
-  const factionSlots = ctx.c.factions.reduce((sum, f) => sum + f.members, 0);
+  const factionSlots = ctx.c.factions
+    .filter((f) => s.factions.some((x) => x.id === f.id))
+    .reduce((sum, f) => sum + f.members, 0);
   const ronin = alive.filter((n) => n.factionId === null).length;
   const towns = s.world.sites.filter((x) => x.kind === 'town');
   if (ronin < ctx.c.balance.npcCount - factionSlots && towns.length && rng.chance(0.3)) {

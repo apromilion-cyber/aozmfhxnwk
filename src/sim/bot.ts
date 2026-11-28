@@ -16,10 +16,12 @@ import {
   type LifeChoices,
 } from '../engine/legacy.js';
 import { atOwnHq, hqHere, joinBlocker } from '../engine/sect.js';
+import { isGear, shopStock } from '../engine/equipment.js';
+import { itemPrice } from '../engine/town.js';
 import type { Command, Direction } from '../engine/commands.js';
 import { step } from '../engine/step.js';
 import type { GameState } from '../engine/state.js';
-import { getArt, getRegion, realmFor } from '../content/lookup.js';
+import { getArt, getItem, getRegion, realmFor } from '../content/lookup.js';
 import { siteAt, tileAt } from '../world/generate.js';
 
 const DIRS: Direction[] = ['n', 's', 'e', 'w'];
@@ -89,7 +91,26 @@ export function heuristicCommand(s: GameState, c: Content, rng: Rng): Command {
     if (t !== undefined && t >= 0) return { type: 'learn', index: t };
     if (!p.sect.task || p.sect.task.done) return { type: 'task' };
   }
-  const inTown = siteAt(s.world, p.x, p.y)?.kind === 'town';
+  // 장비: 짐에 더 좋은 것이 있으면 갖추고, 마을에서 여유가 있으면 한 단계 위를 산다
+  const gearTier = (slot: 'weapon' | 'armor' | 'trinket') => {
+    const id = p.equipment[slot];
+    return id ? getItem(c, id).tier : 0;
+  };
+  const upgrade = p.inventory.findIndex((x) => {
+    const it = getItem(c, x.id);
+    return isGear(it) && it.tier > gearTier(it.kind);
+  });
+  if (upgrade >= 0) return { type: 'equip', index: upgrade };
+  const town = siteAt(s.world, p.x, p.y);
+  const inTown = town?.kind === 'town';
+  if (town && inTown && p.silver >= 50) {
+    const stock = shopStock(ctx, town);
+    const want = stock.findIndex(
+      (it) =>
+        isGear(it) && it.tier > gearTier(it.kind) && itemPrice(ctx, it.price) + 30 <= p.silver,
+    );
+    if (want >= 0) return { type: 'buy', index: want };
+  }
   if (inTown && (hpRatio < 0.7 || p.injury >= 20) && p.silver >= c.balance.innPrice)
     return { type: 'inn' };
   if (inTown && p.silver >= 30 && salve < 0) return { type: 'buy', index: 0 };
@@ -144,6 +165,11 @@ export function randomCommand(rng: Rng): Command {
         { type: 'map', list: false },
         { type: 'rep' },
         { type: 'inventory' },
+        { type: 'equipment' },
+        { type: 'fortunes' },
+        { type: 'equip', index: rng.chance(0.2) ? null : rng.int(0, 4) },
+        { type: 'unequip', slot: rng.pick(['무기', '호신구', '장신구', '3', '모자']) },
+        { type: 'sell', index: rng.chance(0.2) ? null : rng.int(0, 4) },
         { type: 'journal' },
         { type: 'inn' },
         { type: 'rumor' },

@@ -10,18 +10,21 @@ import { getArt, getRegion } from '../content/lookup.js';
 import type { Rng } from '../core/rng.js';
 import { siteAt, tileAt } from '../world/generate.js';
 import {
+  armorValue,
   attackArts,
   effectiveStats,
   evasion,
   maxHp,
   maxInternal,
   synergyMultiplier,
+  weaponBonus,
 } from './character.js';
 import type { Ctx } from './context.js';
 import { gainArtExp, gainExp } from './growth.js';
 import { checkBounty } from './quests.js';
 import { onFoeDefeated } from './reputation.js';
 import { addInjury } from './injury.js';
+import { dropGear } from './equipment.js';
 import { dropFragment } from './manuals.js';
 import { addRumor } from './rumor.js';
 import { onSectKill } from './sect.js';
@@ -36,6 +39,10 @@ export interface AttackInput {
   defending: boolean;
   /** 상성·연계 배율 (기본 1) */
   multiplier?: number;
+  /** 무기 고정 피해 (배율 전에 더한다) */
+  bonus?: number;
+  /** 방어구 고정 감쇄 */
+  armor?: number;
 }
 
 export interface AttackOutcome {
@@ -62,9 +69,11 @@ export function resolveAttack(b: Balance, rng: Rng, input: AttackInput): AttackO
   }
   const crit = rng.chance(b.critChance);
   const variance = 1 + (rng.next() * 2 - 1) * b.damageVariance;
-  let dmg = (art.power * (1 + stage * b.artStageDamageBonus) + attacker.str) * variance;
+  let dmg =
+    (art.power * (1 + stage * b.artStageDamageBonus) + attacker.str + (input.bonus ?? 0)) *
+    variance;
   dmg *= input.multiplier ?? 1;
-  dmg -= defender.con * b.defenseReductionPerCon;
+  dmg -= defender.con * b.defenseReductionPerCon + (input.armor ?? 0);
   if (crit) dmg *= b.critMultiplier;
   if (input.defending) dmg *= b.defendDamageMultiplier;
   return { hit: true, crit, damage: Math.max(1, Math.round(dmg)) };
@@ -103,8 +112,9 @@ function expectedDamage(b: Balance, input: AttackInput): number {
   const { attacker, defender, art, stage } = input;
   const hit = hitChance(b, attacker, defender, input.defenderEvasion);
   const raw =
-    (art.power * (1 + stage * b.artStageDamageBonus) + attacker.str) * (input.multiplier ?? 1);
-  const dmg = Math.max(1, raw - defender.con * b.defenseReductionPerCon);
+    (art.power * (1 + stage * b.artStageDamageBonus) + attacker.str + (input.bonus ?? 0)) *
+    (input.multiplier ?? 1);
+  const dmg = Math.max(1, raw - defender.con * b.defenseReductionPerCon - (input.armor ?? 0));
   return hit * dmg * (1 + b.critChance * (b.critMultiplier - 1));
 }
 
@@ -129,6 +139,7 @@ export function assessThreat(p: Player, foe: Foe, c: Content): Threat {
           stage,
           defending: false,
           multiplier: synergyMultiplier(p, c, art),
+          bonus: weaponBonus(p, c, art),
         }),
       ),
   );
@@ -139,6 +150,7 @@ export function assessThreat(p: Player, foe: Foe, c: Content): Threat {
     art: foeChooseArt(foe, foe.internalEnergy, null, c),
     stage: foe.artStage,
     defending: false,
+    armor: armorValue(p, c),
   });
   const ratio = foe.maxHp / myBest / (Math.max(1, p.hp) / theirs);
   if (ratio < 0.5) return 'trivial';
@@ -304,6 +316,7 @@ export function foeTurn(ctx: Ctx, defending: boolean): boolean {
       stage: foe.artStage,
       defending,
       multiplier: m,
+      armor: armorValue(p, ctx.c),
     });
     const max = maxHp(p, ctx.c);
     const after = p.hp - out.damage;
@@ -419,6 +432,7 @@ function victory(ctx: Ctx, foe: Foe): void {
     checkBounty(ctx, foe.npcId);
     dropFragment(ctx, foe);
   }
+  dropGear(ctx, foe);
   onFoeDefeated(ctx, foe);
   onSectKill(ctx, foe);
   gainExp(ctx, foe.exp);
@@ -452,6 +466,7 @@ export function playerAttack(ctx: Ctx, index: number): void {
     stage,
     defending: false,
     multiplier: m * synergyMultiplier(p, ctx.c, art),
+    bonus: weaponBonus(p, ctx.c, art),
   });
   const after = combat.hp - out.damage;
   const vars = {
