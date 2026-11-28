@@ -228,6 +228,10 @@ export function locationLines(ctx: Ctx): string[] {
   const site = siteAt(ctx.s.world, x, y);
   const owner = territoryAt(ctx.s, x, y);
   const tags = [dangerTag(ctx, region.danger)];
+  if (ctx.s.world.zones.length > 1) {
+    const zone = ctx.c.zones.find((z) => z.id === zoneAt(ctx.s.world, x, y));
+    if (zone) tags.unshift(zone.name);
+  }
   if (tile.road) tags.push('관도');
   if (owner) tags.push(`${getFaction(ctx.c, owner).name}의 영역`);
   const title = site ? `${site.name}` : region.name;
@@ -244,6 +248,13 @@ export function locationLines(ctx: Ctx): string[] {
     lines.push(
       `${region.description}${host}`,
       '객잔(inn) · 소문(rumor) · 상점(shop) · 의뢰(board) · 서책(노점) · 감정 [번호]',
+    );
+  } else if (site?.kind === 'station' || site?.kind === 'ferry') {
+    lines.push(
+      site.kind === 'station'
+        ? '역참이다. 마구간에서 말 울음이 들리고, 역참지기가 장부를 넘긴다.'
+        : '나루다. 사공들이 배를 묶어 두고 손님을 기다린다.',
+      `여정(travel): ${site.kind === 'station' ? '말을 빌려 다른 역참으로' : '배를 타고 다른 나루로'} 먼 길을 간다`,
     );
   } else if (site?.kind === 'gate') {
     const zone = ctx.c.zones.find((z) => z.id === site.refId);

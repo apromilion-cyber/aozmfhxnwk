@@ -143,6 +143,11 @@ describe('서술 데이터의 변수', () => {
     qiDeviation: [],
     gearDrop: ['target', 'item'],
     gearTaken: ['target', 'item'],
+    travelHorse: ['dest', 'fare'],
+    travelBoat: ['dest', 'fare'],
+    travelAmbushRoad: ['dest'],
+    travelAmbushRiver: ['dest'],
+    zoneBorder: ['zone'],
   };
 
   it('전투 서술은 엔진이 넘기는 변수만 쓴다', () => {

@@ -234,6 +234,9 @@ export function generateWorld(rng: Rng, content: Content): WorldMap {
     buildRoads(world, z);
   }
   for (const [zoneId, g] of gates) connectGate(world, g, [zoneId, parents.get(zoneId) ?? start.id]);
+  // 역참·나루 (M14.3): 다른 배치를 흔들지 않게 따로 난수를 쓰고 맨 나중에 놓는다
+  const tr = rng.fork('travel');
+  for (const z of content.zones) placeTravelSites(world, tr.fork(z.id), z);
   return world;
 }
 
@@ -427,6 +430,61 @@ function placeOuterSites(
     if (attempt <= 1000 && !farFromSites(t)) continue;
     makeTown(t);
     towns++;
+  }
+}
+
+/**
+ * 역참은 권역의 마을 곁(2칸 안) 길가에, 나루는 뭍에 닿은 물가 칸에 선다.
+ * 역참은 마을이 생긴 순서대로 (시작 권역이면 시작 마을부터).
+ */
+function placeTravelSites(world: WorldMap, rng: Rng, zone: Zone): void {
+  const tiles = zoneTiles(world, zone);
+  const towns = world.sites.filter((s) => s.kind === 'town' && zoneAt(world, s.x, s.y) === zone.id);
+  const add = (t: Tile, kind: 'station' | 'ferry', name: string) => {
+    const id = `${kind}_${world.sites.length}`;
+    world.sites.push({ id, name, kind, factionId: null, refId: null, x: t.x, y: t.y });
+    t.siteId = id;
+  };
+  for (let k = 0; k < Math.min(zone.stations, towns.length); k++) {
+    const town = towns[k] as Site;
+    const near = tiles
+      .filter((t) => !t.siteId && t.terrain !== '강호' && steps(t, town) <= 2 && steps(t, town) > 0)
+      .sort(
+        (a, b) =>
+          Number(b.road) - Number(a.road) ||
+          steps(a, town) - steps(b, town) ||
+          a.y - b.y ||
+          a.x - b.x,
+      );
+    const t = near[0];
+    if (!t) continue;
+    layRoad(world, town, t);
+    add(t, 'station', `${town.name} 역참`);
+  }
+  const land = (t: Tile) =>
+    [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ].some(([dx, dy]) => {
+      const n = tileAt(world, t.x + (dx ?? 0), t.y + (dy ?? 0));
+      return !!n && n.terrain !== '강호';
+    });
+  const shore = tiles.filter((t) => !t.siteId && t.terrain === '강호' && land(t));
+  const used = new Set<string>();
+  for (let k = 0; k < zone.ferries && shore.length;) {
+    const t = rng.pick(shore);
+    shore.splice(shore.indexOf(t), 1);
+    if (world.sites.some((s) => s.kind === 'ferry' && distance(s, t) < 6)) continue;
+    k++;
+    const town = [...towns].sort(
+      (a, b) => steps(a, t) - steps(b, t) || a.id.localeCompare(b.id),
+    )[0];
+    const base = town ? `${town.name} 나루` : `${zone.name} 나루`;
+    const name = used.has(base) ? `${base}(${k + 1})` : base;
+    used.add(base);
+    add(t, 'ferry', name);
   }
 }
 

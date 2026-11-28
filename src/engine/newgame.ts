@@ -99,10 +99,12 @@ export function newGame(
   spreadLegends(ctx);
   refreshBoards(ctx);
   revealAround(ctx, 2);
-  // 시작 권역의 마을과 권역 사이 관문은 누구나 안다 (먼 권역의 마을은 가 봐야 안다)
+  // 시작 권역의 마을·역참·나루와 권역 사이 관문은 누구나 안다 (먼 권역의 마을은 가 봐야 안다)
   const home = zoneAt(world, world.start.x, world.start.y);
   for (const site of world.sites) {
-    const local = site.kind === 'town' && zoneAt(world, site.x, site.y) === home;
+    const local =
+      (site.kind === 'town' || site.kind === 'station' || site.kind === 'ferry') &&
+      zoneAt(world, site.x, site.y) === home;
     if (local || site.kind === 'gate') ctx.s.explored[site.y * world.width + site.x] = true;
   }
   return ctx.commit();

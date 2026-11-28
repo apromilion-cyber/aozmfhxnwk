@@ -153,5 +153,14 @@
   "waypointTowns": 3,
   "waypointMin": 5,
   "waypointMax": 8,
-  "familySectHqNear": 7
+  "familySectHqNear": 7,
+  "travel": {
+    "horseSpeed": 4,
+    "boatSpeed": 3,
+    "horseFare": 1.2,
+    "boatFare": 0.6,
+    "incidentBase": 0.06,
+    "incidentPerDanger": 0.025,
+    "incidentMax": 0.6
+  }
 }

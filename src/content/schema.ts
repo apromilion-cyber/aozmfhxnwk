@@ -528,6 +528,16 @@ export const BalanceSchema = z.object({
   familySectMembers: z.number().int().min(0),
   familySectHeirRep: z.number().int().min(0), // 가문을 이은 후손의 시작 평판
   familySectHqNear: z.number().positive(), // 가문 문파의 본산은 시작 마을에서 이 거리 안에
+  /** M14.3 먼 길: 말·배의 속도(시진당 칸), 칸당 삯, 길 위의 일 확률(하루치 기본 + 평균 위험도당, 상한) */
+  travel: z.object({
+    horseSpeed: z.number().positive(),
+    boatSpeed: z.number().positive(),
+    horseFare: z.number().min(0),
+    boatFare: z.number().min(0),
+    incidentBase: z.number().min(0).max(1),
+    incidentPerDanger: z.number().min(0),
+    incidentMax: z.number().min(0).max(1),
+  }),
 });
 export type Balance = z.infer<typeof BalanceSchema>;
 
@@ -552,6 +562,12 @@ export const NarrationSchema = z.object({
   qiDeviation: Texts,
   gearDrop: Texts, // 전리품으로 장비를 얻었을 때
   gearTaken: Texts, // 쓰러뜨린 인물이 차고 있던 장비를 거둘 때
+  // M14.3 먼 길: {dest} 행선지, {fare} 삯
+  travelHorse: Texts,
+  travelBoat: Texts,
+  travelAmbushRoad: Texts, // 말길 위에서 일이 생겨 내릴 때
+  travelAmbushRiver: Texts, // 뱃길 위에서 일이 생겨 내릴 때
+  zoneBorder: Texts, // 걸어서 권역 경계를 넘을 때: {zone}
 });
 export type Narration = z.infer<typeof NarrationSchema>;
 

@@ -6,6 +6,7 @@ import { Ctx } from './context.js';
 import { shopStock } from './equipment.js';
 import { contentFor } from './family.js';
 import type { GameState } from './state.js';
+import { routesFrom } from './travel.js';
 
 /**
  * 번호 인자를 받는 명령에서, 번호 대신 쓸 수 있는 이름 목록 (번호 순).
@@ -34,6 +35,8 @@ export function argOptions(s: GameState, raw: Content, type: Command['type']): s
     }
     case 'unequip':
       return ['무기', '호신구', '장신구'];
+    case 'travel':
+      return routesFrom(s, c).map((r) => r.site.name);
     default:
       return [];
   }

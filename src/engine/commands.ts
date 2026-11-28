@@ -9,7 +9,7 @@ export type Command =
   | { type: 'status' }
   | { type: 'arts' }
   | { type: 'help' }
-  | { type: 'map'; list: boolean }
+  | { type: 'map'; list: boolean; zones?: boolean }
   | { type: 'rep' }
   | { type: 'attack'; index: number }
   | { type: 'defend' }
@@ -48,7 +48,8 @@ export type Command =
   | { type: 'legends' }
   | { type: 'news' }
   | { type: 'tourney' }
-  | { type: 'tutorial'; on: boolean | null };
+  | { type: 'tutorial'; on: boolean | null }
+  | { type: 'travel'; index: number | null };
 
 const DIR_ALIASES: Record<string, Direction> = {
   n: 'n',
@@ -188,6 +189,10 @@ const VERBS: Record<string, Verb> = {
   무림대회: 'tourney',
   비무대회: 'tourney',
   tutorial: 'tutorial',
+  travel: 'travel',
+  여정: 'travel',
+  역마: 'travel',
+  승선: 'travel',
   안내: 'tutorial',
   튜토리얼: 'tutorial',
   // 한글 자판 상태로 친 단축키 (두벌식: l=ㅣ r=ㄱ t=ㅅ m=ㅡ h=ㅗ a=ㅁ d=ㅇ f=ㄹ u=ㅕ i=ㅑ j=ㅓ b=ㅠ c=ㅊ)
@@ -217,6 +222,7 @@ export const COMMAND_WORDS: readonly string[] = [
 const ON = new Set(['on', '켜기', '켬', '켜']);
 const OFF = new Set(['off', '끄기', '끔', '꺼']);
 const LIST = new Set(['list', '목록', 'l']);
+const ZONES = new Set(['zone', 'zones', '권역']);
 
 const CONFIRM = new Set(['확정', 'y', 'yes', 'confirm']);
 
@@ -256,7 +262,7 @@ export function parseCommand(input: string): Command | null {
     case 'found':
       return { type, confirm: CONFIRM.has(arg) };
     case 'map':
-      return { type, list: LIST.has(arg) };
+      return ZONES.has(arg) ? { type, list: false, zones: true } : { type, list: LIST.has(arg) };
     case 'master':
       return { type }; // (기본 분기의 유니온이 TS 판별 한도 25개를 넘지 않도록 따로)
     case 'unequip':
@@ -274,6 +280,7 @@ export function parseCommand(input: string): Command | null {
     case 'accept':
     case 'equip':
     case 'sell':
+    case 'travel':
       return { type, index };
     default:
       return { type };

@@ -1,5 +1,6 @@
 import type { Content } from '../content/schema.js';
-import { siteAt, tileAt } from '../world/generate.js';
+import { siteAt, tileAt, zoneAt } from '../world/generate.js';
+import { travel, travelLines, zoneEntryLines, zoneMapLines } from './travel.js';
 import { maxHp, maxInternal } from './character.js';
 import {
   combatMenu,
@@ -84,6 +85,7 @@ function dispatch(ctx: Ctx, cmd: Command): void {
     case 'help':
       return describeHelp(ctx);
     case 'map':
+      if (cmd.zones) return ctx.say(...zoneMapLines(ctx));
       return ctx.say(...(cmd.list ? siteListLines(ctx) : mapLines(ctx)));
     case 'rep':
       return describeRep(ctx);
@@ -173,11 +175,13 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       const [dx, dy] = DELTA[cmd.dir];
       if (!tileAt(ctx.s.world, p.x + dx, p.y + dy)) return ctx.say('더 이상 갈 수 없는 곳이다.');
       const beforeDanger = currentDanger(ctx);
+      const beforeZone = zoneAt(ctx.s.world, p.x, p.y);
       p.x += dx;
       p.y += dy;
       ctx.s.tick += 1;
       ctx.s.record.steps += 1;
       revealAround(ctx);
+      ctx.say(...zoneEntryLines(ctx, beforeZone));
       describeHere(ctx);
       const warning = dangerShiftWarning(ctx, beforeDanger);
       if (warning) ctx.say(warning);
@@ -242,6 +246,9 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       return foundSect(ctx, cmd.confirm);
     case 'tourney':
       return tournament(ctx);
+    case 'travel':
+      if (cmd.index === null) return ctx.say(...travelLines(ctx));
+      return travel(ctx, cmd.index);
 
     case 'train':
       if (cmd.index === null) return describeArts(ctx, '수련할 무공 번호를 고르라. 예) 수련 1');

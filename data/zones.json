@@ -8,7 +8,9 @@
     "y": 0,
     "width": 24,
     "height": 16,
-    "towns": 6
+    "towns": 6,
+    "stations": 2,
+    "ferries": 2
   },
   {
     "id": "seoyeok",
@@ -24,6 +26,8 @@
       "moisture": -0.32
     },
     "danger": [2, 8],
-    "gate": "사관(沙關)"
+    "gate": "사관(沙關)",
+    "stations": 2,
+    "ferries": 0
   }
 ]

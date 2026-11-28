@@ -28,6 +28,7 @@ import { step } from '../engine/step.js';
 import type { GameState } from '../engine/state.js';
 import { getArt, getFaction, getItem, getRegion, realmFor } from '../content/lookup.js';
 import { siteAt, steps, tileAt } from '../world/generate.js';
+import { routesFrom } from '../engine/travel.js';
 
 const DIRS: Direction[] = ['n', 's', 'e', 'w'];
 
@@ -224,6 +225,11 @@ export function heuristicCommand(
   if (trainable.length && (p.insight > 0 || rng.chance(0.2))) {
     return { type: 'train', index: rng.pick(trainable).i };
   }
+  // 먼 길 (M14.3): 역참·나루에서 감당할 만한 곳이면 아직 못 가 본 권역으로 떠난다
+  if (hpRatio >= 0.8) {
+    const ride = travelPick(s, c, rng);
+    if (ride !== null) return { type: 'travel', index: ride };
+  }
   // 갈 곳: 무림대회 → 의뢰 목적지·수배 대상 → 발길 닿는 대로
   const goal = travelGoal(s, c, today);
   if (goal && rng.chance(0.8)) {
@@ -273,6 +279,45 @@ function travelGoal(s: GameState, c: Content, today: number): { x: number; y: nu
       if (n) return n;
     }
   }
+  // 넓은 강호 (M14.3): 삼류를 넘고 노자가 있으면, 가 보지 않은 권역이 남아 있을 때 가까운 역참·나루로
+  const p = s.player;
+  const unseen = s.world.zones.some((z) => !s.record.zones.includes(z.id));
+  if (unseen && c.realms.indexOf(realmFor(c, p.exp)) >= 1 && p.silver >= 60) {
+    const w = s.world;
+    const port = w.sites
+      .filter(
+        (x) =>
+          (x.kind === 'station' || x.kind === 'ferry') &&
+          w.sites.filter((y) => y.kind === x.kind).length > 1,
+      )
+      .filter((x) => s.explored[x.y * w.width + x.x])
+      .filter((x) => steps(x, p) <= 10)
+      .sort((a, b) => steps(a, p) - steps(b, p) || a.id.localeCompare(b.id))[0];
+    if (port) return port;
+  }
+  return null;
+}
+
+/** 역참·나루에서 떠날 곳: 못 가 본 권역을 먼저, 길과 도착지가 감당할 만할 때만 (없으면 null) */
+function travelPick(s: GameState, c: Content, rng: Rng): number | null {
+  const routes = routesFrom(s, c);
+  if (!routes.length) return null;
+  const p = s.player;
+  const ok = routes
+    .map((r, i) => ({ r, i }))
+    .filter(({ r }) => {
+      const tile = tileAt(s.world, r.site.x, r.site.y);
+      return (
+        r.fare + 30 <= p.silver &&
+        r.incident <= 0.4 &&
+        dangerLevel(p, c, r.maxDanger) <= 1 &&
+        !!tile &&
+        dangerLevel(p, c, getRegion(c, tile.regionId).danger) === 0
+      );
+    });
+  const fresh = ok.filter(({ r }) => !s.record.zones.includes(r.zoneId));
+  if (fresh.length && rng.chance(0.7)) return rng.pick(fresh).i;
+  if (ok.length && rng.chance(0.05)) return rng.pick(ok).i;
   return null;
 }
 
@@ -350,6 +395,8 @@ export function randomCommand(rng: Rng): Command {
         { type: 'rumor' },
         { type: 'shop' },
         { type: 'board' },
+        { type: 'travel', index: rng.chance(0.3) ? null : rng.int(0, 3) },
+        { type: 'map', list: false, zones: true },
       ]);
     case 11:
       return rng.pick<Command>([
