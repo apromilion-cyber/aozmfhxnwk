@@ -1,4 +1,11 @@
 import { loadContent } from '../src/content/load.js';
+import { checkIndex } from './content-index.js';
+
+const stale = checkIndex();
+if (stale) {
+  console.error(`✘ ${stale}`);
+  process.exit(1);
+}
 
 try {
   const c = loadContent();

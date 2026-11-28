@@ -1,20 +1,4 @@
-import martialArts from '../../data/martial-arts.json' with { type: 'json' };
-import regions from '../../data/regions.json' with { type: 'json' };
-import backgrounds from '../../data/backgrounds.json' with { type: 'json' };
-import realms from '../../data/realms.json' with { type: 'json' };
-import enemies from '../../data/enemies.json' with { type: 'json' };
-import encounters from '../../data/encounters.json' with { type: 'json' };
-import balance from '../../data/balance.json' with { type: 'json' };
-import narration from '../../data/narration.json' with { type: 'json' };
-import factions from '../../data/factions.json' with { type: 'json' };
-import names from '../../data/names.json' with { type: 'json' };
-import items from '../../data/items.json' with { type: 'json' };
-import worldText from '../../data/world-text.json' with { type: 'json' };
-import styleMatchups from '../../data/style-matchups.json' with { type: 'json' };
-import manuals from '../../data/manuals.json' with { type: 'json' };
-import fortunes from '../../data/fortunes.json' with { type: 'json' };
-import legacy from '../../data/legacy.json' with { type: 'json' };
-import tutorial from '../../data/tutorial.json' with { type: 'json' };
+import { rawContent } from './sources.gen.js';
 import { checkCondition, checkTemplate, TemplateError } from '../core/template.js';
 import { ContentSchema, type Content, type Unlock } from './schema.js';
 
@@ -192,26 +176,9 @@ function symmetrizeRelations(c: Content): void {
   }
 }
 
+/** `data/` 의 콘텐츠를 읽어 검증한다. 파일 목록은 `sources.gen.ts`(npm run content:index)가 정한다. */
 export function loadContent(): Content {
-  return parseContent({
-    martialArts,
-    regions,
-    backgrounds,
-    realms,
-    enemies,
-    encounters,
-    balance,
-    narration,
-    factions,
-    names,
-    items,
-    worldText,
-    styleMatchups,
-    manuals,
-    fortunes,
-    legacy,
-    tutorial,
-  });
+  return parseContent(rawContent);
 }
 
 function assertUniqueIds(kind: string, list: readonly { id: string }[]): void {
