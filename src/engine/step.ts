@@ -31,6 +31,7 @@ import { appraise, bookstall, buyBook, decode, manualLines } from './manuals.js'
 import { checkArrival } from './quests.js';
 import { repLabel, title } from './reputation.js';
 import { atOwnHq, join, leaveSect, learnFromSect, sectInfo, sectTask } from './sect.js';
+import { apprentice, masterCmd } from './master.js';
 import { challenge, npcListLines, talk } from './social.js';
 import type { GameState } from './state.js';
 import {
@@ -250,6 +251,10 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       return;
     case 'talk':
       return talk(ctx, cmd.index);
+    case 'apprentice':
+      return apprentice(ctx, cmd.index);
+    case 'master':
+      return masterCmd(ctx);
     case 'challenge':
       if (cmd.index === null)
         return ctx.say(...npcListLines(ctx.s, ctx.c), '도전할 상대의 번호를 고르라.');
@@ -343,7 +348,7 @@ function describeArts(ctx: Ctx, header = '익힌 무공'): void {
 function describeHelp(ctx: Ctx): void {
   ctx.say(
     '탐험: 보기(l) · 북/남/동/서(n/s/e/w) · 휴식(r) · 수련 [번호](t) · 지도(map)',
-    '인물: 대화 [번호](talk) · 도전 [번호](fight)',
+    '인물: 대화 [번호](talk) · 도전 [번호](fight) · 사사 [번호](경지 높은 낭인에게 사사) · 사부(사부의 거처·가르침)',
     '마을: 객잔(inn) · 소문(rumor) · 상점(shop) · 구매 [번호](buy) · 판매 [번호](sell) · 의뢰(board) · 수락 [번호](accept)',
     '장비: 장비(eq) · 착용 [소지품 번호](wear) · 해제 [무기/호신구/장신구]',
     '전투: 공격 [번호](a, 또는 숫자만) · 방어(d) · 도주(f) · 사용 [번호](u)',

@@ -10,7 +10,7 @@ import type {
 } from '../content/schema.js';
 import { getArt, getEnding, realmFor, realmIndex } from '../content/lookup.js';
 import { resolveEnding } from './ending.js';
-import type { GameState } from './state.js';
+import { FoeSchema, type Foe, type GameState } from './state.js';
 
 /**
  * 계승(繼承): 생애와 생애 사이에 남는 것.
@@ -28,6 +28,7 @@ export const LifeRecordSchema = z.object({
   exp: z.number().int().min(0),
   endingId: z.string(),
   cause: z.string().nullable(),
+  killer: FoeSchema.nullable().default(null), // M10: 다음 생애의 무덤에서 기다리는 원수
   fame: z.number().int().min(0),
   infamy: z.number().int().min(0),
   virtue: z.number().int(),
@@ -113,6 +114,7 @@ export function lifeRecord(s: GameState, c: Content): LifeRecord {
     exp: p.exp,
     endingId,
     cause: s.record.causeOfDeath,
+    killer: s.status === 'dead' ? s.record.killer : null,
     fame: p.fame,
     infamy: p.infamy,
     virtue: p.virtue,
@@ -302,6 +304,8 @@ export interface LegendSeed {
   realmId: string;
   exp: number;
   artId: string | null;
+  /** 그 생애를 쓰러뜨린 원수 (객사가 아니거나 내상으로 죽었으면 null) */
+  killer: Foe | null;
   livesAgo: number;
 }
 
@@ -332,6 +336,7 @@ export function legendSeeds(legacy: Legacy, c: Content): LegendSeed[] {
     realmId: l.realmId,
     exp: l.exp,
     artId: l.bestArt?.id ?? null,
+    killer: l.killer,
     livesAgo: i + 1,
   }));
 }

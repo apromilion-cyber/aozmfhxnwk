@@ -2,7 +2,7 @@ import type { Content } from '../content/schema.js';
 import { getFaction } from '../content/lookup.js';
 import { startCombat } from './combat.js';
 import type { Ctx } from './context.js';
-import { npcFoe, npcLabel, npcRealmIndex, npcsHere } from './npc.js';
+import { npcFoe, npcLabel, npcRealmIndex, npcsHere, npcWeapon } from './npc.js';
 import { isHostileFaction, repLabel } from './reputation.js';
 import type { GameState } from './state.js';
 
@@ -10,10 +10,12 @@ export function npcListLines(s: GameState, c: Content): string[] {
   const here = npcsHere(s);
   if (here.length === 0) return [];
   return [
-    '이곳의 인물 (대화 [번호] · 도전 [번호])',
+    '이곳의 인물 (대화 [번호] · 도전 [번호] · 사사 [번호])',
     ...here.slice(0, 8).map((n, i) => {
       const realm = c.realms[npcRealmIndex(n, c)]?.name ?? '';
-      return `  ${i + 1}. ${npcLabel(n, c)} · ${realm}${n.met ? ` · 관계 ${repLabel(n.relation)}` : ''}`;
+      const weapon = npcWeapon(n, c);
+      const master = s.player.master?.npcId === n.id ? ' · 나의 사부' : '';
+      return `  ${i + 1}. ${npcLabel(n, c)} · ${realm}${weapon ? ` · ${weapon}` : ''}${master}${n.met ? ` · 관계 ${repLabel(n.relation)}` : ''}`;
     }),
   ];
 }

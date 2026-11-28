@@ -2,7 +2,7 @@ import { Rng } from '../core/rng.js';
 import type { Content } from '../content/schema.js';
 import { generateWorld } from '../world/generate.js';
 import { Ctx } from './context.js';
-import { factionLeaderName, generateNpcs } from './npc.js';
+import { factionLeaderName, generateNpcs, rollNpcGear } from './npc.js';
 import { refreshBoards } from './quests.js';
 import { newPlayer, SAVE_VERSION, type GameState } from './state.js';
 import { maxHp, maxInternal } from './character.js';
@@ -54,7 +54,7 @@ export function newGame(
     npcs: [
       ...generateNpcs(root.fork('npcs'), world, content),
       ...legendNpcs(legendRng, world, content, setup.legends),
-    ],
+    ].map((n) => ({ ...n, gear: rollNpcGear(seed, n, content) })),
     rumors: [],
     rumorSeq: 0,
     events: [],
@@ -70,6 +70,8 @@ export function newGame(
       steps: 0,
       questsDone: 0,
       causeOfDeath: null,
+      killer: null,
+      gearGained: {},
       endingId: null,
     },
     run: { modifiers: [...setup.modifiers], startId: setup.start.id, lineage: setup.lineage },

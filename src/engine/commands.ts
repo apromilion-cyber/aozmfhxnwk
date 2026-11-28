@@ -23,6 +23,8 @@ export type Command =
   | { type: 'fortunes' }
   | { type: 'talk'; index: number }
   | { type: 'challenge'; index: number | null }
+  | { type: 'apprentice'; index: number }
+  | { type: 'master' }
   | { type: 'inn' }
   | { type: 'rumor' }
   | { type: 'shop' }
@@ -127,6 +129,11 @@ const VERBS: Record<string, Verb> = {
   fight: 'challenge',
   challenge: 'challenge',
   도전: 'challenge',
+  사사: 'apprentice',
+  배사: 'apprentice',
+  apprentice: 'apprentice',
+  사부: 'master',
+  master: 'master',
   inn: 'inn',
   객잔: 'inn',
   rumor: 'rumor',
@@ -241,6 +248,7 @@ export function parseCommand(input: string): Command | null {
     case 'attack':
       return { type, index: arg ? (index ?? -1) : 0 };
     case 'talk':
+    case 'apprentice':
       return { type, index: arg ? (index ?? -1) : 0 };
     case 'choose':
       return { type, index: index ?? -1 };
@@ -249,6 +257,8 @@ export function parseCommand(input: string): Command | null {
       return { type, confirm: CONFIRM.has(arg) };
     case 'map':
       return { type, list: LIST.has(arg) };
+    case 'master':
+      return { type }; // (기본 분기의 유니온이 TS 판별 한도 25개를 넘지 않도록 따로)
     case 'unequip':
       return { type, slot: arg };
     case 'tutorial':

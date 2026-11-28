@@ -11,6 +11,9 @@ import type { Rng } from '../core/rng.js';
 import { siteAt, tileAt } from '../world/generate.js';
 import {
   armorValue,
+  foeArmor,
+  foeEvasion,
+  foeWeaponBonus,
   attackArts,
   effectiveStats,
   evasion,
@@ -25,7 +28,9 @@ import { boutLost, boutWon } from './events.js';
 import { checkBounty } from './quests.js';
 import { onFoeDefeated } from './reputation.js';
 import { addInjury } from './injury.js';
-import { dropGear } from './equipment.js';
+import { dropFoeGear } from './equipment.js';
+import { avengeGrave } from './legends.js';
+import { onMasterKill } from './master.js';
 import { dropFragment } from './manuals.js';
 import { addRumor } from './rumor.js';
 import { onSectKill } from './sect.js';
@@ -105,6 +110,7 @@ export function enemyFoe(enemy: Enemy): Foe {
     silver: enemy.silver,
     factionId: enemy.factionId ?? null,
     npcId: null,
+    gear: [...enemy.gear],
   };
 }
 
@@ -149,7 +155,7 @@ function playerSwing(
 ): Swing | null {
   const b = c.balance;
   const me = effectiveStats(p, c);
-  const hit = hitChance(b, me, foe.stats, 0);
+  const hit = hitChance(b, me, foe.stats, foeEvasion(foe.gear, c));
   const swings = attackArts(p, c)
     .filter(({ art }) => art.internalCost <= p.internalEnergy)
     .map(({ art, stage }) => ({
@@ -159,12 +165,13 @@ function playerSwing(
         expectedDamage(b, {
           attacker: me,
           defender: foe.stats,
-          defenderEvasion: 0,
+          defenderEvasion: foeEvasion(foe.gear, c),
           art,
           stage,
           defending: false,
           multiplier: matchup(c, art.style, foeStance) * synergyMultiplier(p, c, art),
           bonus: weaponBonus(p, c, art),
+          armor: foeArmor(foe.gear, c),
         }) + expectedBleed(b, art, hit),
     }))
     .sort((x, y) => y.dpr - x.dpr || x.art.id.localeCompare(y.art.id));
@@ -189,6 +196,7 @@ function foeSwing(p: Player, c: Content, foe: Foe, playerStance: MartialStyle | 
         defending: false,
         multiplier: matchup(c, art.style, playerStance),
         armor: armorValue(p, c),
+        bonus: foeWeaponBonus(foe.gear, c, art),
       }) + expectedBleed(b, art, hit),
   };
 }
@@ -290,6 +298,7 @@ export function startCombat(ctx: Ctx, rawFoe: Foe): void {
     playerStatus: noStatus(),
     foeStatus: noStatus(),
     bout: null,
+    revenge: null,
   };
   ctx.say(
     `⚔ 【${foe.name}】 — ${foe.description}`,
@@ -409,6 +418,7 @@ export function foeTurn(ctx: Ctx, defending: boolean): boolean {
       defending,
       multiplier: m,
       armor: armorValue(p, ctx.c),
+      bonus: foeWeaponBonus(foe.gear, ctx.c, art),
     });
     const max = maxHp(p, ctx.c);
     const after = p.hp - out.damage;
@@ -446,10 +456,13 @@ function playerDies(ctx: Ctx, cause: string): true {
     return true;
   }
   ctx.narrate('death');
+  const combat = ctx.s.combat;
   ctx.s.status = 'dead';
-  ctx.s.combat = null;
   ctx.s.event = null;
   ctx.s.record.causeOfDeath = cause;
+  const foe = combat?.foe;
+  if (foe) ctx.s.record.killer = { ...foe, npcId: null, factionId: null };
+  ctx.s.combat = null;
   return true;
 }
 
@@ -511,6 +524,7 @@ function victory(ctx: Ctx, foe: Foe): void {
     named: !!foe.npcId,
   });
   const bout = ctx.s.combat?.bout;
+  const revenge = ctx.s.combat?.revenge ?? null;
   ctx.s.status = 'exploring';
   ctx.s.combat = null;
   if (bout) {
@@ -523,7 +537,11 @@ function victory(ctx: Ctx, foe: Foe): void {
   ctx.say(`무공 수위 +${foe.exp}${silver > 0 ? ` · 은자 ${silver}냥을 챙겼다.` : ''}`);
   if (foe.npcId) {
     const npc = ctx.s.npcs.find((n) => n.id === foe.npcId);
-    if (npc) npc.alive = false;
+    if (npc) {
+      npc.alive = false;
+      npc.gear = []; // 장비는 이긴 사람 몫
+    }
+    onMasterKill(ctx, foe.npcId);
     addRumor(
       ctx,
       ctx.worldText('playerKill', {
@@ -536,10 +554,11 @@ function victory(ctx: Ctx, foe: Foe): void {
     checkBounty(ctx, foe.npcId);
     dropFragment(ctx, foe);
   }
-  dropGear(ctx, foe);
+  dropFoeGear(ctx, foe);
   onFoeDefeated(ctx, foe);
   onSectKill(ctx, foe);
   gainExp(ctx, foe.exp);
+  if (revenge !== null) avengeGrave(ctx, revenge);
 }
 
 export function playerAttack(ctx: Ctx, index: number): void {
@@ -565,12 +584,13 @@ export function playerAttack(ctx: Ctx, index: number): void {
   const out = resolveAttack(ctx.c.balance, ctx.rng('combat'), {
     attacker: effectiveStats(p, ctx.c),
     defender: foe.stats,
-    defenderEvasion: 0,
+    defenderEvasion: foeEvasion(foe.gear, ctx.c),
     art,
     stage,
     defending: false,
     multiplier: m * synergyMultiplier(p, ctx.c, art),
     bonus: weaponBonus(p, ctx.c, art),
+    armor: foeArmor(foe.gear, ctx.c),
   });
   const after = combat.hp - out.damage;
   const vars = {

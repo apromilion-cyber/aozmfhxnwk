@@ -20,6 +20,7 @@ import { dangerLevel } from '../engine/explore.js';
 import { isGear, shopStock } from '../engine/equipment.js';
 import { itemPrice } from '../engine/town.js';
 import { currentTournament } from '../engine/events.js';
+import { apprenticeRefusal, lessonReady } from '../engine/master.js';
 import { npcFoe, npcsHere } from '../engine/npc.js';
 import type { Command, Direction } from '../engine/commands.js';
 import { step } from '../engine/step.js';
@@ -84,6 +85,28 @@ export function heuristicCommand(s: GameState, c: Content, rng: Rng): Command {
     if (hpRatio < 0.9) return { type: 'rest' };
     return { type: 'tourney' };
   }
+  // 사부: 곁에 있으면 하루 한 번 가르침 (원수를 갚았으면 비전)
+  const m = p.master;
+  const teacher = m ? s.npcs.find((n) => n.id === m.npcId && n.alive) : undefined;
+  if (m && teacher && teacher.x === p.x && teacher.y === p.y) {
+    if ((m.avenged && !m.secretTaught) || lessonReady(new Ctx(s, c))) return { type: 'master' };
+  }
+  // 사사: 경지 높은 낭인을 만나면 친분을 쌓고 가르침을 청한다
+  if (!teacher) {
+    const bctx = new Ctx(s, c);
+    const people = npcsHere(s);
+    const ready = people.findIndex((n) => apprenticeRefusal(bctx, n) === null);
+    if (ready >= 0) return { type: 'apprentice', index: ready };
+    const myRealm = c.realms.indexOf(realmFor(c, p.exp));
+    const friend = people.findIndex(
+      (n) =>
+        n.factionId === null &&
+        n.relation > -50 &&
+        n.relation < c.balance.masterRelation &&
+        c.realms.indexOf(realmFor(c, n.exp)) > Math.max(1, myRealm),
+    );
+    if (friend >= 0 && rng.chance(0.8)) return { type: 'talk', index: friend };
+  }
   // 악인의 길: 같은 칸의 협객을 감당할 만하면 친다
   const villain = isVillain(s);
   if (villain) {
@@ -96,6 +119,7 @@ export function heuristicCommand(s: GameState, c: Content, rng: Rng): Command {
   }
   // 수배 대상과 마주치면 (감당할 만할 때) 친다
   const targets = new Set(p.quests.map((q) => q.targetNpcId).filter(Boolean));
+  if (m?.enemyNpcId && !m.avenged) targets.add(m.enemyNpcId);
   const quarry = npcsHere(s).findIndex(
     (n) => targets.has(n.id) && easy(assessThreat(p, npcFoe(n, c), c)),
   );
@@ -200,6 +224,11 @@ function travelGoal(s: GameState, c: Content, today: number): { x: number; y: nu
     // 하루에 대여섯 걸음은 쉬어 가며 걸을 수 있다
     if (site && steps(site, s.player) <= (tour.startDay - today + 1) * 6) return site;
   }
+  // 사부를 찾아가 가르침을 받는다 (가까울 때)
+  const m = s.player.master;
+  const teacher = m ? s.npcs.find((n) => n.id === m.npcId && n.alive) : undefined;
+  if (m && teacher && (lessonReady(new Ctx(s, c)) || (m.avenged && !m.secretTaught)))
+    if (steps(teacher, s.player) <= 5) return teacher;
   for (const q of s.player.quests) {
     if (q.kind === 'delivery') {
       const d = s.world.sites.find((x) => x.id === q.destSiteId);
@@ -294,7 +323,11 @@ export function randomCommand(rng: Rng): Command {
         { type: 'use', index: rng.chance(0.2) ? null : rng.int(0, 3) },
       ]);
     case 12:
-      return { type: 'talk', index: rng.int(-1, 3) };
+      return rng.pick<Command>([
+        { type: 'talk', index: rng.int(-1, 3) },
+        { type: 'apprentice', index: rng.int(-1, 3) },
+        { type: 'master' },
+      ]);
     case 13:
       return { type: 'challenge', index: rng.chance(0.2) ? null : rng.int(0, 3) };
     case 0:

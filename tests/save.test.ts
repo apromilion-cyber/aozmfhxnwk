@@ -10,6 +10,9 @@ const load = (text: string) => deserialize(text, content);
 /** v6(M7) 에서 생긴 장비 칸: 구버전 세이브는 빈손으로 이어진다 */
 const NO_GEAR = { weapon: null, armor: null, trinket: null };
 
+/** v8 에서 인물에 장비(gear)가 붙었다: 그 밖의 필드가 보존됐는지 본다 */
+const withoutGear = (npcs: object[]) => npcs.map(({ gear: _gear, ...n }: { gear?: unknown }) => n);
+
 describe('세이브', () => {
   it('직렬화 왕복 후 동일하다', () => {
     const s = simulateRun(game(7), content, 7, 50).state;
@@ -68,7 +71,7 @@ describe('세이브 마이그레이션 v2 → v3', () => {
     expect(s.version).toBe(SAVE_VERSION);
     expect(s.player.arts).toEqual(v2.player.arts);
     expect(s.player.inventory).toEqual(v2.player.inventory);
-    expect(s.npcs).toEqual(v2.npcs);
+    expect(withoutGear(s.npcs)).toEqual(v2.npcs);
     expect(s.world.start).toEqual(v2.world.start);
     expect(s.player).toMatchObject({ injury: 0, manuals: [], flags: [], sect: null });
     expect(s.event).toBeNull();
@@ -110,9 +113,9 @@ describe('세이브 마이그레이션 v3 → v4', () => {
   it('M3 세이브는 그대로 보존되고 계승 필드는 비어 있는 채로 이어진다', () => {
     const s = load(v3Text);
     expect(s.version).toBe(SAVE_VERSION);
-    expect(s.player).toEqual({ ...v3.player, equipment: NO_GEAR });
+    expect(s.player).toEqual({ ...v3.player, equipment: NO_GEAR, master: null });
     expect(s.event).toEqual(v3.event);
-    expect(s.npcs).toEqual(v3.npcs);
+    expect(withoutGear(s.npcs)).toEqual(v3.npcs);
     expect(s.record.endingId).toBeNull();
     expect(s.run).toEqual({ modifiers: [], startId: 'hometown', lineage: null });
     expect(s.legends).toEqual([]);
@@ -133,9 +136,16 @@ describe('세이브 마이그레이션 v4 → v5', () => {
   it('M4 세이브(전투 중·전설 있음)는 보존되고, 서술 기억은 비고 안내는 꺼진 채 이어진다', () => {
     const s = load(v4Text);
     expect(s.version).toBe(SAVE_VERSION);
-    expect(s.player).toEqual({ ...v4.player, equipment: NO_GEAR });
-    expect(s.combat).toEqual({ ...v4.combat, bout: null });
-    expect(s.legends).toEqual(v4.legends);
+    expect(s.player).toEqual({ ...v4.player, equipment: NO_GEAR, master: null });
+    expect(s.combat).toEqual({
+      ...v4.combat,
+      foe: { ...v4.combat.foe, gear: [] },
+      bout: null,
+      revenge: null,
+    });
+    expect(s.legends).toEqual(
+      v4.legends.map((l: object) => ({ ...l, killer: null, avenged: false })),
+    );
     expect(s.legends.length).toBeGreaterThan(0);
     expect(s.textMemory).toEqual({});
     expect(s.tutorial).toEqual({ on: false, seen: [] });

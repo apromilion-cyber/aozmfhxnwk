@@ -4,6 +4,7 @@ import { getArt, getEnding, getRegion } from '../content/lookup.js';
 import type { WorldMap } from '../world/generate.js';
 import type { Ctx } from './context.js';
 import type { LegendSeed } from './legacy.js';
+import { startCombat } from './combat.js';
 import { giveFragments } from './manuals.js';
 import { addRumor } from './rumor.js';
 import type { Legend, Npc } from './state.js';
@@ -46,6 +47,8 @@ export function placeLegends(rng: Rng, world: WorldMap, c: Content, seeds: Legen
       x: pos?.x ?? null,
       y: pos?.y ?? null,
       found: false,
+      killer: seed.killer,
+      avenged: false,
       livesAgo: seed.livesAgo,
     };
   });
@@ -79,6 +82,7 @@ export function legendNpcs(rng: Rng, world: WorldMap, c: Content, seeds: LegendS
         goalDays: 0,
         relation: -50,
         met: false,
+        gear: [],
       };
     });
 }
@@ -92,11 +96,25 @@ export function spreadLegends(ctx: Ctx): void {
   for (const l of ctx.s.legends) addRumor(ctx, `[전설] ${legendText(ctx, l)}`, 2);
 }
 
-/** 무덤 위에 서면: 처음이면 유품을 얻는다. 찾으면 true. */
+/**
+ * 무덤 위에 서면: 처음이면 유품을 얻는다. 찾으면 true.
+ * 전생을 쓰러뜨린 원수가 있으면 무덤에서 기다리다 맞선다 (M10). 원수를 갚아야 유품에 손이 닿는다.
+ */
 export function checkGrave(ctx: Ctx): boolean {
   const p = ctx.s.player;
-  const l = ctx.s.legends.find((g) => g.x === p.x && g.y === p.y && !g.found);
+  const index = ctx.s.legends.findIndex((g) => g.x === p.x && g.y === p.y && !g.found);
+  const l = ctx.s.legends[index];
   if (!l) return false;
+  if (l.killer && !l.avenged) {
+    const foe = l.killer;
+    ctx.say('', ctx.worldText('graveFoe', { name: l.name, foe: foe.name }));
+    startCombat(ctx, {
+      ...foe,
+      description: `「${l.name}」의 목숨을 앗아 간 원수. ${foe.description}`,
+    });
+    if (ctx.s.combat) ctx.s.combat.revenge = index;
+    return true;
+  }
   l.found = true;
   ctx.say(
     '',
@@ -114,6 +132,23 @@ export function checkGrave(ctx: Ctx): boolean {
   }
   ctx.s.tick += 1;
   return true;
+}
+
+/** 무덤의 원수를 쓰러뜨렸다: 한을 풀고, 이어서 유품을 찾는다 */
+export function avengeGrave(ctx: Ctx, index: number): void {
+  const l = ctx.s.legends[index];
+  if (!l || l.avenged) return;
+  l.avenged = true;
+  const foe = l.killer?.name ?? '원수';
+  ctx.say(ctx.worldText('revengeDone', { name: l.name, foe }));
+  ctx.s.player.fame += ctx.c.balance.revengeFame;
+  ctx.say(`(명성 +${ctx.c.balance.revengeFame})`);
+  addRumor(
+    ctx,
+    `${ctx.s.player.name}이(가) 「${l.name}」의 무덤 앞에서 ${foe}을(를) 쓰러뜨렸다고 한다.`,
+    2,
+  );
+  checkGrave(ctx);
 }
 
 /** 보기: 이미 찾은 무덤이면 한 줄 */

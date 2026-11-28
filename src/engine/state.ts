@@ -5,7 +5,7 @@ import { getArt, getBackground } from '../content/lookup.js';
 import { maxHp, maxInternal } from './character.js';
 
 /** 세이브 포맷 버전. 구조 변경 시 반드시 올리고 save.ts 에 마이그레이션을 추가한다. */
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 /** 용도별 RNG 스트림. 한 시스템의 변경이 다른 시스템의 난수열을 흔들지 않게 분리한다. */
 export const RNG_STREAMS = ['encounter', 'combat', 'growth', 'narration', 'world'] as const;
@@ -76,6 +76,19 @@ const EquipmentSchema = z.object({
 });
 export type Equipment = z.infer<typeof EquipmentSchema>;
 
+/** 사사(師事): 문파 밖의 사제 관계 */
+const MasterSchema = z.object({
+  npcId: z.string(),
+  name: z.string(), // 사부가 죽어 목록에서 정리돼도 이름은 남는다
+  sinceDay: z.number().int().min(0),
+  lessonDay: z.number().int(), // 마지막으로 가르침을 받은 날 (-1 = 아직)
+  lessons: z.number().int().min(0),
+  enemyNpcId: z.string().nullable(), // 사부의 원수
+  avenged: z.boolean(),
+  secretTaught: z.boolean(), // 원수를 갚고 비전을 받았는지
+});
+export type Master = z.infer<typeof MasterSchema>;
+
 const PlayerSchema = z.object({
   name: z.string(),
   backgroundId: z.string(),
@@ -99,6 +112,7 @@ const PlayerSchema = z.object({
   flags: z.array(z.string()), // 기연 진행 기록 등
   sect: SectSchema.nullable(),
   formerSects: z.array(z.string()), // 파문당한 문파 (재입문 불가)
+  master: MasterSchema.nullable(), // 문파 밖 사부 (M10)
 });
 export type Player = z.infer<typeof PlayerSchema>;
 
@@ -115,6 +129,8 @@ export const FoeSchema = z.object({
   silver: z.tuple([z.number().int(), z.number().int()]),
   factionId: z.string().nullable(),
   npcId: z.string().nullable(),
+  /** 차고 있는 장비 (아이템 id). 이름난 NPC 는 실제 장비를 들고 싸우고, 쓰러지면 남긴다. */
+  gear: z.array(z.string()),
 });
 export type Foe = z.infer<typeof FoeSchema>;
 
@@ -138,6 +154,8 @@ const CombatSchema = z.object({
   foeStatus: StatusSchema,
   /** 무림대회 비무: 지면 죽지 않고 탈락한다 */
   bout: z.object({ eventId: z.number().int(), round: z.number().int().min(0) }).nullable(),
+  /** 전생 무덤의 원수와의 싸움: 이기면 그 무덤(legends 인덱스)의 한을 푼다 */
+  revenge: z.number().int().min(0).nullable(),
 });
 export type CombatState = z.infer<typeof CombatSchema>;
 
@@ -147,6 +165,10 @@ const RecordSchema = z.object({
   steps: z.number().int().min(0),
   questsDone: z.number().int().min(0),
   causeOfDeath: z.string().nullable(),
+  /** 나를 쓰러뜨린 상대 (다음 생애의 무덤에서 기다린다) */
+  killer: FoeSchema.nullable(),
+  /** 장비를 얻은 경로별 횟수: shop · drop(무작위 전리품) · npc(인물의 장비) · fortune */
+  gearGained: z.record(z.string(), z.number().int().min(0)),
   endingId: z.string().nullable(), // 은거·창파로 맺은 엔딩 (사망은 null → death 엔딩)
 });
 export type RunRecord = z.infer<typeof RecordSchema>;
@@ -199,6 +221,7 @@ export const NpcSchema = z.object({
   goalDays: z.number().int().min(0),
   relation: z.number().int().min(-100).max(100), // 플레이어에 대한 감정
   met: z.boolean(),
+  gear: z.array(z.string()), // 차고 다니는 장비 (아이템 id, 자리마다 하나)
 });
 export type Npc = z.infer<typeof NpcSchema>;
 
@@ -212,6 +235,9 @@ export const LegendSchema = z.object({
   x: z.number().int().nullable(),
   y: z.number().int().nullable(),
   found: z.boolean(), // 무덤을 이미 찾았는지
+  /** 그 생애를 쓰러뜨린 원수. 무덤에서 기다린다. */
+  killer: FoeSchema.nullable(),
+  avenged: z.boolean(),
   livesAgo: z.number().int().min(1),
 });
 export type Legend = z.infer<typeof LegendSchema>;
@@ -349,6 +375,7 @@ export function newPlayer(
     flags: [],
     sect: null,
     formerSects: [],
+    master: null,
   };
   player.hp = maxHp(player, content);
   player.internalEnergy = maxInternal(player, content);

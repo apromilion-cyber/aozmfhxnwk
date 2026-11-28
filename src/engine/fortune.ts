@@ -1,3 +1,4 @@
+import { noteGear } from './equipment.js';
 import type { Choice, Fortune, Outcome } from '../content/schema.js';
 import { getEnemy, getFortune, getItem } from '../content/lookup.js';
 import { tileAt } from '../world/generate.js';
@@ -141,6 +142,7 @@ function applyOutcome(ctx: Ctx, o: Outcome): void {
     const slot = p.inventory.find((x) => x.id === o.item);
     if (slot) slot.qty += 1;
     else p.inventory.push({ id: o.item, qty: 1 });
+    if (getItem(ctx.c, o.item).kind !== 'consumable') noteGear(ctx, 'fortune');
     ctx.say(`${getItem(ctx.c, o.item).name}을(를) 얻었다.`);
   }
   ctx.s.tick += 1;

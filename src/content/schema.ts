@@ -117,6 +117,8 @@ export const EnemySchema = z.object({
   exp: z.number().int().min(0),
   silver: z.tuple([z.number().int().min(0), z.number().int().min(0)]),
   factionId: Id.optional(),
+  /** 차고 있는 장비 (M10): 실제로 그 장비를 들고 싸우고, 쓰러지면 남긴다 */
+  gear: z.array(Id).default([]),
 });
 export type Enemy = z.infer<typeof EnemySchema>;
 
@@ -311,6 +313,14 @@ export const WorldTextSchema = z.object({
   tourneyWinner: Texts,
   tourneyPlayer: Texts,
   hearsay: Texts,
+  // M10: 인연
+  masterAccept: Texts,
+  masterLesson: Texts,
+  masterSecret: Texts,
+  masterAvenged: Texts,
+  masterDeath: Texts,
+  graveFoe: Texts,
+  revengeDone: Texts,
 });
 export type WorldText = z.infer<typeof WorldTextSchema>;
 
@@ -457,6 +467,21 @@ export const BalanceSchema = z.object({
   rumorDailyCap: z.number().int().min(1), // 하루에 남는 소문 수 (중요한 것부터)
   seasonDays: z.number().int().min(1), // 계절 하나의 길이
   contractInfamy: z.number().int().min(0), // 흑도 청부 완수 시 악명
+  /** 경지별(인덱스) NPC 가 자리마다 장비를 찰 확률 */
+  npcGearChance: z.object({
+    weapon: z.array(z.number().min(0).max(1)),
+    armor: z.array(z.number().min(0).max(1)),
+    trinket: z.array(z.number().min(0).max(1)),
+  }),
+  npcGearMaxTier: z.number().int().min(1).max(5), // NPC 가 차는 장비의 최고 등급 (명품은 기연 몫)
+  npcGearDrop: z.number().min(0).max(1), // 쓰러뜨린 인물의 장비가 온전히 남을 확률 (자리마다)
+  masterRelation: z.number().int().min(-100).max(100), // 사사를 청할 수 있는 관계
+  masterLessonTicks: z.number().int().min(1), // 사부의 가르침에 드는 시간
+  masterLessonDays: z.number().int().min(1), // 가르침 사이의 날수
+  masterLessonArtExp: z.number().int().min(0), // 가르침 한 번의 무공 숙련
+  masterLessonInsight: z.number().int().min(0),
+  masterAvengeFame: z.number().int().min(0), // 사부의 원수를 갚은 명성
+  revengeFame: z.number().int().min(0), // 전생의 원수를 갚은 명성
 });
 export type Balance = z.infer<typeof BalanceSchema>;
 
@@ -480,6 +505,7 @@ export const NarrationSchema = z.object({
   injuryInflicted: Texts,
   qiDeviation: Texts,
   gearDrop: Texts, // 전리품으로 장비를 얻었을 때
+  gearTaken: Texts, // 쓰러뜨린 인물이 차고 있던 장비를 거둘 때
 });
 export type Narration = z.infer<typeof NarrationSchema>;
 

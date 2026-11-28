@@ -3,7 +3,7 @@ import { siteAt } from '../world/generate.js';
 import { maxHp, maxInternal } from './character.js';
 import type { Ctx } from './context.js';
 import { applyEffects } from './effects.js';
-import { equip, isGear, itemTag, sell, sellPrice, shopStock } from './equipment.js';
+import { equip, isGear, itemTag, noteGear, sell, sellPrice, shopStock } from './equipment.js';
 import { healInjury } from './injury.js';
 import { deliveryDays } from './quests.js';
 import { freshRumors } from './rumor.js';
@@ -81,6 +81,7 @@ export function buy(ctx: Ctx, index: number): void {
   const slot = inv.find((x) => x.id === item.id);
   if (slot) slot.qty += 1;
   else inv.push({ id: item.id, qty: 1 });
+  if (isGear(item)) noteGear(ctx, 'shop');
   ctx.say(`${item.name}을(를) 샀다.${isGear(item) ? ' (착용 [번호]로 갖춘다)' : ''}`);
 }
 

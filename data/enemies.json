@@ -39,7 +39,7 @@
     "name": "녹림 산채 두목",
     "description": "얼굴에 칼자국이 가득한 거한. 제법 내공도 쌓았다.",
     "stats": {
-      "str": 8,
+      "str": 5,
       "agi": 5,
       "con": 8,
       "wis": 3
@@ -50,16 +50,17 @@
     "artStage": 4,
     "exp": 35,
     "silver": [15, 40],
-    "factionId": "heukrang"
+    "factionId": "heukrang",
+    "gear": ["ghost_head_saber"]
   },
   {
     "id": "black_assassin",
     "name": "흑의 자객",
     "description": "검은 복면 아래 살기가 번뜩인다. 사파의 독장을 쓴다.",
     "stats": {
-      "str": 7,
+      "str": 2,
       "agi": 9,
-      "con": 6,
+      "con": 2,
       "wis": 6
     },
     "hp": 70,
@@ -68,7 +69,8 @@
     "artStage": 5,
     "exp": 60,
     "silver": [20, 60],
-    "factionId": "jeogyeom"
+    "factionId": "jeogyeom",
+    "gear": ["tiger_claw_gauntlets", "rattan_armor"]
   },
   {
     "id": "snow_beast",
@@ -109,7 +111,7 @@
     "name": "적염교 추격자",
     "description": "붉은 띠를 두른 자객. 손끝에서 침이 번뜩인다.",
     "stats": {
-      "str": 6,
+      "str": 4,
       "agi": 8,
       "con": 6,
       "wis": 6
@@ -120,7 +122,8 @@
     "artStage": 2,
     "exp": 20,
     "silver": [5, 20],
-    "factionId": "jeogyeom"
+    "factionId": "jeogyeom",
+    "gear": ["willow_darts"]
   },
   {
     "id": "field_boar",
@@ -300,7 +303,7 @@
     "name": "적염교 신도",
     "description": "붉은 띠를 이마에 두른 광신도.",
     "stats": {
-      "str": 4,
+      "str": 2,
       "agi": 5,
       "con": 5,
       "wis": 8
@@ -311,14 +314,15 @@
     "artStage": 2,
     "exp": 18,
     "silver": [5, 15],
-    "factionId": "jeogyeom"
+    "factionId": "jeogyeom",
+    "gear": ["iron_knuckles"]
   },
   {
     "id": "sand_bandit",
     "name": "사막 마적",
     "description": "얼굴을 천으로 감싼 마적. 창을 비껴 들었다.",
     "stats": {
-      "str": 5,
+      "str": 3,
       "agi": 8,
       "con": 4,
       "wis": 5
@@ -328,7 +332,8 @@
     "arts": ["hoeseon_chang"],
     "artStage": 2,
     "exp": 18,
-    "silver": [5, 15]
+    "silver": [5, 15],
+    "gear": ["oak_staff"]
   },
   {
     "id": "desert_scorpion",
@@ -352,7 +357,7 @@
     "name": "현상금 사냥꾼",
     "description": "수배서 다발을 허리에 찬 사내. 눈썰미가 매섭다.",
     "stats": {
-      "str": 6,
+      "str": 4,
       "agi": 6,
       "con": 6,
       "wis": 5
@@ -362,7 +367,8 @@
     "arts": ["sujeon_sul", "yuseong_geom"],
     "artStage": 2,
     "exp": 18,
-    "silver": [5, 15]
+    "silver": [5, 15],
+    "gear": ["willow_darts"]
   },
   {
     "id": "swamp_crocodile",
@@ -386,7 +392,7 @@
     "name": "표국 낙오 무사",
     "description": "표물을 잃고 도망친 표사. 이제는 도적질을 한다.",
     "stats": {
-      "str": 6,
+      "str": 4,
       "agi": 6,
       "con": 6,
       "wis": 5
@@ -396,14 +402,15 @@
     "arts": ["banwol_do"],
     "artStage": 2,
     "exp": 18,
-    "silver": [5, 15]
+    "silver": [5, 15],
+    "gear": ["iron_saber"]
   },
   {
     "id": "heukrang_raider",
     "name": "흑랑채 돌격대",
     "description": "쇠사슬 갑옷을 걸친 산적 무리의 선봉.",
     "stats": {
-      "str": 8,
+      "str": 6,
       "agi": 5,
       "con": 8,
       "wis": 5
@@ -414,7 +421,8 @@
     "artStage": 3,
     "exp": 28,
     "silver": [6, 20],
-    "factionId": "heukrang"
+    "factionId": "heukrang",
+    "gear": ["iron_saber"]
   },
   {
     "id": "mountain_tiger",
@@ -438,7 +446,7 @@
     "name": "적염교 침수(針手)",
     "description": "붉은 소매 속에 수십 개의 독침을 감춘 자.",
     "stats": {
-      "str": 6,
+      "str": 4,
       "agi": 9,
       "con": 5,
       "wis": 6
@@ -449,14 +457,15 @@
     "artStage": 3,
     "exp": 28,
     "silver": [6, 20],
-    "factionId": "jeogyeom"
+    "factionId": "jeogyeom",
+    "gear": ["willow_darts"]
   },
   {
     "id": "drunken_brawler",
     "name": "취한 무인",
     "description": "호리병을 찬 무인. 비틀거리지만 발이 정확하다.",
     "stats": {
-      "str": 7,
+      "str": 5,
       "agi": 7,
       "con": 7,
       "wis": 6
@@ -466,14 +475,15 @@
     "arts": ["yeonhwan_tae"],
     "artStage": 3,
     "exp": 28,
-    "silver": [6, 20]
+    "silver": [6, 20],
+    "gear": ["iron_knuckles"]
   },
   {
     "id": "grave_robber",
     "name": "도굴꾼",
     "description": "흙투성이 옷에 곡괭이와 표창을 찼다.",
     "stats": {
-      "str": 6,
+      "str": 4,
       "agi": 9,
       "con": 5,
       "wis": 6
@@ -483,14 +493,15 @@
     "arts": ["yeongsa_pyo"],
     "artStage": 3,
     "exp": 28,
-    "silver": [6, 20]
+    "silver": [6, 20],
+    "gear": ["willow_darts"]
   },
   {
     "id": "iron_fist_monk",
     "name": "파계승",
     "description": "계율을 버린 중. 주먹이 쇳덩이 같다.",
     "stats": {
-      "str": 8,
+      "str": 6,
       "agi": 5,
       "con": 8,
       "wis": 5
@@ -500,14 +511,15 @@
     "arts": ["cheolgap_gwon"],
     "artStage": 3,
     "exp": 28,
-    "silver": [6, 20]
+    "silver": [6, 20],
+    "gear": ["iron_knuckles"]
   },
   {
     "id": "pirate_captain",
     "name": "수채 두목",
     "description": "외눈에 금고리를 단 수적들의 우두머리.",
     "stats": {
-      "str": 8,
+      "str": 5,
       "agi": 8,
       "con": 8,
       "wis": 7
@@ -518,14 +530,15 @@
     "artStage": 4,
     "exp": 42,
     "silver": [8, 25],
-    "factionId": "jangang"
+    "factionId": "jangang",
+    "gear": ["blue_steel_sword"]
   },
   {
     "id": "venom_hermit",
     "name": "독곡 은자",
     "description": "피부가 푸르스름한 노인. 손톱이 시커멓다.",
     "stats": {
-      "str": 6,
+      "str": 4,
       "agi": 7,
       "con": 7,
       "wis": 10
@@ -536,7 +549,8 @@
     "artStage": 4,
     "exp": 42,
     "silver": [8, 25],
-    "factionId": "mandok"
+    "factionId": "mandok",
+    "gear": ["iron_knuckles"]
   },
   {
     "id": "frost_wolf",
@@ -560,7 +574,7 @@
     "name": "낙향한 창술 교두",
     "description": "군영에서 쫓겨난 창술 교관.",
     "stats": {
-      "str": 8,
+      "str": 5,
       "agi": 8,
       "con": 8,
       "wis": 7
@@ -570,14 +584,15 @@
     "arts": ["cheolgi_chang"],
     "artStage": 4,
     "exp": 42,
-    "silver": [8, 25]
+    "silver": [8, 25],
+    "gear": ["pear_blossom_spear"]
   },
   {
     "id": "cult_enforcer",
     "name": "적염교 집법자",
     "description": "배교자를 처단하는 적염교의 칼.",
     "stats": {
-      "str": 9,
+      "str": 6,
       "agi": 6,
       "con": 9,
       "wis": 6
@@ -588,14 +603,15 @@
     "artStage": 4,
     "exp": 42,
     "silver": [8, 25],
-    "factionId": "jeogyeom"
+    "factionId": "jeogyeom",
+    "gear": ["blue_steel_sword"]
   },
   {
     "id": "masked_thief",
     "name": "복면 대도",
     "description": "관부가 십 년째 쫓는 도둑. 얼굴을 본 자가 없다.",
     "stats": {
-      "str": 7,
+      "str": 4,
       "agi": 10,
       "con": 6,
       "wis": 7
@@ -605,16 +621,17 @@
     "arts": ["bigeom_sul"],
     "artStage": 4,
     "exp": 42,
-    "silver": [8, 25]
+    "silver": [8, 25],
+    "gear": ["plum_needle_case"]
   },
   {
     "id": "blood_blade",
     "name": "혈도객",
     "description": "피 묻은 도를 닦지 않고 다니는 살인귀.",
     "stats": {
-      "str": 9,
+      "str": 6,
       "agi": 9,
-      "con": 9,
+      "con": 7,
       "wis": 8
     },
     "hp": 98,
@@ -622,16 +639,17 @@
     "arts": ["chilsal_do"],
     "artStage": 4,
     "exp": 58,
-    "silver": [9, 30]
+    "silver": [9, 30],
+    "gear": ["ghost_head_saber", "padded_robe"]
   },
   {
     "id": "twin_sword_sisters",
     "name": "쌍검 자매",
     "description": "똑같이 생긴 두 여검객. 서로 등을 맞대고 선다.",
     "stats": {
-      "str": 8,
+      "str": 5,
       "agi": 11,
-      "con": 7,
+      "con": 5,
       "wis": 8
     },
     "hp": 88,
@@ -639,7 +657,8 @@
     "arts": ["yuseong_geom", "toesu_geom"],
     "artStage": 4,
     "exp": 58,
-    "silver": [9, 30]
+    "silver": [9, 30],
+    "gear": ["blue_steel_sword", "padded_robe"]
   },
   {
     "id": "giant_python",
@@ -663,9 +682,9 @@
     "name": "사문 배신자",
     "description": "스승을 해치고 비급을 훔쳐 달아난 검객.",
     "stats": {
-      "str": 9,
+      "str": 6,
       "agi": 9,
-      "con": 9,
+      "con": 7,
       "wis": 8
     },
     "hp": 98,
@@ -673,16 +692,17 @@
     "arts": ["baekun_geom"],
     "artStage": 4,
     "exp": 58,
-    "silver": [9, 30]
+    "silver": [9, 30],
+    "gear": ["blue_steel_sword", "padded_robe"]
   },
   {
     "id": "frost_swordsman",
     "name": "한빙검객",
     "description": "숨결마다 서리가 맺히는 검객.",
     "stats": {
-      "str": 7,
+      "str": 4,
       "agi": 8,
-      "con": 8,
+      "con": 6,
       "wis": 11
     },
     "hp": 93,
@@ -691,16 +711,17 @@
     "artStage": 4,
     "exp": 58,
     "silver": [9, 30],
-    "factionId": "bukhae"
+    "factionId": "bukhae",
+    "gear": ["blue_steel_sword", "padded_robe"]
   },
   {
     "id": "cult_elder",
     "name": "적염교 장로",
     "description": "붉은 법의를 입은 노인. 눈에서 핏빛이 돈다.",
     "stats": {
-      "str": 7,
+      "str": 2,
       "agi": 8,
-      "con": 8,
+      "con": 4,
       "wis": 11
     },
     "hp": 105,
@@ -709,16 +730,17 @@
     "artStage": 5,
     "exp": 78,
     "silver": [11, 35],
-    "factionId": "jeogyeom"
+    "factionId": "jeogyeom",
+    "gear": ["pine_pattern_sword", "rattan_armor"]
   },
   {
     "id": "ghost_assassin",
     "name": "귀영 자객",
     "description": "그림자처럼 소리 없는 살수.",
     "stats": {
-      "str": 8,
+      "str": 3,
       "agi": 11,
-      "con": 7,
+      "con": 3,
       "wis": 8
     },
     "hp": 100,
@@ -726,16 +748,17 @@
     "arts": ["gwihon_geom"],
     "artStage": 5,
     "exp": 78,
-    "silver": [11, 35]
+    "silver": [11, 35],
+    "gear": ["pine_pattern_sword", "rattan_armor"]
   },
   {
     "id": "tomb_guardian",
     "name": "능묘 수호대",
     "description": "대대로 황릉을 지키는 무관 가문의 후예.",
     "stats": {
-      "str": 10,
+      "str": 5,
       "agi": 7,
-      "con": 10,
+      "con": 6,
       "wis": 7
     },
     "hp": 128,
@@ -743,16 +766,17 @@
     "arts": ["nakroe_chang"],
     "artStage": 5,
     "exp": 78,
-    "silver": [11, 35]
+    "silver": [11, 35],
+    "gear": ["silver_dragon_spear", "rattan_armor"]
   },
   {
     "id": "bandit_king",
     "name": "녹림 총채주",
     "description": "산채 수십 곳을 거느린 녹림의 왕.",
     "stats": {
-      "str": 10,
+      "str": 5,
       "agi": 7,
-      "con": 10,
+      "con": 6,
       "wis": 7
     },
     "hp": 128,
@@ -761,16 +785,17 @@
     "artStage": 5,
     "exp": 78,
     "silver": [11, 35],
-    "factionId": "heukrang"
+    "factionId": "heukrang",
+    "gear": ["nine_ring_saber", "rattan_armor"]
   },
   {
     "id": "blood_cultist_master",
     "name": "혈사도 고수",
     "description": "혈사도를 대성한 마교의 고수.",
     "stats": {
-      "str": 11,
+      "str": 6,
       "agi": 8,
-      "con": 11,
+      "con": 7,
       "wis": 8
     },
     "hp": 143,
@@ -779,16 +804,17 @@
     "artStage": 6,
     "exp": 100,
     "silver": [12, 40],
-    "factionId": "jeogyeom"
+    "factionId": "jeogyeom",
+    "gear": ["nine_ring_saber", "rattan_armor", "wind_chaser_boots"]
   },
   {
     "id": "sword_madman",
     "name": "검광(劍狂)",
     "description": "검에 미쳐 강호를 떠도는 자. 상대를 가리지 않는다.",
     "stats": {
-      "str": 10,
+      "str": 5,
       "agi": 10,
-      "con": 10,
+      "con": 6,
       "wis": 9
     },
     "hp": 124,
@@ -796,7 +822,8 @@
     "arts": ["ilseom_geom"],
     "artStage": 6,
     "exp": 100,
-    "silver": [12, 40]
+    "silver": [12, 40],
+    "gear": ["pine_pattern_sword", "rattan_armor", "wind_chaser_boots"]
   },
   {
     "id": "ancient_ape",
@@ -820,9 +847,9 @@
     "name": "광인 은거 고수",
     "description": "수십 년 홀로 수련하다 정신을 놓은 노고수.",
     "stats": {
-      "str": 9,
+      "str": 4,
       "agi": 10,
-      "con": 10,
+      "con": 4,
       "wis": 13
     },
     "hp": 130,
@@ -830,16 +857,17 @@
     "arts": ["hanbing_jang", "palgwae_jang"],
     "artStage": 6,
     "exp": 126,
-    "silver": [14, 45]
+    "silver": [14, 45],
+    "gear": ["tiger_claw_gauntlets", "fish_scale_armor", "warm_jade"]
   },
   {
     "id": "fallen_hero",
     "name": "타락한 대협",
     "description": "한때 천하가 우러른 대협. 지금은 누구도 이름을 부르지 않는다.",
     "stats": {
-      "str": 11,
+      "str": 6,
       "agi": 11,
-      "con": 11,
+      "con": 5,
       "wis": 10
     },
     "hp": 137,
@@ -847,14 +875,15 @@
     "arts": ["unryong_chang", "mancheon_hwau"],
     "artStage": 6,
     "exp": 126,
-    "silver": [14, 45]
+    "silver": [14, 45],
+    "gear": ["silver_dragon_spear", "fish_scale_armor", "warm_jade"]
   },
   {
     "id": "fake_alchemist",
     "name": "사이비 연단사",
     "description": "불로장생 단약을 판다는 떠돌이. 소매에서 독 냄새가 난다.",
     "stats": {
-      "str": 5,
+      "str": 3,
       "agi": 6,
       "con": 6,
       "wis": 9
@@ -865,16 +894,17 @@
     "artStage": 3,
     "exp": 28,
     "silver": [6, 20],
-    "factionId": "mandok"
+    "factionId": "mandok",
+    "gear": ["oak_staff"]
   },
   {
     "id": "mercenary_captain",
     "name": "용병대장",
     "description": "돈만 주면 누구 편이든 드는 용병들의 우두머리.",
     "stats": {
-      "str": 10,
+      "str": 7,
       "agi": 7,
-      "con": 10,
+      "con": 8,
       "wis": 7
     },
     "hp": 113,
@@ -882,6 +912,7 @@
     "arts": ["sanghon_chang"],
     "artStage": 4,
     "exp": 58,
-    "silver": [9, 30]
+    "silver": [9, 30],
+    "gear": ["pear_blossom_spear", "padded_robe"]
   }
 ]

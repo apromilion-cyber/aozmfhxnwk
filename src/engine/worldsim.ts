@@ -1,7 +1,16 @@
 import { getFaction, getRegion } from '../content/lookup.js';
 import { tileAt } from '../world/generate.js';
 import type { Ctx } from './context.js';
-import { createNpc, factionHome, npcLabel, npcPower, npcRealmIndex } from './npc.js';
+import { onNpcSlain } from './master.js';
+import {
+  createNpc,
+  factionHome,
+  inheritGear,
+  npcLabel,
+  npcPower,
+  npcRealmIndex,
+  rollNpcGear,
+} from './npc.js';
 import { expireQuests, refreshBoards } from './quests.js';
 import { dailyEvents } from './events.js';
 import { addRumor } from './rumor.js';
@@ -57,8 +66,13 @@ function growFactions(ctx: Ctx): void {
 function moveNpcs(ctx: Ctx): void {
   const rng = ctx.rng('world');
   const sites = ctx.s.world.sites;
+  const masterId = ctx.s.player.master?.npcId;
   for (const n of ctx.s.npcs) {
     if (!n.alive) continue;
+    if (n.id === masterId) {
+      n.exp += ctx.c.balance.npcTrainExpPerDay; // 사부는 거처에 머물며 수련한다
+      continue;
+    }
     if (n.goalKind === 'train') {
       n.exp += ctx.c.balance.npcTrainExpPerDay;
       n.goalDays -= 1;
@@ -125,6 +139,8 @@ function resolveDuels(ctx: Ctx): void {
         };
         if (lethal) {
           loser.alive = false;
+          inheritGear(winner, loser, ctx.c);
+          onNpcSlain(ctx, loser, winner);
           const lf = ctx.s.factions.find((f) => f.id === loser.factionId);
           if (lf) lf.power = Math.max(b.factionMinPower, lf.power - 2);
           addRumor(ctx, ctx.worldText('npcDeath', vars), npcRealmIndex(loser, ctx.c) >= 3 ? 2 : 1);
@@ -211,6 +227,7 @@ function respawn(ctx: Ctx): void {
     const home = factionHome(s.world, f.id) ?? s.world.start;
     const npc = createNpc(rng, ctx.c, nextNpcId(s.npcs), f.id, home, s.world);
     npc.exp = rng.int(0, 30); // 신입은 하수
+    npc.gear = rollNpcGear(s.seed, npc, ctx.c);
     s.npcs.push(npc);
   }
   const factionSlots = ctx.c.factions
@@ -221,11 +238,14 @@ function respawn(ctx: Ctx): void {
   if (ronin < ctx.c.balance.npcCount - factionSlots && towns.length && rng.chance(0.3)) {
     const npc = createNpc(rng, ctx.c, nextNpcId(s.npcs), null, rng.pick(towns), s.world);
     npc.exp = rng.int(0, 40);
+    npc.gear = rollNpcGear(s.seed, npc, ctx.c);
     s.npcs.push(npc);
   }
   // 죽은 지 오래된 NPC 는 목록에서 정리 (세이브 크기 관리). 의뢰 대상은 남긴다.
   if (s.npcs.length > ctx.c.balance.npcCount * 2) {
     const keep = new Set([...s.player.quests, ...s.questBoard].map((q) => q.targetNpcId));
+    const m = s.player.master;
+    if (m) keep.add(m.npcId).add(m.enemyNpcId);
     s.npcs = s.npcs.filter((n) => n.alive || keep.has(n.id));
   }
 }

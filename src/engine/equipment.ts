@@ -169,5 +169,33 @@ export function dropGear(ctx: Ctx, foe: Foe): void {
   if (pool.length === 0) return;
   const it = r.pick(pool);
   addToInventory(ctx.s.player, it.id);
+  noteGear(ctx, 'drop');
   ctx.narrate('gearDrop', { target: foe.name, item: it.name });
+}
+
+/** npc: 강호의 인물이 차던 장비 · foe: 이름 있는 적(데이터)이 차던 장비 · drop: 등급표 무작위 */
+export type GearSource = 'shop' | 'drop' | 'npc' | 'foe' | 'fortune';
+
+/** 장비를 얻은 경로를 기록한다 (시뮬 리포트: 인물의 장비가 차지하는 몫) */
+export function noteGear(ctx: Ctx, source: GearSource): void {
+  const g = ctx.s.record.gearGained;
+  g[source] = (g[source] ?? 0) + 1;
+}
+
+/**
+ * 쓰러뜨린 상대의 장비. 실제로 차고 있던 장비가 있으면 그것을 거두고(자리마다 npcGearDrop 확률로 온전히),
+ * 없으면 예전처럼 등급표에서 가끔 하나를 남긴다.
+ */
+export function dropFoeGear(ctx: Ctx, foe: Foe): void {
+  if (foe.gear.length === 0) return dropGear(ctx, foe);
+  const r = ctx.rng('combat');
+  let kept = 0;
+  for (const id of foe.gear) {
+    if (!r.chance(ctx.c.balance.npcGearDrop)) continue;
+    kept += 1;
+    addToInventory(ctx.s.player, id);
+    noteGear(ctx, foe.npcId ? 'npc' : 'foe');
+    ctx.narrate('gearTaken', { target: foe.name, item: getItem(ctx.c, id).name });
+  }
+  if (kept === 0) ctx.say(`${foe.name}이(가) 차고 있던 장비는 싸움 통에 못 쓰게 되었다.`);
 }

@@ -98,3 +98,33 @@ export function clampVitals(p: Player, c: Content): void {
   p.hp = Math.max(0, Math.min(maxHp(p, c), p.hp));
   p.internalEnergy = Math.max(0, Math.min(maxInternal(p, c), p.internalEnergy));
 }
+
+/* ── 전투 상대(Foe)의 장비 (M10: 이름난 인물은 실제 장비를 들고 싸운다) ── */
+
+const foeGear = (ids: readonly string[], c: Content): Gear[] =>
+  ids.flatMap((id) => {
+    const g = getItem(c, id).gear;
+    return g ? [g] : [];
+  });
+
+/** 상대 무기 보정: 플레이어와 같은 규칙 (같은 계열 초식, 계열 없는 무기는 모든 초식) */
+export function foeWeaponBonus(gear: readonly string[], c: Content, art: MartialArt): number {
+  const id = gear.find((x) => getItem(c, x).kind === 'weapon');
+  const g = id ? getItem(c, id).gear : undefined;
+  if (!g?.damage || art.id === 'bare_hand') return 0;
+  return !g.style || g.style === art.style ? g.damage : 0;
+}
+
+export const foeArmor = (gear: readonly string[], c: Content): number =>
+  foeGear(gear, c).reduce((sum, g) => sum + (g.armor ?? 0), 0);
+
+export const foeEvasion = (gear: readonly string[], c: Content): number =>
+  foeGear(gear, c).reduce((sum, g) => sum + (g.evasion ?? 0), 0);
+
+/** 장비가 보태는 자질 (상대 스냅샷을 만들 때 더한다) */
+export function gearStats(gear: readonly string[], c: Content): Stats {
+  const out: Stats = { str: 0, agi: 0, con: 0, wis: 0 };
+  for (const g of foeGear(gear, c))
+    for (const k of Object.keys(out) as (keyof Stats)[]) out[k] += g.stats?.[k] ?? 0;
+  return out;
+}

@@ -84,5 +84,5 @@ describe('퍼징 (무작위 명령)', () => {
       }
       expect(deserialize(serialize(s), content)).toEqual(s);
     }
-  });
+  }, 20_000); // 12시드 × 수백 수: 혼자서 약 4.5초, 전체 실행 중에는 기본 5초를 넘길 수 있다
 });

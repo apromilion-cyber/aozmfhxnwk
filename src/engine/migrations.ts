@@ -4,7 +4,8 @@ import { getEnemy } from '../content/lookup.js';
 import { placeFactionHq, type WorldMap } from '../world/generate.js';
 import { enemyFoe } from './combat.js';
 import { newGame } from './newgame.js';
-import { factionLeaderName } from './npc.js';
+import { factionLeaderName, rollNpcGear } from './npc.js';
+import type { Npc } from './state.js';
 
 type Raw = Record<string, unknown>;
 const obj = (v: unknown): Raw => (typeof v === 'object' && v !== null ? (v as Raw) : {});
@@ -151,6 +152,29 @@ export const MIGRATIONS: Record<number, (old: Raw, content: Content) => Raw> = {
       questBoard: list(old.questBoard).map(quest),
       player: { ...p, quests: list(p.quests).map(quest) },
       combat: old.combat ? { ...obj(old.combat), bout: null } : null,
+    };
+  },
+
+  /**
+   * v7(M9) → v8(M10): 인연 — 인물의 장비, 사사(사부), 전생의 원수, 장비 획득 경로 기록.
+   * 인물의 장비는 시드·NPC id 로 정해지므로 새 게임과 같은 규칙으로 채운다 (이미 죽은 이는 빈손).
+   * 이전 세이브의 무덤에는 원수가 없다 (누가 그 생애를 쓰러뜨렸는지 기록되지 않았다).
+   */
+  7: (old, content) => {
+    const seed = Number(old.seed);
+    const list = (v: unknown) => (Array.isArray(v) ? v : []);
+    const npcs = list(old.npcs).map((n) => {
+      const o = obj(n);
+      return { ...o, gear: o.alive ? rollNpcGear(seed, o as unknown as Npc, content) : [] };
+    });
+    const combat = old.combat ? obj(old.combat) : null;
+    return {
+      ...old,
+      npcs,
+      player: { ...obj(old.player), master: null },
+      combat: combat ? { ...combat, foe: { ...obj(combat.foe), gear: [] }, revenge: null } : null,
+      legends: list(old.legends).map((l) => ({ ...obj(l), killer: null, avenged: false })),
+      record: { ...obj(old.record), killer: null, gearGained: {} },
     };
   },
 };

@@ -134,5 +134,19 @@
   "tournamentSilver": [10, 30, 100],
   "rumorDailyCap": 3,
   "seasonDays": 10,
-  "contractInfamy": 8
+  "contractInfamy": 8,
+  "npcGearChance": {
+    "weapon": [0, 0.3, 0.55, 0.8, 1],
+    "armor": [0, 0.1, 0.3, 0.5, 0.7],
+    "trinket": [0, 0, 0.15, 0.3, 0.5]
+  },
+  "npcGearMaxTier": 4,
+  "npcGearDrop": 0.8,
+  "masterRelation": 40,
+  "masterLessonTicks": 4,
+  "masterLessonDays": 3,
+  "masterLessonArtExp": 12,
+  "masterLessonInsight": 2,
+  "masterAvengeFame": 15,
+  "revengeFame": 20
 }

@@ -1,6 +1,8 @@
 import { Rng } from '../core/rng.js';
 import type { Content, Stats } from '../content/schema.js';
-import { getArt, getFaction, realmFor } from '../content/lookup.js';
+import { GEAR_SLOTS } from '../content/schema.js';
+import { getArt, getFaction, getItem, realmFor } from '../content/lookup.js';
+import { gearStats } from './character.js';
 import type { WorldMap } from '../world/generate.js';
 import type { Foe, GameState, Npc } from './state.js';
 
@@ -47,10 +49,18 @@ export function npcFoe(npc: Npc, c: Content): Foe {
   const r = npcRealmIndex(npc, c);
   const art = getArt(c, npc.artId);
   const realm = c.realms[r]?.name ?? '';
+  const base = npcStats(npc, c);
+  const add = gearStats(npc.gear, c);
+  const weapon = npcWeapon(npc, c);
   return {
     name: npc.name,
-    description: `${npcLabel(npc, c)}. ${realm} 경지의 무인이다.`,
-    stats: npcStats(npc, c),
+    description: `${npcLabel(npc, c)}. ${realm} 경지의 무인이다.${weapon ? ` 손에 ${weapon}을(를) 쥐고 있다.` : ''}`,
+    stats: {
+      str: base.str + add.str,
+      agi: base.agi + add.agi,
+      con: base.con + add.con,
+      wis: base.wis + add.wis,
+    },
     maxHp: 40 + r * 25,
     internalEnergy: 10 + r * 8,
     arts: npcArts(npc, r, c),
@@ -59,7 +69,49 @@ export function npcFoe(npc: Npc, c: Content): Foe {
     silver: [r * 3, 5 + r * 10],
     factionId: npc.factionId,
     npcId: npc.id,
+    gear: [...npc.gear],
   };
+}
+
+/** 차고 있는 무기의 이름 (없으면 null) */
+export function npcWeapon(npc: Npc, c: Content): string | null {
+  const id = npc.gear.find((x) => getItem(c, x).kind === 'weapon');
+  return id ? getItem(c, id).name : null;
+}
+
+/**
+ * 인물의 장비: 경지가 높을수록 자리마다 찰 확률·등급이 오르고, 무기는 주무공 계열을 따른다.
+ * 시드·NPC id 로 정하므로 월드 난수를 흔들지 않고, 구버전 세이브 변환에도 같은 장비가 나온다.
+ */
+export function rollNpcGear(seed: number, npc: Npc, c: Content): string[] {
+  const b = c.balance;
+  const r = npcRealmIndex(npc, c);
+  const rng = new Rng(Rng.hashSeed(`${seed}:gear:${npc.id}`));
+  const style = getArt(c, npc.artId).style;
+  const out: string[] = [];
+  for (const slot of GEAR_SLOTS) {
+    if (!rng.chance(b.npcGearChance[slot][r] ?? 0)) continue;
+    const top = Math.max(1, Math.min(b.npcGearMaxTier, r));
+    const tier = top > 1 && rng.chance(0.3) ? top - 1 : top;
+    let pool = c.items.filter((it) => it.kind === slot && it.shop !== false && it.tier === tier);
+    if (slot === 'weapon') {
+      const same = pool.filter((it) => it.gear?.style === style);
+      if (same.length) pool = same;
+    }
+    if (pool.length) out.push(rng.pick(pool).id);
+  }
+  return out;
+}
+
+/** 결투에서 이긴 이가 진 이의 장비를 거둔다: 빈 자리는 채우고, 더 좋은 것은 바꿔 찬다 */
+export function inheritGear(winner: Npc, loser: Npc, c: Content): void {
+  for (const id of loser.gear) {
+    const it = getItem(c, id);
+    const i = winner.gear.findIndex((x) => getItem(c, x).kind === it.kind);
+    if (i < 0) winner.gear.push(id);
+    else if (getItem(c, winner.gear[i] ?? id).tier < it.tier) winner.gear[i] = id;
+  }
+  loser.gear = [];
 }
 
 /** 플레이어와 같은 칸에 있는 살아 있는 NPC */
@@ -118,6 +170,7 @@ export function createNpc(
     goalDays: 0,
     relation: 0,
     met: false,
+    gear: [],
   };
 }
 

@@ -43,6 +43,7 @@ function life(over: Partial<LifeRecord> = {}): LifeRecord {
     realmId: 'third_rate',
     exp: 40,
     endingId: 'death',
+    killer: null,
     cause: '녹림도',
     fame: 0,
     infamy: 0,

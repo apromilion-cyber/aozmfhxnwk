@@ -50,6 +50,11 @@ export function parseContent(raw: unknown): Content {
     if (e.kind === 'combat') ref(enemyIds.has(e.enemyId), `encounters.${e.id} → ${e.enemyId}`);
   }
   for (const e of c.enemies)
+    for (const g of e.gear) {
+      const it = c.items.find((x) => x.id === g);
+      ref(!!it && it.kind !== 'consumable', `enemies.${e.id}.gear → ${g} (장비여야 합니다)`);
+    }
+  for (const e of c.enemies)
     if (e.factionId) ref(factionIds.has(e.factionId), `enemies.${e.id} → ${e.factionId}`);
   for (const e of c.encounters)
     if (e.faction) ref(factionIds.has(e.faction), `encounters.${e.id} → ${e.faction}`);
@@ -136,6 +141,11 @@ export function parseContent(raw: unknown): Content {
     'balance.tournamentFame 과 tournamentSilver 는 길이(라운드 수)가 같아야 합니다',
   );
   ref(c.balance.warDays[0] <= c.balance.warDays[1], 'balance.warDays 는 [최소, 최대]');
+  for (const [slot, arr] of Object.entries(c.balance.npcGearChance))
+    ref(
+      arr.length === c.realms.length,
+      `balance.npcGearChance.${slot} 는 경지 수만큼 있어야 합니다`,
+    );
   ref(c.realms[0]?.expRequired === 0, 'realms[0].expRequired 는 0 이어야 합니다');
   for (let i = 1; i < c.realms.length; i++) {
     const prev = c.realms[i - 1];

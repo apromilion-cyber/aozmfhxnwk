@@ -57,6 +57,12 @@ export interface RunSummary {
   rumorsPerDay: number;
   fame: number;
   infamy: number;
+  /** M10: 사사(사부를 모신 적이 있는가) · 가르침 횟수 · 사부의 원수를 갚았는가 */
+  master: boolean;
+  lessons: number;
+  masterAvenged: boolean;
+  /** 장비를 얻은 경로별 횟수 */
+  gear: Record<string, number>;
 }
 
 /** 남아 있는 소문 기록으로 하루 평균 소문 수 (오늘은 아직 끝나지 않았으니 뺀다) */
@@ -130,6 +136,10 @@ export function summarizeRun(i: number, c: Content, maxSteps = 3000): RunSummary
     rumorsPerDay: rumorsPerDay(state),
     fame: p.fame,
     infamy: p.infamy,
+    master: !!p.master,
+    lessons: p.master?.lessons ?? 0,
+    masterAvenged: !!p.master?.avenged,
+    gear: { ...state.record.gearGained },
   };
 }
 
@@ -137,19 +147,23 @@ export interface ChainSummary {
   days: number[]; // 생애별 생존일
   plain: number[]; // 2생 이후 수정자·험한 시작 없이 계승만 받은 생애의 생존일
   unlocks: [string, number][]; // [해금 이름, 몇 번째 생애에서]
+  graveFoes: number; // 원수가 기다리는 무덤이 있던 생애 수
+  revenges: number; // 그 원수를 갚은 생애 수
 }
 
 /** 같은 계승 기록으로 lives 번의 생애를 잇는다 */
 export function summarizeChain(k: number, c: Content, lives = 8, maxSteps = 3000): ChainSummary {
   let legacy: Legacy = emptyLegacy();
   const rng = new Rng(9000 + k);
-  const out: ChainSummary = { days: [], plain: [], unlocks: [] };
+  const out: ChainSummary = { days: [], plain: [], unlocks: [], graveFoes: 0, revenges: 0 };
   for (let life = 0; life < lives; life++) {
     const bg = rng.pick(unlockedContent(legacy, c).backgrounds);
     const { setup, cost } = buildSetup(legacy, botChoices(legacy, c, rng), c);
     legacy = spend(legacy, cost);
     const seed = 50000 + k * 100 + life;
     const { state } = simulateRun(newGame(seed, `봇${life}`, bg.id, c, setup), c, seed, maxSteps);
+    if (state.legends.some((l) => l.killer && l.x !== null)) out.graveFoes += 1;
+    if (state.legends.some((l) => l.avenged)) out.revenges += 1;
     const res = recordLife(legacy, finished(state), c);
     legacy = res.legacy;
     const d = dayOf(state, c);
@@ -211,6 +225,16 @@ export interface Report {
     manuals: number;
   };
   chains: { count: number; lives: number; perLife: number[]; plain: number; plainN: number };
+  m10: {
+    master: number; // 사제 관계가 성립한 판 비율
+    lessons: number; // 사사한 판의 평균 가르침 횟수
+    avenged: number; // 사사한 판 중 사부의 원수를 갚은 비율
+    gear: [string, number][]; // 경로별 장비 획득 비율
+    carried: number; // 상대가 실제로 차던 장비(강호 인물 + 적)의 몫
+    gearPerRun: number;
+    graveFoes: number; // 계승 사슬: 원수가 기다리는 무덤이 있던 생애 비율
+    revenges: number; // 그중 원수를 갚은 비율
+  };
   m9: {
     events: number;
     twoPlus: number; // 큰 사건을 2건 이상 겪은 판 비율
@@ -312,6 +336,7 @@ export function aggregate(
       injury: mean(runs.map((r) => r.injury)),
       manuals: mean(runs.map((r) => r.manuals)),
     },
+    m10: m10Stats(runs, chains),
     m9: {
       events: mean(runs.map((r) => r.events)),
       twoPlus: runs.filter((r) => r.events >= 2).length / Math.max(1, n),
@@ -354,6 +379,36 @@ export function aggregate(
   return report;
 }
 
+const GEAR_SOURCE: Record<string, string> = {
+  npc: '강호 인물의 장비',
+  foe: '적이 차던 장비',
+  drop: '무작위 전리품',
+  shop: '상점',
+  fortune: '기연',
+};
+
+function m10Stats(runs: readonly RunSummary[], chains: readonly ChainSummary[]): Report['m10'] {
+  const masters = runs.filter((r) => r.master);
+  const total: Record<string, number> = {};
+  for (const r of runs) for (const [k, v] of Object.entries(r.gear)) total[k] = (total[k] ?? 0) + v;
+  const all = Object.values(total).reduce((a, b) => a + b, 0);
+  const lives = chains.reduce((sum, ch) => sum + ch.days.length, 0);
+  const foes = chains.reduce((sum, ch) => sum + ch.graveFoes, 0);
+  return {
+    master: masters.length / Math.max(1, runs.length),
+    lessons: mean(masters.map((r) => r.lessons)),
+    avenged: masters.filter((r) => r.masterAvenged).length / Math.max(1, masters.length),
+    gear: Object.keys(GEAR_SOURCE).map((k): [string, number] => [
+      GEAR_SOURCE[k] ?? k,
+      (total[k] ?? 0) / Math.max(1, all),
+    ]),
+    carried: ((total.npc ?? 0) + (total.foe ?? 0)) / Math.max(1, all),
+    gearPerRun: all / Math.max(1, runs.length),
+    graveFoes: foes / Math.max(1, lives),
+    revenges: chains.reduce((sum, ch) => sum + ch.revenges, 0) / Math.max(1, foes),
+  };
+}
+
 // ── 출력 ──
 
 const pctOf = (v: number, n: number) => `${((v / Math.max(1, n)) * 100).toFixed(0)}%`;
@@ -378,6 +433,7 @@ export function formatSummary(r: Report): string[] {
       (b) => `  ${b.name}: 평균 ${b.mean.toFixed(1)}일 · 3일 내 사망 ${pct(b.early)}`,
     ),
     `M3: 새로 익힌 무공 평균 ${r.m3.learned.toFixed(2)}종 · 일회성 기연 ${pct(r.m3.fortune)} · 입문 ${pct(r.m3.sect)} (파문 ${pct(r.m3.expelled)}) · 사망 시 내상 ${r.m3.injury.toFixed(1)} · 미해독 비급 ${r.m3.manuals.toFixed(2)}`,
+    `M10: 사사 ${pct1(r.m10.master)} (가르침 ${r.m10.lessons.toFixed(1)}번 · 원수 갚음 ${pct(r.m10.avenged)}) · 차던 장비 ${pct(r.m10.carried)} (${r.m10.gear.map(([k, v]) => `${k} ${pct(v)}`).join(' · ')}) · 무덤 원수 ${pct(r.m10.graveFoes)} → 갚음 ${pct(r.m10.revenges)}`,
     `M9: 판당 큰 사건 ${r.m9.events.toFixed(1)}건 (2건+ ${pct(r.m9.twoPlus)}) · 소문/일 ${r.m9.rumorsPerDay.toFixed(2)} · 대회 출전 ${pct(r.m9.entered)} 우승 ${pct1(r.m9.champion)} · 명성 평균 ${r.m9.fame.mean.toFixed(0)} · 악명 평균 ${r.m9.infamy.mean.toFixed(0)}`,
     `M4: 엔딩 ${listFine(r.endings, r.runs)} · 생애 포인트 평균 ${r.points.mean.toFixed(1)} (중앙 ${r.points.p50})`,
     `성장: ${r.growth
@@ -482,6 +538,12 @@ export function formatMarkdown(r: Report, meta: { contentStats: string[] }): str
     `- 소문 하루 평균 ${r.m9.rumorsPerDay.toFixed(2)}건`,
     `- 무림대회 출전 ${pct(r.m9.entered)} · 우승 ${pct1(r.m9.champion)}`,
     `- 최종 명성 평균 ${r.m9.fame.mean.toFixed(1)} (p90 ${r.m9.fame.p90}) · 악명 평균 ${r.m9.infamy.mean.toFixed(1)} (p90 ${r.m9.infamy.p90})`,
+    '',
+    '## 인연',
+    '',
+    `- 사제 관계 성립 ${pct1(r.m10.master)} · 사사한 판의 평균 가르침 ${r.m10.lessons.toFixed(1)}번 · 사부의 원수를 갚음 ${pct(r.m10.avenged)}`,
+    `- 장비 획득 판당 ${r.m10.gearPerRun.toFixed(2)}개 · 상대가 차던 장비 ${pct(r.m10.carried)}: ${r.m10.gear.map(([k, v]) => `${k} ${pct(v)}`).join(' · ')}`,
+    `- 계승 사슬: 원수가 기다리는 무덤이 있던 생애 ${pct(r.m10.graveFoes)} · 그 원수를 갚은 생애 ${pct(r.m10.revenges)}`,
     '',
     '## 계승 사슬',
     '',
