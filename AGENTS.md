@@ -13,8 +13,8 @@
 1. `git status`와 `git log --oneline -10`으로 다른 에이전트가 남긴 최근 작업을 확인한다. 남의 미커밋 변경을 지우거나 덮어쓰지 않는다.
 2. 다음 문서를 읽는다.
    - `docs/RULES.md` — 필수 수칙 (아키텍처·결정론·데이터·품질·디자인·문체)
-   - `docs/ROADMAP.md` — 마일스톤과 현재 진척 (M0~M7 완료, 다음은 클로즈드 베타)
-   - `CLAUDE.md` — 모듈별 요약 (M3~M7에서 생긴 모듈 설명이 여기 있다)
+   - `docs/ROADMAP.md` — 마일스톤과 현재 진척 (2기 M8~M12, 다음은 M8 클로즈드 베타. M0~M7 기록은 `docs/history/ROADMAP-M0-M7.md`)
+   - `CLAUDE.md` — 명령·아키텍처·시스템별 모듈 요약
    - 작업 영역에 따라: `docs/lore/style-guide.md`(문체), `docs/RELEASE.md`(배포), `docs/BETA.md`, `docs/ideas.md`
 3. 의존성: `npm ci` (Node 22 이상).
 4. 시작 전에 `npm run check`가 통과하는지 확인한다. 이미 깨져 있으면 먼저 사용자에게 알린다.
