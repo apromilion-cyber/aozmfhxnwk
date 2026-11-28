@@ -6,7 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 @docs/HANDOFF.md
 
-- 작업 전 인수인계에 적힌 공용 브랜치와 최신 검증 기록을 확인한다. 필수 개발 규칙은 `docs/RULES.md`, 마일스톤은 `docs/ROADMAP.md`에 있다. 작업을 마치면 `docs/HANDOFF.md`를 갱신한다.
+- 작업 전 인수인계에 적힌 공용 브랜치와 최신 검증 기록을 확인한다. 필수 개발 규칙은 `docs/RULES.md`, 마일스톤은 `docs/ROADMAP.md`(3기 2.0 확장 M13~M20: 단계 단위로 진행, 1.0 출시는 보류. 1·2기 기록은 `docs/history/`)에 있다. 작업을 마치면 `docs/HANDOFF.md`를 갱신한다.
+- 3기는 "골격 → 표본 → 볼륨" 원칙: 볼륨 단계는 `data/`만 고치고, 세이브 버전은 마일스톤의 첫 단계(상태 설계)에서 한 번만 올린다. 단계를 마치면 로드맵에 체크한다. 판단 지점(◆A·B·C)에서는 사용자 확정 전까지 다음 마일스톤을 시작하지 않는다.
 - 다른 코딩 에이전트(Codex 등)용 가이드는 `AGENTS.md`. 규칙을 바꾸면 `CLAUDE.md`와 `AGENTS.md`를 함께 고친다.
 - 사용자 보고는 한국어. 새 기능 아이디어는 바로 구현하지 말고 `docs/ideas.md`에 적는다.
 
