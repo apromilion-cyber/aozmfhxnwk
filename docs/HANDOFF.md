@@ -3,6 +3,21 @@
 여러 에이전트(Claude Code, Codex 등)가 번갈아 작업한다. **작업을 시작할 때 이 문서를 먼저 읽고, 작업을 마치면 "현재 상태"와 "다음 할 일"을 고친다.**
 규칙은 `AGENTS.md`(Codex)·`CLAUDE.md`(Claude Code)에 있고, 이 문서에는 지금 어디까지 왔는지만 적는다.
 
+## 공용 브랜치에서 이어 작업하기
+
+공용 작업 브랜치는 `origin/fix/release-validation-m12`다. 새 세션을 열기 전에 원격의 최신 커밋과 `git status --short --branch`를 확인한다. 클로드 코드는 저장소 루트에서 `CLAUDE.md`를 통해 이 문서를 읽는다. [공용 브랜치](https://github.com/apromilion-cyber/aozmfhxnwk/tree/fix/release-validation-m12)
+
+기존 체크아웃에서 이 추적 브랜치를 처음 만들 때는 다음 명령을 쓴다.
+
+```bash
+git status --short --branch
+git remote set-branches --add origin fix/release-validation-m12
+git fetch origin
+git switch --track origin/fix/release-validation-m12
+```
+
+추적 브랜치가 이미 있으면 해당 브랜치에서 `git pull --ff-only`로 최신 상태를 받는다. 로컬에 진행 중인 수정이 있으면 현재 체크아웃에 보존하고, 두 작업의 차이를 확인한 뒤 통합한다. 교대할 때는 변경과 인수인계 기록을 공용 브랜치에 남긴다.
+
 ## 환경 세팅
 
 - Node 22 이상 (`.nvmrc`). 의존성은 `npm ci`.
@@ -12,14 +27,14 @@
 
 ## 현재 상태 (2026-11-28 기준)
 
-- 원격 기본 브랜치는 `claude/wuxia-roguelike-rpg-setup-i21ug7`이다. M12 후보는 `fix/release-validation-m12`에서 검증한다.
+- 원격 기본 브랜치는 `claude/wuxia-roguelike-rpg-setup-i21ug7`이며 M11을 담고 있다. 검증 완료된 M12 후보를 공용 브랜치에서 이어 작업한다.
 - 버전: `package.json` `0.3.0-beta.0`. 세이브 `SAVE_VERSION` 9, 계승 기록 `LEGACY_VERSION` 2.
 - 로드맵(`docs/ROADMAP.md`): M8 엔지니어링 완료, M9 강호의 사건 · M10 인연 · M11 가문 완료. M12 2차 베타는 AI가 맡으며 Linux 첫 생애 두 경로를 직접 플레이했다. [AI 베타 결과](BETA.md#ai-베타-결과)
 - Node 22 기본 설치가 실패하던 의존성 충돌을 해결했다. Linux에서 설치된 npm 패키지와 단일 실행 파일로 시작·저장·이어하기·구버전 호환·생애 결산을 확인했다. 릴리스 워크플로도 배포본에서 같은 검증을 실행한다.
 - 1.0 호환 기준은 세이브 v9·계승 v2다. 호환 테스트는 세이브 v1~v9와 계승 v1~v2를 검사한다. 베타 집계도 계승 v1을 읽으며, 더 최신 형식의 저장 파일을 만나면 원본을 보존하고 업데이트를 안내한다.
 - 환생을 확정하면 첫 세이브와 계승 지출을 함께 저장한다. 환생·결산 중 저장이 끊기면 `life-change.json`을 다음 게임 실행에서 적용한다. Linux 배포본에서 저장 실패 후 복구와 계승 포인트 1회 반영을 확인했다. 같은 저장 폴더의 터미널 게임은 한 번에 하나씩 실행된다.
 - AI 베타에서 낭독 지도·위험 표시, 자정 이동 직후 인물 번호, 맹수 전투 서술을 수정했다. `beta:stats -- --review <파일>`로 참가자 제보와 설문을 집계할 수 있다. [검토 파일 형식](BETA.md#집계)
-- GitHub Actions에서 M12 후보 `cf7264d`의 Windows x64·macOS arm64·Linux x64 단일 실행 파일과 npm 패키지가 배포 검증을 통과했다. [실행 결과](https://github.com/apromilion-cyber/aozmfhxnwk/actions/runs/46139973597)
+- GitHub Actions의 Node 24 지원 액션으로 전환한 뒤에도 M12 후보 `607522a`의 Windows x64·macOS arm64·Linux x64 단일 실행 파일과 npm 패키지가 배포 검증을 통과했다. [실행 결과](https://github.com/apromilion-cyber/aozmfhxnwk/actions/runs/46140296358)
 - 밸런스는 M12 베타 후보에서 봇 2,000판과 계승 사슬 100개 × 15생을 다시 돌려 M11 리포트와 일치함을 확인했다. 생존 중앙값 28.7일 · 3일 내 사망 73판(3.65%) · 30일째 경지 일류. 모든 해금을 연 사슬의 평균 9.5생 · 10생째 포인트 1.40배. 상세는 `docs/balance-report.md`.
 
 ## 다음 할 일
@@ -28,6 +43,7 @@
 
 ## 사용자 판단을 기다리는 것
 
+- 1.0에서 macOS 서명·공증과 Windows 서명을 적용할지, 웹 터미널을 배포 범위에 넣을지 결정한다.
 - 장기 해금 「백전의 기억」(엔딩 3가지)은 15생 안에 67%의 사슬에서만 열린다. 너무 어렵다고 보면 `data/legacy.json`에서 `endings`를 2로 낮춘다 (전후 시뮬 필수).
 - 기준선(생존 중앙값 27일 안팎)과 M11 결과(28.7일)의 차이를 기준선 갱신으로 볼지.
 
