@@ -19,6 +19,7 @@
     "content:report": "tsx scripts/content-report.ts",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run validate:data && npm test",
     "simulate": "tsx scripts/simulate.ts",
+    "bench": "tsx scripts/bench.ts",
     "replay:crash": "tsx scripts/replay-crash.ts",
     "beta:stats": "tsx scripts/beta-stats.ts",
     "build:sea": "npm run build && node scripts/build-sea.mjs",
