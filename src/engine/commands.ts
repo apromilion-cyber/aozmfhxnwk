@@ -1,17 +1,30 @@
 export type Direction = 'n' | 's' | 'e' | 'w';
 
-/** 엔진이 처리하는 명령. 저장/종료 같은 메타 명령은 UI 레이어가 처리한다. */
+/** 엔진이 처리하는 명령. 저장/종료 같은 메타 명령은 UI 레이어가 처리한다. index 는 0-based. */
 export type Command =
   | { type: 'look' }
   | { type: 'move'; dir: Direction }
   | { type: 'rest' }
-  | { type: 'train'; index: number | null } // 0-based, null 이면 목록 표시
+  | { type: 'train'; index: number | null }
   | { type: 'status' }
   | { type: 'arts' }
   | { type: 'help' }
-  | { type: 'attack'; index: number } // 0-based
+  | { type: 'map' }
+  | { type: 'rep' }
+  | { type: 'attack'; index: number }
   | { type: 'defend' }
-  | { type: 'flee' };
+  | { type: 'flee' }
+  | { type: 'use'; index: number | null }
+  | { type: 'inventory' }
+  | { type: 'talk'; index: number }
+  | { type: 'challenge'; index: number | null }
+  | { type: 'inn' }
+  | { type: 'rumor' }
+  | { type: 'shop' }
+  | { type: 'buy'; index: number | null }
+  | { type: 'board' }
+  | { type: 'accept'; index: number | null }
+  | { type: 'journal' };
 
 const DIR_ALIASES: Record<string, Direction> = {
   n: 'n',
@@ -28,7 +41,9 @@ const DIR_ALIASES: Record<string, Direction> = {
   서: 'w',
 };
 
-const VERBS: Record<string, Command['type']> = {
+type Verb = Exclude<Command['type'], 'move'>;
+
+const VERBS: Record<string, Verb> = {
   l: 'look',
   look: 'look',
   보기: 'look',
@@ -48,6 +63,10 @@ const VERBS: Record<string, Command['type']> = {
   help: 'help',
   '?': 'help',
   도움: 'help',
+  map: 'map',
+  지도: 'map',
+  rep: 'rep',
+  평판: 'rep',
   a: 'attack',
   attack: 'attack',
   공격: 'attack',
@@ -57,6 +76,32 @@ const VERBS: Record<string, Command['type']> = {
   f: 'flee',
   flee: 'flee',
   도주: 'flee',
+  u: 'use',
+  use: 'use',
+  사용: 'use',
+  i: 'inventory',
+  inv: 'inventory',
+  소지품: 'inventory',
+  talk: 'talk',
+  대화: 'talk',
+  fight: 'challenge',
+  challenge: 'challenge',
+  도전: 'challenge',
+  inn: 'inn',
+  객잔: 'inn',
+  rumor: 'rumor',
+  소문: 'rumor',
+  shop: 'shop',
+  상점: 'shop',
+  buy: 'buy',
+  구매: 'buy',
+  board: 'board',
+  의뢰: 'board',
+  accept: 'accept',
+  수락: 'accept',
+  j: 'journal',
+  journal: 'journal',
+  일지: 'journal',
 };
 
 /** "3" → 2 (1-based 입력을 0-based 로). 숫자가 아니면 null */
@@ -79,26 +124,22 @@ export function parseCommand(input: string): Command | null {
   const bare = toIndex(verb);
   if (bare !== null) return { type: 'attack', index: bare };
 
-  switch (VERBS[verb]) {
-    case 'look':
-      return { type: 'look' };
-    case 'rest':
-      return { type: 'rest' };
-    case 'train':
-      return { type: 'train', index: toIndex(arg) };
-    case 'status':
-      return { type: 'status' };
-    case 'arts':
-      return { type: 'arts' };
-    case 'help':
-      return { type: 'help' };
-    case 'attack':
-      return { type: 'attack', index: arg ? (toIndex(arg) ?? -1) : 0 };
-    case 'defend':
-      return { type: 'defend' };
-    case 'flee':
-      return { type: 'flee' };
-    default:
+  const type = VERBS[verb];
+  const index = toIndex(arg);
+  switch (type) {
+    case undefined:
       return null;
+    case 'attack':
+      return { type, index: arg ? (index ?? -1) : 0 };
+    case 'talk':
+      return { type, index: arg ? (index ?? -1) : 0 };
+    case 'train':
+    case 'use':
+    case 'challenge':
+    case 'buy':
+    case 'accept':
+      return { type, index };
+    default:
+      return { type };
   }
 }

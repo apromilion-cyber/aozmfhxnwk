@@ -3,7 +3,8 @@ import { Rng } from '../core/rng.js';
 import type { Content } from '../content/schema.js';
 import { parseCommand } from '../engine/commands.js';
 import { SaveError } from '../engine/save.js';
-import { newGame, rollStats, type GameState } from '../engine/state.js';
+import { newGame } from '../engine/newgame.js';
+import { rollStats, type GameState } from '../engine/state.js';
 import { runSummary, step } from '../engine/step.js';
 import { Prompter } from './prompter.js';
 import { deleteSave, hasSave, readSave, writeSave } from './storage.js';
@@ -17,7 +18,8 @@ export async function runTerminal(content: Content, seedArg?: string): Promise<v
   try {
     let fixedSeed = seedArg ? Rng.hashSeed(seedArg) : null;
     for (;;) {
-      const state = (await tryContinue(io)) ?? (await createCharacter(io, content, fixedSeed));
+      const state =
+        (await tryContinue(io, content)) ?? (await createCharacter(io, content, fixedSeed));
       fixedSeed = null; // 고정 시드는 첫 판에만 적용
       if (!state) return;
       const outcome = await play(io, state, content);
@@ -30,12 +32,12 @@ export async function runTerminal(content: Content, seedArg?: string): Promise<v
   }
 }
 
-async function tryContinue(io: Prompter): Promise<GameState | null> {
+async function tryContinue(io: Prompter, content: Content): Promise<GameState | null> {
   if (!hasSave()) return null;
   const ans = await io.ask('저장된 생애가 있다. 이어서 하겠는가? (y/n) ');
   if (ans?.trim().toLowerCase() !== 'y') return null;
   try {
-    return readSave();
+    return readSave(content);
   } catch (err) {
     print([styleText('red', err instanceof SaveError ? err.message : String(err))]);
     return null;

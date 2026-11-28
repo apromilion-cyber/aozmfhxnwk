@@ -31,7 +31,8 @@
     "arts": ["nokrim_do"],
     "artStage": 2,
     "exp": 12,
-    "silver": [2, 8]
+    "silver": [2, 8],
+    "factionId": "heukrang"
   },
   {
     "id": "nokrim_chief",
@@ -48,7 +49,8 @@
     "arts": ["nokrim_do", "ohodan_do"],
     "artStage": 4,
     "exp": 35,
-    "silver": [15, 40]
+    "silver": [15, 40],
+    "factionId": "heukrang"
   },
   {
     "id": "black_assassin",
@@ -65,7 +67,8 @@
     "arts": ["heuksal_jang", "taejo_jangkwon"],
     "artStage": 5,
     "exp": 60,
-    "silver": [20, 60]
+    "silver": [20, 60],
+    "factionId": "jeogyeom"
   },
   {
     "id": "snow_beast",

@@ -1,34 +1,114 @@
 [
   {
+    "id": "town",
+    "name": "마을",
+    "danger": 0,
+    "terrain": "도시",
+    "weight": 1,
+    "description": "사람 사는 냄새가 나는 곳. 객잔과 장터가 있다."
+  },
+  {
     "id": "jungwon_plain",
     "name": "중원 평야",
     "danger": 1,
     "terrain": "평야",
     "weight": 5,
-    "description": "관도가 이어진 너른 들판. 상단과 표국이 오간다."
+    "description": "너른 들판에 보리가 익어 간다. 멀리 상단의 깃발이 보인다."
   },
   {
-    "id": "sangseo_town",
-    "name": "객잔 마을",
-    "danger": 0,
-    "terrain": "도시",
+    "id": "yellow_hills",
+    "name": "황토 구릉",
+    "danger": 3,
+    "terrain": "평야",
     "weight": 3,
-    "description": "강호인들이 모여드는 객잔이 있는 작은 마을."
+    "description": "바람에 황토 먼지가 날린다. 인적이 드물다."
+  },
+  {
+    "id": "old_battlefield",
+    "name": "버려진 전장",
+    "danger": 6,
+    "terrain": "평야",
+    "weight": 1,
+    "description": "녹슨 창과 백골이 나뒹군다. 밤이면 귀화(鬼火)가 떠다닌다는 소문이 있다."
+  },
+  {
+    "id": "reed_lake",
+    "name": "갈대 호수",
+    "danger": 1,
+    "terrain": "강호",
+    "weight": 4,
+    "description": "갈대가 바람에 눕는다. 고깃배 몇 척이 한가롭다."
+  },
+  {
+    "id": "river_ferry",
+    "name": "장강 나루",
+    "danger": 3,
+    "terrain": "강호",
+    "weight": 2,
+    "description": "물살이 거세다. 수적(水賊)이 출몰한다는 경고문이 붙어 있다."
+  },
+  {
+    "id": "bluestone_range",
+    "name": "청석 산맥",
+    "danger": 3,
+    "terrain": "산악",
+    "weight": 4,
+    "description": "푸른 바위가 병풍처럼 늘어선 산길. 산짐승의 울음이 들린다."
+  },
+  {
+    "id": "ghost_valley",
+    "name": "귀곡",
+    "danger": 7,
+    "terrain": "산악",
+    "weight": 1,
+    "description": "안개가 걷히지 않는 깊은 골짜기. 들어간 자는 많아도 나온 자는 적다."
   },
   {
     "id": "black_forest",
     "name": "흑림",
     "danger": 4,
     "terrain": "밀림",
-    "weight": 2,
-    "description": "녹림도가 출몰한다는 울창한 숲."
+    "weight": 3,
+    "description": "녹림도가 출몰한다는 울창한 숲. 한낮에도 어둡다."
+  },
+  {
+    "id": "miasma_swamp",
+    "name": "독무 늪",
+    "danger": 7,
+    "terrain": "밀림",
+    "weight": 1,
+    "description": "보랏빛 독무가 피어오르는 늪지. 숨을 오래 들이쉬면 안 된다."
+  },
+  {
+    "id": "western_waste",
+    "name": "서역 황무지",
+    "danger": 5,
+    "terrain": "사막",
+    "weight": 3,
+    "description": "모래바람이 시야를 가린다. 낙타의 백골이 길잡이다."
+  },
+  {
+    "id": "scorching_canyon",
+    "name": "열사의 계곡",
+    "danger": 8,
+    "terrain": "사막",
+    "weight": 1,
+    "description": "바위마저 녹아내릴 듯한 열기. 적염교의 붉은 깃발이 보인다."
   },
   {
     "id": "cheonsan_peak",
     "name": "천산 설봉",
     "danger": 7,
     "terrain": "설원",
-    "weight": 1,
+    "weight": 3,
     "description": "만년설이 덮인 봉우리. 은거 고수의 소문이 있다."
+  },
+  {
+    "id": "ice_ruins",
+    "name": "빙궁 폐허",
+    "danger": 9,
+    "terrain": "설원",
+    "weight": 1,
+    "description": "얼어붙은 궁궐의 잔해. 무언가가 아직 이곳을 지키고 있다."
   }
 ]

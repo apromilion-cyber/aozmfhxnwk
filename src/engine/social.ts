@@ -1,0 +1,63 @@
+import type { Content } from '../content/schema.js';
+import { getFaction } from '../content/lookup.js';
+import { startCombat } from './combat.js';
+import type { Ctx } from './context.js';
+import { npcFoe, npcLabel, npcRealmIndex, npcsHere } from './npc.js';
+import { isHostileFaction, repLabel } from './reputation.js';
+import type { GameState } from './state.js';
+
+export function npcListLines(s: GameState, c: Content): string[] {
+  const here = npcsHere(s);
+  if (here.length === 0) return [];
+  return [
+    '이곳의 인물 (대화 [번호] · 도전 [번호])',
+    ...here.slice(0, 8).map((n, i) => {
+      const realm = c.realms[npcRealmIndex(n, c)]?.name ?? '';
+      return `  ${i + 1}. ${npcLabel(n, c)} · ${realm}${n.met ? ` · 관계 ${repLabel(n.relation)}` : ''}`;
+    }),
+  ];
+}
+
+const clamp = (v: number) => Math.max(-100, Math.min(100, Math.round(v)));
+
+/** 대화: 관계를 쌓고 소문을 듣는다. 관계가 깊어지면 한 수 가르침을 받는다. */
+export function talk(ctx: Ctx, index: number): void {
+  const npc = npcsHere(ctx.s)[index];
+  if (!npc) return ctx.say('그런 사람은 없다.');
+  npc.met = true;
+  const factionRep = ctx.s.factions.find((f) => f.id === npc.factionId)?.playerRep ?? 0;
+  const mood = npc.relation + factionRep / 2 + ctx.s.player.virtue * npc.honor * 0.3;
+
+  if (isHostileFaction(ctx, npc.factionId) || npc.relation <= -50) {
+    ctx.say(ctx.worldText('greetHostile', { name: npc.name }));
+    if (npc.temper > 0.4) startCombat(ctx, npcFoe(npc, ctx.c));
+    return;
+  }
+  ctx.say(ctx.worldText(mood >= 20 ? 'greetFriendly' : 'greetNeutral', { name: npc.name }));
+
+  const before = npc.relation;
+  npc.relation = clamp(npc.relation + (npc.relation < 30 ? 6 : 2));
+  // 소문 하나
+  const rumor = ctx.s.rumors.at(
+    -1 - ctx.rng('narration').int(0, Math.min(4, ctx.s.rumors.length - 1)),
+  );
+  if (rumor) ctx.say(`  "${rumor.text}"`);
+  // 관계가 처음으로 깊어지면, 경지가 높고 협의 있는 이는 한 수 가르쳐 준다
+  const mentor = npcRealmIndex(npc, ctx.c) >= 2 && npc.honor > 0;
+  if (before < 30 && npc.relation >= 30 && mentor) {
+    ctx.s.player.insight += 4;
+    ctx.say(`${npc.name}이(가) 무리(武理) 한 자락을 일러 준다. (깨달음 +4)`);
+  }
+  ctx.s.tick += 1;
+}
+
+/** 도전: 생사를 건 결투를 청한다 */
+export function challenge(ctx: Ctx, index: number): void {
+  const npc = npcsHere(ctx.s)[index];
+  if (!npc) return ctx.say('그런 사람은 없다.');
+  npc.met = true;
+  npc.relation = -100;
+  const side = npc.factionId ? ` ${getFaction(ctx.c, npc.factionId).name}의 이름을 걸고` : '';
+  ctx.say(`${npc.name}에게 도전장을 내민다.${side} 상대가 무기를 뽑는다!`);
+  startCombat(ctx, npcFoe(npc, ctx.c));
+}

@@ -1,4 +1,13 @@
-import type { Background, Content, Enemy, MartialArt, Realm, Region } from './schema.js';
+import type {
+  Background,
+  Content,
+  Enemy,
+  Faction,
+  Item,
+  MartialArt,
+  Realm,
+  Region,
+} from './schema.js';
 
 function find<T extends { id: string }>(kind: string, list: readonly T[], id: string): T {
   const found = list.find((x) => x.id === id);
@@ -9,6 +18,8 @@ function find<T extends { id: string }>(kind: string, list: readonly T[], id: st
 export const getArt = (c: Content, id: string): MartialArt => find('무공', c.martialArts, id);
 export const getRegion = (c: Content, id: string): Region => find('지역', c.regions, id);
 export const getEnemy = (c: Content, id: string): Enemy => find('적', c.enemies, id);
+export const getFaction = (c: Content, id: string): Faction => find('세력', c.factions, id);
+export const getItem = (c: Content, id: string): Item => find('아이템', c.items, id);
 export const getBackground = (c: Content, id: string): Background =>
   find('출신', c.backgrounds, id);
 

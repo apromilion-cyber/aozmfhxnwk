@@ -4,7 +4,7 @@
  */
 import { loadContent } from '../src/content/load.js';
 import { realmFor } from '../src/content/lookup.js';
-import { newGame } from '../src/engine/state.js';
+import { newGame } from '../src/engine/newgame.js';
 import { simulateRun } from '../src/sim/bot.js';
 
 const runs = Number(process.argv[2] ?? 200);
@@ -15,6 +15,9 @@ const causes = new Map<string, number>();
 const realms = new Map<string, number>();
 const byBackground = new Map<string, number[]>();
 let survived = 0;
+const early = new Map<string, number>();
+const enemyNames = new Set(c.enemies.map((e) => e.name));
+const category = (cause: string) => (enemyNames.has(cause) ? cause : 'NPC 무인');
 
 for (let i = 0; i < runs; i++) {
   const bg = c.backgrounds[i % c.backgrounds.length];
@@ -27,8 +30,9 @@ for (let i = 0; i < runs; i++) {
   const realm = realmFor(c, state.player.exp).name;
   realms.set(realm, (realms.get(realm) ?? 0) + 1);
   if (state.status === 'dead') {
-    const cause = state.record.causeOfDeath ?? '?';
+    const cause = category(state.record.causeOfDeath ?? '?');
     causes.set(cause, (causes.get(cause) ?? 0) + 1);
+    if (d <= 3) early.set(cause, (early.get(cause) ?? 0) + 1);
   } else survived++;
 }
 
@@ -49,4 +53,5 @@ console.log(`평균 명령 수 ${avg(stepsList).toFixed(0)}`);
 console.log(`스텝 상한까지 생존: ${survived}판`);
 console.log(`최종 경지: ${fmt(realms)}`);
 console.log(`사인: ${fmt(causes)}`);
+console.log(`3일 내 사망 ${[...early.values()].reduce((a, b) => a + b, 0)}판: ${fmt(early)}`);
 for (const [k, v] of byBackground) console.log(`  ${k}: 평균 ${avg(v).toFixed(1)}일`);

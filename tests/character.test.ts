@@ -4,8 +4,18 @@ import { rollStats } from '../src/engine/state.js';
 import { content, game } from './helpers/fixtures.js';
 
 describe('캐릭터 생성', () => {
-  it('같은 시드·출신은 같은 캐릭터와 월드를 만든다', () => {
-    expect(game(123)).toEqual(game(123));
+  it('같은 시드·출신은 같은 캐릭터와 월드를 만든다', async () => {
+    const { newGame } = await import('../src/engine/newgame.js');
+    expect(newGame(123, 'a', 'farmer_son', content)).toEqual(
+      newGame(123, 'a', 'farmer_son', content),
+    );
+  });
+
+  it('시작 마을에서 출발하고 주변이 밝혀져 있다', () => {
+    const s = game(1);
+    expect(s.player.x).toBe(s.world.start.x);
+    expect(s.player.y).toBe(s.world.start.y);
+    expect(s.explored[s.player.y * s.world.width + s.player.x]).toBe(true);
   });
 
   it('출신 보너스가 자질에 반영된다', () => {

@@ -6,6 +6,9 @@
 - 변경 후 반드시 `npm run check` 통과.
 - 엔진 레이어(`src/core|engine|world|content|sim`)는 순수/결정론: `Math.random`·`Date.now`·IO 금지. 플레이 중 난수는 `ctx.rng('combat'|'encounter'|'growth'|'narration')`.
 - 게임 로직 진입점은 `engine/step.ts`의 `step()`. 하위 시스템은 `Ctx`를 받아 `ctx.s`(복사본)를 수정하고 `ctx.say()`로 출력한다.
+- 플레이 중 난수 스트림: `encounter`·`combat`·`growth`·`narration`·`world`(월드 틱).
+- 새 게임은 `engine/newgame.ts`의 `newGame()`. 시간이 흐르면 `step()` 끝에서 `advanceWorld()`가 일일 틱을 돈다.
+- `GameState` 구조를 바꾸면 `SAVE_VERSION`을 올리고 `engine/migrations.ts`에 변환 함수 + `tests/fixtures/save-vN.json` 픽스처 추가.
 - 밸런스 변경 시 `npm run simulate`로 전후 비교.
 - 콘텐츠(수치·텍스트)는 `data/*.json` + `src/content/schema.ts` 스키마로 추가한다.
 - import 경로는 `.js` 확장자를 붙인다 (NodeNext ESM).

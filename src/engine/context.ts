@@ -1,6 +1,6 @@
 import { applyJosa } from '../core/korean.js';
 import { Rng } from '../core/rng.js';
-import type { Content, Narration } from '../content/schema.js';
+import type { Content, Narration, WorldText } from '../content/schema.js';
 import type { GameState, RngStream } from './state.js';
 
 /**
@@ -33,6 +33,11 @@ export class Ctx {
   /** 서술 템플릿 중 하나를 골라 변수를 치환해 출력 (narration 스트림 사용) */
   narrate(key: keyof Narration, vars: Record<string, string | number> = {}): void {
     this.say(fill(this.rng('narration').pick(this.c.narration[key]), vars));
+  }
+
+  /** 월드 서술(소문·NPC 대사) 템플릿을 골라 조사까지 처리한 문자열을 반환 */
+  worldText(key: keyof WorldText, vars: Record<string, string | number> = {}): string {
+    return applyJosa(fill(this.rng('narration').pick(this.c.worldText[key]), vars));
   }
 
   /** 텍스트 배열 중 하나를 고른다 (데이터에 정의된 변주용) */

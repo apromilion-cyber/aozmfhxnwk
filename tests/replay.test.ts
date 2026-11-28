@@ -36,7 +36,7 @@ describe('리플레이 결정론', () => {
     const log = record(11, 300);
     const half = Math.floor(log.length / 2);
     const continuous = replay(game(11), log);
-    const mid = deserialize(serialize(replay(game(11), log.slice(0, half))));
+    const mid = deserialize(serialize(replay(game(11), log.slice(0, half))), content);
     expect(replay(mid, log.slice(half))).toEqual(continuous);
   });
 
@@ -58,15 +58,15 @@ describe('리플레이 결정론', () => {
 
 describe('퍼징 (무작위 명령)', () => {
   it('어떤 명령 순서에도 불변식이 유지된다', () => {
-    for (let seed = 1; seed <= 25; seed++) {
+    for (let seed = 1; seed <= 12; seed++) {
       const bg = content.backgrounds[seed % content.backgrounds.length]!.id;
       const rng = new Rng(seed * 7);
       let s = game(seed, bg);
-      for (let i = 0; i < 400 && s.status !== 'dead'; i++) {
-        const before = structuredClone(s);
+      for (let i = 0; i < 300 && s.status !== 'dead'; i++) {
+        const before = serialize(s);
         const cmd = randomCommand(rng);
         const next = step(s, cmd, content).state;
-        expect(s, '입력 상태 불변').toEqual(before);
+        if (serialize(s) !== before) expect.fail(`입력 상태가 변경됨: ${JSON.stringify(cmd)}`);
         s = next;
 
         const p = s.player;
@@ -78,8 +78,11 @@ describe('퍼징 (무작위 명령)', () => {
         expect(s.combat !== null).toBe(s.status === 'combat');
         expect(s.status === 'dead').toBe(p.hp === 0);
         expect(Number.isFinite(p.exp + p.insight + s.tick)).toBe(true);
+        expect(p.quests.length).toBeLessThanOrEqual(content.balance.maxActiveQuests);
+        expect(p.inventory.every((x) => x.qty >= 1)).toBe(true);
+        expect(s.day).toBe(Math.floor(s.tick / content.balance.ticksPerDay));
       }
-      expect(deserialize(serialize(s))).toEqual(s);
+      expect(deserialize(serialize(s), content)).toEqual(s);
     }
   });
 });

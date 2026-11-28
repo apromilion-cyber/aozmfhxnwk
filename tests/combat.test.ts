@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { Rng } from '../src/core/rng.js';
 import { getArt } from '../src/content/lookup.js';
-import { assessThreat, hitChance, resolveAttack, startCombat } from '../src/engine/combat.js';
+import {
+  assessThreat,
+  enemyFoe,
+  hitChance,
+  resolveAttack,
+  startCombat,
+} from '../src/engine/combat.js';
 import { Ctx } from '../src/engine/context.js';
 import { getEnemy } from '../src/content/lookup.js';
 import { step } from '../src/engine/step.js';
@@ -113,13 +119,15 @@ describe('전투 흐름', () => {
 describe('위협도', () => {
   it('갓 출도한 무인에게 들개는 쉽고, 설산 백호는 치명적이다', () => {
     const p = game(1).player;
-    expect(['trivial', 'even']).toContain(assessThreat(p, getEnemy(content, 'wild_dog'), content));
-    expect(assessThreat(p, getEnemy(content, 'snow_beast'), content)).toBe('deadly');
+    expect(['trivial', 'even']).toContain(
+      assessThreat(p, enemyFoe(getEnemy(content, 'wild_dog')), content),
+    );
+    expect(assessThreat(p, enemyFoe(getEnemy(content, 'snow_beast')), content)).toBe('deadly');
   });
 
   it('전투 시작 시 위협도를 알린다', () => {
     const ctx = new Ctx(game(1), content);
-    startCombat(ctx, 'snow_beast');
+    startCombat(ctx, enemyFoe(getEnemy(content, 'snow_beast')));
     expect(ctx.out.join('\n')).toMatch(/감당할 수 없는 상대/);
   });
 });

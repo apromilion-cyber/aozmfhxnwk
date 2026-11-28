@@ -1,0 +1,54 @@
+import type { Content } from '../content/schema.js';
+import { getEnemy } from '../content/lookup.js';
+import { enemyFoe } from './combat.js';
+import { newGame } from './newgame.js';
+
+type Raw = Record<string, unknown>;
+const obj = (v: unknown): Raw => (typeof v === 'object' && v !== null ? (v as Raw) : {});
+
+/**
+ * 세이브 마이그레이션 테이블. key 버전 → key+1 버전으로 변환.
+ * SAVE_VERSION 을 올릴 때 여기에 함수를 추가하고 tests/fixtures 에 구버전 세이브를 남긴다.
+ */
+export const MIGRATIONS: Record<number, (old: Raw, content: Content) => Raw> = {
+  /**
+   * v1(M1) → v2(M2): 8×8 무작위 월드가 노이즈 월드·세력·NPC 로 바뀌었다.
+   * 같은 시드로 새 강호를 생성하고, 플레이어의 성장(자질·무공·경지·재물)을 옮긴다.
+   * 위치는 시작 마을로 옮긴다 (구 좌표는 새 지도에서 의미가 없다).
+   */
+  1: (old, content) => {
+    const p = obj(old.player);
+    const seed = Number(old.seed);
+    const fresh = newGame(seed, String(p.name), String(p.backgroundId), content);
+    const tick = Number(old.tick) || 0;
+    const oldRngs = obj(old.rngs);
+    const oldCombat = old.combat ? obj(old.combat) : null;
+    const record = obj(old.record);
+    return {
+      ...fresh,
+      rngs: { ...fresh.rngs, ...oldRngs, world: fresh.rngs.world },
+      tick,
+      day: Math.floor(tick / content.balance.ticksPerDay), // 지난 날들은 시뮬레이션하지 않는다
+      status: old.status,
+      player: {
+        ...fresh.player,
+        baseStats: p.baseStats,
+        hp: p.hp,
+        internalEnergy: p.internalEnergy,
+        exp: p.exp,
+        silver: p.silver,
+        insight: p.insight,
+        arts: p.arts,
+      },
+      combat: oldCombat
+        ? {
+            foe: enemyFoe(getEnemy(content, String(oldCombat.enemyId))),
+            hp: oldCombat.hp,
+            internalEnergy: oldCombat.internalEnergy,
+            round: oldCombat.round,
+          }
+        : null,
+      record: { ...fresh.record, ...record, questsDone: 0 },
+    };
+  },
+};

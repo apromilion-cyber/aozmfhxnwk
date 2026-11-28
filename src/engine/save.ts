@@ -1,10 +1,6 @@
+import type { Content } from '../content/schema.js';
+import { MIGRATIONS } from './migrations.js';
 import { GameStateSchema, SAVE_VERSION, type GameState } from './state.js';
-
-/**
- * 세이브 마이그레이션 테이블. key 버전 → key+1 버전으로 변환.
- * SAVE_VERSION 을 올릴 때 여기에 함수를 추가하고 tests/fixtures 에 구버전 세이브를 남긴다.
- */
-const MIGRATIONS: Record<number, (old: Record<string, unknown>) => Record<string, unknown>> = {};
 
 export function serialize(state: GameState): string {
   return JSON.stringify(state);
@@ -12,14 +8,15 @@ export function serialize(state: GameState): string {
 
 export class SaveError extends Error {}
 
-export function deserialize(text: string): GameState {
+/** 세이브 문자열 → 검증된 최신 버전 GameState. 구버전은 마이그레이션한다. */
+export function deserialize(text: string, content: Content): GameState {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
     throw new SaveError('세이브 파일이 손상되었습니다 (JSON 파싱 실패).');
   }
-  if (typeof raw !== 'object' || raw === null || !('version' in raw)) {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw) || !('version' in raw)) {
     throw new SaveError('세이브 파일 형식이 아닙니다.');
   }
   let data = raw as Record<string, unknown>;
@@ -31,7 +28,11 @@ export function deserialize(text: string): GameState {
   while (version < SAVE_VERSION) {
     const migrate = MIGRATIONS[version];
     if (!migrate) throw new SaveError(`v${version} 세이브를 변환할 수 없습니다.`);
-    data = { ...migrate(data), version: version + 1 };
+    try {
+      data = { ...migrate(data, content), version: version + 1 };
+    } catch (err) {
+      throw new SaveError(`v${version} 세이브 변환 실패: ${(err as Error).message}`);
+    }
     version += 1;
   }
   const parsed = GameStateSchema.safeParse(data);

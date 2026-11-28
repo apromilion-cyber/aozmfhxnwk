@@ -5,7 +5,7 @@ import type { Command, Direction } from '../engine/commands.js';
 import { step } from '../engine/step.js';
 import type { GameState } from '../engine/state.js';
 import { getArt, getRegion, realmFor } from '../content/lookup.js';
-import { tileAt } from '../world/generate.js';
+import { siteAt, tileAt } from '../world/generate.js';
 
 const DIRS: Direction[] = ['n', 's', 'e', 'w'];
 
@@ -13,7 +13,9 @@ const DIRS: Direction[] = ['n', 's', 'e', 'w'];
 export function heuristicCommand(s: GameState, c: Content, rng: Rng): Command {
   const p = s.player;
   const hpRatio = p.hp / maxHp(p, c);
+  const salve = p.inventory.findIndex((x) => x.id === 'wound_salve');
   if (s.status === 'combat') {
+    if (hpRatio < 0.3 && salve >= 0) return { type: 'use', index: salve };
     if (hpRatio < 0.25 && rng.chance(0.6)) return { type: 'flee' };
     const arts = attackArts(p, c);
     let best = arts.length - 1;
@@ -26,6 +28,9 @@ export function heuristicCommand(s: GameState, c: Content, rng: Rng): Command {
     });
     return { type: 'attack', index: best };
   }
+  const inTown = siteAt(s.world, p.x, p.y)?.kind === 'town';
+  if (inTown && hpRatio < 0.7 && p.silver >= c.balance.innPrice) return { type: 'inn' };
+  if (inTown && p.silver >= 30 && salve < 0) return { type: 'buy', index: 0 };
   if (hpRatio < 0.5) return { type: 'rest' };
   const trainable = p.arts
     .map((a, i) => ({ a, i }))
@@ -46,13 +51,35 @@ function chooseDirection(s: GameState, c: Content, rng: Rng): Direction {
     const tile = tileAt(s.world, s.player.x + DELTA[d][0], s.player.y + DELTA[d][1]);
     return tile && getRegion(c, tile.regionId).danger <= tolerance;
   });
-  return rng.pick(safe.length && rng.chance(0.9) ? safe : DIRS);
+  // 사방의 위험도가 보이므로, 사람처럼 대부분 안전한 쪽을 고른다
+  return rng.pick(safe.length && rng.chance(0.95) ? safe : DIRS);
 }
 
 /** 무작위(유효하지 않은 것 포함) 명령 생성. 퍼징용. */
 export function randomCommand(rng: Rng): Command {
-  const roll = rng.int(0, 9);
+  const roll = rng.int(0, 13);
   switch (roll) {
+    case 10:
+      return rng.pick<Command>([
+        { type: 'map' },
+        { type: 'rep' },
+        { type: 'inventory' },
+        { type: 'journal' },
+        { type: 'inn' },
+        { type: 'rumor' },
+        { type: 'shop' },
+        { type: 'board' },
+      ]);
+    case 11:
+      return rng.pick<Command>([
+        { type: 'buy', index: rng.chance(0.2) ? null : rng.int(0, 4) },
+        { type: 'accept', index: rng.chance(0.2) ? null : rng.int(0, 3) },
+        { type: 'use', index: rng.chance(0.2) ? null : rng.int(0, 3) },
+      ]);
+    case 12:
+      return { type: 'talk', index: rng.int(-1, 3) };
+    case 13:
+      return { type: 'challenge', index: rng.chance(0.2) ? null : rng.int(0, 3) };
     case 0:
       return { type: 'look' };
     case 1:
