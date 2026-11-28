@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 무협 오픈월드 샌드박스 로그라이트 텍스트 RPG 「무림 로그」 (TypeScript / Node 22 / ESM).
 
-- 작업 전 `docs/RULES.md`(협상 불가 수칙)와 `docs/ROADMAP.md`(2기 M8~M12. M8 베타 대기, M9 강호의 사건·M10 인연·M11 가문 완료, 다음은 베타 2차와 M12 1.0. 1기 기록은 `docs/history/`)를 확인한다.
+- 작업 전 `docs/HANDOFF.md`(인수인계: 현재 상태·다음 할 일, 작업을 마치면 갱신), `docs/RULES.md`(협상 불가 수칙)와 `docs/ROADMAP.md`(2기 M8~M12. M8 베타 대기, M9 강호의 사건·M10 인연·M11 가문 완료, 다음은 베타 2차와 M12 1.0. 1기 기록은 `docs/history/`)를 확인한다.
 - 다른 코딩 에이전트(Codex 등)용 가이드는 `AGENTS.md`. 규칙을 바꾸면 `CLAUDE.md`와 `AGENTS.md`를 함께 고친다.
 - 사용자 보고는 한국어. 새 기능 아이디어는 바로 구현하지 말고 `docs/ideas.md`에 적는다.
 
