@@ -24,11 +24,11 @@ describe('밸런스 리포트', () => {
   });
 
   it('판 요약은 시드로만 정해지고, 집계·마크다운이 만들어진다', () => {
-    const a = summarizeRun(0, content, 300);
-    expect(summarizeRun(0, content, 300)).toEqual(a);
+    const a = summarizeRun(0, content, { maxSteps: 300 });
+    expect(summarizeRun(0, content, { maxSteps: 300 })).toEqual(a);
     expect(a.reach[0]).toBe(0);
     expect(a.expAt.length).toBeGreaterThan(0);
-    const runs = [a, summarizeRun(1, content, 300)];
+    const runs = [a, summarizeRun(1, content, { maxSteps: 300 })];
     const chains = [summarizeChain(0, content, 2, 200)];
     const r = aggregate(runs, chains, content);
     expect(r.runs).toBe(2);

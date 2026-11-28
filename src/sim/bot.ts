@@ -31,8 +31,24 @@ import { siteAt, steps, tileAt } from '../world/generate.js';
 
 const DIRS: Direction[] = ['n', 's', 'e', 'w'];
 
+/** 봇의 성향 (M13.5). 기본은 지금까지의 봇, LONG_BOT 은 후반 곡선을 재는 "오래 버티는" 봇 */
+export interface BotStyle {
+  /** 은거·창파를 스스로 고르는가 (false 면 엔딩을 고르지 않고 계속 산다) */
+  voluntaryEnds: boolean;
+  /** 전투 첫 라운드에 "감당할 수 없는 상대"를 보면 도망칠 확률 */
+  fleeDeadly: number;
+}
+
+export const DEFAULT_BOT: BotStyle = { voluntaryEnds: true, fleeDeadly: 0.8 };
+export const LONG_BOT: BotStyle = { voluntaryEnds: false, fleeDeadly: 1 };
+
 /** 그럴듯하게 플레이하는 휴리스틱 봇. 밸런스 시뮬레이션용. */
-export function heuristicCommand(s: GameState, raw: Content, rng: Rng): Command {
+export function heuristicCommand(
+  s: GameState,
+  raw: Content,
+  rng: Rng,
+  style: BotStyle = DEFAULT_BOT,
+): Command {
   const c = contentFor(s, raw);
   const p = s.player;
   const hpRatio = p.hp / maxHp(p, c);
@@ -46,7 +62,11 @@ export function heuristicCommand(s: GameState, raw: Content, rng: Rng): Command 
     if (hpRatio < 0.25 && rng.chance(0.6)) return { type: 'flee' };
     // 사람처럼: 전투 시작 시 "감당할 수 없는 상대" 경고를 보면 대개 도망친다
     const combat = s.combat;
-    if (combat?.round === 1 && assessThreat(p, combat.foe, c) === 'deadly' && rng.chance(0.8))
+    if (
+      combat?.round === 1 &&
+      assessThreat(p, combat.foe, c) === 'deadly' &&
+      rng.chance(style.fleeDeadly)
+    )
       return { type: 'flee' };
     const arts = attackArts(p, c);
     const stance = s.combat?.foeStance ?? null;
@@ -67,7 +87,7 @@ export function heuristicCommand(s: GameState, raw: Content, rng: Rng): Command 
     return { type: 'attack', index: best };
   }
   // 엔딩: 큰 엔딩은 조건이 되면 바로, 은거는 오래 산 뒤 가끔
-  if (s.status === 'exploring') {
+  if (s.status === 'exploring' && style.voluntaryEnds) {
     const site = siteAt(s.world, p.x, p.y);
     const topRank = (sect: NonNullable<typeof p.sect>) =>
       sect.rank >= getFaction(c, sect.factionId).ranks.length - 1;
@@ -379,11 +399,18 @@ export function simulateRun(
   maxSteps = 3000,
   policy: (s: GameState, c: Content, rng: Rng) => Command = heuristicCommand,
   observe?: (s: GameState) => void,
+  /** 참이면 그 자리에서 멈춘다 (예: 100일째) */
+  stop?: (s: GameState) => boolean,
 ): SimResult {
   const rng = new Rng(botSeed);
   let state = initial;
   let steps = 0;
-  while (state.status !== 'dead' && state.status !== 'ended' && steps < maxSteps) {
+  while (
+    state.status !== 'dead' &&
+    state.status !== 'ended' &&
+    steps < maxSteps &&
+    !stop?.(state)
+  ) {
     state = step(state, policy(state, c, rng), c).state;
     steps++;
     observe?.(state);

@@ -17,10 +17,11 @@ import {
 import { FAMILY_SECT_ID } from '../engine/family.js';
 import { newGame } from '../engine/newgame.js';
 import type { GameState } from '../engine/state.js';
-import { botChoices, simulateRun } from './bot.js';
+import { botChoices, heuristicCommand, LONG_BOT, simulateRun } from './bot.js';
 
-/** 성장 곡선을 재는 날 */
-export const CHECKPOINT_DAYS = [1, 3, 5, 10, 15, 20, 30, 40, 50] as const;
+import { CHECKPOINT_DAYS, LATE_DAYS, LONG_RUN_DAYS } from './days.js';
+
+export { CHECKPOINT_DAYS, LATE_DAYS, LONG_RUN_DAYS } from './days.js';
 
 export interface RunSummary {
   background: string;
@@ -42,6 +43,8 @@ export interface RunSummary {
   reach: number[];
   /** CHECKPOINT_DAYS 각 날의 무공 수위 (그 전에 끝났으면 -1) */
   expAt: number[];
+  /** LATE_DAYS 각 날의 경지 인덱스 (그 전에 끝났으면 -1) */
+  realmAt: number[];
   /** M9: 생애 동안 알려진 강호의 큰 사건 수 (모두 "강호 소식"으로 플레이어에게 전해진다) */
   events: number;
   eventKinds: Record<string, number>;
@@ -78,13 +81,22 @@ const dayOf = (s: GameState, c: Content) => s.tick / c.balance.ticksPerDay;
 const finished = (s: GameState): GameState =>
   s.status === 'dead' || s.status === 'ended' ? s : { ...s, status: 'dead' };
 
+export interface RunOptions {
+  maxSteps?: number;
+  /** 오래 버티는 봇(LONG_BOT)으로 LONG_RUN_DAYS 까지 (후반 곡선용) */
+  long?: boolean;
+}
+
 /** 계승 없는 첫 생애 한 판 */
-export function summarizeRun(i: number, c: Content, maxSteps = 3000): RunSummary {
+export function summarizeRun(i: number, c: Content, opts: RunOptions = {}): RunSummary {
+  const long = opts.long ?? false;
+  const maxSteps = opts.maxSteps ?? (long ? 12000 : 3000);
   const bg = c.backgrounds[i % c.backgrounds.length] ?? c.backgrounds[0];
   if (!bg) throw new Error('출신이 없습니다');
   const reach: number[] = c.realms.map((_, k) => (k === 0 ? 0 : -1));
   const expAtInit: number[] = CHECKPOINT_DAYS.map(() => -1);
   const expAt = expAtInit;
+  const realmAt: number[] = LATE_DAYS.map(() => -1);
   const observe = (s: GameState) => {
     const d = dayOf(s, c);
     const r = c.realms.indexOf(realmFor(c, s.player.exp));
@@ -92,9 +104,24 @@ export function summarizeRun(i: number, c: Content, maxSteps = 3000): RunSummary
     CHECKPOINT_DAYS.forEach((cd, k) => {
       if (expAt[k] === -1 && d >= cd) expAt[k] = s.player.exp;
     });
+    LATE_DAYS.forEach((ld, k) => {
+      if (realmAt[k] === -1 && d >= ld && s.status !== 'dead') realmAt[k] = r;
+    });
   };
-  const start = newGame(i + 1, 'bot', bg.id, c);
-  const { state, steps } = simulateRun(start, c, i + 1000, maxSteps, undefined, observe);
+  // 오래 버티는 봇은 시드 공간을 따로 쓴다 (기본 판과 같은 강호를 다른 성향으로 걷지 않도록)
+  const seed = long ? 70000 + i : i + 1;
+  const start = newGame(seed, 'bot', bg.id, c);
+  const { state, steps } = long
+    ? simulateRun(
+        start,
+        c,
+        seed + 1000,
+        maxSteps,
+        (s, cc, rng) => heuristicCommand(s, cc, rng, LONG_BOT),
+        observe,
+        (s) => dayOf(s, c) >= LONG_RUN_DAYS,
+      )
+    : simulateRun(start, c, i + 1000, maxSteps, undefined, observe);
   const p = state.player;
   const end = finished(state);
   return {
@@ -115,6 +142,7 @@ export function summarizeRun(i: number, c: Content, maxSteps = 3000): RunSummary
     manuals: p.manuals.length,
     reach,
     expAt,
+    realmAt,
     events: state.eventSeq,
     eventKinds: state.events.reduce<Record<string, number>>((m, e) => {
       m[e.kind] = (m[e.kind] ?? 0) + 1;

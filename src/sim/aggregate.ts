@@ -1,5 +1,7 @@
 /** 밸런스 리포트 — 집계: 판·사슬 요약 묶음을 통계(`Report`)로 모은다. `report.ts`에서 분리. */
-import { CHECKPOINT_DAYS, type ChainSummary, type RunSummary } from './report.js';
+import { CHECKPOINT_DAYS } from './days.js';
+import type { ChainSummary, RunSummary } from './report.js';
+import { renderSections, type RenderedSection } from './sections.js';
 /**
  * 밸런스 리포트 (M6): 봇 한 판·계승 사슬 하나를 요약하고, 요약 묶음을 통계로 모은다.
  * 순수 함수만 있다. 병렬 실행·파일 쓰기는 scripts/simulate.ts 가 맡는다.
@@ -35,6 +37,8 @@ const countBy = <T>(xs: readonly T[], key: (x: T) => string | null) => {
 
 export interface Report {
   runs: number;
+  /** 등록된 섹션 (sections.ts) */
+  sections: RenderedSection[];
   days: { mean: number; p10: number; p50: number; p90: number };
   steps: number;
   capped: number;
@@ -102,6 +106,7 @@ export function aggregate(
   runs: readonly RunSummary[],
   chains: readonly ChainSummary[],
   c: Content,
+  long: readonly RunSummary[] = [],
 ) {
   const n = runs.length;
   const days = runs.map((r) => r.days);
@@ -124,6 +129,7 @@ export function aggregate(
 
   const report: Report = {
     runs: n,
+    sections: renderSections({ runs, chains, long, c }),
     days: {
       mean: mean(days),
       p10: quantile(days, 0.1),

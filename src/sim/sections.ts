@@ -1,0 +1,119 @@
+/**
+ * 리포트 섹션 등록 (M13.5): 시스템마다 자기 지표를 섹션으로 등록한다.
+ * 새 시스템(권역·동료·경영 …)은 `SECTIONS`에 섹션 하나를 더하면 콘솔 요약과
+ * `docs/balance-report.md` 양쪽에 나온다. 기존 고정 섹션(요약·생존 곡선 등)은 `aggregate.ts`·`report-format.ts`.
+ */
+import type { Content } from '../content/schema.js';
+import { LATE_DAYS, LONG_RUN_DAYS } from './days.js';
+import type { ChainSummary, RunSummary } from './report.js';
+
+export interface SectionInput {
+  /** 기본 봇의 첫 생애 */
+  runs: readonly RunSummary[];
+  chains: readonly ChainSummary[];
+  /** 오래 버티는 봇(LONG_BOT)의 첫 생애 — 없으면 빈 배열 */
+  long: readonly RunSummary[];
+  c: Content;
+}
+
+export interface Section {
+  id: string;
+  title: string;
+  /** 이 섹션을 그릴 수 있는가 (예: 오래 버티는 봇을 돌리지 않았으면 false) */
+  ready?: (input: SectionInput) => boolean;
+  /** 콘솔 요약 (한두 줄) */
+  console: (input: SectionInput) => string[];
+  /** 마크다운 본문 (제목 줄 제외) */
+  markdown: (input: SectionInput) => string[];
+}
+
+export interface RenderedSection {
+  id: string;
+  title: string;
+  console: string[];
+  markdown: string[];
+}
+
+const pct = (r: number) => `${(r * 100).toFixed(0)}%`;
+const ratio = (n: number, d: number) => n / Math.max(1, d);
+
+/** 후반 곡선의 수치 (테스트와 ROADMAP 기준 기록에 쓴다) */
+export interface LateCurve {
+  runs: number;
+  /** LATE_DAYS 각 날에 살아 있는 비율 */
+  alive: number[];
+  /** LATE_DAYS 각 날, 살아 있는 판의 경지 분포 [경지 이름, 비율] */
+  realms: [string, number][][];
+  /** 기본 봇: 60일·100일 생존율 */
+  base: { d60: number; d100: number };
+}
+
+export function lateCurve(input: SectionInput): LateCurve {
+  const { runs, long, c } = input;
+  const at = (k: number) => long.filter((r) => (r.realmAt[k] ?? -1) >= 0);
+  return {
+    runs: long.length,
+    alive: LATE_DAYS.map((_, k) => ratio(at(k).length, long.length)),
+    realms: LATE_DAYS.map((_, k) => {
+      const alive = at(k);
+      return c.realms
+        .map((rm, i): [string, number] => [
+          rm.name,
+          ratio(alive.filter((r) => r.realmAt[k] === i).length, alive.length),
+        ])
+        .filter(([, v]) => v > 0);
+    }),
+    base: {
+      d60: ratio(runs.filter((r) => r.days >= 60).length, runs.length),
+      d100: ratio(runs.filter((r) => r.days >= 100).length, runs.length),
+    },
+  };
+}
+
+const realmList = (xs: [string, number][]) =>
+  xs.length ? xs.map(([k, v]) => `${k} ${pct(v)}`).join(' · ') : '-';
+
+/** 후반 곡선 (M13.5): 오래 버티는 봇으로 60·100일의 생존과 경지를 본다 */
+export const lateCurveSection: Section = {
+  id: 'late-curve',
+  title: '후반 곡선',
+  ready: (input) => input.long.length > 0,
+  console: (input) => {
+    const l = lateCurve(input);
+    return [
+      `후반: 오래 버티는 봇 ${l.runs}판 · 생존 ${LATE_DAYS.map((d, k) => `${d}일 ${pct(l.alive[k] ?? 0)}`).join(' · ')} · ${LONG_RUN_DAYS}일 경지 ${realmList(l.realms[LATE_DAYS.length - 1] ?? [])} (기본 봇 60일 ${pct(l.base.d60)} · 100일 ${pct(l.base.d100)})`,
+    ];
+  },
+  markdown: (input) => {
+    const l = lateCurve(input);
+    return [
+      `오래 버티는 봇(\`LONG_BOT\`: 은거·창파를 스스로 고르지 않고, 감당할 수 없는 상대는 늘 피함)이 계승 없는 첫 생애를 ${LONG_RUN_DAYS}일까지 돈 결과 (${l.runs}판).`,
+      '3기 확장(M15 경지 확장 등)은 초반 30일을 지키면서 이 곡선을 늘리는 것이 목표다.',
+      '',
+      '| 날 | 살아 있는 비율 | 살아 있는 판의 경지 |',
+      '| --: | --: | --- |',
+      ...LATE_DAYS.map(
+        (d, k) => `| ${d} | ${pct(l.alive[k] ?? 0)} | ${realmList(l.realms[k] ?? [])} |`,
+      ),
+      '',
+      `- 기본 봇(은거를 고름)의 60일 생존 ${pct(l.base.d60)} · 100일 생존 ${pct(l.base.d100)}`,
+    ];
+  },
+};
+
+/** 등록된 섹션 (순서대로 출력) */
+export const SECTIONS: readonly Section[] = [lateCurveSection];
+
+export function renderSections(
+  input: SectionInput,
+  sections: readonly Section[] = SECTIONS,
+): RenderedSection[] {
+  return sections
+    .filter((s) => s.ready?.(input) ?? true)
+    .map((s) => ({
+      id: s.id,
+      title: s.title,
+      console: s.console(input),
+      markdown: s.markdown(input),
+    }));
+}

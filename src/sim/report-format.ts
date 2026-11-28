@@ -44,6 +44,7 @@ export function formatSummary(r: Report): string[] {
       `  해금: ${r.unlocks.map((u) => `${u.name} ${pct(u.ratio)}·${u.meanLife.toFixed(1)}생`).join(', ')}`,
       `M11: 모든 해금 ${pct(r.m11.allRatio)} 사슬에서 평균 ${r.m11.allMean.toFixed(1)}생 (미완은 ${r.chains.lives + 1}생으로: ${r.m11.allCensored.toFixed(1)}생) · 10생/1생 포인트 ${r.m11.pointsRatio.toFixed(2)}배 · 가문 문파 ${pct(r.m11.familyLives)} (입문 ${pct(r.m11.familyJoined)}) · 후손 ${pct(r.m11.heirLives)} · 최대 ${r.m11.maxGeneration.toFixed(1)}대`,
     );
+  for (const sec of r.sections) out.push(...sec.console);
   return out;
 }
 
@@ -160,5 +161,6 @@ export function formatMarkdown(r: Report, meta: { contentStats: string[] }): str
     `- 후손으로 태어난 생애 ${pct(r.m11.heirLives)} · 사슬별 최대 대(代) 평균 ${r.m11.maxGeneration.toFixed(1)}`,
     '',
   );
+  for (const sec of r.sections) L.push(`## ${sec.title}`, '', ...sec.markdown, '');
   return L.join('\n');
 }
