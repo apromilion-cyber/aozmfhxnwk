@@ -133,6 +133,15 @@ export function parseContent(raw: unknown): Content {
       ref(back.has(id), `${at}.${id}: 입구로 돌아갈 길이 없는 방`);
     }
   }
+  // M14.5: 명승
+  assertUniqueIds('landmarks', c.landmarks);
+  const landmarkIds = new Set(c.landmarks.map((l) => l.id));
+  for (const l of c.landmarks)
+    if (l.zone) ref(zoneIds.has(l.zone), `landmarks.${l.id}.zone → ${l.zone}`);
+  for (const f of c.fortunes)
+    if (f.landmark) ref(landmarkIds.has(f.landmark), `fortunes.${f.id}.landmark → ${f.landmark}`);
+  for (const e of c.encounters)
+    if (e.landmark) ref(landmarkIds.has(e.landmark), `encounters.${e.id}.landmark → ${e.landmark}`);
   // M4: 계승
   const L = c.legacy;
   assertUniqueIds('legacy.endings', L.endings);

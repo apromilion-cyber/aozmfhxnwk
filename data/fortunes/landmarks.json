@@ -1,0 +1,152 @@
+[
+  {
+    "id": "nakil_banner",
+    "name": "낙일평의 녹슨 깃발",
+    "landmark": "nakil_field",
+    "terrains": ["평야"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": true,
+    "intro": [
+      "들판 한가운데 부러진 깃대가 서 있다. 깃발은 삭아 반쯤 남았고, 정파 연합의 문양이 희미하다.",
+      "석양 아래 깃대 하나가 길게 그림자를 드리운다. 그 밑의 흙이 유난히 검다.",
+      "풀숲을 헤치자 녹슨 깃대가 나타난다. 누군가 최근에 그 앞에 술잔을 놓고 갔다."
+    ],
+    "start": "banner",
+    "nodes": {
+      "banner": {
+        "text": "깃대 밑 흙이 봉긋하다. 그 곁에 늙은 사내 하나가 앉아 깃발을 올려다본다. '여기 묻힌 이들은 이름도 남기지 못했지.'",
+        "choices": [
+          {
+            "label": "노인과 함께 술잔을 올린다",
+            "success": {
+              "text": "노인이 고개를 끄덕인다. '혈마의 칼끝을 막은 건 이름 없는 이들이었네.' 그가 들려주는 그날의 싸움이 마음에 남는다.",
+              "effects": { "virtue": 3, "insight": 1 },
+              "goto": "veteran"
+            }
+          },
+          {
+            "label": "깃대 밑을 파 본다",
+            "check": { "stat": "str", "difficulty": 6 },
+            "success": {
+              "text": "흙 속에서 기름 먹인 천에 싸인 낡은 책이 나온다. 정파 연합 무사가 품고 있던 검보의 낱장이다.",
+              "manual": { "id": "manual_cheongpung_geom", "fragments": 1 },
+              "effects": { "virtue": -2 }
+            },
+            "failure": {
+              "text": "언 땅이 곡괭이도 없이 파일 리 없다. 손만 까지고, 노인의 눈길이 차갑다.",
+              "effects": { "hp": -5, "virtue": -2 }
+            }
+          },
+          {
+            "label": "묵례만 하고 지나간다",
+            "success": { "text": "들판의 바람이 등을 떠민다.", "effects": { "virtue": 1 } }
+          }
+        ]
+      },
+      "veteran": {
+        "text": "노인이 일어나 부러진 창 한 자루를 집어 든다. '창을 쥔 손이 아직 기억하는지 보세. 한 수만 받아 주게.'",
+        "choices": [
+          {
+            "label": "한 수 겨룬다",
+            "success": {
+              "text": "노인의 창끝이 바람처럼 들어온다. 이건 노인이 아니다. 낙향한 창술 교두다!",
+              "combat": "rogue_spearman",
+              "winGoto": "reward"
+            }
+          },
+          {
+            "label": "정중히 사양한다",
+            "success": {
+              "text": "노인이 웃으며 창을 내려놓는다. '현명하군.'",
+              "effects": { "insight": 1 }
+            }
+          }
+        ]
+      },
+      "reward": {
+        "text": "노인이 숨을 고르며 창을 거둔다. '살아남은 창이 할 일은 가르치는 것이지.' 그가 품에서 빛바랜 창보를 꺼낸다.",
+        "choices": [
+          {
+            "label": "창보를 받는다",
+            "success": {
+              "text": "낡은 창보 낱장에 백 년 전 싸움의 땀이 배어 있다.",
+              "manual": { "id": "manual_sanghon_chang", "fragments": 1 },
+              "effects": { "fame": 3 }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "sword_tomb_song",
+    "name": "검명(劍鳴)을 듣다",
+    "landmark": "sword_tomb",
+    "terrains": ["산악"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": true,
+    "intro": [
+      "바람이 멎는다. 수백 자루의 검이 한꺼번에 울기 시작한다.",
+      "능선의 검들 사이에서 유독 한 자루가 길게 운다. 그 소리가 가슴 한가운데를 두드린다.",
+      "모래바람 속에서 검명이 노래처럼 이어진다. 검을 쥔 손이 저절로 떨린다."
+    ],
+    "start": "listen",
+    "nodes": {
+      "listen": {
+        "text": "가장 크게 우는 검 앞에 선다. 검신에 새겨진 이름은 닳아 읽을 수 없다.",
+        "choices": [
+          {
+            "label": "가부좌를 틀고 검명에 귀를 기울인다",
+            "check": { "stat": "wis", "difficulty": 8 },
+            "success": {
+              "text": "검명 속에 초식이 있다. 한 번 베고, 거두고, 다시 벤다. 그 단순함이 깨달음이 된다.",
+              "effects": { "insight": 3, "exp": 25 }
+            },
+            "failure": {
+              "text": "소리는 소리일 뿐이다. 귀만 먹먹하고 머리가 아프다.",
+              "effects": { "insight": 1, "injury": 3 }
+            }
+          },
+          {
+            "label": "검을 뽑아 본다",
+            "require": { "style": "검법" },
+            "success": {
+              "text": "검이 손에 닿는 순간, 능선 너머에서 광기 어린 웃음소리가 들린다. '그 검은 내 것이다!'",
+              "combat": "sword_madman",
+              "winGoto": "claim"
+            }
+          },
+          {
+            "label": "검들에게 절하고 물러난다",
+            "success": {
+              "text": "검명이 잦아든다. 마음이 맑다.",
+              "effects": { "virtue": 2, "insight": 1 }
+            }
+          }
+        ]
+      },
+      "claim": {
+        "text": "검광(劍狂)이 쓰러지자 검명이 멎는다. 뽑으려던 검이 저절로 땅에서 풀려난다.",
+        "choices": [
+          {
+            "label": "검을 거둔다",
+            "success": {
+              "text": "날이 푸르게 선 고검이다. 백 년을 땅에 꽂혀 있었다고는 믿기지 않는다.",
+              "item": "pine_pattern_sword",
+              "effects": { "fame": 5 }
+            }
+          },
+          {
+            "label": "검을 제자리에 꽂아 둔다",
+            "success": {
+              "text": "검은 주인 곁에 있어야 한다. 능선의 검들이 낮게 울어 답한다.",
+              "effects": { "virtue": 5, "insight": 2 }
+            }
+          }
+        ]
+      }
+    }
+  }
+]

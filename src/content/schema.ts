@@ -179,6 +179,7 @@ const EncounterBase = {
   text: Texts,
   faction: Id.optional(), // 이 세력의 영역에서 더 자주 발생
   terrains: z.array(Terrain).min(1).optional(), // 이 지형에서만 발생 (없으면 어디서나)
+  landmark: Id.optional(), // M14.5: 이 명승에서만 발생
 };
 
 export const EncounterSchema = z.discriminatedUnion('kind', [
@@ -323,11 +324,29 @@ export const FortuneSchema = z.object({
   once: z.boolean(),
   requiresFlag: z.string().optional(),
   forbidsFlag: z.string().optional(),
+  /** M14.5: 이 명승에 닿았을 때만 일어난다 (지형·위험도 조건은 보지 않는다) */
+  landmark: Id.optional(),
   intro: Texts,
   start: z.string(),
   nodes: z.record(z.string(), FortuneNodeSchema),
 });
 export type Fortune = z.infer<typeof FortuneSchema>;
+
+// ── M14.5: 명승 (이름이 정해진 고정 장소) ──
+export const LandmarkSchema = z.object({
+  id: Id,
+  name: z.string().min(1),
+  zone: Id.optional(),
+  terrains: z.array(Terrain).min(1),
+  minDanger: z.number().int().min(0).max(10),
+  /** 명승에 섰을 때의 서술 (고유 변주 3개 이상) */
+  description: Texts,
+  /** 강호에 도는 소문: {name} 명승 · {zone} 권역 · {where} 좌표 */
+  rumors: Texts,
+  /** 처음 닿았을 때 얻는 것 (깨달음 등) */
+  visit: EffectsSchema.optional(),
+});
+export type Landmark = z.infer<typeof LandmarkSchema>;
 
 // ── M14.4: 비경 (방 여러 개로 된 탐색 장소) ──
 export const DELVE_ROOM_KINDS = [
@@ -585,6 +604,8 @@ export const BalanceSchema = z.object({
   familySectHeirRep: z.number().int().min(0), // 가문을 이은 후손의 시작 평판
   familySectHqNear: z.number().positive(), // 가문 문파의 본산은 시작 마을에서 이 거리 안에
   delveEscapeTicks: z.number().int().min(0), // M14.4 비경 중간 탈출에 드는 시간
+  landmarkFortuneChance: z.number().min(0).max(1), // M14.5 명승에 닿을 때 이어진 기연이 일어날 확률
+  landmarkRumorDays: z.number().int().min(1), // M14.5 며칠마다 명승 소문이 도는가
   /** M14.3 먼 길: 말·배의 속도(시진당 칸), 칸당 삯, 길 위의 일 확률(하루치 기본 + 평균 위험도당, 상한) */
   travel: z.object({
     horseSpeed: z.number().positive(),
@@ -746,6 +767,7 @@ export const ContentSchema = z.object({
   manuals: z.array(ManualSchema),
   fortunes: z.array(FortuneSchema),
   delves: z.array(DelveSchema),
+  landmarks: z.array(LandmarkSchema),
   legacy: LegacyContentSchema,
   tutorial: z.array(TutorialTipSchema),
 });

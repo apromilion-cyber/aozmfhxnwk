@@ -15,6 +15,7 @@ import { expireQuests, refreshBoards } from './quests.js';
 import { dailyEvents } from './events.js';
 import { addRumor } from './rumor.js';
 import { dailySectCheck } from './sect.js';
+import { landmarkRumor } from './landmark.js';
 import type { Npc } from './state.js';
 import { computeTerritory } from './territory.js';
 
@@ -43,6 +44,7 @@ export function dailyTick(ctx: Ctx): void {
   ctx.s.territory = computeTerritory(ctx.s, ctx.c);
   expireQuests(ctx);
   dailySectCheck(ctx);
+  landmarkRumor(ctx);
   if (ctx.s.day % ctx.c.balance.questRefreshDays === 0) refreshBoards(ctx);
 }
 

@@ -4,6 +4,7 @@ import { siteAt, tileAt, zoneAt, type SiteKind } from '../world/generate.js';
 import type { Ctx } from './context.js';
 import type { GameState, Player } from './state.js';
 import { territoryAt } from './territory.js';
+import { landmarkLine } from './landmark.js';
 
 /** 지금 선 권역을 처음 디뎠으면 기록한다 (M14). 처음이면 그 권역 id 를 돌려준다 */
 export function noteZone(s: Pick<GameState, 'world' | 'player' | 'record'>): string | null {
@@ -256,6 +257,9 @@ export function locationLines(ctx: Ctx): string[] {
         : '나루다. 사공들이 배를 묶어 두고 손님을 기다린다.',
       `여정(travel): ${site.kind === 'station' ? '말을 빌려 다른 역참으로' : '배를 타고 다른 나루로'} 먼 길을 간다`,
     );
+  } else if (site?.kind === 'landmark') {
+    const l = ctx.c.landmarks.find((x) => x.id === site.refId);
+    lines.push(l ? landmarkLine(ctx, l) : region.description);
   } else if (site?.kind === 'delve') {
     const d = ctx.c.delves.find((x) => x.id === site.refId);
     lines.push(

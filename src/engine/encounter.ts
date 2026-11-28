@@ -38,8 +38,11 @@ export function rollEncounter(ctx: Ctx, chance: number, combatOnly = false): boo
   const owner = territoryAt(ctx.s, ctx.s.player.x, ctx.s.player.y);
   const boost = ctx.c.balance.territoryEncounterBoost;
   const terrain = tileAt(ctx.s.world, ctx.s.player.x, ctx.s.player.y)?.terrain;
+  const site = siteAt(ctx.s.world, ctx.s.player.x, ctx.s.player.y);
+  const landmark = site?.kind === 'landmark' ? site.refId : null;
   const candidates = ctx.c.encounters.filter(
     (e) =>
+      (e.landmark ? e.landmark === landmark : true) &&
       danger >= e.minDanger &&
       danger <= e.maxDanger &&
       (!combatOnly || e.kind === 'combat') &&

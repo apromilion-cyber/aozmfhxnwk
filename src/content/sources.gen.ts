@@ -6,7 +6,8 @@ import zones0 from '../../data/zones.json' with { type: 'json' };
 import backgrounds0 from '../../data/backgrounds.json' with { type: 'json' };
 import realms0 from '../../data/realms.json' with { type: 'json' };
 import enemies0 from '../../data/enemies.json' with { type: 'json' };
-import encounters0 from '../../data/encounters.json' with { type: 'json' };
+import encounters0 from '../../data/encounters/core.json' with { type: 'json' };
+import encounters1 from '../../data/encounters/landmarks.json' with { type: 'json' };
 import balance0 from '../../data/balance.json' with { type: 'json' };
 import narration0 from '../../data/narration.json' with { type: 'json' };
 import factions0 from '../../data/factions.json' with { type: 'json' };
@@ -15,8 +16,10 @@ import items0 from '../../data/items.json' with { type: 'json' };
 import worldText0 from '../../data/world-text.json' with { type: 'json' };
 import styleMatchups0 from '../../data/style-matchups.json' with { type: 'json' };
 import manuals0 from '../../data/manuals.json' with { type: 'json' };
-import fortunes0 from '../../data/fortunes.json' with { type: 'json' };
+import fortunes0 from '../../data/fortunes/core.json' with { type: 'json' };
+import fortunes1 from '../../data/fortunes/landmarks.json' with { type: 'json' };
 import delves0 from '../../data/delves.json' with { type: 'json' };
+import landmarks0 from '../../data/landmarks.json' with { type: 'json' };
 import legacy0 from '../../data/legacy.json' with { type: 'json' };
 import tutorial0 from '../../data/tutorial.json' with { type: 'json' };
 
@@ -27,7 +30,7 @@ export const rawContent: Record<string, unknown> = {
   backgrounds: backgrounds0,
   realms: realms0,
   enemies: enemies0,
-  encounters: encounters0,
+  encounters: [...encounters0, ...encounters1],
   balance: balance0,
   narration: narration0,
   factions: factions0,
@@ -36,8 +39,9 @@ export const rawContent: Record<string, unknown> = {
   worldText: worldText0,
   styleMatchups: styleMatchups0,
   manuals: manuals0,
-  fortunes: fortunes0,
+  fortunes: [...fortunes0, ...fortunes1],
   delves: delves0,
+  landmarks: landmarks0,
   legacy: legacy0,
   tutorial: tutorial0,
 };

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Content } from '../src/content/schema.js';
 import {
   encounterGaps,
+  lonelyLandmarks,
   orphanArts,
   orphanManuals,
   unreachableNodes,
@@ -47,6 +48,11 @@ describe('도달 가능성 (판정은 src/content/coverage.ts)', () => {
 
   it('기연의 모든 노드는 시작 노드에서 닿을 수 있다', () => {
     expect(unreachableNodes(content)).toEqual([]);
+  });
+
+  it('모든 명승에는 그곳에서만 일어나는 기연과 인카운터가 이어져 있다 (M14.5)', () => {
+    expect(content.landmarks.length).toBeGreaterThanOrEqual(2);
+    expect(lonelyLandmarks(content)).toEqual([]);
   });
 
   it('위험도 1~10 모든 구간·모든 지형에 전투와 이벤트 인카운터가 있다', () => {

@@ -1,5 +1,6 @@
 import type { Content } from '../content/schema.js';
 import { siteAt, tileAt, zoneAt } from '../world/generate.js';
+import { visitLandmark } from './landmark.js';
 import { travel, travelLines, zoneEntryLines, zoneMapLines } from './travel.js';
 import {
   clearDelveOnDeath,
@@ -235,6 +236,7 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       const site = siteAt(ctx.s.world, p.x, p.y);
       if (site) checkArrival(ctx, site.id);
       if (checkGrave(ctx)) return;
+      if (visitLandmark(ctx)) return;
       if (!checkNpcAmbush(ctx) && !rollFortune(ctx)) rollEncounter(ctx, moveEncounterChance(ctx));
       return;
     }

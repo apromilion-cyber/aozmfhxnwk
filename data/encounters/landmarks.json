@@ -1,0 +1,59 @@
+[
+  {
+    "id": "enc_nakil_wind",
+    "kind": "event",
+    "landmark": "nakil_field",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 3,
+    "effects": { "insight": 1 },
+    "text": [
+      "들판의 바람이 쇠붙이를 스치며 운다. 문득 백 년 전 이곳에 섰던 이들의 마음을 헤아려 본다.",
+      "풀숲에서 녹슨 화살촉 하나를 주워 든다. 쏜 이도 맞은 이도 이제는 없다.",
+      "해가 기울며 들판이 붉게 물든다. 싸움이 무엇을 남기는지 잠시 생각한다."
+    ]
+  },
+  {
+    "id": "enc_nakil_scavenger",
+    "kind": "combat",
+    "landmark": "nakil_field",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 2,
+    "enemyId": "grave_robber",
+    "text": [
+      "전장의 유품을 뒤지던 사내가 고개를 든다. 들킨 눈빛이 금세 살기로 바뀐다.",
+      "부러진 창날을 자루에 쓸어 담던 도굴꾼이 비수를 뽑는다. '여긴 내 밭이다.'",
+      "풀숲에서 삽 긁는 소리가 멎는다. 낯선 그림자가 몸을 일으킨다."
+    ]
+  },
+  {
+    "id": "enc_sword_tomb_echo",
+    "kind": "event",
+    "landmark": "sword_tomb",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 3,
+    "effects": { "insight": 1, "internalEnergy": 5 },
+    "text": [
+      "검명이 귓가를 맴돈다. 숨을 그 소리에 맞추자 내력이 고르게 돈다.",
+      "부러진 검 한 자루가 바람에 쓰러진다. 그 소리가 마음을 맑게 씻는다.",
+      "능선 아래로 검들의 그림자가 길게 눕는다. 그 사이를 걷는 것만으로 수련이 된다."
+    ]
+  },
+  {
+    "id": "enc_sword_tomb_cultist",
+    "kind": "combat",
+    "landmark": "sword_tomb",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 2,
+    "enemyId": "cult_enforcer",
+    "faction": "jeogyeom",
+    "text": [
+      "붉은 옷의 적염교 집법자가 검 하나를 뽑아 들고 있다. '혈마의 원수들이 남긴 쇠붙이다. 모조리 녹여 버리리라.'",
+      "검들 사이에서 붉은 불꽃 문양이 어른거린다. 적염교가 검총을 더럽히러 왔다.",
+      "검명이 뚝 멎는다. 능선 위에 적염교 집법자가 서 있다."
+    ]
+  }
+]

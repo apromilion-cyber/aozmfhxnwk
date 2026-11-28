@@ -21,6 +21,7 @@ export function eligibleFortunes(ctx: Ctx): Fortune[] {
   const region = getRegion(ctx.c, tile.regionId);
   return ctx.c.fortunes.filter(
     (f) =>
+      !f.landmark &&
       f.terrains.includes(region.terrain) &&
       region.danger >= f.minDanger &&
       !(f.once && p.flags.includes(onceFlag(f.id))) &&

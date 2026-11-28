@@ -46,6 +46,17 @@ export function delveRewards(c: Content) {
   );
 }
 
+/** 이어진 기연도 인카운터도 없는 명승 id (M14.5) */
+export function lonelyLandmarks(c: Content): string[] {
+  return c.landmarks
+    .filter(
+      (l) =>
+        !c.fortunes.some((f) => f.landmark === l.id) ||
+        !c.encounters.some((e) => e.landmark === l.id),
+    )
+    .map((l) => l.id);
+}
+
 /** 얻을 길도 없고 적도 쓰지 않는 무공 id */
 export function orphanArts(c: Content): string[] {
   const obtainable = new Set<string>([
@@ -119,6 +130,7 @@ export function encounterCount(
 ): number {
   return c.encounters.filter(
     (e) =>
+      !e.landmark &&
       e.kind === kind &&
       d >= e.minDanger &&
       d <= e.maxDanger &&

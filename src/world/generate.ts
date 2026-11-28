@@ -240,6 +240,9 @@ export function generateWorld(rng: Rng, content: Content): WorldMap {
   // 비경 (M14.4)
   const dr = rng.fork('delve');
   for (const d of content.delves) placeFixedSite(world, dr.fork(d.id), content, d, 'delve');
+  // 명승 (M14.5)
+  const lr = rng.fork('landmark');
+  for (const l of content.landmarks) placeFixedSite(world, lr.fork(l.id), content, l, 'landmark');
   return world;
 }
 
