@@ -10,7 +10,7 @@ import {
   summarizeRun,
   type RunSummary,
 } from '../src/sim/report.js';
-import { lateCurve, renderSections, type Section } from '../src/sim/sections.js';
+import { lateCurve, renderSections, wideStats, type Section } from '../src/sim/sections.js';
 import { content } from './helpers/fixtures.js';
 
 const fake = (days: number, realmAt: number[]): RunSummary => ({
@@ -50,6 +50,30 @@ describe('시뮬 하네스 (M13.5)', () => {
     const r = aggregate(runs, [], content, [fake(100, [3, 4, 4])]);
     expect(formatMarkdown(r, { contentStats: [] })).toContain('## 후반 곡선');
     expect(formatSummary(r).some((l) => l.startsWith('후반:'))).toBe(true);
+  });
+
+  it('넓은 강호 (M14.8): 권역 방문·먼 길·비경·하루 사건', () => {
+    const base = fake(10, [-1, -1, -1]);
+    const w = (wide: Partial<RunSummary['wide']>): RunSummary => ({
+      ...base,
+      wide: { ...base.wide, ...wide },
+    });
+    const ids = content.zones.map((z) => z.id);
+    const runs = [
+      w({ zones: ids.slice(0, 3), travels: 2, delveEntries: 1, delveDeath: true, happenings: 10 }),
+      w({ zones: ids.slice(0, 1), travels: 0, delveEntries: 0, happenings: 20, landmarks: 1 }),
+    ];
+    const s = wideStats(runs, content);
+    expect(s.zonesAtLeast.slice(0, 3)).toEqual([1, 0.5, 0.5]);
+    expect(s.zoneVisit[0]).toEqual([content.zones[0]?.name, 1]);
+    expect(s.travelUse).toBe(0.5);
+    expect(s.travelsPerRun).toBe(1);
+    expect(s.delveEntry).toBe(0.5);
+    expect(s.delveDeathOfEntered).toBe(1);
+    expect(s.landmarkVisit).toBe(0.5);
+    expect(s.happeningsPerDay).toBe(1.5);
+    // 실제 한 판의 요약에도 시작 권역이 들어 있다
+    expect(base.wide.zones[0]).toBe(content.zones.find((z) => z.start)?.id);
   });
 
   it('simulateRun 은 stop 조건에서 멈춘다', () => {

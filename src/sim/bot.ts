@@ -296,7 +296,7 @@ function travelGoal(s: GameState, c: Content, today: number): { x: number; y: nu
           w.sites.filter((y) => y.kind === x.kind).length > 1,
       )
       .filter((x) => s.explored[x.y * w.width + x.x])
-      .filter((x) => steps(x, p) <= 10)
+      .filter((x) => steps(x, p) <= 14)
       .sort((a, b) => steps(a, p) - steps(b, p) || a.id.localeCompare(b.id))[0];
     if (port) return port;
   }
@@ -358,7 +358,7 @@ function travelPick(s: GameState, c: Content, rng: Rng): number | null {
     .filter(({ r }) => {
       const tile = tileAt(s.world, r.site.x, r.site.y);
       return (
-        r.fare + 30 <= p.silver &&
+        r.fare + 20 <= p.silver &&
         r.incident <= 0.4 &&
         dangerLevel(p, c, r.maxDanger) <= 1 &&
         !!tile &&

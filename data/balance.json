@@ -157,8 +157,8 @@
   "travel": {
     "horseSpeed": 4,
     "boatSpeed": 3,
-    "horseFare": 1.2,
-    "boatFare": 0.6,
+    "horseFare": 0.8,
+    "boatFare": 0.4,
     "incidentBase": 0.06,
     "incidentPerDanger": 0.025,
     "incidentMax": 0.6

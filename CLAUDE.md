@@ -34,7 +34,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - **진입점:** `engine/step.ts`의 `step(state, command, content) → { state, messages }`. 입력 상태를 바꾸지 않는다. `engine/context.ts`의 `Ctx`가 상태의 깊은 복사본(`ctx.s`)과 지연 생성 RNG를 들고, 하위 시스템은 `Ctx`를 받아 `ctx.s`를 수정하고 `ctx.say()`/`ctx.narrate()`로 평문을 낸다. 시간이 흐르면 `step()` 끝에서 `advanceWorld()`(`worldsim.ts`)가 일일 틱을 돈다.
 - **난수 스트림:** `ctx.rng('encounter'|'combat'|'growth'|'narration'|'world')`. 용도에 맞는 스트림을 써서 다른 시스템의 난수를 흔들지 않는다. 상태와 무관한 결정적 난수는 ``new Rng(Rng.hashSeed(`${seed}:...`))`` (예: 상점 진열은 시드·마을·주 단위).
-- **상태(`status`):** `exploring` · `combat` · `event`(기연 선택지 대기) · `dead` · `ended`(은거·창파 엔딩). 기연 중 전투에 이기면 `step()`의 `resumeAfterCombat()`이 다음 노드로 잇는다.
+- **상태(`status`):** `exploring` · `combat` · `event`(기연 선택지 대기) · `delve`(비경 안, M14) · `dead` · `ended`(은거·창파 엔딩). 기연 중 전투에 이기면 `step()`의 `resumeAfterCombat()`이 다음 노드로, 비경 안의 싸움이 끝나면 `resumeDelve()`가 비경으로 잇는다.
 - **`GameState`**(`engine/state.ts`, 스키마는 `state-player`·`state-combat`·`state-world`로 나뉘고 `state.ts`가 재수출)는 JSON 왕복 가능한 순수 데이터. 구조를 바꾸면 `SAVE_VERSION`(현재 10)을 올리고 `engine/migrations.ts`에 `N→N+1` 변환 + `tests/fixtures/save-vN.json` 픽스처를 추가한다. `tests/compat.test.ts`가 v1~현재 픽스처를 모두 불러와 이어 플레이한다 (기존 픽스처는 고치지 않는다).
 - **`Legacy`**(`engine/legacy.ts`)의 구조를 바꾸면 `LEGACY_VERSION`(현재 2)을 올리고 `LEGACY_MIGRATIONS`에 변환을 추가한다. `tests/fixtures/legacy-vN.json`도 추가해 `tests/compat.test.ts`가 각 버전에서 다음 생애를 이어서 결산하는지 확인한다.
 - **생애 저장:** 터미널 게임은 저장 폴더 잠금을 잡고 실행한다. `ui/storage.ts`의 `persistLifeChange`가 환생·결산 때 두 저장 파일을 갱신하며, 중단되어 남은 `life-change.json`은 게임 시작 시 `recoverLifeChange`가 적용한다.
@@ -56,6 +56,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **소문:** `addRumor(ctx, text, weight)` — 하루 `rumorDailyCap`건까지 무거운 것부터 남는다. `ctx.worldText`는 `season`·`hour`·`top`(가장 강한 세력) 변수를 늘 채운다.
 - **계승 사슬 시뮬:** `summarizeChain`은 기본 15생(`CHAIN_LIVES`). M11 완료 기준(모든 해금 평균 8생 이상 · 10생째 포인트 ≤ 첫 생애 2배)을 리포트의 "가문과 장기 목표"에서 본다.
 - **시뮬 하네스(M13):** `sim/report.ts`(판·사슬 요약) → `aggregate.ts`(집계) → `report-format.ts`(출력). 새 시스템의 지표는 `sim/sections.ts`의 `SECTIONS`에 섹션을 등록한다(첫 섹션 "후반 곡선": `LONG_BOT`으로 100일까지). 비교는 `sim/compare.ts`, 벤치는 `sim/bench.ts`(시계는 바깥에서 주입).
+- **넓은 강호(M14):** 강호는 권역(`data/zones.json`) 직사각형을 이어 붙인 한 장의 지도다(`world/generate.ts`: 시작 권역은 M13까지와 같은 난수열로, 다른 권역은 관문에서 멀수록 위험). `zoneAt`·`worldSize`, 지역·세력·비경·명승의 `zone`. 장소 종류는 `town`·`hq`·`gate`(관문)·`station`(역참)·`ferry`(나루)·`landmark`(명승)·`delve`(비경), 콘텐츠 id는 `site.refId`. 먼 길은 `travel.ts`(`여정`, 길 위의 습격, `지도 권역`), 비경은 `delve.ts`(`s.delve`, 끝낸 방은 `record.delveRooms`), 명승은 `landmark.ts`(`fortune.landmark`·`encounter.landmark`는 그 명승에서만). 권역을 처음 밟으면 `record.zones`(`noteZone`). `step()`의 작업 복사본(`cloneState`)은 바뀌지 않는 `world.tiles`를 함께 쓰므로 **플레이 중에 타일을 바꾸지 않는다**(`tests/perf.test.ts`). 다른 권역의 인물은 `farNpcStride`일에 한 번 몰아서 움직인다.
 - **콘텐츠 도구(M13):** `scripts/content-index.ts`가 `data/<종류>.json`과 `data/<종류>/*.json`을 정적 import 하는 `src/content/sources.gen.ts`를 만든다(손으로 고치지 않는다). 도달 가능성·분포 판정은 `content/coverage.ts`(`volume.test`와 `content:report`가 함께 쓴다). 추가 절차는 `docs/CONTENT.md`, 세계관은 `docs/lore/`.
 - **베타 도구:** M12 AI 베타의 관찰 기록은 `docs/BETA.md`. `ui/bundle.ts`(`--bundle`: 계승·크래시 기록 묶음)와 `sim/beta-review.ts`(`beta:stats -- --review <파일>`의 참가자 설문 집계)를 지원한다.
 - **안내:** `tutorial.ts` + `data/tutorial.json`. `s.tutorial.on`(첫 생애에 UI가 켬)일 때 `step()` 끝에서 조건이 맞는 안내 하나를 띄운다. 난수·시간을 쓰지 않는다.
@@ -68,6 +69,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 밸런스와 테스트
 
-- 밸런스를 바꾸면 `npm run simulate -- 2000`으로 전후 비교한다. 기준선(M8): 생존 중앙값 27일 안팎 · 3일 내 사망 5% 이하 · 30일째 경지 중앙값 일류. (M11 결과 28.7일) 3기 후반 곡선 출발 기준(오래 버티는 봇): 30일 48% · 60일 18% · 100일 7% 생존, 60일 생존자의 86%가 절정.
+- 밸런스를 바꾸면 `npm run simulate -- 2000`으로 전후 비교한다. 기준선(M8): 생존 중앙값 27일 안팎 · 3일 내 사망 5% 이하 · 30일째 경지 중앙값 일류. (M11 결과 28.7일, M14 결과 28.0일) 3기 후반 곡선 출발 기준(오래 버티는 봇): 30일 48% · 60일 18% · 100일 7% 생존, 60일 생존자의 86%가 절정. M14 넓은 강호 지표는 리포트의 "넓은 강호"(권역 3곳+ 방문률·하루 사건 수 대 MVP 1.31건).
 - 테스트 공통 헬퍼는 `tests/helpers/fixtures.ts`(`game`, `ctxOf`, `inCombat`, `content`). 새 시스템에는 결정론 테스트(같은 시드 → 같은 결과)와 경계값 테스트를 넣는다.
 - import 경로는 `.js` 확장자를 붙인다 (NodeNext ESM).

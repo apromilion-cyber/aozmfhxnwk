@@ -49,7 +49,8 @@
   - 엔진에서 `console.log` 금지. 색·상태바·낭독 변환은 `src/ui/display.ts`, `src/ui/statusbar.ts`가 맡는다. 엔진은 평문만 낸다.
 - **`GameState`는 순수 데이터:** 클래스·함수·`Map`/`Set`·순환 참조 금지. `JSON.stringify` 왕복이 성립해야 한다.
 - **새 게임:** `engine/newgame.ts`의 `newGame(seed, name, bg, content, setup?)`. 시간이 흐르면 `step()` 끝에서 `advanceWorld()`가 일일 틱을 돈다.
-- **상태(`status`):** `exploring` · `combat` · `event`(기연 선택지) · `dead` · `ended`.
+- **상태(`status`):** `exploring` · `combat` · `event`(기연 선택지) · `delve`(비경 안, M14) · `dead` · `ended`.
+- **넓은 강호(M14):** 강호는 권역(`data/zones.json`) 직사각형을 이어 붙인 한 장의 지도다. 장소 종류 `gate`·`station`·`ferry`·`landmark`·`delve`, 먼 길 `engine/travel.ts`, 비경 `engine/delve.ts`, 명승 `engine/landmark.ts`. `step()`의 작업 복사본(`cloneState`)은 바뀌지 않는 `world.tiles`를 함께 쓰므로 플레이 중에 타일을 바꾸지 않는다(`tests/perf.test.ts`).
 - **명령 추가 절차:** `engine/commands.ts`(파서·별칭) → `engine/step.ts`(디스패치·도움말) → 번호 인자를 받으면 `engine/args.ts`의 `argOptions`에 이름 목록 추가 → `src/sim/bot.ts`의 퍼즈 목록에 추가 → 테스트.
 - 파일이 300줄을 넘으면 분리를 검토한다. 함수는 한 가지 일만 한다.
 - **모듈 분리(M13.4):** 큰 모듈은 하위 모듈로 나뉘었고 원래 경로가 재수출한다 — `combat`(→ `combat-math`·`threat`·`combat-end`), `legacy`(→ `legacy-unlock`·`legacy-setup`·`legacy-view`), `events`(→ `tournament`·`events-util`), `state`(→ `state-player`·`state-combat`·`state-world`), `step`(→ `views`), `sim/report`(→ `aggregate`·`report-format`). 바깥에서는 원래 경로로 import 한다. 스키마 모듈(`state-*`)은 로딩 시점에 서로를 쓰므로 `state.ts`를 거꾸로 import 하지 않는다(순환 금지).
@@ -89,7 +90,7 @@
 ## 6. 밸런스
 
 - 밸런스 수치(`data/balance.json`, 적·무공 수치, 출신 보너스 등)를 바꾸면 **변경 전후로** `npm run simulate -- 2000`을 돌려 비교하고, 결과를 커밋 메시지나 보고에 적는다.
-- 현재 기준선(M8): **생존 중앙값 27일 안팎 · 3일 내 사망 5% 이하 · 30일째 경지 중앙값 일류.** (M11 결과 28.7일) 3기 후반 곡선 출발 기준(오래 버티는 봇 `--long`): 30일 48% · 60일 18% · 100일 7% 생존, 60일 생존자의 86%가 절정. 기준선을 벗어나면 사용자에게 보고하고, 기준선 자체를 바꾸면 `CLAUDE.md`, 이 문서, `docs/ROADMAP.md`를 모두 갱신한다.
+- 현재 기준선(M8): **생존 중앙값 27일 안팎 · 3일 내 사망 5% 이하 · 30일째 경지 중앙값 일류.** (M11 결과 28.7일, M14 결과 28.0일) 3기 후반 곡선 출발 기준(오래 버티는 봇 `--long`): 30일 48% · 60일 18% · 100일 7% 생존, 60일 생존자의 86%가 절정. 기준선을 벗어나면 사용자에게 보고하고, 기준선 자체를 바꾸면 `CLAUDE.md`, 이 문서, `docs/ROADMAP.md`를 모두 갱신한다.
 - 마일스톤 단위 변경 뒤에는 `--report`로 `docs/balance-report.md`를 다시 만든다.
 - 새 시스템의 지표는 `src/sim/sections.ts`의 `SECTIONS`에 섹션으로 등록한다. 끌 수 있는 시스템은 balance 플래그로 만들고 `--compare 플래그=false`로 영향을 잰다.
 

@@ -101,8 +101,79 @@ export const lateCurveSection: Section = {
   },
 };
 
+/** M13 까지(한 장짜리 강호)의 하루당 사건 수: 인카운터 + 기연. 기본 봇 400판, M13.7 커밋에서 잰 값 */
+export const MVP_HAPPENINGS_PER_DAY = 1.31;
+
+/** 넓은 강호의 수치 (M14.8) */
+export interface WideStats {
+  runs: number;
+  zoneVisit: [string, number][];
+  /** 권역 k개 이상을 밟은 판의 비율 (k = 1..권역 수) */
+  zonesAtLeast: number[];
+  travelUse: number;
+  travelsPerRun: number;
+  delveEntry: number;
+  delveDeathOfEntered: number;
+  delveCleared: number;
+  landmarkVisit: number;
+  happeningsPerDay: number;
+}
+
+export function wideStats(runs: readonly RunSummary[], c: Content): WideStats {
+  const n = Math.max(1, runs.length);
+  const days = runs.reduce((a, r) => a + r.days, 0);
+  const entered = runs.filter((r) => r.wide.delveEntries > 0);
+  return {
+    runs: runs.length,
+    zoneVisit: c.zones.map((z) => [
+      z.name,
+      runs.filter((r) => r.wide.zones.includes(z.id)).length / n,
+    ]),
+    zonesAtLeast: c.zones.map(
+      (_, k) => runs.filter((r) => r.wide.zones.length >= k + 1).length / n,
+    ),
+    travelUse: runs.filter((r) => r.wide.travels > 0).length / n,
+    travelsPerRun: runs.reduce((a, r) => a + r.wide.travels, 0) / n,
+    delveEntry: entered.length / n,
+    delveDeathOfEntered:
+      entered.filter((r) => r.wide.delveDeath).length / Math.max(1, entered.length),
+    delveCleared: runs.filter((r) => r.wide.delvesCleared > 0).length / n,
+    landmarkVisit: runs.filter((r) => r.wide.landmarks > 0).length / n,
+    happeningsPerDay: runs.reduce((a, r) => a + r.wide.happenings, 0) / Math.max(1, days),
+  };
+}
+
+/** 넓은 강호 (M14.8): 권역 방문·먼 길·비경·명승·길 위의 사건 */
+export const wideSection: Section = {
+  id: 'wide-world',
+  title: '넓은 강호',
+  ready: (input) => input.runs.length > 0,
+  console: ({ runs, c }) => {
+    const w = wideStats(runs, c);
+    return [
+      `넓은 강호: 권역 3곳+ ${pct(w.zonesAtLeast[2] ?? 0)} · 먼 길 ${pct(w.travelUse)} · 비경 진입 ${pct(w.delveEntry)}(그 안 사망 ${pct(w.delveDeathOfEntered)}) · 명승 ${pct(w.landmarkVisit)} · 하루 사건 ${w.happeningsPerDay.toFixed(2)}건 (MVP ${MVP_HAPPENINGS_PER_DAY} 대비 ${pct(w.happeningsPerDay / MVP_HAPPENINGS_PER_DAY)})`,
+    ];
+  },
+  markdown: ({ runs, c }) => {
+    const w = wideStats(runs, c);
+    return [
+      `기본 봇 ${w.runs}판의 첫 생애. M14 완료 기준: 권역 3곳 이상 방문 30% 이상 · 하루 사건 수가 MVP(${MVP_HAPPENINGS_PER_DAY}건)의 80% 이상.`,
+      '',
+      '| 권역 | 밟은 판 |',
+      '| --- | --: |',
+      ...w.zoneVisit.map(([name, v]) => `| ${name} | ${pct(v)} |`),
+      '',
+      `- 권역 k곳 이상: ${w.zonesAtLeast.map((v, k) => `${k + 1}곳 ${pct(v)}`).join(' · ')}`,
+      `- 먼 길(역참·나루)을 쓴 판 ${pct(w.travelUse)} · 판당 ${w.travelsPerRun.toFixed(2)}번`,
+      `- 비경에 들어간 판 ${pct(w.delveEntry)} · 들어간 판 중 비경 안에서 죽은 판 ${pct(w.delveDeathOfEntered)} · 비경을 정복한 판 ${pct(w.delveCleared)}`,
+      `- 명승을 밟은 판 ${pct(w.landmarkVisit)}`,
+      `- 하루당 사건(인카운터·인물의 습격·기연) ${w.happeningsPerDay.toFixed(2)}건 — MVP 대비 ${pct(w.happeningsPerDay / MVP_HAPPENINGS_PER_DAY)}`,
+    ];
+  },
+};
+
 /** 등록된 섹션 (순서대로 출력) */
-export const SECTIONS: readonly Section[] = [lateCurveSection];
+export const SECTIONS: readonly Section[] = [lateCurveSection, wideSection];
 
 export function renderSections(
   input: SectionInput,

@@ -59,6 +59,20 @@ export interface RunSummary {
   masterAvenged: boolean;
   /** 장비를 얻은 경로별 횟수 */
   gear: Record<string, number>;
+  /** M14: 넓은 강호 — 밟은 권역·먼 길·비경·명승·길 위의 사건 */
+  wide: WideSummary;
+}
+
+export interface WideSummary {
+  zones: string[];
+  travels: number;
+  /** 비경에 들어간 횟수 · 비경 안에서 죽었는가 · 정복한 비경 수 */
+  delveEntries: number;
+  delveDeath: boolean;
+  delvesCleared: number;
+  landmarks: number;
+  /** 인카운터(인물의 습격 포함) + 기연 */
+  happenings: number;
 }
 
 /** 남아 있는 소문 기록으로 하루 평균 소문 수 (오늘은 아직 끝나지 않았으니 뺀다) */
@@ -97,7 +111,17 @@ export function summarizeRun(i: number, c: Content, opts: RunOptions = {}): RunS
   const expAtInit: number[] = CHECKPOINT_DAYS.map(() => -1);
   const expAt = expAtInit;
   const realmAt: number[] = LATE_DAYS.map(() => -1);
+  let prevStatus = 'exploring';
+  let inDelve = false;
+  let delveEntries = 0;
+  let delveDeath = false;
+  let fortunes = 0;
   const observe = (s: GameState) => {
+    if (s.status === 'event' && prevStatus !== 'event') fortunes++;
+    if (s.delve && !inDelve) delveEntries++;
+    if (s.status === 'dead' && inDelve) delveDeath = true;
+    inDelve = !!s.delve;
+    prevStatus = s.status;
     const d = dayOf(s, c);
     const r = c.realms.indexOf(realmFor(c, s.player.exp));
     for (let k = 1; k <= r; k++) if (reach[k] === -1) reach[k] = d;
@@ -161,6 +185,19 @@ export function summarizeRun(i: number, c: Content, opts: RunOptions = {}): RunS
     lessons: p.master?.lessons ?? 0,
     masterAvenged: !!p.master?.avenged,
     gear: { ...state.record.gearGained },
+    wide: {
+      zones: [...state.record.zones],
+      travels: state.record.travels,
+      delveEntries,
+      delveDeath,
+      delvesCleared: c.delves.filter((d) =>
+        Object.entries(d.rooms).every(
+          ([id, r]) => !r.final || state.record.delveRooms.includes(`${d.id}:${id}`),
+        ),
+      ).length,
+      landmarks: state.record.landmarks.length,
+      happenings: state.record.encounters + fortunes,
+    },
   };
 }
 
