@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { DATA_DIR } from './paths.js';
 import { deserialize, serialize } from '../engine/save.js';
 import type { GameState } from '../engine/state.js';
 import type { Content } from '../content/schema.js';
@@ -7,7 +8,7 @@ import { parseMode, type DisplayMode } from './display.js';
 import { emptyLegacy, LegacyError, parseLegacy, type Legacy } from '../engine/legacy.js';
 
 /** 단일 슬롯 세이브. 로그라이트 규칙: 사망 시 삭제(영구 죽음). */
-export const SAVE_PATH = join(process.cwd(), 'saves', 'slot1.json');
+export const SAVE_PATH = join(DATA_DIR, 'slot1.json');
 
 export function hasSave(path = SAVE_PATH): boolean {
   return existsSync(path);
@@ -29,7 +30,7 @@ export function deleteSave(path = SAVE_PATH): void {
 }
 
 /** 계승 기록: 생애를 넘어 남는 유일한 파일. 영구 죽음으로 지워지지 않는다. */
-export const LEGACY_PATH = join(process.cwd(), 'saves', 'legacy.json');
+export const LEGACY_PATH = join(DATA_DIR, 'legacy.json');
 
 /**
  * 계승 기록을 읽는다. 없으면 빈 기록.
@@ -55,8 +56,8 @@ export function writeLegacy(legacy: Legacy, path = LEGACY_PATH): void {
 
 // ── M5: 화면 설정·입력 히스토리 (게임 상태와 무관한 사용자 환경) ──
 
-export const SETTINGS_PATH = join(process.cwd(), 'saves', 'settings.json');
-export const HISTORY_PATH = join(process.cwd(), 'saves', 'history.txt');
+export const SETTINGS_PATH = join(DATA_DIR, 'settings.json');
+export const HISTORY_PATH = join(DATA_DIR, 'history.txt');
 export const HISTORY_SIZE = 200;
 
 export interface Settings {

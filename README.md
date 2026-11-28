@@ -2,7 +2,16 @@
 
 무협 세계관 기반 **오픈월드 샌드박스 로그라이트 텍스트 RPG**.
 
-## 빠른 시작
+## 설치해서 하기 (플레이어)
+
+```bash
+npx murim-rogue          # Node 22 이상
+murim-rogue --where      # 세이브가 있는 폴더 (~/.murim-rogue)
+```
+
+Node 가 없으면 OS 별 단일 실행 파일을 쓴다. 자세한 안내는 [플레이 안내](docs/PLAYING.md).
+
+## 빠른 시작 (개발)
 
 ```bash
 nvm use          # Node 22
@@ -33,7 +42,7 @@ npm start -- --plain    # 색 없이 (NO_COLOR 환경 변수도 존중)
 | 정보 | `상태`(st) · `무공`(m) · `소지품`(i) · `일지`(j) · `평판`(rep)                                                                          |
 | 기타 | `저장`(save) · `종료`(q, 자동 저장) · `도움`(h) · `안내 [켜기/끄기]` · `모드 [색/흑백/낭독]` · `.`(직전 명령 반복)                      |
 
-Tab 으로 명령어를 자동완성하고 ↑/↓ 로 이전 명령을 불러온다 (`saves/history.txt` 에 남는다).
+Tab 으로 명령어를 자동완성하고 ↑/↓ 로 이전 명령을 불러온다 (저장 폴더의 `history.txt` 에 남는다).
 한글 자판 상태로 친 단축키도 알아듣는다 (`ㅣ`=l 보기, `ㅁ`=a 공격, `ㅜ/ㄴ/ㄷ/ㅈ`=n/s/e/w …).
 입력 줄 앞의 상태바는 시각(시진)·기혈·내력·은자·내상·장소를 보여 주고, 기혈이 30% 이하면 `위급`이라고 적는다.
 
@@ -57,16 +66,20 @@ Tab 으로 명령어를 자동완성하고 ↑/↓ 로 이전 명령을 불러�
 
 ## 스크립트
 
-| 명령                              | 설명                            |
-| --------------------------------- | ------------------------------- |
-| `npm run dev`                     | 파일 변경 시 자동 재시작        |
-| `npm test` / `npm run test:watch` | 테스트 (Vitest)                 |
-| `npm run coverage`                | 커버리지 리포트                 |
-| `npm run typecheck`               | 타입 검사                       |
-| `npm run lint` / `npm run format` | 린트 / 포맷                     |
-| `npm run validate:data`           | `data/*.json` 스키마 검증       |
-| `npm run check`                   | **커밋 전 필수** — 위 전부 실행 |
-| `npm run build`                   | `dist/`로 빌드                  |
+| 명령                                | 설명                                             |
+| ----------------------------------- | ------------------------------------------------ |
+| `npm run dev`                       | 파일 변경 시 자동 재시작                         |
+| `npm test` / `npm run test:watch`   | 테스트 (Vitest)                                  |
+| `npm run coverage`                  | 커버리지 리포트                                  |
+| `npm run typecheck`                 | 타입 검사                                        |
+| `npm run lint` / `npm run format`   | 린트 / 포맷                                      |
+| `npm run validate:data`             | `data/*.json` 스키마 검증                        |
+| `npm run check`                     | **커밋 전 필수** — 위 전부 실행                  |
+| `npm run build`                     | `dist/`로 빌드                                   |
+| `npm run simulate -- 2000 --report` | 봇 2000판 → `docs/balance-report.md` (워커 병렬) |
+| `npm run replay:crash -- <파일>`    | 크래시 기록 재현                                 |
+| `npm run build:sea`                 | 단일 실행 파일 (`build/sea/`)                    |
+| `npm pack`                          | npm 패키지 (tgz)                                 |
 
 ## 구조
 
@@ -78,19 +91,23 @@ src/
   engine/    게임 상태 · step(순수 함수) · 전투 · 성장 · 인카운터 · 세력·NPC·월드 틱 ·
              평판 · 마을·의뢰 · 내상·주화입마 · 비급 · 기연 · 문파 · 엔딩·계승·전설 · 첫 생애 안내 ·
              세이브 직렬화·마이그레이션
-  sim/       자동 플레이 봇 (밸런스 시뮬레이션, 퍼징)
+  sim/       자동 플레이 봇 (밸런스 시뮬레이션, 퍼징) · 밸런스 리포트 집계
   ui/        터미널 입출력 · 표시 모드(색/흑백/낭독)·상태바·자동완성·히스토리 ·
-             세이브·계승·설정 파일 · 환생/계승 메뉴 (게임 규칙 없음)
+             세이브·계승·설정 파일 · 저장 위치 · 크래시 기록 · 환생/계승 메뉴 (게임 규칙 없음)
   index.ts   진입점
 data/        게임 콘텐츠 (무공·상성, 비급, 기연, 엔딩·계승 특성·수정자·시작 지점, 지역, 출신, 적, 인카운터, 세력·전수 무공, 아이템, 이름, 서술, 밸런스) — JSON
-scripts/     개발 도구 (데이터 검증 등)
+scripts/     개발 도구 (데이터 검증 · 시뮬레이션 · 크래시 재현 · 단일 실행 파일 빌드)
 tests/       Vitest 테스트
 docs/        로드맵, 필수 수칙, 세계관
 ```
 
 ## 문서
 
+- [플레이 안내](docs/PLAYING.md) — 플레이어용 (패키지에 포함)
 - [개발 로드맵](docs/ROADMAP.md)
+- [밸런스 리포트](docs/balance-report.md) — 봇 2000판 생존·성장 곡선
+- [배포](docs/RELEASE.md) — 배포 형태 결정, 빌드, 릴리스 체크리스트
+- [클로즈드 베타 운영 안내](docs/BETA.md)
 - [필수 수칙](docs/RULES.md) — 기여 전 반드시 읽을 것
 - [세계관](docs/lore/README.md)
 - [무협체 문체 가이드](docs/lore/style-guide.md) — 서술 데이터를 쓰기 전에 읽을 것

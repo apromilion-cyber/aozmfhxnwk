@@ -16,5 +16,8 @@
 - M5 서술: 데이터의 서술 배열은 `core/template.ts` 문법(`{var}` · `[가|나]` · `{?cond:참|거짓}`)과 조건부 변주 `{text, when, weight}`를 쓸 수 있다. 출력은 `ctx.narrate/worldText/pickText`(내부 `ctx.compose`)를 거치며, `s.textMemory`로 직전 변주를 피한다. 문체는 `docs/lore/style-guide.md`. 전투 서술 변수 목록은 `tests/template.test.ts`가 강제한다.
 - M5 안내: `engine/tutorial.ts` + `data/tutorial.json`. `s.tutorial.on`(첫 생애에 UI 가 켬)일 때 `step()` 끝에서 조건이 맞는 안내 하나를 띄운다. 안내는 난수·시간을 쓰지 않는다.
 - M5 UI: 엔진은 평문만 낸다. 색·낭독 변환은 `ui/display.ts`(`formatLine`), 상태바는 `ui/statusbar.ts`. 색에만 의미를 싣지 않는다 (같은 정보를 글자로도).
+- M6 콘텐츠: 인카운터는 `terrains`(지형 한정)를 가질 수 있다. 무공·비급·적·기연을 추가하면 `tests/volume.test.ts`가 "얻을 길이 있는가·등장하는가·노드가 닿는가"를 검사한다. 기존 콘텐츠 id 는 지우지 않는다 (세이브 호환: `tests/compat.test.ts`가 v1~현재 픽스처를 불러와 이어 플레이).
+- M6 밸런스: `npm run simulate -- 2000 --report`가 `docs/balance-report.md`를 다시 쓴다 (`src/sim/report.ts`, 워커 병렬, 시드 결정적). 기준선: 생존 중앙값 23일 안팎 · 3일 내 사망 5% 이하.
+- M6 배포: 저장 폴더는 `ui/paths.ts`(`MURIM_HOME` > 설치본 `~/.murim-rogue` > 개발 `./saves`). 엔진 예외는 `ui/terminal.ts`가 잡아 직전 상태를 저장하고 `ui/crash.ts`로 재현용 기록(상태+명령)을 남긴다 → `npm run replay:crash`. 배포 형태와 빌드는 `docs/RELEASE.md`.
 - 콘텐츠(수치·텍스트)는 `data/*.json` + `src/content/schema.ts` 스키마로 추가한다.
 - import 경로는 `.js` 확장자를 붙인다 (NodeNext ESM).

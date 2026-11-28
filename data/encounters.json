@@ -128,5 +128,2807 @@
       "internalEnergy": 10,
       "insight": 5
     }
+  },
+  {
+    "id": "enc_field_boar",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 4,
+    "weight": 2,
+    "text": [
+      "덤불이 우지끈 꺾이더니 멧돼지가 튀어나온다.",
+      "진흙 냄새가 진동한다. 땅을 파헤치던 멧돼지가 고개를 든다.",
+      "\"꾸에엑!\" 성난 울음과 함께 엄니가 번뜩인다."
+    ],
+    "enemyId": "field_boar",
+    "terrains": ["평야", "산악", "밀림"]
+  },
+  {
+    "id": "enc_poison_snake",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 4,
+    "weight": 2,
+    "text": [
+      "발밑에서 쉬익 하는 소리가 난다.",
+      "바위 위에 똬리를 튼 뱀이 혀를 날름거린다.",
+      "풀잎이 소리 없이 갈라진다. 무언가 기어 온다."
+    ],
+    "enemyId": "poison_snake",
+    "terrains": ["밀림", "산악", "사막"]
+  },
+  {
+    "id": "enc_village_bully",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 4,
+    "weight": 2,
+    "text": [
+      "\"어이, 거기 촌뜨기. 가진 것 좀 보자.\"",
+      "길을 막고 선 건달 셋이 히죽거린다. 그중 하나가 앞으로 나선다.",
+      "술병을 깨뜨린 왈패가 비틀거리며 시비를 건다."
+    ],
+    "enemyId": "village_bully",
+    "terrains": ["평야", "강호"]
+  },
+  {
+    "id": "enc_pickpocket",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 4,
+    "weight": 1.5,
+    "text": [
+      "누군가 어깨를 툭 치고 지나간다. 전낭이 가볍다.",
+      "\"이크!\" 품을 더듬던 손이 들키자 소매치기가 엽전을 꺼내 든다.",
+      "나무 그늘에서 쉬던 사내가 슬금슬금 다가온다. 눈빛이 수상하다."
+    ],
+    "enemyId": "pickpocket",
+    "terrains": ["평야", "강호"]
+  },
+  {
+    "id": "enc_river_pirate",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 5,
+    "weight": 2,
+    "text": [
+      "갈대숲에서 쪽배가 미끄러져 나온다. \"배 세워라!\"",
+      "물속에서 사내가 솟구쳐 오른다. 입에 칼을 물었다.",
+      "나룻배 사공이 갑자기 노를 내던지고 칼을 뽑는다."
+    ],
+    "enemyId": "river_pirate",
+    "terrains": ["강호"]
+  },
+  {
+    "id": "enc_ronin_swordsman",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 5,
+    "weight": 2,
+    "text": [
+      "\"여비가 떨어졌소. 미안하지만 좀 나눠 주시오.\" 낭인이 검을 뽑는다.",
+      "길가 바위에 앉아 있던 낭인이 천천히 일어선다.",
+      "\"검 좀 섞어 봅시다. 지는 쪽이 밥값을 내는 거요.\""
+    ],
+    "enemyId": "ronin_swordsman"
+  },
+  {
+    "id": "enc_wolf_pack",
+    "kind": "combat",
+    "minDanger": 2,
+    "maxDanger": 5,
+    "weight": 2,
+    "text": [
+      "멀리서 늑대 울음이 길게 이어진다. 점점 가까워진다.",
+      "바위 위, 아래, 뒤. 노란 눈동자들이 포위해 온다.",
+      "눈밭에 발자국이 어지럽다. 고개를 들자 늑대들이 있다."
+    ],
+    "enemyId": "wolf_pack",
+    "terrains": ["산악", "설원", "평야"]
+  },
+  {
+    "id": "enc_heukrang_scout",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 5,
+    "weight": 2,
+    "text": [
+      "나무 위에서 휘파람 소리. 흑랑채의 척후다.",
+      "\"두목께 알리기 전에 처리해야겠군.\" 날랜 그림자가 내려선다.",
+      "바위 뒤에 숨어 있던 척후가 들켰다는 걸 알고 칼을 뽑는다."
+    ],
+    "enemyId": "heukrang_scout",
+    "faction": "heukrang"
+  },
+  {
+    "id": "enc_fake_monk",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 5,
+    "weight": 2,
+    "text": [
+      "\"아미타불, 시주 좀...\" 내민 손이 주먹으로 바뀐다.",
+      "목탁을 두드리던 중이 슬쩍 길을 막는다. 눈빛이 사납다.",
+      "탁발승의 소매에서 염주 대신 쇳조각이 쩔그렁 떨어진다."
+    ],
+    "enemyId": "fake_monk",
+    "terrains": ["평야", "강호", "산악"]
+  },
+  {
+    "id": "enc_salt_smuggler",
+    "kind": "combat",
+    "minDanger": 1,
+    "maxDanger": 5,
+    "weight": 2,
+    "text": [
+      "\"관부 끄나풀이냐?\" 소금 자루를 내려놓은 사내가 칼을 잡는다.",
+      "낙타 방울 소리가 멎는다. 밀매꾼들이 이쪽을 노려본다.",
+      "\"본 놈은 살려 두지 않는다.\" 밀매꾼이 앞을 막는다."
+    ],
+    "enemyId": "salt_smuggler",
+    "terrains": ["사막", "평야"]
+  },
+  {
+    "id": "enc_cult_acolyte",
+    "kind": "combat",
+    "minDanger": 3,
+    "maxDanger": 6,
+    "weight": 2,
+    "text": [
+      "\"혈화(血火)가 세상을 정화하리라!\" 광신도가 달려든다.",
+      "붉은 띠를 두른 자가 손바닥을 비빈다. 시커먼 기운이 피어오른다.",
+      "\"교주께 바칠 제물이 제 발로 왔구나.\""
+    ],
+    "enemyId": "cult_acolyte",
+    "faction": "jeogyeom"
+  },
+  {
+    "id": "enc_sand_bandit",
+    "kind": "combat",
+    "minDanger": 3,
+    "maxDanger": 6,
+    "weight": 2,
+    "text": [
+      "모래 언덕 너머로 말발굽 소리가 울린다.",
+      "신기루 속에서 사람 그림자가 걸어 나온다. 창끝이 빛난다.",
+      "\"물과 은자를 내놓으면 목숨은 살려 주지.\""
+    ],
+    "enemyId": "sand_bandit",
+    "terrains": ["사막"]
+  },
+  {
+    "id": "enc_desert_scorpion",
+    "kind": "combat",
+    "minDanger": 3,
+    "maxDanger": 6,
+    "weight": 2,
+    "text": [
+      "모래가 들썩인다. 그 아래에서 집게발이 솟는다.",
+      "바위 그늘이 움직인다. 아니, 그늘이 아니다.",
+      "딱딱딱, 껍질 부딪는 소리가 사방에서 들린다."
+    ],
+    "enemyId": "desert_scorpion",
+    "terrains": ["사막"]
+  },
+  {
+    "id": "enc_bounty_hunter",
+    "kind": "combat",
+    "minDanger": 3,
+    "maxDanger": 6,
+    "weight": 2,
+    "text": [
+      "\"용모파기와 비슷한데... 일단 잡고 보자.\"",
+      "뒤를 밟던 사내가 모습을 드러낸다. 소매 속에서 작은 노가 겨눠진다.",
+      "\"현상금이 붙은 자는 아니어도, 붙을 상인 얼굴이군.\""
+    ],
+    "enemyId": "bounty_hunter"
+  },
+  {
+    "id": "enc_swamp_crocodile",
+    "kind": "combat",
+    "minDanger": 3,
+    "maxDanger": 6,
+    "weight": 2,
+    "text": [
+      "물가의 통나무가 천천히 눈을 뜬다.",
+      "흙탕물이 소용돌이친다. 거대한 아가리가 솟구친다.",
+      "갈대 사이로 비늘 덮인 등이 미끄러진다."
+    ],
+    "enemyId": "swamp_crocodile",
+    "terrains": ["밀림", "강호"]
+  },
+  {
+    "id": "enc_escort_deserter",
+    "kind": "combat",
+    "minDanger": 3,
+    "maxDanger": 6,
+    "weight": 2,
+    "text": [
+      "찢어진 표국 깃발을 망토처럼 두른 사내가 길을 막는다.",
+      "\"표물을 잃은 표사가 갈 곳이 어디 있겠소.\" 쓴웃음과 함께 칼이 뽑힌다.",
+      "익숙한 표국식 인사를 건네더니, 다음 순간 칼을 휘두른다."
+    ],
+    "enemyId": "escort_deserter",
+    "terrains": ["평야", "산악"]
+  },
+  {
+    "id": "enc_heukrang_raider",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 2,
+    "text": [
+      "북소리가 울린다. 흑랑채 돌격대가 언덕을 넘어온다.",
+      "\"흑랑의 땅에 발을 들였으면 대가를 치러야지!\"",
+      "쇠사슬이 철렁거린다. 덩치 큰 산적이 도끼 같은 칼을 든다."
+    ],
+    "enemyId": "heukrang_raider",
+    "faction": "heukrang"
+  },
+  {
+    "id": "enc_mountain_tiger",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 2,
+    "text": [
+      "숲이 갑자기 고요해진다. 새들도 울음을 멈췄다.",
+      "바위 위에서 누런 그림자가 내려다본다.",
+      "\"어흥—\" 산이 울린다. 다리가 저절로 굳는다."
+    ],
+    "enemyId": "mountain_tiger",
+    "terrains": ["산악", "밀림"]
+  },
+  {
+    "id": "enc_cult_needler",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 2,
+    "text": [
+      "귓가를 스치는 바람 소리. 나무에 붉은 침이 박혀 떤다.",
+      "\"한 대만 맞아도 사흘을 앓을 게다.\" 붉은 소매가 펄럭인다.",
+      "사방이 고요하다. 그 고요 속에서 은빛이 반짝인다."
+    ],
+    "enemyId": "cult_needler",
+    "faction": "jeogyeom"
+  },
+  {
+    "id": "enc_drunken_brawler",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 2,
+    "text": [
+      "\"끄윽... 너, 나랑 한잔... 아니, 한판 하자.\"",
+      "비틀거리며 다가오는 취객. 그런데 발소리가 전혀 나지 않는다.",
+      "호리병을 기울이던 사내가 병을 던지듯 내려놓고 발을 들어 올린다."
+    ],
+    "enemyId": "drunken_brawler"
+  },
+  {
+    "id": "enc_grave_robber",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 2,
+    "text": [
+      "무덤가에서 삽질 소리가 멎는다. \"봤으면 죽어야지.\"",
+      "흙더미 뒤에서 표창이 날아온다.",
+      "도굴한 부장품을 짊어진 사내가 이쪽을 보고 얼굴이 굳는다."
+    ],
+    "enemyId": "grave_robber",
+    "terrains": ["평야", "사막", "산악"]
+  },
+  {
+    "id": "enc_iron_fist_monk",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 2,
+    "text": [
+      "\"부처도 못 지킨 계율을 내가 왜 지키나.\" 파계승이 주먹을 쥔다.",
+      "고기를 뜯던 중이 기름 묻은 손을 털고 일어선다.",
+      "산문 앞을 막아선 거구의 중. 염주 대신 쇠고리를 둘렀다."
+    ],
+    "enemyId": "iron_fist_monk",
+    "terrains": ["산악", "평야"]
+  },
+  {
+    "id": "enc_pirate_captain",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 2,
+    "text": [
+      "큰 배의 이물에 외눈 사내가 서 있다. \"건져 올려라!\"",
+      "\"내 아이들을 물고기 밥으로 만든 게 너냐?\"",
+      "북이 둥둥 울리고, 수채의 깃발이 물안개를 가른다."
+    ],
+    "enemyId": "pirate_captain",
+    "terrains": ["강호"]
+  },
+  {
+    "id": "enc_venom_hermit",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 2,
+    "text": [
+      "안개가 짙어진다. 풀이 모두 시들어 있다.",
+      "\"내 약초밭을 밟은 놈이 누구냐.\" 쉰 목소리가 들린다.",
+      "푸른 연기가 피어오르는 오두막에서 노인이 걸어 나온다."
+    ],
+    "enemyId": "venom_hermit",
+    "terrains": ["밀림"]
+  },
+  {
+    "id": "enc_frost_wolf",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 2,
+    "text": [
+      "눈보라 속에서 푸른 눈동자 한 쌍이 빛난다.",
+      "늑대 울음이 설원에 메아리친다. 무리의 우두머리가 앞으로 나선다.",
+      "얼음이 갈라지는 소리. 은빛 짐승이 눈을 털며 일어선다."
+    ],
+    "enemyId": "frost_wolf",
+    "terrains": ["설원"]
+  },
+  {
+    "id": "enc_rogue_spearman",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 2,
+    "text": [
+      "\"군문에서 쫓겨났어도 창은 녹슬지 않았다.\"",
+      "길 한가운데 창을 꽂고 앉은 사내. 지나가려면 이겨야 한다.",
+      "말도 없이 창끝이 목젖 앞에 멈춘다. \"비켜 가든가, 싸우든가.\""
+    ],
+    "enemyId": "rogue_spearman",
+    "terrains": ["평야", "산악"]
+  },
+  {
+    "id": "enc_cult_enforcer",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 2,
+    "text": [
+      "\"교의 적은 하나도 살려 보내지 않는다.\"",
+      "붉은 망토 아래로 불꽃 같은 검광이 새어 나온다.",
+      "집법자의 영패가 짤랑인다. 그가 지나간 마을은 조용해진다고 한다."
+    ],
+    "enemyId": "cult_enforcer",
+    "faction": "jeogyeom"
+  },
+  {
+    "id": "enc_masked_thief",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 2,
+    "text": [
+      "지붕 위를 달리던 그림자가 내려선다. \"구경꾼은 질색이야.\"",
+      "\"쉿.\" 등 뒤에서 목소리가 들린다. 단검이 옆구리를 겨눈다.",
+      "복면 사이로 웃는 눈. 손에 든 단검이 셋, 넷으로 늘어난다."
+    ],
+    "enemyId": "masked_thief"
+  },
+  {
+    "id": "enc_blood_blade",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 9,
+    "weight": 2,
+    "text": [
+      "피 냄새가 먼저 온다. 그다음에 사람이 온다.",
+      "\"오늘은 몇 번째더라.\" 도에서 피가 뚝뚝 떨어진다.",
+      "혈도객의 눈이 번들거린다. 이유 따위는 묻지 않는 자다."
+    ],
+    "enemyId": "blood_blade"
+  },
+  {
+    "id": "enc_twin_sword_sisters",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 9,
+    "weight": 2,
+    "text": [
+      "\"언니, 이 사람이야?\" \"그래, 동생.\" 두 자루 검이 동시에 뽑힌다.",
+      "같은 얼굴 둘이 좌우에서 다가온다. 걸음마저 같다.",
+      "방울 소리가 둘로 갈라진다. 어느 쪽이 진짜 공격인가."
+    ],
+    "enemyId": "twin_sword_sisters"
+  },
+  {
+    "id": "enc_giant_python",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 9,
+    "weight": 2,
+    "text": [
+      "나무 기둥인 줄 알았던 것이 꿈틀거린다.",
+      "비릿한 냄새. 머리 위 가지에서 거대한 그림자가 늘어진다.",
+      "땅이 미끄러지듯 움직인다. 비늘이 끝없이 이어진다."
+    ],
+    "enemyId": "giant_python",
+    "terrains": ["밀림"]
+  },
+  {
+    "id": "enc_sect_traitor",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 9,
+    "weight": 2,
+    "text": [
+      "\"추격자인가? 사문이 이런 애송이를 보냈다고?\"",
+      "쫓기는 자의 눈빛. 그는 묻기도 전에 검을 뽑는다.",
+      "정파 검법의 기수식. 그러나 검끝에 서린 기운은 탁하다."
+    ],
+    "enemyId": "sect_traitor",
+    "terrains": ["산악", "평야"]
+  },
+  {
+    "id": "enc_frost_swordsman",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 9,
+    "weight": 2,
+    "text": [
+      "눈보라가 갈라진다. 그 사이로 검을 든 사내가 걸어온다.",
+      "\"이 설원에서는 피도 얼지.\" 검날에 성에가 낀다.",
+      "발밑의 눈이 쩍 갈라진다. 한기가 뼛속까지 스민다."
+    ],
+    "enemyId": "frost_swordsman",
+    "terrains": ["설원"]
+  },
+  {
+    "id": "enc_cult_elder",
+    "kind": "combat",
+    "minDanger": 7,
+    "maxDanger": 10,
+    "weight": 2,
+    "text": [
+      "\"네가 우리 아이들을 해친 자로구나.\" 핏빛 눈이 가늘어진다.",
+      "붉은 법의가 바람도 없이 펄럭인다. 장로의 기세가 사방을 누른다.",
+      "교도들이 물러서며 길을 연다. 지팡이를 짚은 노인이 다가온다."
+    ],
+    "enemyId": "cult_elder",
+    "faction": "jeogyeom"
+  },
+  {
+    "id": "enc_ghost_assassin",
+    "kind": "combat",
+    "minDanger": 7,
+    "maxDanger": 10,
+    "weight": 2,
+    "text": [
+      "등줄기가 서늘하다. 돌아보지만 아무도 없다.",
+      "달빛이 구름에 가린 찰나, 검은 형체가 바로 앞에 있다.",
+      "\"의뢰는 의뢰니까.\" 목소리는 들리는데 모습이 보이지 않는다."
+    ],
+    "enemyId": "ghost_assassin"
+  },
+  {
+    "id": "enc_tomb_guardian",
+    "kind": "combat",
+    "minDanger": 7,
+    "maxDanger": 10,
+    "weight": 2,
+    "text": [
+      "\"능역(陵域)에 발을 들인 자는 누구든 벤다.\"",
+      "석상들 사이에서 갑주를 입은 무인이 걸어 나온다.",
+      "창대가 땅을 찍자 돌바닥이 갈라진다. 경고는 한 번뿐이다."
+    ],
+    "enemyId": "tomb_guardian",
+    "terrains": ["평야", "사막"]
+  },
+  {
+    "id": "enc_bandit_king",
+    "kind": "combat",
+    "minDanger": 7,
+    "maxDanger": 10,
+    "weight": 1.5,
+    "text": [
+      "깃발 수십 개가 산을 덮는다. 녹림의 왕이 직접 나섰다.",
+      "\"이 산의 주인이 누군지 가르쳐 주마!\" 산이 쩌렁쩌렁 울린다.",
+      "호피를 두른 거한이 큰 칼을 어깨에 걸치고 내려온다."
+    ],
+    "enemyId": "bandit_king",
+    "faction": "heukrang",
+    "terrains": ["산악", "평야"]
+  },
+  {
+    "id": "enc_blood_cultist_master",
+    "kind": "combat",
+    "minDanger": 8,
+    "maxDanger": 10,
+    "weight": 1.5,
+    "text": [
+      "하늘이 붉게 물든다. 노을이 아니다.",
+      "\"피를 보면 칼이 운다. 오늘은 네 차례다.\"",
+      "도에서 핏빛 기운이 뱀처럼 기어 나온다."
+    ],
+    "enemyId": "blood_cultist_master",
+    "faction": "jeogyeom"
+  },
+  {
+    "id": "enc_sword_madman",
+    "kind": "combat",
+    "minDanger": 8,
+    "maxDanger": 10,
+    "weight": 1.5,
+    "text": [
+      "\"검을 뽑아라. 뽑지 않으면 그냥 벤다.\"",
+      "맨발의 사내가 검집을 쥐고 서 있다. 그 주위의 풀이 모두 베여 있다.",
+      "검광은 웃고 있다. 웃음이 멈추는 순간 검이 뽑힌다."
+    ],
+    "enemyId": "sword_madman"
+  },
+  {
+    "id": "enc_ancient_ape",
+    "kind": "combat",
+    "minDanger": 8,
+    "maxDanger": 10,
+    "weight": 1.5,
+    "text": [
+      "바위가 굴러떨어진다. 위에서 흰 털뭉치가 내려다본다.",
+      "사람 같은 울음소리. 거대한 흰 원숭이가 가슴을 친다.",
+      "나무가 통째로 뽑혀 날아온다."
+    ],
+    "enemyId": "ancient_ape",
+    "terrains": ["설원", "산악"]
+  },
+  {
+    "id": "enc_mad_hermit",
+    "kind": "combat",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 1,
+    "text": [
+      "\"하하하! 손님이다, 손님! 몇 합이나 버틸까?\"",
+      "동굴에서 머리가 땅에 끌리는 노인이 기어 나온다. 기세가 산 같다.",
+      "노인이 혼잣말을 한다. \"아니야, 아니야, 이 초식이 아니야...\" 그리고 이쪽을 본다."
+    ],
+    "enemyId": "mad_hermit",
+    "terrains": ["설원", "산악", "밀림"]
+  },
+  {
+    "id": "enc_fallen_hero",
+    "kind": "combat",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 1,
+    "text": [
+      "\"나를 알아보는구나. 그렇다면 살려 보낼 수 없다.\"",
+      "낡았지만 기품 있는 옷차림의 중년인. 그 눈에는 아무것도 없다.",
+      "한때 영웅이었던 자가 창을 든다. 강호는 그를 잊었지만 창은 그를 기억한다."
+    ],
+    "enemyId": "fallen_hero"
+  },
+  {
+    "id": "evt_traveler_tale",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "모닥불을 나눈 나그네가 강호의 옛이야기를 들려준다. 어느 고수의 마지막 초식 이야기가 귀에 남는다.",
+      "길동무가 된 행상이 수다스럽다. 흘려듣던 말 가운데 무공의 이치 한 자락이 걸린다.",
+      "떠돌이 이야기꾼이 \"그 검객은 검을 뽑지 않고 이겼다더군\" 하고 웃는다. 곱씹을수록 묘하다."
+    ],
+    "effects": {
+      "insight": 1
+    }
+  },
+  {
+    "id": "evt_old_campfire",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "꺼진 모닥불 곁에 누군가 남긴 마른 떡이 있다. 고맙게 먹는다.",
+      "식은 잿더미 옆, 기름종이에 싼 육포가 놓여 있다. 배를 채운다.",
+      "앞서간 이가 남긴 모닥불에 아직 온기가 있다. 잠시 몸을 녹인다."
+    ],
+    "effects": {
+      "hp": 10
+    }
+  },
+  {
+    "id": "evt_lost_child",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 5,
+    "weight": 0.6,
+    "text": [
+      "울고 있는 아이를 마을 어귀까지 데려다준다. 어미가 몇 번이고 고개를 숙인다.",
+      "길 잃은 아이의 손을 잡고 걷는다. 아이는 헤어질 때까지 무인 흉내를 낸다.",
+      "\"아저씨, 무림 고수예요?\" 길 잃은 아이를 집에 데려다주자 동네에 말이 돈다."
+    ],
+    "effects": {
+      "virtue": 2,
+      "fame": 1
+    }
+  },
+  {
+    "id": "evt_duel_watch",
+    "kind": "event",
+    "minDanger": 3,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "언덕 너머에서 두 고수가 비무를 벌인다. 숨을 죽이고 끝까지 지켜본다.",
+      "멀리서 검기와 장력이 부딪힌다. 한 합 한 합이 머릿속에 새겨진다.",
+      "두 무인이 백 합을 겨루고도 승부를 내지 못한다. 그 사이 많은 것을 보았다."
+    ],
+    "effects": {
+      "insight": 4
+    }
+  },
+  {
+    "id": "evt_broken_sword",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "풀숲에 부러진 검이 박혀 있다. 칼날에 새겨진 초식 이름을 손가락으로 따라 그린다.",
+      "반 토막 난 검의 이 빠진 자국을 살핀다. 어떤 초식에 꺾였는지 짐작이 간다.",
+      "녹슨 검 조각을 주워 휘둘러 본다. 균형이 이상하게 손에 익는다."
+    ],
+    "effects": {
+      "insight": 2,
+      "exp": 3
+    }
+  },
+  {
+    "id": "evt_rain_shelter",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "소나기가 쏟아진다. 바위 밑에 앉아 운기조식을 한다.",
+      "빗소리가 세상을 지운다. 그 고요 속에서 내력이 차분히 돈다.",
+      "처마 밑에서 비를 그으며 호흡을 고른다. 단전이 따뜻해진다."
+    ],
+    "effects": {
+      "internalEnergy": 8
+    }
+  },
+  {
+    "id": "evt_sprain",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "돌부리에 걸려 발목을 접질렸다. 한동안 절뚝인다.",
+      "비탈에서 미끄러져 무릎이 까졌다. 무인 체면이 말이 아니다.",
+      "젖은 나무뿌리를 밟고 넘어진다. 손목이 시큰하다."
+    ],
+    "effects": {
+      "hp": -8
+    }
+  },
+  {
+    "id": "evt_wanted_poster",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "나무에 수배지가 붙어 있다. 현상금이 붙은 얼굴들을 눈에 익혀 둔다.",
+      "비에 젖은 방문(榜文)을 읽는다. 어느 문파가 누구를 쫓는지 강호의 판도가 보인다.",
+      "\"흉악범 수배, 은자 오백 냥.\" 그림 속 얼굴이 어딘가 낯이 익다."
+    ],
+    "effects": {
+      "insight": 1
+    }
+  },
+  {
+    "id": "evt_corpse_purse",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "길가에 엎어진 시신의 허리에 전낭이 매달려 있다. 망설이다 챙긴다.",
+      "칼에 맞아 죽은 자. 이미 누군가 뒤졌지만 소매 속 은자는 남았다.",
+      "죽은 이에게 은자는 쓸모가 없다고 스스로를 달래며 전낭을 연다."
+    ],
+    "effects": {
+      "silver": 5,
+      "virtue": -1
+    }
+  },
+  {
+    "id": "evt_bury_corpse",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "이름 모를 무인의 시신을 묻고 그의 검을 묘비 삼아 꽂아 준다.",
+      "까마귀가 꼬인 시신을 그냥 지나치지 못한다. 흙을 덮어 준다.",
+      "\"편히 쉬시오.\" 돌무더기를 쌓아 무덤을 만든다."
+    ],
+    "effects": {
+      "virtue": 2
+    }
+  },
+  {
+    "id": "evt_clear_spot",
+    "kind": "event",
+    "minDanger": 3,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "기운이 유난히 맑은 터에 이른다. 가부좌를 틀자 내력이 저절로 돈다.",
+      "바람이 멎고 새소리마저 고요한 곳. 숨 한 번에 기혈이 맑아진다.",
+      "옛 고수가 수련하던 자리인 듯 바위가 반들반들하다. 그 위에 앉아 본다."
+    ],
+    "effects": {
+      "internalEnergy": 12,
+      "insight": 1
+    }
+  },
+  {
+    "id": "evt_moon_dance",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "달빛 아래 홀로 초식을 펼친다. 오늘따라 손끝이 맑다.",
+      "보름달을 보며 무공을 되짚는다. 막혔던 곳이 조금 풀린다.",
+      "달그림자를 상대 삼아 겨룬다. 그림자가 먼저 움직이는 것 같은 착각이 든다."
+    ],
+    "effects": {
+      "insight": 3
+    }
+  },
+  {
+    "id": "evt_bad_water",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "목이 말라 마신 웅덩이 물에 탈이 났다. 속이 뒤틀린다.",
+      "물맛이 이상하다 싶었는데 배가 끊어질 듯 아프다.",
+      "샘물에 무언가 썩어 있었다. 한나절을 앓는다."
+    ],
+    "effects": {
+      "hp": -6,
+      "injury": 3
+    }
+  },
+  {
+    "id": "evt_reed_sword",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "바람에 눕는 풀잎을 본다. 꺾이지 않고 휘는 것, 검도 그래야 한다.",
+      "흐르는 냇물이 바위를 돌아간다. 막기보다 흘리는 법을 생각한다.",
+      "낙엽 하나가 떨어지는 길을 끝까지 눈으로 좇는다. 마음이 고요해진다."
+    ],
+    "effects": {
+      "insight": 2
+    }
+  },
+  {
+    "id": "evt_beggar_alms",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "다리를 저는 거지에게 엽전 한 닢을 던져 준다. 거지가 이를 드러내며 웃는다.",
+      "빈 그릇을 내민 노인에게 동전을 놓는다. \"복 받으시오, 젊은이.\"",
+      "굶주린 남매에게 동전 한 닢을 쥐여 준다. 작지만 마음이 편하다."
+    ],
+    "effects": {
+      "silver": -1,
+      "virtue": 2
+    }
+  },
+  {
+    "id": "evt_merchant_goods",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "수레에서 떨어진 짐을 주인에게 돌려준다. 상인이 사례금을 억지로 쥐여 준다.",
+      "굴러떨어진 비단 두루마리를 쫓아가 주워 준다. 상인이 은자를 내민다.",
+      "진창에 빠진 수레를 밀어 준다. \"이 은혜는 장사꾼 체면으로라도 갚겠소.\""
+    ],
+    "effects": {
+      "silver": 4,
+      "fame": 1,
+      "virtue": 1
+    }
+  },
+  {
+    "id": "evt_ambush_aftermath",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "습격당한 상단의 흔적. 살아남은 표사의 상처를 싸매 준다. 그가 적의 수법을 일러 준다.",
+      "부서진 수레와 쓰러진 사람들. 신음하는 표사를 그늘로 옮긴다.",
+      "\"놈들은 왼쪽으로 빠졌소...\" 피투성이 표사가 말을 잇지 못한다. 그의 상처를 돌본다."
+    ],
+    "effects": {
+      "virtue": 2,
+      "insight": 1
+    }
+  },
+  {
+    "id": "evt_bandit_stash",
+    "kind": "event",
+    "minDanger": 3,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "바위틈에 산적들이 숨겨 둔 자루가 있다. 은자 몇 냥이 들었다.",
+      "쓰러진 고목의 구멍 안에 기름종이로 싼 은자가 있다. 누군가의 비상금이다.",
+      "돌무더기 표식 아래를 파 보니 녹슨 함이 나온다. 은자가 짤랑인다."
+    ],
+    "effects": {
+      "silver": 10
+    }
+  },
+  {
+    "id": "evt_graffiti",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "바위에 누군가 검으로 새긴 글귀가 있다. \"검은 마음보다 늦어야 한다.\"",
+      "정자 기둥에 손가락으로 판 듯한 초식 그림이 있다. 따라 해 본다.",
+      "절벽에 \"여기서 나는 졌다\"라고 새겨져 있다. 그 아래 검흔을 오래 들여다본다."
+    ],
+    "effects": {
+      "insight": 2,
+      "exp": 2
+    }
+  },
+  {
+    "id": "evt_hungry_night",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "먹을 것을 구하지 못했다. 빈 배를 움켜쥐고 밤을 지샌다.",
+      "건량이 떨어졌다. 나무껍질을 씹으며 걸음을 옮긴다.",
+      "배에서 꼬르륵 소리가 난다. 무공보다 밥이 급하다."
+    ],
+    "effects": {
+      "hp": -5
+    }
+  },
+  {
+    "id": "evt_herb_patch",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "길섶에 금창초가 군락을 이루었다. 짓찧어 상처에 바른다.",
+      "쑥과 익모초가 무성하다. 달여 마시자 몸이 개운하다.",
+      "약초꾼이 지나간 자리에 남은 뿌리 몇 개를 캔다. 기운이 돈다."
+    ],
+    "effects": {
+      "hp": 15
+    }
+  },
+  {
+    "id": "evt_old_master",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "나무 그늘의 노인이 지나가는 걸음을 보고 혀를 찬다. \"발이 너무 앞서는구먼.\"",
+      "장기를 두던 노인이 말한다. \"이기려는 수는 늘 한 수 늦지.\" 묘하게 와닿는다.",
+      "낚시하던 노인이 고개도 돌리지 않고 말한다. \"칼은 손이 아니라 허리로 쓰는 게야.\""
+    ],
+    "effects": {
+      "insight": 3
+    }
+  },
+  {
+    "id": "evt_sect_practice",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "문파 제자들이 공터에서 합동 수련을 한다. 담장 너머로 구경한다.",
+      "사부가 제자들을 꾸짖는 소리가 들린다. \"어깨에 힘을 빼라 했지!\" 나도 모르게 어깨를 푼다.",
+      "어린 제자들이 기본 초식을 수백 번 되풀이한다. 기본이 왜 기본인지 다시 생각한다."
+    ],
+    "effects": {
+      "insight": 2
+    }
+  },
+  {
+    "id": "evt_wedding",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 4,
+    "weight": 0.6,
+    "text": [
+      "혼례 행렬이 지나간다. 신랑 집에서 떡을 돌린다.",
+      "꽹과리 소리 요란한 혼례 잔치. 지나가던 길손에게도 국수 한 그릇이 돌아온다.",
+      "붉은 가마가 지나간다. 구경하던 아이들 틈에서 약과를 얻어먹는다."
+    ],
+    "effects": {
+      "hp": 8
+    },
+    "terrains": ["평야", "강호"]
+  },
+  {
+    "id": "evt_funeral",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "장례 행렬이 지나간다. 이름난 표두가 비무 끝에 죽었다고 한다.",
+      "만장(輓章)이 바람에 펄럭인다. 강호에서 늙어 죽는 이는 드물다.",
+      "상복 입은 제자들이 관을 멘다. 무인의 끝은 대개 이렇다."
+    ],
+    "effects": {
+      "insight": 1
+    },
+    "terrains": ["평야", "산악", "강호"]
+  },
+  {
+    "id": "evt_cursed_shrine",
+    "kind": "event",
+    "minDanger": 4,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "허물어진 사당에 들어서자 등골이 서늘하다. 기혈이 잠시 어지럽다.",
+      "목 없는 신상(神像)이 있는 사당. 향을 피우자 연기가 거꾸로 흐른다.",
+      "사당 벽에 핏자국으로 쓴 주문. 읽는 순간 머리가 지끈거린다."
+    ],
+    "effects": {
+      "internalEnergy": -5,
+      "insight": 2
+    }
+  },
+  {
+    "id": "evt_strange_dream",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "꿈속에서 얼굴 없는 노인이 초식을 펼쳐 보인다. 깨어나도 손이 기억한다.",
+      "밤새 검을 휘두르는 꿈을 꾸었다. 아침에 몸이 오히려 가볍다.",
+      "꿈에서 누군가와 백 합을 겨뤘다. 진 것 같은데 얻은 것이 있다."
+    ],
+    "effects": {
+      "exp": 4,
+      "insight": 2
+    }
+  },
+  {
+    "id": "evt_injured_crane",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "날개를 다친 학을 치료해 날려 보낸다. 학의 날갯짓에서 무언가 배운다.",
+      "덫에 걸린 학을 풀어 준다. 학이 한 번 돌아보고 날아간다.",
+      "다리를 저는 학을 돌본다. 외발로 서는 모습이 꼭 기수식 같다."
+    ],
+    "effects": {
+      "virtue": 1,
+      "insight": 1
+    },
+    "terrains": ["평야", "강호", "산악"]
+  },
+  {
+    "id": "evt_teahouse",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "길가 찻집에서 쉰다. 주인 노인이 우려 준 차가 몸에 스민다.",
+      "초가 찻집의 국화차 한 잔. 은자 두 닢이 아깝지 않다.",
+      "찻집 평상에 누워 반 시진을 쉰다. 피로가 빠진다."
+    ],
+    "effects": {
+      "hp": 10,
+      "internalEnergy": 5,
+      "silver": -2
+    }
+  },
+  {
+    "id": "evt_gamble_lose",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "길가 노름판에서 딱 한 판만 하려다 은자를 잃었다.",
+      "주사위가 세 번 연속 불리하게 나온다. 손이 아니라 주사위가 사기다.",
+      "\"한 판만 더!\" 정신을 차려 보니 전낭이 가볍다."
+    ],
+    "effects": {
+      "silver": -4
+    }
+  },
+  {
+    "id": "evt_gamble_win",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "노름판에서 판돈을 쓸어 담는다. 노름꾼들의 눈초리가 따갑다.",
+      "주사위를 읽는 데도 안력이 쓰인다. 세 판을 내리 이긴다.",
+      "골패를 뒤집자 탄성이 터진다. 오늘은 운이 좋다."
+    ],
+    "effects": {
+      "silver": 6
+    }
+  },
+  {
+    "id": "evt_blood_trail",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "핏자국을 따라가니 칼자국 난 나무와 버려진 칼집만 남아 있다.",
+      "누군가 쫓기던 흔적이 강가에서 끊긴다. 강호에는 끝을 모르는 이야기가 많다.",
+      "풀이 짓밟힌 자리에 혈흔과 발자국이 어지럽다. 싸움의 흐름이 보이는 듯하다."
+    ],
+    "effects": {
+      "insight": 1
+    }
+  },
+  {
+    "id": "evt_trap",
+    "kind": "event",
+    "minDanger": 4,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "발밑에서 딸깍 소리. 독침이 튀어나와 종아리를 스친다.",
+      "낙엽 아래 숨은 덫에 걸렸다. 쇠이빨이 살을 문다.",
+      "팽팽한 줄을 건드리자 머리 위에서 통나무가 떨어진다."
+    ],
+    "effects": {
+      "hp": -10,
+      "injury": 4
+    }
+  },
+  {
+    "id": "evt_hidden_note",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "석등 안에 쪽지가 끼워져 있다. \"동쪽 소나무 아래.\" 파 보니 은자가 나온다.",
+      "버려진 초막 마룻장 아래 비상금이 숨겨져 있다.",
+      "돌탑 꼭대기 돌을 들추자 누군가 감춰 둔 은자가 있다."
+    ],
+    "effects": {
+      "silver": 8
+    }
+  },
+  {
+    "id": "evt_dawn_training",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "새벽안개 속에서 기본 초식을 백 번 되풀이한다. 땀이 식자 몸이 가볍다.",
+      "해 뜨기 전 홀로 수련한다. 아무도 보지 않을 때 무공이 는다.",
+      "첫닭이 울기 전 일어나 마보(馬步)를 선다. 다리가 떨리지만 버틴다."
+    ],
+    "effects": {
+      "exp": 4
+    }
+  },
+  {
+    "id": "evt_storm",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "천둥 번개가 몰아친다. 쉴 곳을 찾아 헤매느라 기운이 빠진다.",
+      "세찬 비바람에 옷이 젖고 몸이 식는다. 내력으로 버티느라 지친다.",
+      "우박이 쏟아진다. 머리를 감싸고 달린다."
+    ],
+    "effects": {
+      "hp": -6,
+      "internalEnergy": -4
+    }
+  },
+  {
+    "id": "evt_kind_farmer",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 4,
+    "weight": 0.6,
+    "text": [
+      "밭일하던 농부가 새참을 나눠 준다. \"젊은이, 먹고 가게.\"",
+      "농가의 아낙이 보리밥에 된장국을 내준다. 사양할 수가 없다.",
+      "소를 몰던 노인이 고구마 몇 알을 건넨다. 따뜻하다."
+    ],
+    "effects": {
+      "hp": 12
+    },
+    "terrains": ["평야", "산악"]
+  },
+  {
+    "id": "evt_robbed_victims",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "산적에게 털린 일가족에게 여비를 나눠 준다. 아이가 꾸벅 절을 한다.",
+      "모든 것을 잃은 행상에게 은자 몇 닢을 쥐여 준다. 소문은 발이 빠르다.",
+      "\"은혜는 잊지 않겠습니다.\" 털린 나그네에게 노잣돈을 보탠다."
+    ],
+    "effects": {
+      "silver": -3,
+      "virtue": 3,
+      "fame": 1
+    }
+  },
+  {
+    "id": "evt_shadow_follower",
+    "kind": "event",
+    "minDanger": 3,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "하루 종일 누군가 뒤를 밟는다. 일부러 길을 돌아 떼어 낸다.",
+      "등 뒤의 기척이 사라졌다 나타나기를 반복한다. 감각이 예민해진다.",
+      "미행자를 따돌리려 숲을 가로지른다. 다행히 떨어졌다. 아마도."
+    ],
+    "effects": {
+      "insight": 2
+    }
+  },
+  {
+    "id": "evt_harvest_help",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 3,
+    "weight": 0.6,
+    "text": [
+      "일손이 모자란 논에서 반나절 벼를 벤다. 품삯으로 은자 몇 닢을 받는다.",
+      "추수하는 노부부를 돕는다. 허리가 뻐근하지만 마음은 넉넉하다.",
+      "볏단을 나르다 보니 마보 수련이 따로 없다. 품삯도 받았다."
+    ],
+    "effects": {
+      "silver": 3,
+      "virtue": 1,
+      "hp": -3
+    },
+    "terrains": ["평야"]
+  },
+  {
+    "id": "evt_caravan_tip",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 5,
+    "weight": 0.6,
+    "text": [
+      "쉬어 가던 상단 호위가 길에서 살아남는 법을 일러 준다.",
+      "늙은 표사가 말한다. \"싸움은 이기는 게 아니라 끝내는 거요.\"",
+      "호위 무사들이 지나온 길의 위험을 떠든다. 귀를 기울인다."
+    ],
+    "effects": {
+      "insight": 2
+    },
+    "terrains": ["평야", "사막"]
+  },
+  {
+    "id": "evt_temple_mural",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 7,
+    "weight": 0.6,
+    "text": [
+      "폐사(廢寺)의 벽화에 나한들이 무공을 겨루는 그림이 있다.",
+      "반쯤 벗겨진 벽화 속 승려가 장을 뻗는다. 그 손 모양을 따라 해 본다.",
+      "거미줄 쳐진 불당 벽에 십팔 가지 자세가 그려져 있다. 몇 개는 알아볼 만하다."
+    ],
+    "effects": {
+      "insight": 3
+    },
+    "terrains": ["평야", "산악"]
+  },
+  {
+    "id": "evt_war_relics",
+    "kind": "event",
+    "minDanger": 4,
+    "maxDanger": 9,
+    "weight": 0.6,
+    "text": [
+      "녹슨 창과 투구가 흩어져 있다. 옛 군사들의 진법 흔적이 땅에 남았다.",
+      "백골 손에 쥐어진 칼. 마지막까지 놓지 않았던 모양이다.",
+      "무너진 진지의 목책에 창끝 자국이 빼곡하다. 어떤 창술이었을까."
+    ],
+    "effects": {
+      "exp": 3,
+      "insight": 1
+    },
+    "terrains": ["평야", "사막"]
+  },
+  {
+    "id": "evt_ghost_fire",
+    "kind": "event",
+    "minDanger": 5,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "밤의 들판에 푸른 귀화가 떠다닌다. 다가가자 사라지고 한기만 남는다.",
+      "도깨비불이 원을 그리며 맴돈다. 기혈이 출렁이지만 마음은 오히려 고요하다.",
+      "귀화 속에서 누군가 초식을 펼치는 듯한 환영을 본다."
+    ],
+    "effects": {
+      "internalEnergy": -5,
+      "insight": 3
+    },
+    "terrains": ["평야", "사막"]
+  },
+  {
+    "id": "evt_post_station",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 4,
+    "weight": 0.6,
+    "text": [
+      "역참 마구간 건초 더미에서 하룻밤 묵는다. 역졸이 은자 두 닢을 받는다.",
+      "역참 주막에서 국밥을 먹고 쉰다. 다리가 풀린다.",
+      "파발마가 쉬는 역참에서 몸을 누인다. 오랜만에 깊이 잔다."
+    ],
+    "effects": {
+      "hp": 15,
+      "silver": -2
+    },
+    "terrains": ["평야"]
+  },
+  {
+    "id": "evt_kites",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 3,
+    "weight": 0.6,
+    "text": [
+      "아이들이 연을 날린다. 실 끝의 팽팽함이 내력의 흐름 같다.",
+      "연이 바람을 타고 높이 오른다. 한참을 올려다보니 마음이 맑다.",
+      "언덕 위 아이들의 웃음소리. 잠시 칼을 내려놓는다."
+    ],
+    "effects": {
+      "internalEnergy": 4
+    },
+    "terrains": ["평야"]
+  },
+  {
+    "id": "evt_locusts",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "메뚜기 떼가 하늘을 덮는다. 얼굴을 가리고 들판을 빠져나온다.",
+      "논밭이 메뚜기로 시커멓다. 농민들의 한숨 소리가 들린다.",
+      "메뚜기 떼에 휩쓸려 길을 잃는다."
+    ],
+    "effects": {
+      "hp": -4
+    },
+    "terrains": ["평야"]
+  },
+  {
+    "id": "evt_tomb_offering",
+    "kind": "event",
+    "minDanger": 6,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "능 앞 제단의 제물을 슬쩍 집어 먹는다. 석인의 눈길이 따갑다.",
+      "제사 음식이 남아 있다. 조상신께는 미안하지만 배가 고프다.",
+      "능묘 제단의 술병을 비운다. 바람이 차갑게 분다."
+    ],
+    "effects": {
+      "hp": 10,
+      "virtue": -2
+    },
+    "terrains": ["평야"]
+  },
+  {
+    "id": "evt_fire_survivor",
+    "kind": "event",
+    "minDanger": 4,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "불탄 마을의 잿더미 속에서 노파를 찾아 이웃 마을로 데려다준다.",
+      "그을린 우물가에 아이 하나가 앉아 있다. 먹을 것을 나눠 준다.",
+      "\"그날 밤 붉은 옷 입은 자들이...\" 생존자의 말을 끝까지 들어 준다."
+    ],
+    "effects": {
+      "virtue": 2,
+      "silver": -2
+    },
+    "terrains": ["평야"]
+  },
+  {
+    "id": "evt_salt_cart",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 4,
+    "weight": 0.6,
+    "text": [
+      "바퀴가 빠진 소금 수레를 고쳐 준다. 수레꾼이 소금 한 줌과 은자를 준다.",
+      "소금 짐꾼과 함께 고개를 넘는다. 짐을 나눠 진 값을 받는다.",
+      "소금 수레가 진창에 빠졌다. 내력을 실어 밀자 단번에 빠진다."
+    ],
+    "effects": {
+      "silver": 3
+    },
+    "terrains": ["평야", "사막"]
+  },
+  {
+    "id": "evt_peach_wine",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 3,
+    "weight": 0.6,
+    "text": [
+      "과수원 주인이 담근 복숭아술을 한 잔 권한다. 꽃잎이 술잔에 떨어진다.",
+      "복사꽃 그늘에서 술 한 잔. 시 한 수가 절로 떠오른다.",
+      "\"도원에 왔으면 한 잔은 해야지.\" 노인이 술병을 내민다."
+    ],
+    "effects": {
+      "hp": 10,
+      "insight": 1
+    },
+    "terrains": ["평야"]
+  },
+  {
+    "id": "evt_falling_rock",
+    "kind": "event",
+    "minDanger": 3,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "머리 위에서 바위가 굴러떨어진다. 몸을 날렸지만 어깨를 스쳤다.",
+      "낙석이다! 피하느라 비탈을 구른다.",
+      "돌 부스러기가 쏟아진다. 팔로 머리를 감싸고 버틴다."
+    ],
+    "effects": {
+      "hp": -12
+    },
+    "terrains": ["산악"]
+  },
+  {
+    "id": "evt_temple_bell",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 5,
+    "weight": 0.6,
+    "text": [
+      "산사의 저녁 종소리가 골짜기를 채운다. 울림이 단전까지 내려온다.",
+      "종소리가 한 번, 두 번. 엉킨 기혈이 풀어진다.",
+      "바람에 실려 온 범종 소리에 걸음을 멈춘다. 숨이 길어진다."
+    ],
+    "effects": {
+      "internalEnergy": 10,
+      "injury": -5
+    },
+    "terrains": ["산악"]
+  },
+  {
+    "id": "evt_cliff_herb",
+    "kind": "event",
+    "minDanger": 3,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "절벽 틈에 자란 하수오를 캔다. 씹을수록 기운이 돈다.",
+      "바위 끝에 매달린 영초를 겨우 따낸다. 상처가 빠르게 아문다.",
+      "약초꾼도 못 오르는 벼랑에서 귀한 뿌리를 얻었다."
+    ],
+    "effects": {
+      "hp": 20
+    },
+    "terrains": ["산악"]
+  },
+  {
+    "id": "evt_hermit_hut",
+    "kind": "event",
+    "minDanger": 4,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "빈 초막에 은자가 남긴 서책이 쌓여 있다. 밤새 읽는다.",
+      "주인 없는 초막 벽에 무공 요결이 붓글씨로 적혀 있다.",
+      "초막의 서안 위, 펼쳐진 채 바랜 책장. 마지막 줄에 깨달음이 적혀 있다."
+    ],
+    "effects": {
+      "insight": 4
+    },
+    "terrains": ["산악", "설원"]
+  },
+  {
+    "id": "evt_waterfall_training",
+    "kind": "event",
+    "minDanger": 5,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "폭포 아래 앉아 물줄기를 맞는다. 뼈가 울리지만 버틴다.",
+      "쏟아지는 물살을 검으로 가른다. 백 번에 한 번, 물이 갈라진다.",
+      "폭포수에 몸을 맡기고 내력을 돌린다. 기혈이 거세게 요동친다."
+    ],
+    "effects": {
+      "exp": 6,
+      "hp": -8
+    },
+    "terrains": ["산악"]
+  },
+  {
+    "id": "evt_echo",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "봉우리에 올라 기합을 지른다. 메아리가 세 번 돌아온다.",
+      "산 정상에서 내려다보는 운해(雲海). 가슴이 탁 트인다.",
+      "산바람을 맞으며 장소성(長嘯聲)을 내지른다. 막힌 기가 뚫린다."
+    ],
+    "effects": {
+      "insight": 1,
+      "internalEnergy": 4
+    },
+    "terrains": ["산악"]
+  },
+  {
+    "id": "evt_sword_grave",
+    "kind": "event",
+    "minDanger": 7,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "능선에 꽂힌 검들이 일제히 운다. 검기가 살을 파고든다.",
+      "무명 고수의 검에 손을 대자 검의(劍意)가 밀려든다. 피를 토하지만 무언가 보인다.",
+      "수백 자루 검 사이를 걸으며 검명(劍鳴)을 듣는다. 견디기 힘든 깨달음이다."
+    ],
+    "effects": {
+      "insight": 6,
+      "injury": 8
+    },
+    "terrains": ["산악"]
+  },
+  {
+    "id": "evt_landslide",
+    "kind": "event",
+    "minDanger": 5,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "산이 무너진다! 흙더미에 반쯤 묻혔다 겨우 빠져나온다.",
+      "비에 무른 산비탈이 통째로 쓸려 내려온다.",
+      "발밑의 길이 사라진다. 나무뿌리를 붙잡고 매달린다."
+    ],
+    "effects": {
+      "hp": -15
+    },
+    "terrains": ["산악"]
+  },
+  {
+    "id": "evt_pine_resin",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 5,
+    "weight": 0.6,
+    "text": [
+      "노송의 송진을 상처에 바른다. 솔향이 은은하다.",
+      "솔잎을 씹으며 걷는다. 입안이 개운하고 정신이 맑다.",
+      "솔방울 속 잣을 까먹는다. 작지만 고소하다."
+    ],
+    "effects": {
+      "hp": 6
+    },
+    "terrains": ["산악"]
+  },
+  {
+    "id": "evt_bandit_cairn",
+    "kind": "event",
+    "minDanger": 4,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "돌무더기 위에 늑대 머리뼈가 얹혀 있다. 흑랑채의 경고다.",
+      "바위에 검은 늑대가 그려져 있다. 이 너머는 산적들의 땅이다.",
+      "길목마다 쌓인 돌탑. 산적들이 길을 표시해 둔 것이다."
+    ],
+    "effects": {
+      "insight": 1
+    },
+    "faction": "heukrang",
+    "terrains": ["산악"]
+  },
+  {
+    "id": "evt_mountain_spring",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 7,
+    "weight": 0.6,
+    "text": [
+      "바위틈에서 솟는 샘물이 얼음처럼 차다. 마시자 정신이 번쩍 든다.",
+      "이끼 낀 샘에서 목을 축인다. 물맛이 달다.",
+      "산 샘물에 얼굴을 씻는다. 피로가 씻겨 나간다."
+    ],
+    "effects": {
+      "internalEnergy": 8,
+      "hp": 6
+    },
+    "terrains": ["산악"]
+  },
+  {
+    "id": "evt_fisherman_song",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 5,
+    "weight": 0.6,
+    "text": [
+      "늙은 어부의 노랫가락이 강물을 따라 흐른다. 박자가 묘하게 초식 같다.",
+      "\"물은 다투지 않아 이기지...\" 어부가 흥얼거린다.",
+      "어부가 그물을 던지는 손목을 본다. 힘을 빼야 멀리 간다."
+    ],
+    "effects": {
+      "insight": 2
+    },
+    "terrains": ["강호"]
+  },
+  {
+    "id": "evt_ferry_fare",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "나룻배를 탄다. 뱃삯은 비싸지만 다리를 쉴 수 있다.",
+      "사공이 노를 젓는 동안 배 바닥에 누워 하늘을 본다.",
+      "건너편 나루까지 뱃삯 두 닢. 사공이 강 이야기를 늘어놓는다."
+    ],
+    "effects": {
+      "silver": -2,
+      "hp": 4
+    },
+    "terrains": ["강호"]
+  },
+  {
+    "id": "evt_river_corpse",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "강물에 떠내려온 시신의 품에서 은자를 꺼낸다.",
+      "물가에 걸린 시신. 수적에게 당한 상인인 듯하다. 전낭이 남아 있다.",
+      "부풀어 오른 시신의 허리띠에서 은자 주머니를 풀어낸다."
+    ],
+    "effects": {
+      "silver": 6,
+      "virtue": -1
+    },
+    "terrains": ["강호"]
+  },
+  {
+    "id": "evt_drowning_man",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "물에 빠진 사람을 건져 낸다. 강물이 차서 이가 딱딱 부딪친다.",
+      "\"사람 살려!\" 소리에 물로 뛰어든다. 아이를 안고 헤엄쳐 나온다.",
+      "급류에 휩쓸린 뱃사람을 끌어낸다. 구경꾼들이 박수를 친다."
+    ],
+    "effects": {
+      "virtue": 3,
+      "fame": 1,
+      "hp": -4
+    },
+    "terrains": ["강호"]
+  },
+  {
+    "id": "evt_fish_dinner",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "맨손으로 물고기를 낚아챈다. 꼬치에 꿰어 굽는다.",
+      "어부가 갓 잡은 잉어를 구워 준다.",
+      "강가에서 물고기 매운탕을 끓인다. 오랜만의 호사다."
+    ],
+    "effects": {
+      "hp": 12
+    },
+    "terrains": ["강호"]
+  },
+  {
+    "id": "evt_mist_lost",
+    "kind": "event",
+    "minDanger": 4,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "강 안개가 짙어 한 치 앞이 안 보인다. 반나절을 헤맨다.",
+      "안개 속에서 같은 바위를 세 번 지난다.",
+      "물안개에 길을 잃고 늪에 빠질 뻔했다."
+    ],
+    "effects": {
+      "hp": -5
+    },
+    "terrains": ["강호"]
+  },
+  {
+    "id": "evt_pirate_toll",
+    "kind": "event",
+    "minDanger": 5,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "수채의 배가 앞을 막는다. 싸우기엔 수가 많다. 통행세를 낸다.",
+      "\"강을 건너려면 돈을 내라.\" 수적들이 활을 겨눈다. 은자를 던져 준다.",
+      "수채 망루에서 깃발이 오른다. 뱃사공이 사색이 되어 통행세를 걷는다."
+    ],
+    "effects": {
+      "silver": -5
+    },
+    "terrains": ["강호"]
+  },
+  {
+    "id": "evt_reed_flute",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 5,
+    "weight": 0.6,
+    "text": [
+      "갈대를 꺾어 피리를 만들어 분다. 숨을 고르는 데 그만이다.",
+      "어디선가 갈대 피리 소리가 들린다. 호흡이 저절로 맞춰진다.",
+      "갈대숲에 누워 바람 소리를 듣는다."
+    ],
+    "effects": {
+      "internalEnergy": 6
+    },
+    "terrains": ["강호"]
+  },
+  {
+    "id": "evt_whirlpool",
+    "kind": "event",
+    "minDanger": 4,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "배가 소용돌이에 휘말린다. 물속에서 한참을 버둥거린다.",
+      "급류에 떠밀려 바위에 부딪힌다. 숨이 턱 막힌다.",
+      "협곡의 물살에 휩쓸렸다. 간신히 기슭에 닿는다."
+    ],
+    "effects": {
+      "hp": -10,
+      "injury": 3
+    },
+    "terrains": ["강호"]
+  },
+  {
+    "id": "evt_moon_river",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "강물에 비친 달이 물결에 부서졌다 다시 모인다. 초식도 그래야 한다.",
+      "잔잔한 수면 위로 물수제비를 뜬다. 힘이 아니라 각도다.",
+      "흐르는 강을 오래 바라본다. 같은 물은 두 번 흐르지 않는다."
+    ],
+    "effects": {
+      "insight": 3
+    },
+    "terrains": ["강호"]
+  },
+  {
+    "id": "evt_mirage",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "저 앞에 호수가 보인다. 걸어도 걸어도 가까워지지 않는다. 신기루다.",
+      "모래 위로 성곽이 아른거린다. 헛걸음만 했다.",
+      "목마름에 환영을 본다. 정신을 다잡는다."
+    ],
+    "effects": {
+      "hp": -6
+    },
+    "terrains": ["사막"]
+  },
+  {
+    "id": "evt_sandstorm",
+    "kind": "event",
+    "minDanger": 3,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "모래폭풍이 몰아친다. 얼굴을 감싸고 바위 뒤에 웅크린다.",
+      "하늘이 누렇게 변한다. 모래가 살갗을 할퀸다.",
+      "모래바람에 앞이 보이지 않는다. 숨을 쉴 때마다 모래를 삼킨다."
+    ],
+    "effects": {
+      "hp": -10
+    },
+    "terrains": ["사막"]
+  },
+  {
+    "id": "evt_oasis_rest",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 5,
+    "weight": 0.6,
+    "text": [
+      "샘가 대추야자 그늘에서 쉰다. 물이 꿀맛이다.",
+      "녹주의 맑은 물에 몸을 담근다. 피로가 녹는다.",
+      "낙타 몰이꾼들 틈에서 물을 얻어 마신다."
+    ],
+    "effects": {
+      "hp": 20,
+      "internalEnergy": 8
+    },
+    "terrains": ["사막"]
+  },
+  {
+    "id": "evt_caravan_trade",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 7,
+    "weight": 0.6,
+    "text": [
+      "대상과 말린 고기를 바꾼다. 셈이 좋게 떨어졌다.",
+      "서역 상인이 길 안내 값을 넉넉히 쳐 준다.",
+      "대상의 낙타 한 마리가 아프다. 응급 처치를 해 주고 사례를 받는다."
+    ],
+    "effects": {
+      "silver": 6
+    },
+    "terrains": ["사막"]
+  },
+  {
+    "id": "evt_buried_bones",
+    "kind": "event",
+    "minDanger": 5,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "모래에 반쯤 묻힌 해골 곁에 녹슨 함이 있다. 옛 동전이 들었다.",
+      "바람이 모래를 걷어 내자 옛 대상의 짐 꾸러미가 드러난다.",
+      "해골 손가락에 금가락지가 끼워져 있다."
+    ],
+    "effects": {
+      "silver": 8
+    },
+    "terrains": ["사막"]
+  },
+  {
+    "id": "evt_desert_stars",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "사막의 밤하늘에 별이 쏟아진다. 별자리의 운행이 초식처럼 보인다.",
+      "끝없는 모래 위에서 별을 본다. 자신이 얼마나 작은지 깨닫는다.",
+      "은하수 아래 홀로 앉아 운기한다. 마음이 텅 빈다."
+    ],
+    "effects": {
+      "insight": 3
+    },
+    "terrains": ["사막"]
+  },
+  {
+    "id": "evt_cactus_water",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 7,
+    "weight": 0.6,
+    "text": [
+      "선인장을 잘라 물기를 빨아 먹는다. 살 것 같다.",
+      "모래 속 뿌리를 캐 씹는다. 쓰지만 목은 축인다.",
+      "이슬 맺힌 바위를 핥는다. 사막에서 배운 지혜다."
+    ],
+    "effects": {
+      "hp": 8
+    },
+    "terrains": ["사막"]
+  },
+  {
+    "id": "evt_scorpion_sting",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "신발 속에 숨어 있던 전갈에 쏘였다. 다리가 퉁퉁 붓는다.",
+      "바위를 짚은 손에 따끔한 통증. 작은 전갈이 달아난다.",
+      "자고 일어나니 팔에 전갈 독이 퍼져 있다."
+    ],
+    "effects": {
+      "hp": -6,
+      "injury": 3
+    },
+    "terrains": ["사막"]
+  },
+  {
+    "id": "evt_sand_shrine",
+    "kind": "event",
+    "minDanger": 5,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "모래 속에서 서역풍의 사당이 드러난다. 벽에 낯선 무공 그림이 있다.",
+      "반쯤 묻힌 석상 앞에서 이국의 기운을 느낀다. 머리가 어지럽다.",
+      "사당 안 벽화의 이국 무인이 이상한 자세로 서 있다. 따라 하자 기혈이 거꾸로 돈다."
+    ],
+    "effects": {
+      "insight": 4,
+      "internalEnergy": -4
+    },
+    "terrains": ["사막"]
+  },
+  {
+    "id": "evt_bamboo_sway",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "대숲이 바람에 일제히 휜다. 부러지지 않고 휘는 것이 강함이다.",
+      "댓잎 스치는 소리 속에서 검을 뽑는다. 소리 없이 대 한 그루가 쓰러진다.",
+      "죽순이 하룻밤 사이 한 자나 자랐다. 꾸준함을 생각한다."
+    ],
+    "effects": {
+      "insight": 2
+    },
+    "terrains": ["밀림"]
+  },
+  {
+    "id": "evt_poison_mist",
+    "kind": "event",
+    "minDanger": 5,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "오색 안개를 들이마셨다. 눈앞이 빙빙 돈다.",
+      "숨을 참았지만 독무가 살갗으로 스민다.",
+      "안개가 달콤하다 싶은 순간 기혈이 꼬인다."
+    ],
+    "effects": {
+      "hp": -10,
+      "injury": 5
+    },
+    "terrains": ["밀림"]
+  },
+  {
+    "id": "evt_jungle_fruit",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 7,
+    "weight": 0.6,
+    "text": [
+      "나무에 탐스러운 열매가 열렸다. 원숭이들이 먹는 걸 보고 따라 먹는다.",
+      "산딸기 덤불을 찾았다. 손이 붉게 물든다.",
+      "야자 열매를 쪼개 물을 마신다."
+    ],
+    "effects": {
+      "hp": 10
+    },
+    "terrains": ["밀림"]
+  },
+  {
+    "id": "evt_leeches",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "늪을 건너고 나니 다리에 거머리가 잔뜩 붙었다.",
+      "축축한 풀숲에서 거머리에 피를 빨렸다.",
+      "목덜미가 근질거린다. 거머리다."
+    ],
+    "effects": {
+      "hp": -5
+    },
+    "terrains": ["밀림"]
+  },
+  {
+    "id": "evt_hunters",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "사냥꾼들의 모닥불에 끼어 고기를 얻어먹는다. 소금 값 정도는 낸다.",
+      "사냥꾼이 사슴 고기를 나눠 준다. 대신 은자 한 닢.",
+      "덫을 놓던 사냥꾼들이 길을 알려 주고 육포를 판다."
+    ],
+    "effects": {
+      "hp": 10,
+      "silver": -1
+    },
+    "terrains": ["밀림", "산악"]
+  },
+  {
+    "id": "evt_lingzhi",
+    "kind": "event",
+    "minDanger": 4,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "썩은 고목 밑동에 붉은 영지가 돋았다. 달여 마신다.",
+      "안개 낀 골짜기에서 백 년 묵은 영지를 찾았다.",
+      "이끼 사이로 버섯이 빛난다. 씹자 단전이 뜨거워진다."
+    ],
+    "effects": {
+      "internalEnergy": 12,
+      "hp": 5
+    },
+    "terrains": ["밀림", "산악"]
+  },
+  {
+    "id": "evt_vines",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 7,
+    "weight": 0.6,
+    "text": [
+      "가시덩굴에 옷과 살이 찢긴다.",
+      "덩굴을 칼로 쳐내며 나아가느라 반나절이 걸린다.",
+      "발목에 감긴 덩굴에 걸려 넘어진다."
+    ],
+    "effects": {
+      "hp": -4
+    },
+    "terrains": ["밀림"]
+  },
+  {
+    "id": "evt_monkey_thief",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 7,
+    "weight": 0.6,
+    "text": [
+      "원숭이가 전낭을 낚아채 나무 위로 달아난다. 은자 몇 닢이 비처럼 떨어진다.",
+      "짐 보따리를 뒤지던 원숭이와 눈이 마주친다. 이미 늦었다.",
+      "원숭이 떼가 소리를 지르며 짐을 흩뜨린다. 몇 닢은 끝내 못 찾았다."
+    ],
+    "effects": {
+      "silver": -3
+    },
+    "terrains": ["밀림", "산악"]
+  },
+  {
+    "id": "evt_herb_gatherer",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "약초꾼 노인이 기혈을 짚어 보더니 탕약을 지어 준다. 값은 두 닢.",
+      "\"속이 상했구먼.\" 약초꾼이 침을 놓아 준다.",
+      "약초 바구니를 진 소녀가 내상에 좋은 풀을 판다."
+    ],
+    "effects": {
+      "injury": -8,
+      "silver": -2
+    },
+    "terrains": ["밀림", "산악"]
+  },
+  {
+    "id": "evt_snow_blind",
+    "kind": "event",
+    "minDanger": 3,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "눈부신 설원에 눈이 시려 앞이 보이지 않는다.",
+      "하얀 세상에서 방향을 잃는다. 눈을 감고 걷는다.",
+      "눈빛에 눈이 멀 지경이다. 천을 찢어 눈을 가린다."
+    ],
+    "effects": {
+      "hp": -8
+    },
+    "terrains": ["설원"]
+  },
+  {
+    "id": "evt_frostbite",
+    "kind": "event",
+    "minDanger": 5,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "손발 끝이 검게 변한다. 내력을 돌려 겨우 녹인다.",
+      "칼바람에 귀가 얼어붙었다.",
+      "밤새 추위에 떨었다. 기혈이 굳는다."
+    ],
+    "effects": {
+      "hp": -10,
+      "injury": 3
+    },
+    "terrains": ["설원"]
+  },
+  {
+    "id": "evt_hot_spring",
+    "kind": "event",
+    "minDanger": 4,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "눈 속에서 김이 오르는 온천을 찾았다. 몸을 담그자 묵은 내상이 풀린다.",
+      "바위틈 온천에 몸을 누인다. 극락이 따로 없다.",
+      "유황 냄새 나는 온천. 상처가 빠르게 아문다."
+    ],
+    "effects": {
+      "hp": 25,
+      "injury": -10
+    },
+    "terrains": ["설원", "산악"]
+  },
+  {
+    "id": "evt_ice_carving",
+    "kind": "event",
+    "minDanger": 6,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "얼음 동굴 벽에 누군가 새긴 장법 그림이 있다. 냉기가 깨달음을 맑게 한다.",
+      "빙벽 속에 갇힌 무인의 자세가 그대로 보인다. 마지막 초식을 읽는다.",
+      "얼음 위에 새겨진 검흔이 녹지 않고 남아 있다."
+    ],
+    "effects": {
+      "insight": 5,
+      "exp": 4
+    },
+    "terrains": ["설원"]
+  },
+  {
+    "id": "evt_snow_tea",
+    "kind": "event",
+    "minDanger": 4,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "설원의 은자가 눈 녹인 물로 차를 끓여 준다. 말없이 마신다.",
+      "오두막 노인이 화로 곁 자리를 내준다. \"추위도 수련이지.\"",
+      "은자의 차 한 잔에 얼었던 기혈이 녹는다."
+    ],
+    "effects": {
+      "internalEnergy": 12,
+      "insight": 2
+    },
+    "terrains": ["설원"]
+  },
+  {
+    "id": "evt_frozen_traveler",
+    "kind": "event",
+    "minDanger": 3,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "얼어 죽은 나그네의 짐에서 은자를 찾는다.",
+      "눈 속에 웅크린 채 굳은 사람. 품속 전낭을 꺼낸다.",
+      "눈 무덤 아래 동사한 상인. 은자는 얼지 않았다."
+    ],
+    "effects": {
+      "silver": 7,
+      "virtue": -1
+    },
+    "terrains": ["설원"]
+  },
+  {
+    "id": "evt_aurora",
+    "kind": "event",
+    "minDanger": 3,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "밤하늘에 오색 극광이 일렁인다. 넋을 잃고 바라본다.",
+      "극광이 춤춘다. 그 움직임에 초식의 흐름이 겹쳐 보인다.",
+      "하늘의 빛 커튼 아래서 운기한다. 기혈이 빛을 따라 흐른다."
+    ],
+    "effects": {
+      "insight": 3
+    },
+    "terrains": ["설원"]
+  },
+  {
+    "id": "evt_snow_hare",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "흰 토끼를 잡아 굽는다. 설원에서는 귀한 고기다.",
+      "눈 위 발자국을 쫓아 산토끼를 잡았다.",
+      "얼음 구멍을 뚫어 물고기를 낚는다."
+    ],
+    "effects": {
+      "hp": 10
+    },
+    "terrains": ["설원"]
+  },
+  {
+    "id": "evt_cheongun_patrol",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "청운검문 제자들이 순찰 중이다. 검례를 나누자 그들이 답례한다.",
+      "푸른 도포의 청운검문 제자들이 길을 묻는다. 길을 알려 주자 고마워한다.",
+      "\"청운검문의 이름으로 이 길은 안전하오.\" 젊은 검객이 웃는다."
+    ],
+    "effects": {
+      "fame": 1,
+      "insight": 1
+    },
+    "faction": "cheongun"
+  },
+  {
+    "id": "evt_baengnyeon_alms",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "백련사 승려가 탁발 중이다. 오히려 상처를 보더니 약을 발라 준다.",
+      "\"아미타불.\" 노승이 맥을 짚고 기를 불어넣어 준다.",
+      "백련사 순례승들과 함께 걷는다. 그들의 염불에 마음이 가라앉는다."
+    ],
+    "effects": {
+      "injury": -6,
+      "hp": 8
+    },
+    "faction": "baengnyeon"
+  },
+  {
+    "id": "evt_heukrang_toll",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 7,
+    "weight": 0.6,
+    "text": [
+      "\"흑랑의 길을 지나려면 값을 내야지.\" 산적 대여섯이 둘러싼다. 은자를 던져 준다.",
+      "길목에 앉은 산적이 손을 내민다. 싸우기엔 수가 많다.",
+      "흑랑채 깃발 아래 통행세를 바친다. 굴욕적이지만 목숨이 우선이다."
+    ],
+    "effects": {
+      "silver": -4
+    },
+    "faction": "heukrang"
+  },
+  {
+    "id": "evt_jeogyeom_altar",
+    "kind": "event",
+    "minDanger": 3,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "숲속에 붉은 천을 두른 제단이 있다. 핏자국이 마르지 않았다.",
+      "적염교의 제단에서 피어오르는 연기를 들이마셨다. 머리가 지끈거린다.",
+      "붉은 촛불이 타는 제단. 벽에 사도(邪道)의 구결이 적혀 있다."
+    ],
+    "effects": {
+      "insight": 2,
+      "internalEnergy": -6
+    },
+    "faction": "jeogyeom"
+  },
+  {
+    "id": "evt_gwanbu_checkpoint",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "관병들이 검문을 한다. 통행 허가 값이라며 은자를 뜯어 간다.",
+      "\"신분패를 보여라.\" 진무사 관병이 짐을 뒤진다. 은자 두 닢에 넘어간다.",
+      "관도 검문소. 무기를 지닌 자는 웃돈을 내야 한다고 한다."
+    ],
+    "effects": {
+      "silver": -2
+    },
+    "faction": "gwanbu"
+  },
+  {
+    "id": "evt_mangeum_caravan",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "만금상회 상단이 호위 한 명이 모자라다며 반나절 동행을 청한다. 품삯이 후하다.",
+      "만금상회 행수가 길 안내 값을 넉넉히 준다.",
+      "금빛 깃발의 상단. 짐 나르기를 돕고 은자를 받는다."
+    ],
+    "effects": {
+      "silver": 5
+    },
+    "faction": "mangeum"
+  },
+  {
+    "id": "enc_fake_alchemist",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 2,
+    "text": [
+      "\"불로장생의 금단이오! 한 알에 백 냥!\" 연단사가 들킨 줄 알자 표정이 바뀐다.",
+      "연기 자욱한 수레에서 연단사가 걸어 나온다. \"내 비법을 엿본 놈이로군.\"",
+      "단약을 사 먹고 죽었다는 소문의 주인공이 바로 눈앞에 있다."
+    ],
+    "enemyId": "fake_alchemist"
+  },
+  {
+    "id": "enc_mercenary_captain",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 9,
+    "weight": 2,
+    "text": [
+      "\"누가 네 목에 값을 걸었더군. 개인적인 감정은 없다.\"",
+      "갑주 차림의 용병들이 길을 막는다. 대장이 창을 비껴 든다.",
+      "\"오늘은 이쪽 편이다. 운이 나빴군.\" 용병대장이 손짓한다."
+    ],
+    "enemyId": "mercenary_captain",
+    "terrains": ["평야", "산악", "사막"]
+  },
+  {
+    "id": "evt_first_snow",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "첫눈이 내린다. 눈송이 하나하나의 궤적이 또렷하다.",
+      "하늘에서 눈이 내린다. 한 해가 저물어 간다.",
+      "눈 내리는 소리를 듣는다. 고요가 깊다."
+    ],
+    "effects": {
+      "insight": 1,
+      "internalEnergy": 4
+    }
+  },
+  {
+    "id": "evt_autumn_leaves",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "단풍잎이 비처럼 쏟아진다. 잎 하나 베지 않고 지나가 본다.",
+      "붉은 낙엽 위를 걸으며 발소리를 죽이는 연습을 한다.",
+      "바람에 날리는 낙엽을 검끝으로 꿰어 본다. 셋째 잎에서 실패한다."
+    ],
+    "effects": {
+      "insight": 2
+    },
+    "terrains": ["평야", "산악", "밀림"]
+  },
+  {
+    "id": "evt_spring_rain",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "봄비가 촉촉이 내린다. 흙냄새가 좋다.",
+      "보슬비 속을 걸으니 몸이 개운하다.",
+      "빗방울이 잎을 두드린다. 그 소리에 맞춰 호흡을 고른다."
+    ],
+    "effects": {
+      "hp": 6,
+      "internalEnergy": 6
+    }
+  },
+  {
+    "id": "evt_heat_wave",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "불볕더위에 땀이 비 오듯 한다. 그늘을 찾아 헤맨다.",
+      "아지랑이가 피어오른다. 걸음이 무겁다.",
+      "한낮 땡볕에 머리가 어지럽다."
+    ],
+    "effects": {
+      "hp": -6
+    },
+    "terrains": ["평야", "사막"]
+  },
+  {
+    "id": "evt_owl_night",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "밤새 부엉이가 운다. 잠은 설쳤지만 귀가 밝아진다.",
+      "어둠 속 부엉이의 눈이 번뜩인다. 밤눈을 길러야겠다.",
+      "부엉이가 소리 없이 날아 쥐를 낚아챈다. 소리 없는 기척이란 저런 것이다."
+    ],
+    "effects": {
+      "insight": 1
+    },
+    "terrains": ["산악", "밀림"]
+  },
+  {
+    "id": "evt_firefly",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "반딧불이가 개울가를 수놓는다. 마음이 가라앉는다.",
+      "반딧불 사이에 누워 별을 센다.",
+      "반딧불이 하나가 손등에 앉는다. 숨을 멈춘다."
+    ],
+    "effects": {
+      "internalEnergy": 6
+    },
+    "terrains": ["강호", "밀림", "평야"]
+  },
+  {
+    "id": "evt_broken_bridge",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "출렁다리가 끊어져 있다. 먼 길을 돌아간다.",
+      "낡은 다리를 건너다 널빤지가 부서진다. 겨우 줄을 잡는다.",
+      "다리가 떠내려갔다. 얕은 여울을 찾아 걸어서 건넌다."
+    ],
+    "effects": {
+      "hp": -6
+    },
+    "terrains": ["강호", "산악"]
+  },
+  {
+    "id": "evt_shepherd",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 5,
+    "weight": 0.6,
+    "text": [
+      "양치기 소년이 양젖을 나눠 준다.",
+      "양 떼 사이에서 쉬어 간다. 양치기가 피리를 분다.",
+      "양치기 노인이 날씨를 일러 준다. \"내일은 비가 오겠소.\""
+    ],
+    "effects": {
+      "hp": 8
+    },
+    "terrains": ["평야", "산악"]
+  },
+  {
+    "id": "evt_woodcutter",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "나무꾼이 도끼를 한 번 내리치자 통나무가 쩍 갈라진다. 힘이 아니라 결이다.",
+      "나무꾼이 길을 알려 주며 말한다. \"나무는 결대로 쪼개야 하오.\"",
+      "도끼질하는 나무꾼의 허리 회전을 유심히 본다."
+    ],
+    "effects": {
+      "insight": 2
+    },
+    "terrains": ["산악", "밀림"]
+  },
+  {
+    "id": "evt_ink_painter",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "정자에서 선비가 산수화를 그린다. 붓끝의 기세가 검과 닮았다.",
+      "화공이 한 획에 대나무를 그린다. 망설임 없는 일격이다.",
+      "먹을 가는 노인이 말한다. \"붓도 칼도 마음이 먼저 가야 하오.\""
+    ],
+    "effects": {
+      "insight": 2
+    },
+    "terrains": ["평야", "강호", "산악"]
+  },
+  {
+    "id": "evt_swordsmith_stall",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 5,
+    "weight": 0.6,
+    "text": [
+      "길가 대장장이가 칼을 벼린다. 담금질 소리가 경쾌하다.",
+      "대장장이가 칼날을 비춰 보며 혀를 찬다. \"검은 쓰는 사람을 닮지.\"",
+      "불꽃 튀는 대장간 앞에서 잠시 쉰다."
+    ],
+    "effects": {
+      "insight": 1
+    }
+  },
+  {
+    "id": "evt_opera_troupe",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 5,
+    "weight": 0.6,
+    "text": [
+      "유랑 극단이 무협극을 공연한다. 배우의 칼춤이 제법이다.",
+      "광대들이 장대 위에서 재주를 넘는다. 균형 감각이 놀랍다.",
+      "경극 배우가 창을 휘두른다. 무대용이지만 자세는 진짜다."
+    ],
+    "effects": {
+      "hp": 6,
+      "insight": 1
+    },
+    "terrains": ["평야", "강호"]
+  },
+  {
+    "id": "evt_fortune_teller",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "길가 점쟁이가 손금을 본다. \"검난(劍難)의 상이로군.\" 은자 두 닢.",
+      "점쟁이가 패를 뒤집는다. \"귀인을 만나리라.\" 말뿐이다.",
+      "\"동쪽을 조심하시오.\" 점쟁이의 말이 마음에 걸린다."
+    ],
+    "effects": {
+      "silver": -2,
+      "insight": 1
+    }
+  },
+  {
+    "id": "evt_lost_horse",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "주인 잃은 말을 잡아 마을에 넘겨준다. 사례금이 나온다.",
+      "고삐가 끊어진 말이 풀을 뜯는다. 주인이 찾아와 고마워한다.",
+      "달아난 역마를 붙잡아 역참에 돌려준다."
+    ],
+    "effects": {
+      "silver": 4
+    },
+    "terrains": ["평야", "사막"]
+  },
+  {
+    "id": "evt_stray_dog",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 5,
+    "weight": 0.6,
+    "text": [
+      "떠돌이 개가 졸졸 따라온다. 육포를 나눠 준다.",
+      "비쩍 마른 강아지에게 먹을 것을 준다. 꼬리를 흔든다.",
+      "개 한 마리가 한나절 길동무가 되어 준다."
+    ],
+    "effects": {
+      "virtue": 1
+    }
+  },
+  {
+    "id": "evt_old_well",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "마른 우물 바닥에 누군가 새긴 글이 있다. \"여기 숨어 살아남았다.\"",
+      "우물에 돌을 떨어뜨린다. 한참 뒤에야 소리가 난다.",
+      "우물가 돌에 칼을 간 흔적이 수백 줄이다."
+    ],
+    "effects": {
+      "insight": 2
+    },
+    "terrains": ["평야", "사막"]
+  },
+  {
+    "id": "evt_scholar_debate",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 4,
+    "weight": 0.6,
+    "text": [
+      "서당 선비들이 병법을 논한다. \"적을 알고 나를 알면...\"",
+      "과거 보러 가는 선비들이 길동무가 된다. 그들의 논쟁이 흥미롭다.",
+      "\"무(武)는 문(文)의 끝이오.\" 선비의 말에 반박할 말이 떠오르지 않는다."
+    ],
+    "effects": {
+      "insight": 2
+    },
+    "terrains": ["평야"]
+  },
+  {
+    "id": "evt_shrine_offering",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "길가 서낭당에 동전 한 닢을 올린다. 마음이 편안해진다.",
+      "산신각에 향을 피운다. 연기가 곧게 오른다.",
+      "돌무더기에 돌 하나를 얹고 무사를 빈다."
+    ],
+    "effects": {
+      "silver": -1,
+      "internalEnergy": 6
+    }
+  },
+  {
+    "id": "evt_night_market",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 4,
+    "weight": 0.6,
+    "text": [
+      "밤 장터의 국숫집에서 한 그릇 먹는다. 등불이 따뜻하다.",
+      "야시장의 꼬치구이 냄새를 못 이기고 지갑을 연다.",
+      "장터 국밥 한 그릇에 피로가 녹는다."
+    ],
+    "effects": {
+      "hp": 8,
+      "silver": -2
+    },
+    "terrains": ["평야", "강호"]
+  },
+  {
+    "id": "evt_bandit_victims_grave",
+    "kind": "event",
+    "minDanger": 3,
+    "maxDanger": 9,
+    "weight": 0.6,
+    "text": [
+      "길가에 새 무덤이 줄지어 있다. 비목(碑木)에 \"산적에게 죽다\"라고 적혀 있다.",
+      "무덤가에서 우는 노파에게 사연을 듣는다.",
+      "이름 없는 무덤들 앞에서 잠시 묵념한다."
+    ],
+    "effects": {
+      "virtue": 1,
+      "insight": 1
+    }
+  },
+  {
+    "id": "evt_sparring_youths",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 5,
+    "weight": 0.6,
+    "text": [
+      "마을 청년들이 겨루기를 하다 한 수 청한다. 몇 가지를 일러 준다.",
+      "아이들이 나무 막대로 칼싸움을 한다. 한 아이의 자세를 고쳐 준다.",
+      "젊은 무사가 도전해 온다. 가볍게 몇 합 받아 주자 감탄한다."
+    ],
+    "effects": {
+      "insight": 1,
+      "fame": 1
+    }
+  },
+  {
+    "id": "evt_rival_footprints",
+    "kind": "event",
+    "minDanger": 4,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "바위 위에 깊이 패인 발자국. 경공 고수가 디딘 자리다.",
+      "나무줄기에 손바닥 자국이 새겨져 있다. 장력의 깊이를 가늠해 본다.",
+      "두 쌍의 발자국이 원을 그린다. 고수들이 겨룬 흔적이다."
+    ],
+    "effects": {
+      "insight": 3
+    }
+  },
+  {
+    "id": "evt_cold_night",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "밤 기온이 뚝 떨어졌다. 내력으로 몸을 데우느라 잠을 설친다.",
+      "불씨를 살리지 못해 오들오들 떤다.",
+      "바람이 뼛속까지 스민다. 새벽이 멀다."
+    ],
+    "effects": {
+      "hp": -5,
+      "internalEnergy": -3
+    },
+    "terrains": ["산악", "설원", "사막"]
+  },
+  {
+    "id": "evt_wild_honey",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 7,
+    "weight": 0.6,
+    "text": [
+      "고목 구멍에서 야생 꿀을 찾았다. 벌에 몇 방 쏘였지만 달다.",
+      "바위틈 벌집에서 꿀을 따낸다.",
+      "곰이 먹다 남긴 꿀을 맛본다."
+    ],
+    "effects": {
+      "hp": 10
+    },
+    "terrains": ["밀림", "산악", "평야"]
+  },
+  {
+    "id": "evt_lost_scroll",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "길에 떨어진 두루마리를 줍는다. 무공 수련 일지다.",
+      "바람에 날려 온 종이에 누군가의 초식 메모가 적혀 있다.",
+      "진창에 빠진 책장 몇 장을 말려 읽는다. 기본기에 관한 글이다."
+    ],
+    "effects": {
+      "exp": 4,
+      "insight": 1
+    }
+  },
+  {
+    "id": "evt_river_sand_gold",
+    "kind": "event",
+    "minDanger": 1,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "강변 모래를 걸러 사금 몇 알을 얻는다.",
+      "사금 캐는 노인이 일을 거들어 준 값으로 금가루를 나눠 준다.",
+      "모래톱에서 반짝이는 것을 줍는다. 사금이다."
+    ],
+    "effects": {
+      "silver": 5
+    },
+    "terrains": ["강호"]
+  },
+  {
+    "id": "evt_oasis_bandits_aftermath",
+    "kind": "event",
+    "minDanger": 3,
+    "maxDanger": 9,
+    "weight": 0.6,
+    "text": [
+      "마적에게 털린 대상이 물 한 모금을 구걸한다. 물과 은자를 나눈다.",
+      "사막에서 길 잃은 순례자에게 물을 나눠 준다.",
+      "버려진 낙타 곁에서 탈진한 상인을 구한다."
+    ],
+    "effects": {
+      "virtue": 2,
+      "silver": -2
+    },
+    "terrains": ["사막"]
+  },
+  {
+    "id": "evt_ice_fishing",
+    "kind": "event",
+    "minDanger": 2,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "text": [
+      "얼음 구멍을 뚫고 물고기를 낚는다.",
+      "얼음 위 어부가 잡은 고기를 나눠 준다.",
+      "언 호수 위에서 내력으로 얼음을 깨 물고기를 잡는다."
+    ],
+    "effects": {
+      "hp": 10
+    },
+    "terrains": ["설원"]
+  },
+  {
+    "id": "evt_avalanche_watch",
+    "kind": "event",
+    "minDanger": 5,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "먼 산에서 눈사태가 쏟아진다. 그 기세를 눈에 새긴다.",
+      "눈사태 소리가 천둥처럼 울린다. 자연의 힘 앞에 숙연해진다.",
+      "무너지는 눈더미를 바라보며 일격의 기세를 생각한다."
+    ],
+    "effects": {
+      "insight": 2
+    },
+    "terrains": ["설원", "산악"]
+  },
+  {
+    "id": "evt_jungle_ruins",
+    "kind": "event",
+    "minDanger": 4,
+    "maxDanger": 10,
+    "weight": 0.6,
+    "text": [
+      "덩굴에 덮인 옛 사원. 기둥에 새겨진 무인상이 기묘한 자세를 취하고 있다.",
+      "밀림 속 돌계단 끝에 무너진 제단이 있다.",
+      "나무뿌리가 감싼 석불의 손 모양이 장법의 기수식 같다."
+    ],
+    "effects": {
+      "insight": 3
+    },
+    "terrains": ["밀림"]
+  },
+  {
+    "id": "evt_cicada_noise",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "매미 소리가 귀를 찢는다. 그 속에서 마음을 고요히 하는 연습을 한다.",
+      "매미 울음이 그치지 않는다. 운기가 자꾸 흐트러진다.",
+      "시끄러운 매미 소리 속에서도 집중할 수 있어야 한다."
+    ],
+    "effects": {
+      "internalEnergy": -3,
+      "insight": 1
+    },
+    "terrains": ["평야", "산악", "밀림"]
+  },
+  {
+    "id": "evt_wandering_poet",
+    "kind": "event",
+    "minDanger": 0,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "text": [
+      "떠돌이 시인이 즉흥시를 읊는다. \"검은 달을 베고 달은 검을 비춘다.\"",
+      "술 취한 시인이 칼춤을 춘다. 엉망이지만 흥이 있다.",
+      "시인이 말한다. \"칼도 시도 한 획이 생명이지.\""
+    ],
+    "effects": {
+      "insight": 2
+    }
   }
 ]

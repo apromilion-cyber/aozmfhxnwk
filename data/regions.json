@@ -110,5 +110,141 @@
     "terrain": "설원",
     "weight": 1,
     "description": "얼어붙은 궁궐의 잔해. 무언가가 아직 이곳을 지키고 있다."
+  },
+  {
+    "id": "peach_orchard",
+    "name": "도원 들녘",
+    "danger": 1,
+    "terrain": "평야",
+    "weight": 4,
+    "description": "복사꽃이 흐드러진 과수원 사이로 오솔길이 이어진다. 벌 소리가 나른하다."
+  },
+  {
+    "id": "salt_road",
+    "name": "소금길 역참",
+    "danger": 2,
+    "terrain": "평야",
+    "weight": 3,
+    "description": "소금 수레가 오가는 옛 역참길. 버려진 봉화대가 띄엄띄엄 서 있다."
+  },
+  {
+    "id": "burned_village",
+    "name": "불탄 촌락",
+    "danger": 5,
+    "terrain": "평야",
+    "weight": 2,
+    "description": "검게 그을린 기둥만 남은 마을. 누가 불을 질렀는지 아는 이가 없다."
+  },
+  {
+    "id": "imperial_tombs",
+    "name": "황릉 능역",
+    "danger": 8,
+    "terrain": "평야",
+    "weight": 1,
+    "description": "석인(石人)과 석마(石馬)가 늘어선 옛 황제의 능. 능을 지키는 무관 가문이 아직 남아 있다."
+  },
+  {
+    "id": "willow_bank",
+    "name": "버들 둑",
+    "danger": 1,
+    "terrain": "강호",
+    "weight": 3,
+    "description": "수양버들이 늘어진 둑길. 빨래하는 아낙들의 방망이 소리가 들린다."
+  },
+  {
+    "id": "misty_gorge",
+    "name": "운무 협곡",
+    "danger": 4,
+    "terrain": "강호",
+    "weight": 2,
+    "description": "협곡을 흐르는 강 위로 안개가 걷히지 않는다. 뱃사공들도 이곳은 피한다."
+  },
+  {
+    "id": "pirate_isles",
+    "name": "수채 군도",
+    "danger": 6,
+    "terrain": "강호",
+    "weight": 1.5,
+    "description": "갈대섬 사이로 수채의 망루가 보인다. 물길을 모르면 빠져나가지 못한다."
+  },
+  {
+    "id": "pine_path",
+    "name": "송림 산길",
+    "danger": 2,
+    "terrain": "산악",
+    "weight": 3,
+    "description": "노송이 우거진 돌계단 길. 솔향이 짙고 멀리 산사의 종소리가 들린다."
+  },
+  {
+    "id": "black_wind_pass",
+    "name": "흑풍 고개",
+    "danger": 5,
+    "terrain": "산악",
+    "weight": 2,
+    "description": "검은 바람이 분다는 고갯마루. 산적들이 길목마다 돌무더기를 쌓아 두었다."
+  },
+  {
+    "id": "waterfall_cliff",
+    "name": "비폭 절벽",
+    "danger": 6,
+    "terrain": "산악",
+    "weight": 1.5,
+    "description": "백 장(丈) 높이에서 폭포가 쏟아진다. 물보라 너머로 동굴 입구가 어른거린다."
+  },
+  {
+    "id": "sword_tomb_ridge",
+    "name": "검총 능선",
+    "danger": 8,
+    "terrain": "산악",
+    "weight": 1,
+    "description": "수많은 검이 꽂힌 능선. 이름 모를 고수들이 이곳에 검을 묻었다고 한다."
+  },
+  {
+    "id": "bamboo_grove",
+    "name": "죽림",
+    "danger": 2,
+    "terrain": "밀림",
+    "weight": 3,
+    "description": "하늘을 가린 대숲. 바람이 불면 댓잎이 파도처럼 운다."
+  },
+  {
+    "id": "poison_valley",
+    "name": "만독곡",
+    "danger": 9,
+    "terrain": "밀림",
+    "weight": 1,
+    "description": "오색 안개가 피어오르는 골짜기. 독초와 독충이 들끓는다."
+  },
+  {
+    "id": "oasis",
+    "name": "녹주(綠洲)",
+    "danger": 2,
+    "terrain": "사막",
+    "weight": 2,
+    "description": "사막 한가운데 샘이 솟는 곳. 대상(隊商)들이 낙타를 쉬게 한다."
+  },
+  {
+    "id": "sand_sea",
+    "name": "유사(流沙) 지대",
+    "danger": 7,
+    "terrain": "사막",
+    "weight": 1.5,
+    "description": "발을 디디면 모래가 빨아들인다. 해골이 반쯤 묻혀 있다."
+  },
+  {
+    "id": "hermit_snowfield",
+    "name": "은자의 설원",
+    "danger": 4,
+    "terrain": "설원",
+    "weight": 2,
+    "description": "끝없는 설원 위에 오두막 한 채. 연기가 가늘게 피어오른다."
+  },
+  {
+    "id": "frozen_lake",
+    "name": "빙호(氷湖)",
+    "danger": 6,
+    "terrain": "설원",
+    "weight": 1.5,
+    "description": "거울처럼 얼어붙은 호수. 얼음 아래로 무언가 움직인다."
   }
 ]

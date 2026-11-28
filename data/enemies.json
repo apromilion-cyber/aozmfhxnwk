@@ -121,5 +121,761 @@
     "exp": 20,
     "silver": [5, 20],
     "factionId": "jeogyeom"
+  },
+  {
+    "id": "field_boar",
+    "name": "성난 멧돼지",
+    "description": "어깨까지 오는 멧돼지가 콧김을 뿜는다.",
+    "stats": {
+      "str": 5,
+      "agi": 4,
+      "con": 5,
+      "wis": 1
+    },
+    "hp": 41,
+    "internalEnergy": 0,
+    "arts": ["beast_charge"],
+    "artStage": 1,
+    "exp": 6,
+    "silver": [0, 0]
+  },
+  {
+    "id": "poison_snake",
+    "name": "독사",
+    "description": "머리가 세모난 독사가 몸을 사린다.",
+    "stats": {
+      "str": 5,
+      "agi": 4,
+      "con": 5,
+      "wis": 1
+    },
+    "hp": 41,
+    "internalEnergy": 0,
+    "arts": ["poison_fang"],
+    "artStage": 1,
+    "exp": 6,
+    "silver": [0, 0]
+  },
+  {
+    "id": "village_bully",
+    "name": "동네 왈패",
+    "description": "팔뚝에 먹물을 들인 건달. 술 냄새가 난다.",
+    "stats": {
+      "str": 5,
+      "agi": 2,
+      "con": 5,
+      "wis": 2
+    },
+    "hp": 38,
+    "internalEnergy": 6,
+    "arts": ["bungwon_gwon"],
+    "artStage": 1,
+    "exp": 6,
+    "silver": [2, 5]
+  },
+  {
+    "id": "pickpocket",
+    "name": "소매치기",
+    "description": "눈이 잽싸게 굴러가는 젊은 놈.",
+    "stats": {
+      "str": 3,
+      "agi": 6,
+      "con": 2,
+      "wis": 3
+    },
+    "hp": 30,
+    "internalEnergy": 8,
+    "arts": ["tujeon_sul"],
+    "artStage": 1,
+    "exp": 6,
+    "silver": [2, 5]
+  },
+  {
+    "id": "river_pirate",
+    "name": "장강 수적",
+    "description": "물에 젖은 두건을 쓴 수적. 허리에 넓은 칼을 찼다.",
+    "stats": {
+      "str": 5,
+      "agi": 5,
+      "con": 5,
+      "wis": 4
+    },
+    "hp": 46,
+    "internalEnergy": 12,
+    "arts": ["banwol_do"],
+    "artStage": 1,
+    "exp": 10,
+    "silver": [3, 10]
+  },
+  {
+    "id": "ronin_swordsman",
+    "name": "떠돌이 낭인",
+    "description": "이 빠진 검을 찬 낭인. 굶주린 눈빛이다.",
+    "stats": {
+      "str": 5,
+      "agi": 5,
+      "con": 5,
+      "wis": 4
+    },
+    "hp": 46,
+    "internalEnergy": 12,
+    "arts": ["nangin_geom"],
+    "artStage": 1,
+    "exp": 10,
+    "silver": [3, 10]
+  },
+  {
+    "id": "wolf_pack",
+    "name": "늑대 무리",
+    "description": "잿빛 늑대 서넛이 낮게 으르렁거린다.",
+    "stats": {
+      "str": 6,
+      "agi": 5,
+      "con": 6,
+      "wis": 1
+    },
+    "hp": 58,
+    "internalEnergy": 0,
+    "arts": ["great_claw"],
+    "artStage": 1,
+    "exp": 10,
+    "silver": [0, 0]
+  },
+  {
+    "id": "heukrang_scout",
+    "name": "흑랑채 척후",
+    "description": "검은 늑대 문신을 한 날랜 산적.",
+    "stats": {
+      "str": 4,
+      "agi": 7,
+      "con": 3,
+      "wis": 4
+    },
+    "hp": 41,
+    "internalEnergy": 12,
+    "arts": ["sanchae_do"],
+    "artStage": 1,
+    "exp": 10,
+    "silver": [3, 10],
+    "factionId": "heukrang"
+  },
+  {
+    "id": "fake_monk",
+    "name": "가짜 탁발승",
+    "description": "승복을 걸쳤지만 머리에 흉터가 가득하다.",
+    "stats": {
+      "str": 5,
+      "agi": 5,
+      "con": 5,
+      "wis": 4
+    },
+    "hp": 46,
+    "internalEnergy": 12,
+    "arts": ["ohyeong_gwon"],
+    "artStage": 1,
+    "exp": 10,
+    "silver": [3, 10]
+  },
+  {
+    "id": "salt_smuggler",
+    "name": "소금 밀매꾼",
+    "description": "소금 자루를 진 사내들. 관병인 줄 알고 경계한다.",
+    "stats": {
+      "str": 6,
+      "agi": 3,
+      "con": 6,
+      "wis": 3
+    },
+    "hp": 53,
+    "internalEnergy": 10,
+    "arts": ["sangdo_sul"],
+    "artStage": 1,
+    "exp": 10,
+    "silver": [3, 10]
+  },
+  {
+    "id": "cult_acolyte",
+    "name": "적염교 신도",
+    "description": "붉은 띠를 이마에 두른 광신도.",
+    "stats": {
+      "str": 4,
+      "agi": 5,
+      "con": 5,
+      "wis": 8
+    },
+    "hp": 56,
+    "internalEnergy": 26,
+    "arts": ["dokjang"],
+    "artStage": 2,
+    "exp": 18,
+    "silver": [5, 15],
+    "factionId": "jeogyeom"
+  },
+  {
+    "id": "sand_bandit",
+    "name": "사막 마적",
+    "description": "얼굴을 천으로 감싼 마적. 창을 비껴 들었다.",
+    "stats": {
+      "str": 5,
+      "agi": 8,
+      "con": 4,
+      "wis": 5
+    },
+    "hp": 53,
+    "internalEnergy": 16,
+    "arts": ["hoeseon_chang"],
+    "artStage": 2,
+    "exp": 18,
+    "silver": [5, 15]
+  },
+  {
+    "id": "desert_scorpion",
+    "name": "거대 전갈",
+    "description": "수레바퀴만 한 전갈이 꼬리를 치켜든다.",
+    "stats": {
+      "str": 7,
+      "agi": 6,
+      "con": 7,
+      "wis": 1
+    },
+    "hp": 74,
+    "internalEnergy": 0,
+    "arts": ["poison_fang"],
+    "artStage": 1,
+    "exp": 18,
+    "silver": [0, 0]
+  },
+  {
+    "id": "bounty_hunter",
+    "name": "현상금 사냥꾼",
+    "description": "수배서 다발을 허리에 찬 사내. 눈썰미가 매섭다.",
+    "stats": {
+      "str": 6,
+      "agi": 6,
+      "con": 6,
+      "wis": 5
+    },
+    "hp": 59,
+    "internalEnergy": 16,
+    "arts": ["sujeon_sul", "yuseong_geom"],
+    "artStage": 2,
+    "exp": 18,
+    "silver": [5, 15]
+  },
+  {
+    "id": "swamp_crocodile",
+    "name": "늪 악어",
+    "description": "통나무인 줄 알았던 것이 눈을 뜬다.",
+    "stats": {
+      "str": 7,
+      "agi": 6,
+      "con": 7,
+      "wis": 1
+    },
+    "hp": 74,
+    "internalEnergy": 0,
+    "arts": ["great_claw"],
+    "artStage": 1,
+    "exp": 18,
+    "silver": [0, 0]
+  },
+  {
+    "id": "escort_deserter",
+    "name": "표국 낙오 무사",
+    "description": "표물을 잃고 도망친 표사. 이제는 도적질을 한다.",
+    "stats": {
+      "str": 6,
+      "agi": 6,
+      "con": 6,
+      "wis": 5
+    },
+    "hp": 59,
+    "internalEnergy": 16,
+    "arts": ["banwol_do"],
+    "artStage": 2,
+    "exp": 18,
+    "silver": [5, 15]
+  },
+  {
+    "id": "heukrang_raider",
+    "name": "흑랑채 돌격대",
+    "description": "쇠사슬 갑옷을 걸친 산적 무리의 선봉.",
+    "stats": {
+      "str": 8,
+      "agi": 5,
+      "con": 8,
+      "wis": 5
+    },
+    "hp": 83,
+    "internalEnergy": 16,
+    "arts": ["heukpung_do", "sanchae_do"],
+    "artStage": 3,
+    "exp": 28,
+    "silver": [6, 20],
+    "factionId": "heukrang"
+  },
+  {
+    "id": "mountain_tiger",
+    "name": "산중 호랑이",
+    "description": "집채만 한 호랑이. 이마에 왕(王) 자 무늬가 선명하다.",
+    "stats": {
+      "str": 8,
+      "agi": 7,
+      "con": 8,
+      "wis": 1
+    },
+    "hp": 90,
+    "internalEnergy": 0,
+    "arts": ["great_claw", "beast_charge"],
+    "artStage": 1,
+    "exp": 28,
+    "silver": [0, 0]
+  },
+  {
+    "id": "cult_needler",
+    "name": "적염교 침수(針手)",
+    "description": "붉은 소매 속에 수십 개의 독침을 감춘 자.",
+    "stats": {
+      "str": 6,
+      "agi": 9,
+      "con": 5,
+      "wis": 6
+    },
+    "hp": 65,
+    "internalEnergy": 20,
+    "arts": ["hyeolyeong_chim"],
+    "artStage": 3,
+    "exp": 28,
+    "silver": [6, 20],
+    "factionId": "jeogyeom"
+  },
+  {
+    "id": "drunken_brawler",
+    "name": "취한 무인",
+    "description": "호리병을 찬 무인. 비틀거리지만 발이 정확하다.",
+    "stats": {
+      "str": 7,
+      "agi": 7,
+      "con": 7,
+      "wis": 6
+    },
+    "hp": 72,
+    "internalEnergy": 20,
+    "arts": ["yeonhwan_tae"],
+    "artStage": 3,
+    "exp": 28,
+    "silver": [6, 20]
+  },
+  {
+    "id": "grave_robber",
+    "name": "도굴꾼",
+    "description": "흙투성이 옷에 곡괭이와 표창을 찼다.",
+    "stats": {
+      "str": 6,
+      "agi": 9,
+      "con": 5,
+      "wis": 6
+    },
+    "hp": 65,
+    "internalEnergy": 20,
+    "arts": ["yeongsa_pyo"],
+    "artStage": 3,
+    "exp": 28,
+    "silver": [6, 20]
+  },
+  {
+    "id": "iron_fist_monk",
+    "name": "파계승",
+    "description": "계율을 버린 중. 주먹이 쇳덩이 같다.",
+    "stats": {
+      "str": 8,
+      "agi": 5,
+      "con": 8,
+      "wis": 5
+    },
+    "hp": 83,
+    "internalEnergy": 16,
+    "arts": ["cheolgap_gwon"],
+    "artStage": 3,
+    "exp": 28,
+    "silver": [6, 20]
+  },
+  {
+    "id": "pirate_captain",
+    "name": "수채 두목",
+    "description": "외눈에 금고리를 단 수적들의 우두머리.",
+    "stats": {
+      "str": 8,
+      "agi": 8,
+      "con": 8,
+      "wis": 7
+    },
+    "hp": 85,
+    "internalEnergy": 24,
+    "arts": ["haeryong_geom", "banwol_do"],
+    "artStage": 4,
+    "exp": 42,
+    "silver": [8, 25]
+  },
+  {
+    "id": "venom_hermit",
+    "name": "독곡 은자",
+    "description": "피부가 푸르스름한 노인. 손톱이 시커멓다.",
+    "stats": {
+      "str": 6,
+      "agi": 7,
+      "con": 7,
+      "wis": 10
+    },
+    "hp": 81,
+    "internalEnergy": 38,
+    "arts": ["dokjang", "dokdan_sul"],
+    "artStage": 4,
+    "exp": 42,
+    "silver": [8, 25]
+  },
+  {
+    "id": "frost_wolf",
+    "name": "서리 늑대 우두머리",
+    "description": "은빛 털에 얼음이 맺힌 거대한 늑대.",
+    "stats": {
+      "str": 9,
+      "agi": 8,
+      "con": 9,
+      "wis": 1
+    },
+    "hp": 106,
+    "internalEnergy": 0,
+    "arts": ["great_claw"],
+    "artStage": 1,
+    "exp": 42,
+    "silver": [0, 0]
+  },
+  {
+    "id": "rogue_spearman",
+    "name": "낙향한 창술 교두",
+    "description": "군영에서 쫓겨난 창술 교관.",
+    "stats": {
+      "str": 8,
+      "agi": 8,
+      "con": 8,
+      "wis": 7
+    },
+    "hp": 85,
+    "internalEnergy": 24,
+    "arts": ["cheolgi_chang"],
+    "artStage": 4,
+    "exp": 42,
+    "silver": [8, 25]
+  },
+  {
+    "id": "cult_enforcer",
+    "name": "적염교 집법자",
+    "description": "배교자를 처단하는 적염교의 칼.",
+    "stats": {
+      "str": 9,
+      "agi": 6,
+      "con": 9,
+      "wis": 6
+    },
+    "hp": 98,
+    "internalEnergy": 19,
+    "arts": ["yeomhwa_geom"],
+    "artStage": 4,
+    "exp": 42,
+    "silver": [8, 25],
+    "factionId": "jeogyeom"
+  },
+  {
+    "id": "masked_thief",
+    "name": "복면 대도",
+    "description": "관부가 십 년째 쫓는 도둑. 얼굴을 본 자가 없다.",
+    "stats": {
+      "str": 7,
+      "agi": 10,
+      "con": 6,
+      "wis": 7
+    },
+    "hp": 77,
+    "internalEnergy": 24,
+    "arts": ["bigeom_sul"],
+    "artStage": 4,
+    "exp": 42,
+    "silver": [8, 25]
+  },
+  {
+    "id": "blood_blade",
+    "name": "혈도객",
+    "description": "피 묻은 도를 닦지 않고 다니는 살인귀.",
+    "stats": {
+      "str": 9,
+      "agi": 9,
+      "con": 9,
+      "wis": 8
+    },
+    "hp": 98,
+    "internalEnergy": 28,
+    "arts": ["chilsal_do"],
+    "artStage": 4,
+    "exp": 58,
+    "silver": [9, 30]
+  },
+  {
+    "id": "twin_sword_sisters",
+    "name": "쌍검 자매",
+    "description": "똑같이 생긴 두 여검객. 서로 등을 맞대고 선다.",
+    "stats": {
+      "str": 8,
+      "agi": 11,
+      "con": 7,
+      "wis": 8
+    },
+    "hp": 88,
+    "internalEnergy": 28,
+    "arts": ["yuseong_geom", "toesu_geom"],
+    "artStage": 4,
+    "exp": 58,
+    "silver": [9, 30]
+  },
+  {
+    "id": "giant_python",
+    "name": "대망(大蟒)",
+    "description": "허리 굵기가 아름드리인 구렁이.",
+    "stats": {
+      "str": 10,
+      "agi": 9,
+      "con": 10,
+      "wis": 1
+    },
+    "hp": 123,
+    "internalEnergy": 0,
+    "arts": ["beast_charge", "poison_fang"],
+    "artStage": 1,
+    "exp": 58,
+    "silver": [0, 0]
+  },
+  {
+    "id": "sect_traitor",
+    "name": "사문 배신자",
+    "description": "스승을 해치고 비급을 훔쳐 달아난 검객.",
+    "stats": {
+      "str": 9,
+      "agi": 9,
+      "con": 9,
+      "wis": 8
+    },
+    "hp": 98,
+    "internalEnergy": 28,
+    "arts": ["baekun_geom"],
+    "artStage": 4,
+    "exp": 58,
+    "silver": [9, 30]
+  },
+  {
+    "id": "frost_swordsman",
+    "name": "한빙검객",
+    "description": "숨결마다 서리가 맺히는 검객.",
+    "stats": {
+      "str": 7,
+      "agi": 8,
+      "con": 8,
+      "wis": 11
+    },
+    "hp": 93,
+    "internalEnergy": 45,
+    "arts": ["hanbing_geom"],
+    "artStage": 4,
+    "exp": 58,
+    "silver": [9, 30]
+  },
+  {
+    "id": "cult_elder",
+    "name": "적염교 장로",
+    "description": "붉은 법의를 입은 노인. 눈에서 핏빛이 돈다.",
+    "stats": {
+      "str": 7,
+      "agi": 8,
+      "con": 8,
+      "wis": 11
+    },
+    "hp": 105,
+    "internalEnergy": 51,
+    "arts": ["yeomhwa_geom", "dokjang"],
+    "artStage": 5,
+    "exp": 78,
+    "silver": [11, 35],
+    "factionId": "jeogyeom"
+  },
+  {
+    "id": "ghost_assassin",
+    "name": "귀영 자객",
+    "description": "그림자처럼 소리 없는 살수.",
+    "stats": {
+      "str": 8,
+      "agi": 11,
+      "con": 7,
+      "wis": 8
+    },
+    "hp": 100,
+    "internalEnergy": 32,
+    "arts": ["gwihon_geom"],
+    "artStage": 5,
+    "exp": 78,
+    "silver": [11, 35]
+  },
+  {
+    "id": "tomb_guardian",
+    "name": "능묘 수호대",
+    "description": "대대로 황릉을 지키는 무관 가문의 후예.",
+    "stats": {
+      "str": 10,
+      "agi": 7,
+      "con": 10,
+      "wis": 7
+    },
+    "hp": 128,
+    "internalEnergy": 26,
+    "arts": ["nakroe_chang"],
+    "artStage": 5,
+    "exp": 78,
+    "silver": [11, 35]
+  },
+  {
+    "id": "bandit_king",
+    "name": "녹림 총채주",
+    "description": "산채 수십 곳을 거느린 녹림의 왕.",
+    "stats": {
+      "str": 10,
+      "agi": 7,
+      "con": 10,
+      "wis": 7
+    },
+    "hp": 128,
+    "internalEnergy": 26,
+    "arts": ["chilsal_do", "heukpung_do"],
+    "artStage": 5,
+    "exp": 78,
+    "silver": [11, 35],
+    "factionId": "heukrang"
+  },
+  {
+    "id": "blood_cultist_master",
+    "name": "혈사도 고수",
+    "description": "혈사도를 대성한 마교의 고수.",
+    "stats": {
+      "str": 11,
+      "agi": 8,
+      "con": 11,
+      "wis": 8
+    },
+    "hp": 143,
+    "internalEnergy": 29,
+    "arts": ["hyeolsa_do"],
+    "artStage": 6,
+    "exp": 100,
+    "silver": [12, 40],
+    "factionId": "jeogyeom"
+  },
+  {
+    "id": "sword_madman",
+    "name": "검광(劍狂)",
+    "description": "검에 미쳐 강호를 떠도는 자. 상대를 가리지 않는다.",
+    "stats": {
+      "str": 10,
+      "agi": 10,
+      "con": 10,
+      "wis": 9
+    },
+    "hp": 124,
+    "internalEnergy": 36,
+    "arts": ["ilseom_geom"],
+    "artStage": 6,
+    "exp": 100,
+    "silver": [12, 40]
+  },
+  {
+    "id": "ancient_ape",
+    "name": "설산 고원(古猿)",
+    "description": "사람보다 큰 흰 원숭이. 눈빛이 영악하다.",
+    "stats": {
+      "str": 11,
+      "agi": 10,
+      "con": 11,
+      "wis": 2
+    },
+    "hp": 155,
+    "internalEnergy": 0,
+    "arts": ["great_claw", "beast_charge"],
+    "artStage": 1,
+    "exp": 100,
+    "silver": [0, 0]
+  },
+  {
+    "id": "mad_hermit",
+    "name": "광인 은거 고수",
+    "description": "수십 년 홀로 수련하다 정신을 놓은 노고수.",
+    "stats": {
+      "str": 9,
+      "agi": 10,
+      "con": 10,
+      "wis": 13
+    },
+    "hp": 130,
+    "internalEnergy": 64,
+    "arts": ["hanbing_jang", "palgwae_jang"],
+    "artStage": 6,
+    "exp": 126,
+    "silver": [14, 45]
+  },
+  {
+    "id": "fallen_hero",
+    "name": "타락한 대협",
+    "description": "한때 천하가 우러른 대협. 지금은 누구도 이름을 부르지 않는다.",
+    "stats": {
+      "str": 11,
+      "agi": 11,
+      "con": 11,
+      "wis": 10
+    },
+    "hp": 137,
+    "internalEnergy": 40,
+    "arts": ["unryong_chang", "mancheon_hwau"],
+    "artStage": 6,
+    "exp": 126,
+    "silver": [14, 45]
+  },
+  {
+    "id": "fake_alchemist",
+    "name": "사이비 연단사",
+    "description": "불로장생 단약을 판다는 떠돌이. 소매에서 독 냄새가 난다.",
+    "stats": {
+      "str": 5,
+      "agi": 6,
+      "con": 6,
+      "wis": 9
+    },
+    "hp": 68,
+    "internalEnergy": 32,
+    "arts": ["dokryong_chang"],
+    "artStage": 3,
+    "exp": 28,
+    "silver": [6, 20]
+  },
+  {
+    "id": "mercenary_captain",
+    "name": "용병대장",
+    "description": "돈만 주면 누구 편이든 드는 용병들의 우두머리.",
+    "stats": {
+      "str": 10,
+      "agi": 7,
+      "con": 10,
+      "wis": 7
+    },
+    "hp": 113,
+    "internalEnergy": 22,
+    "arts": ["sanghon_chang"],
+    "artStage": 4,
+    "exp": 58,
+    "silver": [9, 30]
   }
 ]

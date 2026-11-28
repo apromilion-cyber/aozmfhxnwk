@@ -20,6 +20,7 @@ import {
 } from './storage.js';
 import { formatLine, paint, parseMode, type DisplayMode } from './display.js';
 import { statusBar } from './statusbar.js';
+import { writeCrashReport } from './crash.js';
 import {
   buildSetup,
   chronicleLines,
@@ -248,11 +249,45 @@ const MODE_NAME: Record<DisplayMode, string> = {
 async function play(io: Prompter, initial: GameState, content: Content): Promise<GameState | null> {
   let state = initial;
   let last: Command | null = null;
-  const first = step(state, { type: 'look' }, content); // 첫 안내도 여기서 기록된다
-  state = first.state;
-  print(first.messages);
+  /**
+   * 엔진 한 걸음. 엔진 버그로 예외가 나면 명령 직전 상태(멀쩡하다)를 저장하고
+   * 재현용 크래시 기록을 남긴 뒤 null 을 돌려준다. 게임은 계속된다.
+   */
+  const safeStep = (cmd: Command) => {
+    try {
+      return step(state, cmd, content);
+    } catch (err) {
+      const path = writeCrashReport({
+        kind: 'step',
+        error: err,
+        state,
+        command: cmd,
+        recentInput: io.history(),
+      });
+      writeSave(state);
+      print([
+        tint('red', '⚠ 예기치 못한 오류로 이 명령을 처리하지 못했다. 직전 상태로 되돌려 저장했다.'),
+        tint('red', path ? `  오류 기록: ${path}` : '  오류 기록을 남기지 못했다.'),
+        '  (기록은 이 컴퓨터에만 남는다. 버그 제보 때 파일을 첨부해 주면 그대로 재현할 수 있다.)',
+      ]);
+      return null;
+    }
+  };
+  /** 상태바가 실패해도 입력은 받을 수 있어야 한다 */
+  const prompt = () => {
+    try {
+      return statusBar(state, content, mode);
+    } catch {
+      return '> ';
+    }
+  };
+  const first = safeStep({ type: 'look' }); // 첫 안내도 여기서 기록된다
+  if (first) {
+    state = first.state;
+    print(first.messages);
+  }
   for (;;) {
-    const line = await io.ask('\n' + statusBar(state, content, mode));
+    const line = await io.ask('\n' + prompt());
     const [word = '', arg = ''] = (line ?? '').trim().toLowerCase().split(/\s+/);
     if (line === null || META_QUIT.has(word)) {
       writeSave(state);
@@ -274,7 +309,8 @@ async function play(io: Prompter, initial: GameState, content: Content): Promise
       continue;
     }
     last = cmd;
-    const result = step(state, cmd, content);
+    const result = safeStep(cmd);
+    if (!result) continue;
     state = result.state;
     print(result.messages);
     if (state.status === 'dead' || state.status === 'ended') {

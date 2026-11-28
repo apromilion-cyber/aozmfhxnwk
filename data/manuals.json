@@ -160,5 +160,410 @@
     "difficulty": 50,
     "price": 0,
     "description": "태허(太虛)의 이치를 담았다는 신공의 진본."
+  },
+  {
+    "id": "manual_nangin_geom",
+    "name": "낭인검 검보",
+    "artId": "nangin_geom",
+    "fragments": 1,
+    "difficulty": 8,
+    "price": 12,
+    "description": "초식마다 검끝의 방향이 붉은 먹으로 표시돼 있다."
+  },
+  {
+    "id": "manual_yuseong_geom",
+    "name": "유성검법 검보",
+    "artId": "yuseong_geom",
+    "fragments": 2,
+    "difficulty": 16,
+    "price": 22,
+    "description": "검로를 그림으로 풀어 놓은 얇은 책자."
+  },
+  {
+    "id": "manual_cheongpung_geom",
+    "name": "청풍검법 검보",
+    "artId": "cheongpung_geom",
+    "fragments": 2,
+    "difficulty": 18,
+    "price": 24,
+    "description": "초식마다 검끝의 방향이 붉은 먹으로 표시돼 있다."
+  },
+  {
+    "id": "manual_toesu_geom",
+    "name": "퇴수검 검보",
+    "artId": "toesu_geom",
+    "fragments": 2,
+    "difficulty": 14,
+    "price": 26,
+    "description": "누렇게 바랜 검보. 행간에 누군가의 깨달음이 적혀 있다."
+  },
+  {
+    "id": "manual_haeryong_geom",
+    "name": "해룡검 검보",
+    "artId": "haeryong_geom",
+    "fragments": 3,
+    "difficulty": 26,
+    "price": 32,
+    "description": "초식마다 검끝의 방향이 붉은 먹으로 표시돼 있다."
+  },
+  {
+    "id": "manual_hanbing_geom",
+    "name": "한빙검 검보",
+    "artId": "hanbing_geom",
+    "fragments": 3,
+    "difficulty": 38,
+    "price": 0,
+    "description": "검로를 그림으로 풀어 놓은 얇은 책자."
+  },
+  {
+    "id": "manual_ilseom_geom",
+    "name": "일섬검 검보",
+    "artId": "ilseom_geom",
+    "fragments": 4,
+    "difficulty": 48,
+    "price": 0,
+    "description": "누렇게 바랜 검보. 행간에 누군가의 깨달음이 적혀 있다."
+  },
+  {
+    "id": "manual_gwihon_geom",
+    "name": "귀혼검 검보",
+    "artId": "gwihon_geom",
+    "fragments": 4,
+    "difficulty": 50,
+    "price": 0,
+    "description": "검로를 그림으로 풀어 놓은 얇은 책자."
+  },
+  {
+    "id": "manual_sangdo_sul",
+    "name": "상도술 도보",
+    "artId": "sangdo_sul",
+    "fragments": 1,
+    "difficulty": 12,
+    "price": 12,
+    "description": "칼 쥐는 법부터 적은 투박한 도보."
+  },
+  {
+    "id": "manual_gwando_sul",
+    "name": "관도술 도보",
+    "artId": "gwando_sul",
+    "fragments": 2,
+    "difficulty": 14,
+    "price": 22,
+    "description": "피가 튄 자국이 남은 낡은 도보."
+  },
+  {
+    "id": "manual_banwol_do",
+    "name": "반월도법 도보",
+    "artId": "banwol_do",
+    "fragments": 2,
+    "difficulty": 16,
+    "price": 24,
+    "description": "칼 쥐는 법부터 적은 투박한 도보."
+  },
+  {
+    "id": "manual_gyeongpung_do",
+    "name": "경풍도 도보",
+    "artId": "gyeongpung_do",
+    "fragments": 2,
+    "difficulty": 18,
+    "price": 26,
+    "description": "내리찍는 각도가 그림으로 그려져 있다."
+  },
+  {
+    "id": "manual_maenghwa_do",
+    "name": "맹화도 도보",
+    "artId": "maenghwa_do",
+    "fragments": 3,
+    "difficulty": 24,
+    "price": 32,
+    "description": "칼 쥐는 법부터 적은 투박한 도보."
+  },
+  {
+    "id": "manual_baekho_do",
+    "name": "백호도법 도보",
+    "artId": "baekho_do",
+    "fragments": 3,
+    "difficulty": 26,
+    "price": 34,
+    "description": "내리찍는 각도가 그림으로 그려져 있다."
+  },
+  {
+    "id": "manual_bungwon_gwon",
+    "name": "저잣거리 주먹 권보",
+    "artId": "bungwon_gwon",
+    "fragments": 1,
+    "difficulty": 12,
+    "price": 16,
+    "description": "자세 그림이 빼곡한 권보."
+  },
+  {
+    "id": "manual_ohyeong_gwon",
+    "name": "오형권 권보",
+    "artId": "ohyeong_gwon",
+    "fragments": 2,
+    "difficulty": 14,
+    "price": 26,
+    "description": "손때가 까맣게 묻은 고서."
+  },
+  {
+    "id": "manual_cheolgap_gwon",
+    "name": "철갑권 권보",
+    "artId": "cheolgap_gwon",
+    "fragments": 2,
+    "difficulty": 16,
+    "price": 20,
+    "description": "자세 그림이 빼곡한 권보."
+  },
+  {
+    "id": "manual_yeonhwan_tae",
+    "name": "연환퇴 권보",
+    "artId": "yeonhwan_tae",
+    "fragments": 2,
+    "difficulty": 18,
+    "price": 22,
+    "description": "호흡과 발경(發勁)의 순서를 적은 책장."
+  },
+  {
+    "id": "manual_palgwae_jang",
+    "name": "팔괘장 권보",
+    "artId": "palgwae_jang",
+    "fragments": 3,
+    "difficulty": 24,
+    "price": 36,
+    "description": "자세 그림이 빼곡한 권보."
+  },
+  {
+    "id": "manual_heukryong_jo",
+    "name": "흑룡조 권보",
+    "artId": "heukryong_jo",
+    "fragments": 3,
+    "difficulty": 26,
+    "price": 38,
+    "description": "호흡과 발경(發勁)의 순서를 적은 책장."
+  },
+  {
+    "id": "manual_hanbing_jang",
+    "name": "한빙장 권보",
+    "artId": "hanbing_jang",
+    "fragments": 3,
+    "difficulty": 38,
+    "price": 0,
+    "description": "자세 그림이 빼곡한 권보."
+  },
+  {
+    "id": "manual_bangeo_chang",
+    "name": "향병창술 창보",
+    "artId": "bangeo_chang",
+    "fragments": 1,
+    "difficulty": 8,
+    "price": 14,
+    "description": "창대 쥐는 손의 위치가 그림으로 남아 있다."
+  },
+  {
+    "id": "manual_yupung_chang",
+    "name": "유풍창 창보",
+    "artId": "yupung_chang",
+    "fragments": 2,
+    "difficulty": 16,
+    "price": 24,
+    "description": "찌르고 거두는 법을 적은 창보."
+  },
+  {
+    "id": "manual_hoeseon_chang",
+    "name": "회선창 창보",
+    "artId": "hoeseon_chang",
+    "fragments": 2,
+    "difficulty": 18,
+    "price": 26,
+    "description": "창대 쥐는 손의 위치가 그림으로 남아 있다."
+  },
+  {
+    "id": "manual_baegeun_chang",
+    "name": "백은창 창보",
+    "artId": "baegeun_chang",
+    "fragments": 3,
+    "difficulty": 24,
+    "price": 32,
+    "description": "찌르고 거두는 법을 적은 창보."
+  },
+  {
+    "id": "manual_cheolgi_chang",
+    "name": "철기창 창보",
+    "artId": "cheolgi_chang",
+    "fragments": 3,
+    "difficulty": 26,
+    "price": 34,
+    "description": "창대 쥐는 손의 위치가 그림으로 남아 있다."
+  },
+  {
+    "id": "manual_dokryong_chang",
+    "name": "독룡창 창보",
+    "artId": "dokryong_chang",
+    "fragments": 3,
+    "difficulty": 28,
+    "price": 36,
+    "description": "군영에서 흘러나왔다는 창술 문서."
+  },
+  {
+    "id": "manual_nakroe_chang",
+    "name": "낙뢰창 창보",
+    "artId": "nakroe_chang",
+    "fragments": 3,
+    "difficulty": 34,
+    "price": 0,
+    "description": "창대 쥐는 손의 위치가 그림으로 남아 있다."
+  },
+  {
+    "id": "manual_sanghon_chang",
+    "name": "상혼창 창보",
+    "artId": "sanghon_chang",
+    "fragments": 3,
+    "difficulty": 36,
+    "price": 0,
+    "description": "군영에서 흘러나왔다는 창술 문서."
+  },
+  {
+    "id": "manual_unryong_chang",
+    "name": "운룡창 창보",
+    "artId": "unryong_chang",
+    "fragments": 4,
+    "difficulty": 52,
+    "price": 0,
+    "description": "창대 쥐는 손의 위치가 그림으로 남아 있다."
+  },
+  {
+    "id": "manual_tujeon_sul",
+    "name": "투전술 수법서",
+    "artId": "tujeon_sul",
+    "fragments": 1,
+    "difficulty": 8,
+    "price": 16,
+    "description": "암기의 무게와 던지는 각도를 적은 표가 붙어 있다."
+  },
+  {
+    "id": "manual_cheolryeon_ja",
+    "name": "철련자 수법서",
+    "artId": "cheolryeon_ja",
+    "fragments": 2,
+    "difficulty": 16,
+    "price": 26,
+    "description": "손목 쓰는 법이 빼곡한 책자."
+  },
+  {
+    "id": "manual_sujeon_sul",
+    "name": "수전술 수법서",
+    "artId": "sujeon_sul",
+    "fragments": 2,
+    "difficulty": 18,
+    "price": 20,
+    "description": "암기의 무게와 던지는 각도를 적은 표가 붙어 있다."
+  },
+  {
+    "id": "manual_yeongsa_pyo",
+    "name": "영사표 수법서",
+    "artId": "yeongsa_pyo",
+    "fragments": 2,
+    "difficulty": 14,
+    "price": 22,
+    "description": "반쯤 찢긴 비전(秘傳) 문서."
+  },
+  {
+    "id": "manual_bigeom_sul",
+    "name": "비검술 수법서",
+    "artId": "bigeom_sul",
+    "fragments": 3,
+    "difficulty": 26,
+    "price": 36,
+    "description": "암기의 무게와 던지는 각도를 적은 표가 붙어 있다."
+  },
+  {
+    "id": "manual_maehwa_chim",
+    "name": "매화침 수법서",
+    "artId": "maehwa_chim",
+    "fragments": 3,
+    "difficulty": 28,
+    "price": 38,
+    "description": "반쯤 찢긴 비전(秘傳) 문서."
+  },
+  {
+    "id": "manual_hyeolyeong_chim",
+    "name": "혈영침 수법서",
+    "artId": "hyeolyeong_chim",
+    "fragments": 3,
+    "difficulty": 24,
+    "price": 32,
+    "description": "손목 쓰는 법이 빼곡한 책자."
+  },
+  {
+    "id": "manual_dokdan_sul",
+    "name": "독단술 수법서",
+    "artId": "dokdan_sul",
+    "fragments": 3,
+    "difficulty": 36,
+    "price": 0,
+    "description": "반쯤 찢긴 비전(秘傳) 문서."
+  },
+  {
+    "id": "manual_mancheon_hwau",
+    "name": "만천화우 수법서",
+    "artId": "mancheon_hwau",
+    "fragments": 4,
+    "difficulty": 52,
+    "price": 0,
+    "description": "암기의 무게와 던지는 각도를 적은 표가 붙어 있다."
+  },
+  {
+    "id": "manual_sunpung_bo",
+    "name": "순풍보 보법도",
+    "artId": "sunpung_bo",
+    "fragments": 1,
+    "difficulty": 8,
+    "price": 18,
+    "description": "숨과 걸음을 맞추는 법을 적었다."
+  },
+  {
+    "id": "manual_pungun_bo",
+    "name": "풍운보 보법도",
+    "artId": "pungun_bo",
+    "fragments": 2,
+    "difficulty": 16,
+    "price": 20,
+    "description": "발자국 그림이 이어진 보법도."
+  },
+  {
+    "id": "manual_yeongho_bo",
+    "name": "영호보 보법도",
+    "artId": "yeongho_bo",
+    "fragments": 2,
+    "difficulty": 18,
+    "price": 22,
+    "description": "숨과 걸음을 맞추는 법을 적었다."
+  },
+  {
+    "id": "manual_cheonri_haeng",
+    "name": "천리행 보법도",
+    "artId": "cheonri_haeng",
+    "fragments": 3,
+    "difficulty": 24,
+    "price": 36,
+    "description": "발자국 그림이 이어진 보법도."
+  },
+  {
+    "id": "manual_bihyeon_sinbeop",
+    "name": "비현신법 보법도",
+    "artId": "bihyeon_sinbeop",
+    "fragments": 4,
+    "difficulty": 50,
+    "price": 0,
+    "description": "발자국 그림이 이어진 보법도."
+  },
+  {
+    "id": "manual_bingsim_gyeol",
+    "name": "빙심결 구결",
+    "artId": "bingsim_gyeol",
+    "fragments": 3,
+    "difficulty": 38,
+    "price": 0,
+    "description": "운기 경로를 적은 구결."
   }
 ]

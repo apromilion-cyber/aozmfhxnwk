@@ -483,5 +483,900 @@
     "power": 0,
     "description": "태허(太虛)의 이치를 담았다는 전설의 신공.",
     "deviationRisk": 0.02
+  },
+  {
+    "id": "nangin_geom",
+    "name": "낭인검",
+    "style": "검법",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 8,
+    "internalCost": 1,
+    "power": 8,
+    "description": "떠돌이 무사들이 길에서 주워 익힌 막검. 초식이랄 것은 없어도 손에 익는다."
+  },
+  {
+    "id": "yuseong_geom",
+    "name": "유성검법",
+    "style": "검법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 3,
+    "power": 11,
+    "description": "별똥별처럼 한 점으로 쏘아 드는 쾌검. 초식은 단순하나 빠르다."
+  },
+  {
+    "id": "cheongpung_geom",
+    "name": "청풍검법",
+    "style": "검법",
+    "alignment": "정파",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 3,
+    "power": 11,
+    "description": "바람결을 타는 검. 몸놀림이 가벼울수록 검도 가벼워진다.",
+    "synergy": {
+      "style": "신법",
+      "perStage": 0.02
+    }
+  },
+  {
+    "id": "toesu_geom",
+    "name": "퇴수검",
+    "style": "검법",
+    "alignment": "사파",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 2,
+    "power": 11,
+    "description": "물러서는 척하다 찌르는 검. 비겁하지만 실전에서 통한다.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.25,
+      "power": 2
+    }
+  },
+  {
+    "id": "baekun_geom",
+    "name": "백운검법",
+    "style": "검법",
+    "alignment": "정파",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 14,
+    "description": "흰 구름이 산허리를 감싸듯 막기와 베기가 하나로 이어진다."
+  },
+  {
+    "id": "songhak_geom",
+    "name": "송학검법",
+    "style": "검법",
+    "alignment": "정파",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 13,
+    "description": "노송 위에 선 학의 자태를 본뜬 검법. 내력이 깊을수록 검이 맑아진다.",
+    "synergy": {
+      "style": "내공",
+      "perStage": 0.02
+    }
+  },
+  {
+    "id": "haeryong_geom",
+    "name": "해룡검",
+    "style": "검법",
+    "alignment": "중립",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 14,
+    "description": "물결처럼 굽이치는 검로. 배 위에서 싸우는 수적들이 즐겨 쓴다."
+  },
+  {
+    "id": "hanbing_geom",
+    "name": "한빙검",
+    "style": "검법",
+    "alignment": "중립",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 17,
+    "description": "검날에 서린 한기가 상대의 혈맥을 얼어붙게 한다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.15,
+      "power": 1
+    }
+  },
+  {
+    "id": "yeomhwa_geom",
+    "name": "염화검",
+    "style": "검법",
+    "alignment": "마교",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "검끝에 불꽃 같은 혈기를 실어 베는 마교의 검.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.3,
+      "power": 4
+    }
+  },
+  {
+    "id": "ilseom_geom",
+    "name": "일섬검",
+    "style": "검법",
+    "alignment": "중립",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 23,
+    "description": "단 한 번 뽑아 단 한 번 벤다. 발검(拔劍)의 극의.",
+    "synergy": {
+      "style": "신법",
+      "perStage": 0.03
+    }
+  },
+  {
+    "id": "gwihon_geom",
+    "name": "귀혼검",
+    "style": "검법",
+    "alignment": "마교",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 22,
+    "description": "검이 지나간 자리에 원혼의 울음이 남는다는 사검(邪劍).",
+    "onHit": {
+      "status": "injury",
+      "chance": 0.3,
+      "power": 5
+    }
+  },
+  {
+    "id": "cheonji_geom",
+    "name": "천지검",
+    "style": "검법",
+    "alignment": "중립",
+    "tier": 6,
+    "maxStage": 12,
+    "internalCost": 10,
+    "power": 26,
+    "description": "천지의 이치를 검 한 자루에 담았다는 전설의 검법.",
+    "synergy": {
+      "style": "내공",
+      "perStage": 0.03
+    }
+  },
+  {
+    "id": "sangdo_sul",
+    "name": "상도술",
+    "style": "도법",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 8,
+    "internalCost": 1,
+    "power": 7,
+    "description": "상단 호위들이 쓰는 도법. 베기보다 막기를 먼저 가르친다."
+  },
+  {
+    "id": "sanchae_do",
+    "name": "산채도법",
+    "style": "도법",
+    "alignment": "사파",
+    "tier": 1,
+    "maxStage": 8,
+    "internalCost": 1,
+    "power": 8,
+    "description": "산적들이 쓰는 투박한 칼질. 힘으로 밀어붙인다."
+  },
+  {
+    "id": "gwando_sul",
+    "name": "관도술",
+    "style": "도법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 2,
+    "power": 11,
+    "description": "언월도 쓰는 법을 짧은 칼에 옮긴 관병의 도법."
+  },
+  {
+    "id": "banwol_do",
+    "name": "반월도법",
+    "style": "도법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 3,
+    "power": 12,
+    "description": "반달을 그리는 큰 베기. 한 번 휘두르면 거둘 때까지 멈추지 않는다."
+  },
+  {
+    "id": "gyeongpung_do",
+    "name": "경풍도",
+    "style": "도법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 3,
+    "power": 12,
+    "description": "무게 대신 속도로 베는 가벼운 칼.",
+    "synergy": {
+      "style": "신법",
+      "perStage": 0.02
+    }
+  },
+  {
+    "id": "maenghwa_do",
+    "name": "맹화도",
+    "style": "도법",
+    "alignment": "중립",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 5,
+    "power": 15,
+    "description": "불길처럼 몰아치는 연환도. 숨 돌릴 틈을 주지 않는다."
+  },
+  {
+    "id": "heukpung_do",
+    "name": "흑풍도",
+    "style": "도법",
+    "alignment": "사파",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 14,
+    "description": "검은 바람처럼 휘몰아쳐 상대의 중심을 무너뜨린다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.15,
+      "power": 1
+    }
+  },
+  {
+    "id": "baekho_do",
+    "name": "백호도법",
+    "style": "도법",
+    "alignment": "정파",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 14,
+    "description": "범이 덮치듯 뛰어들며 내리치는 도법.",
+    "synergy": {
+      "style": "신법",
+      "perStage": 0.02
+    }
+  },
+  {
+    "id": "chilsal_do",
+    "name": "칠살도",
+    "style": "도법",
+    "alignment": "사파",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "일곱 번 베어 일곱 번 피를 본다는 살도(殺刀).",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.3,
+      "power": 3
+    }
+  },
+  {
+    "id": "hyeolsa_do",
+    "name": "혈사도",
+    "style": "도법",
+    "alignment": "마교",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 22,
+    "description": "피를 머금을수록 날카로워진다는 마도(魔刀).",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.35,
+      "power": 5
+    }
+  },
+  {
+    "id": "pacheon_do",
+    "name": "파천도",
+    "style": "도법",
+    "alignment": "중립",
+    "tier": 6,
+    "maxStage": 12,
+    "internalCost": 10,
+    "power": 27,
+    "description": "하늘을 쪼갠다는 일도(一刀). 내력 소모가 몹시 크다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.2,
+      "power": 1
+    }
+  },
+  {
+    "id": "bungwon_gwon",
+    "name": "저잣거리 주먹",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 8,
+    "internalCost": 0,
+    "power": 6,
+    "description": "시장 바닥 싸움꾼들의 주먹질. 맨손보다는 낫다."
+  },
+  {
+    "id": "ohyeong_gwon",
+    "name": "오형권",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 2,
+    "power": 10,
+    "description": "범·학·뱀·표범·용, 다섯 짐승의 형을 본뜬 권법."
+  },
+  {
+    "id": "cheolgap_gwon",
+    "name": "철갑권",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 2,
+    "power": 11,
+    "description": "쇠를 두드려 단련한 주먹. 맞은 쪽이 먼저 휘청인다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.1,
+      "power": 1
+    }
+  },
+  {
+    "id": "yeonhwan_tae",
+    "name": "연환퇴",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 2,
+    "power": 11,
+    "description": "발차기를 끊임없이 잇는 퇴법(腿法)."
+  },
+  {
+    "id": "palgwae_jang",
+    "name": "팔괘장",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 14,
+    "description": "여덟 방위를 밟으며 손바닥을 뻗는다. 발이 빠를수록 장이 매섭다.",
+    "synergy": {
+      "style": "신법",
+      "perStage": 0.02
+    }
+  },
+  {
+    "id": "dokjang",
+    "name": "독장",
+    "style": "권장",
+    "alignment": "마교",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 13,
+    "description": "손바닥에 독기를 모아 내장을 상하게 한다.",
+    "onHit": {
+      "status": "injury",
+      "chance": 0.3,
+      "power": 4
+    }
+  },
+  {
+    "id": "heukryong_jo",
+    "name": "흑룡조",
+    "style": "권장",
+    "alignment": "사파",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 14,
+    "description": "용의 발톱처럼 할퀴는 조법(爪法).",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.25,
+      "power": 3
+    }
+  },
+  {
+    "id": "hwalbul_jang",
+    "name": "활불장",
+    "style": "권장",
+    "alignment": "정파",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "자비를 담은 장력이 오히려 깊이 스민다.",
+    "synergy": {
+      "style": "내공",
+      "perStage": 0.02
+    }
+  },
+  {
+    "id": "hanbing_jang",
+    "name": "한빙장",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 17,
+    "description": "얼음장 같은 장력. 맞은 자리의 근육이 굳는다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.2,
+      "power": 1
+    }
+  },
+  {
+    "id": "cheonnoe_jang",
+    "name": "천뢰장",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 6,
+    "maxStage": 12,
+    "internalCost": 10,
+    "power": 26,
+    "description": "벼락을 손바닥에 담았다는 장법.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.25,
+      "power": 1
+    }
+  },
+  {
+    "id": "poison_fang",
+    "name": "독아(毒牙)",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 1,
+    "internalCost": 0,
+    "power": 6,
+    "description": "독을 품은 이빨.",
+    "onHit": {
+      "status": "injury",
+      "chance": 0.25,
+      "power": 3
+    }
+  },
+  {
+    "id": "great_claw",
+    "name": "맹수의 발톱",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 1,
+    "internalCost": 0,
+    "power": 9,
+    "description": "살을 찢는 거대한 발톱.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.3,
+      "power": 3
+    }
+  },
+  {
+    "id": "beast_charge",
+    "name": "들이받기",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 1,
+    "internalCost": 0,
+    "power": 7,
+    "description": "육중한 몸으로 들이받는다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.15,
+      "power": 1
+    }
+  },
+  {
+    "id": "bangeo_chang",
+    "name": "향병창술",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 8,
+    "internalCost": 1,
+    "power": 7,
+    "description": "향촌 민병이 배우는 창술. 거리를 지키는 데 능하다."
+  },
+  {
+    "id": "yupung_chang",
+    "name": "유풍창",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 2,
+    "power": 11,
+    "description": "버들가지처럼 휘어지는 창대로 빈틈을 파고든다."
+  },
+  {
+    "id": "hoeseon_chang",
+    "name": "회선창",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 3,
+    "power": 12,
+    "description": "몸을 돌려 창을 휘감아 친다.",
+    "synergy": {
+      "style": "신법",
+      "perStage": 0.02
+    }
+  },
+  {
+    "id": "baegeun_chang",
+    "name": "백은창",
+    "style": "창법",
+    "alignment": "정파",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 14,
+    "description": "은빛 창날이 비처럼 쏟아진다."
+  },
+  {
+    "id": "cheolgi_chang",
+    "name": "철기창",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 15,
+    "description": "기병의 돌격을 본뜬 일직선 찌르기."
+  },
+  {
+    "id": "dokryong_chang",
+    "name": "독룡창",
+    "style": "창법",
+    "alignment": "마교",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 5,
+    "power": 14,
+    "description": "창끝에 독을 바른 사도(邪道)의 창.",
+    "onHit": {
+      "status": "injury",
+      "chance": 0.25,
+      "power": 4
+    }
+  },
+  {
+    "id": "nakroe_chang",
+    "name": "낙뢰창",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "벼락처럼 내리꽂는 창.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.2,
+      "power": 1
+    }
+  },
+  {
+    "id": "sanghon_chang",
+    "name": "상혼창",
+    "style": "창법",
+    "alignment": "사파",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 17,
+    "description": "찌른 자리를 비틀어 상처를 넓히는 잔혹한 창.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.3,
+      "power": 3
+    }
+  },
+  {
+    "id": "unryong_chang",
+    "name": "운룡창",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 22,
+    "description": "구름 속 용처럼 사방에서 창끝이 나타난다.",
+    "synergy": {
+      "style": "신법",
+      "perStage": 0.03
+    }
+  },
+  {
+    "id": "tujeon_sul",
+    "name": "투전술",
+    "style": "암기",
+    "alignment": "사파",
+    "tier": 1,
+    "maxStage": 8,
+    "internalCost": 1,
+    "power": 7,
+    "description": "엽전 가장자리를 갈아 던진다. 노름꾼들의 호신술."
+  },
+  {
+    "id": "cheolryeon_ja",
+    "name": "철련자",
+    "style": "암기",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 2,
+    "power": 10,
+    "description": "쇠구슬을 튕겨 혈도를 친다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.15,
+      "power": 1
+    }
+  },
+  {
+    "id": "sujeon_sul",
+    "name": "수전술",
+    "style": "암기",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 2,
+    "power": 11,
+    "description": "소매 속 작은 노(弩)로 화살을 쏜다."
+  },
+  {
+    "id": "yeongsa_pyo",
+    "name": "영사표",
+    "style": "암기",
+    "alignment": "사파",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 3,
+    "power": 11,
+    "description": "뱀 머리 모양의 표창. 박히면 잘 빠지지 않는다.",
+    "onHit": {
+      "status": "injury",
+      "chance": 0.2,
+      "power": 3
+    }
+  },
+  {
+    "id": "bigeom_sul",
+    "name": "비검술",
+    "style": "암기",
+    "alignment": "중립",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 14,
+    "description": "단검을 던지고 거두는 수법."
+  },
+  {
+    "id": "maehwa_chim",
+    "name": "매화침",
+    "style": "암기",
+    "alignment": "정파",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 13,
+    "description": "매화 꽃잎처럼 흩날리는 은침.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.25,
+      "power": 3
+    }
+  },
+  {
+    "id": "hyeolyeong_chim",
+    "name": "혈영침",
+    "style": "암기",
+    "alignment": "마교",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 13,
+    "description": "피처럼 붉은 독침. 맞으면 상처가 아물지 않는다.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.3,
+      "power": 3
+    }
+  },
+  {
+    "id": "dokdan_sul",
+    "name": "독단술",
+    "style": "암기",
+    "alignment": "마교",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 16,
+    "description": "독이 든 환(丸)을 터뜨려 독무를 퍼뜨린다.",
+    "onHit": {
+      "status": "injury",
+      "chance": 0.35,
+      "power": 5
+    }
+  },
+  {
+    "id": "mancheon_hwau",
+    "name": "만천화우",
+    "style": "암기",
+    "alignment": "중립",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 21,
+    "description": "하늘 가득 꽃비가 내리듯 수십 개의 암기를 뿌린다.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.35,
+      "power": 4
+    }
+  },
+  {
+    "id": "sunpung_bo",
+    "name": "순풍보",
+    "style": "신법",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 8,
+    "internalCost": 0,
+    "power": 0,
+    "description": "바람을 등지고 걷는 법. 경공의 첫걸음."
+  },
+  {
+    "id": "pungun_bo",
+    "name": "풍운보",
+    "style": "신법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 0,
+    "power": 0,
+    "description": "바람과 구름을 밟듯 걷는다."
+  },
+  {
+    "id": "yeongho_bo",
+    "name": "영호보",
+    "style": "신법",
+    "alignment": "사파",
+    "tier": 2,
+    "maxStage": 10,
+    "internalCost": 0,
+    "power": 0,
+    "description": "여우처럼 틈을 비켜 가는 보법."
+  },
+  {
+    "id": "deungun_bo",
+    "name": "등운보",
+    "style": "신법",
+    "alignment": "정파",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 0,
+    "power": 0,
+    "description": "구름을 딛고 오르듯 몸을 솟구친다."
+  },
+  {
+    "id": "cheonri_haeng",
+    "name": "천리행",
+    "style": "신법",
+    "alignment": "중립",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 0,
+    "power": 0,
+    "description": "하루에 천 리를 간다는 경공."
+  },
+  {
+    "id": "bihyeon_sinbeop",
+    "name": "비현신법",
+    "style": "신법",
+    "alignment": "중립",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "그림자조차 남기지 않는 신법."
+  },
+  {
+    "id": "honwon_gigong",
+    "name": "혼원기공",
+    "style": "내공",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "흩어진 기를 하나로 모으는 기공. 배우기 쉽고 탈이 없다."
+  },
+  {
+    "id": "jasan_simbeop",
+    "name": "자산심법",
+    "style": "내공",
+    "alignment": "사파",
+    "tier": 2,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "남의 피로 기를 덥히는 사도의 심법.",
+    "deviationRisk": 0.03
+  },
+  {
+    "id": "unhak_gong",
+    "name": "운학공",
+    "style": "내공",
+    "alignment": "정파",
+    "tier": 3,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "학이 구름을 타듯 기를 돌린다."
+  },
+  {
+    "id": "hyeolsa_gong",
+    "name": "혈사공",
+    "style": "내공",
+    "alignment": "마교",
+    "tier": 3,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "피를 끓여 내력을 억지로 끌어올린다.",
+    "deviationRisk": 0.06
+  },
+  {
+    "id": "bingsim_gyeol",
+    "name": "빙심결",
+    "style": "내공",
+    "alignment": "중립",
+    "tier": 4,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "마음을 얼음처럼 가라앉혀 내력을 쌓는다.",
+    "deviationRisk": 0.02
+  },
+  {
+    "id": "geumgang_gong",
+    "name": "금강불괴공",
+    "style": "내공",
+    "alignment": "정파",
+    "tier": 6,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "몸을 금강처럼 만든다는 호신기공.",
+    "deviationRisk": 0.03
   }
 ]

@@ -2,6 +2,5 @@ node_modules
 dist
 coverage
 package-lock.json
-tests/fixtures/save-v2.json
-tests/fixtures/save-v3.json
-tests/fixtures/save-v4.json
+tests/fixtures/
+build

@@ -140,6 +140,7 @@ const EncounterBase = {
   weight: z.number().positive(),
   text: Texts,
   faction: Id.optional(), // 이 세력의 영역에서 더 자주 발생
+  terrains: z.array(Terrain).min(1).optional(), // 이 지형에서만 발생 (없으면 어디서나)
 };
 
 export const EncounterSchema = z.discriminatedUnion('kind', [
