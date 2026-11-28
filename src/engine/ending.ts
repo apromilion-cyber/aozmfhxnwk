@@ -2,6 +2,7 @@ import type { Content, Ending } from '../content/schema.js';
 import { getEnding, getFaction, realmFor, realmIndex } from '../content/lookup.js';
 import { siteAt } from '../world/generate.js';
 import type { Ctx } from './context.js';
+import { sectNameFor } from './family.js';
 import type { GameState } from './state.js';
 
 /**
@@ -122,7 +123,12 @@ export function foundSect(ctx: Ctx, confirm: boolean): void {
     return;
   }
   if (e.require.minSilver) p.silver -= e.require.minSilver;
+  const name = sectNameFor(ctx.s.seed, p.name, ctx.c);
+  ctx.s.record.sectName = name;
   finish(ctx, e);
+  ctx.say(
+    `문파의 이름은 「${name}」. 다음 생애의 강호에 ${name}이(가) 세력으로 서서, 그대의 무공을 전한다.`,
+  );
 }
 
 /** 상태 화면용: 지금 맺을 수 있는 엔딩 */

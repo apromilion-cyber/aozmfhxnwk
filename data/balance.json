@@ -148,5 +148,13 @@
   "masterLessonArtExp": 12,
   "masterLessonInsight": 2,
   "masterAvengeFame": 15,
-  "revengeFame": 20
+  "revengeFame": 20,
+  "familySectPower": 40,
+  "familySectPowerPerRealm": 10,
+  "familySectMembers": 6,
+  "familySectHeirRep": 15,
+  "waypointTowns": 3,
+  "waypointMin": 5,
+  "waypointMax": 8,
+  "familySectHqNear": 7
 }

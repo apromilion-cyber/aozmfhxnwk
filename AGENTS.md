@@ -13,7 +13,7 @@
 1. `git status`와 `git log --oneline -10`으로 다른 에이전트가 남긴 최근 작업을 확인한다. 남의 미커밋 변경을 지우거나 덮어쓰지 않는다.
 2. 다음 문서를 읽는다.
    - `docs/RULES.md` — 필수 수칙 (아키텍처·결정론·데이터·품질·디자인·문체)
-   - `docs/ROADMAP.md` — 마일스톤과 현재 진척 (2기 M8~M12. M8 베타 대기, M9 강호의 사건·M10 인연 완료, 다음은 M11 가문. M0~M7 기록은 `docs/history/ROADMAP-M0-M7.md`)
+   - `docs/ROADMAP.md` — 마일스톤과 현재 진척 (2기 M8~M12. M8 베타 대기, M9 강호의 사건·M10 인연·M11 가문 완료, 다음은 베타 2차와 M12 1.0. M0~M7 기록은 `docs/history/ROADMAP-M0-M7.md`)
    - `CLAUDE.md` — 명령·아키텍처·시스템별 모듈 요약
    - 작업 영역에 따라: `docs/lore/style-guide.md`(문체), `docs/RELEASE.md`(배포), `docs/BETA.md`, `docs/ideas.md`
 3. 의존성: `npm ci` (Node 22 이상).
@@ -64,22 +64,23 @@
 - 세력을 추가할 때: 구버전 세이브의 세계에는 새 세력의 본거지가 없다. 세이브 변환에서 `world/generate.ts`의 `placeFactionHq`로 세우고(v6→v7 참고), 그 전까지는 `worldsim` 리스폰처럼 `s.factions`에 없는 세력은 건너뛴다.
 - 강호의 사건(`src/engine/events.ts`)은 `world` 스트림만 쓰고, 일어나면 `⚑ 강호 소식`으로 플레이어에게 알린다. 봇은 같은 소식·`정세`·`대회` 안내로 움직인다. 빈도·규모는 `data/balance.json`(`war*`·`tournament*`·`succession*`).
 - 인연(M10): 인물의 장비(`npc.gear`)는 `rollNpcGear`가 시드·NPC id로 정한다 (월드 난수를 쓰지 않으므로 월드 생성이 흔들리지 않는다). 전투 상대 스냅샷 `Foe.gear`로 넘어가 전투·위협도에 반영되고, 쓰러뜨리면 그 장비가 남는다. 이름 있는 적은 `data/enemies.json`의 `gear` — 장비를 줄 때는 능력치에서 장비 몫을 빼서 강함을 유지한다. 사사는 `src/engine/master.ts`, 전생의 원수는 `legends.ts`(`record.killer` → 계승 기록 → `Legend.killer`). 수치는 `npcGear*`·`master*`·`revengeFame`.
+- 가문(M11): 창파한 문파는 다음 생애의 강호에 세력 `family_sect`로 선다. 정의가 데이터가 아니라 상태(`s.familySect`)에서 만들어지므로 엔진은 `Ctx`의 `ctx.c`(가문 문파가 덧붙은 콘텐츠)를 써야 하고, 엔진 밖(봇·UI)에서 세력을 찾을 때는 `src/engine/family.ts`의 `contentFor(s, c)`를 쓴다. 원래 콘텐츠로 `getFaction`을 부르면 가문 문파에서 예외가 난다. 장기 해금 조건은 `UnlockSchema`의 `totalDays`·`endings`·`generation`·`sectLives`.
 - 소문은 `addRumor(ctx, text, 중요도 1~3)`로 남긴다. 하루 상한(`rumorDailyCap`)을 넘으면 가벼운 것이 밀려난다.
 - 기존 무협 작품의 고유명사(특정 소설의 인물·문파·무공 이름)는 쓰지 않는다. 구파일방 같은 장르 공용 개념은 괜찮다.
 
 ## 5. 세이브 호환
 
 - `GameState` 구조를 바꾸면 반드시 세 가지를 함께 한다.
-  1. `src/engine/state.ts`의 `SAVE_VERSION`을 올린다 (현재 **8**).
+  1. `src/engine/state.ts`의 `SAVE_VERSION`을 올린다 (현재 **9**).
   2. `src/engine/migrations.ts`에 `N → N+1` 변환 함수를 추가한다.
   3. `tests/fixtures/save-vN.json` 픽스처를 추가한다 (살아 있는 캐릭터로 몇 턴 진행한 상태).
 - `tests/compat.test.ts`가 v1부터 현재까지 모든 픽스처를 불러와 이어 플레이한다. 기존 픽스처는 고치지 않는다.
-- 계승 기록(`Legacy`, `saves/legacy.json`)은 세이브와 별개 파일이며 생애 사이에만 바뀐다.
+- 계승 기록(`Legacy`, `saves/legacy.json`)은 세이브와 별개 파일이며 생애 사이에만 바뀐다. 구조를 바꾸면 `src/engine/legacy.ts`의 `LEGACY_VERSION`(현재 **2**)을 올리고 `LEGACY_MIGRATIONS`에 `N → N+1` 변환을 넣고, `tests/family.test.ts`처럼 옛 버전 JSON을 불러오는 테스트를 추가한다.
 
 ## 6. 밸런스
 
 - 밸런스 수치(`data/balance.json`, 적·무공 수치, 출신 보너스 등)를 바꾸면 **변경 전후로** `npm run simulate -- 2000`을 돌려 비교하고, 결과를 커밋 메시지나 보고에 적는다.
-- 현재 기준선(M8): **생존 중앙값 27일 안팎 · 3일 내 사망 5% 이하 · 30일째 경지 중앙값 일류.** (M10 결과 28.9일) 기준선을 벗어나면 사용자에게 보고하고, 기준선 자체를 바꾸면 `CLAUDE.md`, 이 문서, `docs/ROADMAP.md`를 모두 갱신한다.
+- 현재 기준선(M8): **생존 중앙값 27일 안팎 · 3일 내 사망 5% 이하 · 30일째 경지 중앙값 일류.** (M11 결과 28.7일) 기준선을 벗어나면 사용자에게 보고하고, 기준선 자체를 바꾸면 `CLAUDE.md`, 이 문서, `docs/ROADMAP.md`를 모두 갱신한다.
 - 마일스톤 단위 변경 뒤에는 `--report`로 `docs/balance-report.md`를 다시 만든다.
 
 ## 7. 서술과 문체

@@ -1,4 +1,5 @@
 import type { Content } from '../content/schema.js';
+import { contentFor } from './family.js';
 import { getArt, getBackground, getFaction, getItem, realmFor } from '../content/lookup.js';
 import { siteAt, tileAt } from '../world/generate.js';
 import { effectiveStats, maxHp, maxInternal } from './character.js';
@@ -365,7 +366,8 @@ function describeHelp(ctx: Ctx): void {
 }
 
 /** 생애가 끝났을 때(사망·엔딩) 요약 */
-export function runSummary(state: GameState, content: Content): string[] {
+export function runSummary(state: GameState, raw: Content): string[] {
+  const content = contentFor(state, raw);
   const p = state.player;
   const day = Math.floor(state.tick / content.balance.ticksPerDay) + 1;
   const best = [...p.arts].sort((a, b) => b.stage - a.stage || a.id.localeCompare(b.id))[0];

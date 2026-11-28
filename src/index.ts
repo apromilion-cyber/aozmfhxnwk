@@ -5,7 +5,7 @@ import { pickMode } from './ui/display.js';
 import { DATA_DIR } from './ui/paths.js';
 import { runTerminal } from './ui/terminal.js';
 
-// 사용법: murim-rogue [시드] [--plain | --reader | --color] [--version] [--where] [--bundle]
+// 사용법: murim-rogue [시드] [--plain | --reader | --color] [--version] [--where] [--bundle] [--family]
 const args = process.argv.slice(2);
 
 /** 처리하지 못한 오류: 로컬 크래시 기록을 남기고 종료한다 (세이브는 마지막 저장 시점 그대로) */
@@ -30,6 +30,19 @@ async function main(): Promise<void> {
   }
   if (args.includes('--where')) {
     console.log(`세이브·설정·오류 기록 폴더: ${DATA_DIR}`);
+    return;
+  }
+  if (args.includes('--family')) {
+    const { readLegacy } = await import('./ui/storage.js');
+    const { familyTreeLines, legacyProgress } = await import('./engine/legacy.js');
+    const { legacy, warning } = readLegacy();
+    if (warning) console.log(warning);
+    const g = legacyProgress(legacy);
+    console.log('가문 계보');
+    for (const line of familyTreeLines(legacy, loadContent())) console.log(line);
+    console.log(
+      `생애 ${g.lives}번 · 모두 합쳐 ${g.totalDays}일 · 맞아 본 엔딩 ${g.endings}가지 · 같은 문파 최다 ${g.sectLives}생애`,
+    );
     return;
   }
   if (args.includes('--bundle')) {

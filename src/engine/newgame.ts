@@ -12,6 +12,8 @@ import { emptySetup, type LifeSetup } from './legacy.js';
 import { legendNpcs, placeLegends, spreadLegends } from './legends.js';
 import { getArt, getItem, getRegion } from '../content/lookup.js';
 import { distance } from '../world/generate.js';
+import { FAMILY_SECT_ID, familyFaction, withFamilySect } from './family.js';
+import { addRumor } from './rumor.js';
 
 /**
  * 새 생애 시작. 같은 시드 + 같은 콘텐츠 + 같은 계승 설정 → 같은 강호.
@@ -21,9 +23,11 @@ export function newGame(
   seed: number,
   playerName: string,
   backgroundId: string,
-  content: Content,
+  raw: Content,
   setup: LifeSetup = emptySetup(),
 ): GameState {
+  // 가문의 문파(M11)가 있으면 이 강호에서는 그 세력도 콘텐츠의 일부다
+  const content = withFamilySect(raw, setup.familySect);
   const root = new Rng(seed);
   const world = generateWorld(root.fork('world'), content);
   const legendRng = root.fork('legends');
@@ -73,15 +77,19 @@ export function newGame(
       killer: null,
       gearGained: {},
       endingId: null,
+      sectName: null,
     },
     run: { modifiers: [...setup.modifiers], startId: setup.start.id, lineage: setup.lineage },
     legends,
     textMemory: {},
     tutorial: { on: setup.tutorial, seen: [] },
+    familySect: setup.familySect,
   };
   applySetup(state, content, setup);
   state.territory = computeTerritory(state, content);
-  const ctx = new Ctx(state, content);
+  const ctx = new Ctx(state, raw);
+  // 가문의 문파 소문을 전설보다 먼저: 하루 소문 상한에서 같은 중요도면 먼저 난 것이 남는다
+  spreadFamilySect(ctx, setup);
   spreadLegends(ctx);
   refreshBoards(ctx);
   revealAround(ctx, 2);
@@ -90,6 +98,32 @@ export function newGame(
     if (site.kind === 'town') ctx.s.explored[site.y * world.width + site.x] = true;
   }
   return ctx.commit();
+}
+
+/**
+ * 가문의 문파: 다른 세력과의 관계를 맞추고(세력 정의의 관계를 상대 쪽에도),
+ * 가문을 이은 후손이면 평판을 얹어 주고, 강호에 소문을 낸다.
+ */
+function spreadFamilySect(ctx: Ctx, setup: LifeSetup): void {
+  const fs = setup.familySect;
+  if (!fs) return;
+  const def = familyFaction(fs, ctx.c);
+  for (const f of ctx.s.factions) {
+    const rel = def.relations[f.id];
+    if (rel !== undefined) f.relations[FAMILY_SECT_ID] = rel;
+  }
+  const mine = ctx.s.factions.find((f) => f.id === FAMILY_SECT_ID);
+  if (mine && setup.lineage) mine.playerRep += ctx.c.balance.familySectHeirRep;
+  const hq = ctx.s.world.sites.find((x) => x.factionId === FAMILY_SECT_ID && x.kind === 'hq');
+  addRumor(
+    ctx,
+    ctx.worldText('familySect', {
+      sect: fs.name,
+      founder: fs.founder,
+      where: hq ? `(${hq.x}, ${hq.y})` : '어딘가',
+    }),
+    2,
+  );
 }
 
 /** 계승 설정을 갓 태어난 플레이어에게 적용한다 */

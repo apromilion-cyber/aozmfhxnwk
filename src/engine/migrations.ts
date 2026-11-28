@@ -177,4 +177,10 @@ export const MIGRATIONS: Record<number, (old: Raw, content: Content) => Raw> = {
       record: { ...obj(old.record), killer: null, gearGained: {} },
     };
   },
+  // v8 → v9 (M11): 가문의 문파(옛 세이브의 강호에는 없다) · 창파한 문파 이름
+  8: (old) => ({
+    ...old,
+    familySect: null,
+    record: { ...obj(old.record), sectName: null },
+  }),
 };

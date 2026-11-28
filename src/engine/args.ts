@@ -4,13 +4,15 @@ import { siteAt } from '../world/generate.js';
 import { parseCommand, type Command } from './commands.js';
 import { Ctx } from './context.js';
 import { shopStock } from './equipment.js';
+import { contentFor } from './family.js';
 import type { GameState } from './state.js';
 
 /**
  * 번호 인자를 받는 명령에서, 번호 대신 쓸 수 있는 이름 목록 (번호 순).
  * UI 가 Tab 자동완성과 "이름 → 번호" 변환에 쓴다. 상태를 바꾸지 않는다.
  */
-export function argOptions(s: GameState, c: Content, type: Command['type']): string[] {
+export function argOptions(s: GameState, raw: Content, type: Command['type']): string[] {
+  const c = contentFor(s, raw);
   const p = s.player;
   switch (type) {
     case 'train':

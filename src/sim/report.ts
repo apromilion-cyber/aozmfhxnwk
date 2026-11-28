@@ -14,6 +14,7 @@ import {
   unlockedContent,
   type Legacy,
 } from '../engine/legacy.js';
+import { FAMILY_SECT_ID } from '../engine/family.js';
 import { newGame } from '../engine/newgame.js';
 import type { GameState } from '../engine/state.js';
 import { botChoices, simulateRun } from './bot.js';
@@ -149,13 +150,50 @@ export interface ChainSummary {
   unlocks: [string, number][]; // [해금 이름, 몇 번째 생애에서]
   graveFoes: number; // 원수가 기다리는 무덤이 있던 생애 수
   revenges: number; // 그 원수를 갚은 생애 수
+  /** M11: 생애별 계승 포인트 */
+  points: number[];
+  /** 모든 해금이 열린 생애 (끝내 다 열리지 않았으면 -1) */
+  allUnlocked: number;
+  familyLives: number; // 가문의 문파가 강호에 서 있던 생애 수
+  familyJoined: number; // 그 문파에 입문한 생애 수
+  heirLives: number; // 후손으로 태어난 생애 수
+  maxGeneration: number;
 }
 
+/** 해금 조건이 있는 콘텐츠의 수 (출신·계승 특성·수정자·시작 지점) */
+export function unlockableCount(c: Content): number {
+  return [...c.backgrounds, ...c.legacy.perks, ...c.legacy.modifiers, ...c.legacy.starts].filter(
+    (x) => x.unlock,
+  ).length;
+}
+
+/** 계승 사슬의 기본 생애 수 (M11 완료 기준: 10생째까지 본다) */
+export const CHAIN_LIVES = 15;
+
 /** 같은 계승 기록으로 lives 번의 생애를 잇는다 */
-export function summarizeChain(k: number, c: Content, lives = 8, maxSteps = 3000): ChainSummary {
+export function summarizeChain(
+  k: number,
+  c: Content,
+  lives = CHAIN_LIVES,
+  maxSteps = 3000,
+): ChainSummary {
   let legacy: Legacy = emptyLegacy();
   const rng = new Rng(9000 + k);
-  const out: ChainSummary = { days: [], plain: [], unlocks: [], graveFoes: 0, revenges: 0 };
+  const out: ChainSummary = {
+    days: [],
+    plain: [],
+    unlocks: [],
+    graveFoes: 0,
+    revenges: 0,
+    points: [],
+    allUnlocked: -1,
+    familyLives: 0,
+    familyJoined: 0,
+    heirLives: 0,
+    maxGeneration: 1,
+  };
+  const total = unlockableCount(c);
+  let opened = 0;
   for (let life = 0; life < lives; life++) {
     const bg = rng.pick(unlockedContent(legacy, c).backgrounds);
     const { setup, cost } = buildSetup(legacy, botChoices(legacy, c, rng), c);
@@ -168,11 +206,19 @@ export function summarizeChain(k: number, c: Content, lives = 8, maxSteps = 3000
     legacy = res.legacy;
     const d = dayOf(state, c);
     out.days.push(d);
+    out.points.push(res.record.points);
+    if (state.familySect) out.familyLives += 1;
+    if (res.record.sects.includes(FAMILY_SECT_ID)) out.familyJoined += 1;
+    if (setup.lineage) out.heirLives += 1;
+    out.maxGeneration = Math.max(out.maxGeneration, setup.lineage?.generation ?? 1);
     if (life > 0 && setup.modifiers.length === 0 && setup.start.kind === 'default')
       out.plain.push(d);
     const n = res.newlyUnlocked;
-    for (const u of [...n.backgrounds, ...n.perks, ...n.modifiers, ...n.starts])
+    for (const u of [...n.backgrounds, ...n.perks, ...n.modifiers, ...n.starts]) {
       out.unlocks.push([u.name, life + 1]);
+      opened += 1;
+    }
+    if (opened >= total && out.allUnlocked < 0) out.allUnlocked = life + 1;
   }
   return out;
 }
@@ -246,6 +292,19 @@ export interface Report {
     infamy: { mean: number; p90: number };
   };
   unlocks: { name: string; ratio: number; meanLife: number }[];
+  m11: {
+    /** 모든 해금이 열린 사슬 비율과, 그 사슬들의 평균 생애 */
+    allRatio: number;
+    allMean: number;
+    /** 끝내 열리지 않은 사슬은 (생애 수 + 1)로 쳐서 낸 평균 (하한) */
+    allCensored: number;
+    points: number[]; // 생애별 평균 포인트
+    pointsRatio: number; // 10생째 / 1생째
+    familyLives: number; // 가문의 문파가 서 있던 생애 비율
+    familyJoined: number; // 그중 입문한 비율
+    heirLives: number;
+    maxGeneration: number; // 사슬별 최대 대(代)의 평균
+  };
 }
 
 export function aggregate(
@@ -375,6 +434,7 @@ export function aggregate(
       ratio: ls.length / Math.max(1, chains.length),
       meanLife: mean(ls),
     })),
+    m11: m11Stats(chains, lives),
   };
   return report;
 }
@@ -406,6 +466,26 @@ function m10Stats(runs: readonly RunSummary[], chains: readonly ChainSummary[]):
     gearPerRun: all / Math.max(1, runs.length),
     graveFoes: foes / Math.max(1, lives),
     revenges: chains.reduce((sum, ch) => sum + ch.revenges, 0) / Math.max(1, foes),
+  };
+}
+
+function m11Stats(chains: readonly ChainSummary[], lives: number): Report['m11'] {
+  const done = chains.filter((ch) => ch.allUnlocked > 0);
+  const allLives = chains.reduce((sum, ch) => sum + ch.days.length, 0);
+  const family = chains.reduce((sum, ch) => sum + ch.familyLives, 0);
+  const points = Array.from({ length: lives }, (_, i) =>
+    mean(chains.map((ch) => ch.points[i] ?? 0)),
+  );
+  return {
+    allRatio: done.length / Math.max(1, chains.length),
+    allMean: mean(done.map((ch) => ch.allUnlocked)),
+    allCensored: mean(chains.map((ch) => (ch.allUnlocked > 0 ? ch.allUnlocked : lives + 1))),
+    points,
+    pointsRatio: (points[9] ?? 0) / Math.max(1, points[0] ?? 0),
+    familyLives: family / Math.max(1, allLives),
+    familyJoined: chains.reduce((sum, ch) => sum + ch.familyJoined, 0) / Math.max(1, family),
+    heirLives: chains.reduce((sum, ch) => sum + ch.heirLives, 0) / Math.max(1, allLives),
+    maxGeneration: mean(chains.map((ch) => ch.maxGeneration)),
   };
 }
 
@@ -446,6 +526,7 @@ export function formatSummary(r: Report): string[] {
       `계승 사슬 ${r.chains.count}개 × ${r.chains.lives}생: 생애별 평균 생존일 ${r.chains.perLife.map((d) => d.toFixed(0)).join(' → ')}`,
       `  2생 이후 계승만 받은 생애: 평균 ${r.chains.plain.toFixed(1)}일 (${r.chains.plainN}판)`,
       `  해금: ${r.unlocks.map((u) => `${u.name} ${pct(u.ratio)}·${u.meanLife.toFixed(1)}생`).join(', ')}`,
+      `M11: 모든 해금 ${pct(r.m11.allRatio)} 사슬에서 평균 ${r.m11.allMean.toFixed(1)}생 (미완은 ${r.chains.lives + 1}생으로: ${r.m11.allCensored.toFixed(1)}생) · 10생/1생 포인트 ${r.m11.pointsRatio.toFixed(2)}배 · 가문 문파 ${pct(r.m11.familyLives)} (입문 ${pct(r.m11.familyJoined)}) · 후손 ${pct(r.m11.heirLives)} · 최대 ${r.m11.maxGeneration.toFixed(1)}대`,
     );
   return out;
 }
@@ -554,6 +635,13 @@ export function formatMarkdown(r: Report, meta: { contentStats: string[] }): str
     '| 해금 | 도달 비율 | 평균 생애 |',
     '| --- | --: | --: |',
     ...r.unlocks.map((u) => `| ${u.name} | ${pct(u.ratio)} | ${u.meanLife.toFixed(1)} |`),
+    '',
+    '## 가문과 장기 목표',
+    '',
+    `- 모든 해금이 열린 사슬 ${pct(r.m11.allRatio)} · 그 사슬의 평균 ${r.m11.allMean.toFixed(1)}생 · 끝내 다 열리지 않은 사슬을 ${r.chains.lives + 1}생으로 친 평균 ${r.m11.allCensored.toFixed(1)}생`,
+    `- 생애별 평균 계승 포인트: ${r.m11.points.map((v) => v.toFixed(0)).join(' → ')} (10생째 / 1생째 ${r.m11.pointsRatio.toFixed(2)}배)`,
+    `- 가문의 문파가 강호에 서 있던 생애 ${pct(r.m11.familyLives)} · 그 문파에 입문 ${pct(r.m11.familyJoined)}`,
+    `- 후손으로 태어난 생애 ${pct(r.m11.heirLives)} · 사슬별 최대 대(代) 평균 ${r.m11.maxGeneration.toFixed(1)}`,
     '',
   );
   return L.join('\n');

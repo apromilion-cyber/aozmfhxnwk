@@ -16,6 +16,7 @@ import {
   type LifeChoices,
 } from '../engine/legacy.js';
 import { atOwnHq, hqHere, joinBlocker } from '../engine/sect.js';
+import { contentFor, FAMILY_SECT_ID } from '../engine/family.js';
 import { dangerLevel } from '../engine/explore.js';
 import { isGear, shopStock } from '../engine/equipment.js';
 import { itemPrice } from '../engine/town.js';
@@ -25,13 +26,14 @@ import { npcFoe, npcsHere } from '../engine/npc.js';
 import type { Command, Direction } from '../engine/commands.js';
 import { step } from '../engine/step.js';
 import type { GameState } from '../engine/state.js';
-import { getArt, getItem, getRegion, realmFor } from '../content/lookup.js';
+import { getArt, getFaction, getItem, getRegion, realmFor } from '../content/lookup.js';
 import { siteAt, steps, tileAt } from '../world/generate.js';
 
 const DIRS: Direction[] = ['n', 's', 'e', 'w'];
 
 /** 그럴듯하게 플레이하는 휴리스틱 봇. 밸런스 시뮬레이션용. */
-export function heuristicCommand(s: GameState, c: Content, rng: Rng): Command {
+export function heuristicCommand(s: GameState, raw: Content, rng: Rng): Command {
+  const c = contentFor(s, raw);
   const p = s.player;
   const hpRatio = p.hp / maxHp(p, c);
   const salve = p.inventory.findIndex((x) => x.id === 'wound_salve');
@@ -67,7 +69,9 @@ export function heuristicCommand(s: GameState, c: Content, rng: Rng): Command {
   // 엔딩: 큰 엔딩은 조건이 되면 바로, 은거는 오래 산 뒤 가끔
   if (s.status === 'exploring') {
     const site = siteAt(s.world, p.x, p.y);
-    if (site?.kind === 'town' && !p.sect && bestEnding(s, c, 'found'))
+    const topRank = (sect: NonNullable<typeof p.sect>) =>
+      sect.rank >= getFaction(c, sect.factionId).ranks.length - 1;
+    if (site?.kind === 'town' && (!p.sect || topRank(p.sect)) && bestEnding(s, c, 'found'))
       return { type: 'found', confirm: true };
     const retire = bestEnding(s, c, 'retire');
     const days = s.tick / c.balance.ticksPerDay;
@@ -229,6 +233,17 @@ function travelGoal(s: GameState, c: Content, today: number): { x: number; y: nu
   const teacher = m ? s.npcs.find((n) => n.id === m.npcId && n.alive) : undefined;
   if (m && teacher && (lessonReady(new Ctx(s, c)) || (m.avenged && !m.secretTaught)))
     if (steps(teacher, s.player) <= 5) return teacher;
+  // 사람처럼: 사문 없이 다니다 받아 줄 문파의 본산이 가까우면 찾아가 입문한다
+  // (가문의 문파(M11)는 조금 멀어도 찾아간다)
+  if (!s.player.sect) {
+    const ctx = new Ctx(s, c);
+    const hq = s.world.sites
+      .filter((x) => x.kind === 'hq' && x.factionId)
+      .filter((x) => steps(x, s.player) <= (x.factionId === FAMILY_SECT_ID ? 6 : 4))
+      .filter((x) => !joinBlocker(ctx, getFaction(ctx.c, x.factionId ?? '')))
+      .sort((a, b) => steps(a, s.player) - steps(b, s.player) || a.id.localeCompare(b.id))[0];
+    if (hq) return hq;
+  }
   for (const q of s.player.quests) {
     if (q.kind === 'delivery') {
       const d = s.world.sites.find((x) => x.id === q.destSiteId);
@@ -390,11 +405,13 @@ export function botChoices(legacy: Legacy, c: Content, rng: Rng): LifeChoices {
     if (afford({ perks: [...ch.perks, perk.id] })) ch.perks.push(perk.id);
   }
   for (const mod of open.modifiers) if (rng.chance(0.3)) ch.modifiers.push(mod.id);
+  // 옛 사문의 그늘: 가문의 문파가 전생의 사문이면 그쪽을 먼저
   const sects = pastSects(legacy);
+  const home = sects.includes(FAMILY_SECT_ID) ? FAMILY_SECT_ID : sects[0];
   const gate = open.starts.find((st) => st.kind === 'hq');
-  if (gate && sects[0] && rng.chance(0.25)) {
+  if (gate && home && rng.chance(0.25)) {
     ch.startId = gate.id;
-    ch.startFactionId = sects[0];
+    ch.startFactionId = home;
   }
   return ch;
 }

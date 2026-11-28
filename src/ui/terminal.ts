@@ -25,6 +25,10 @@ import { writeCrashReport } from './crash.js';
 import {
   buildSetup,
   chronicleLines,
+  familyLines,
+  familySectSeed,
+  familyTreeLines,
+  legacyGoalLines,
   defaultChoices,
   heirOption,
   LegacyError,
@@ -142,6 +146,11 @@ async function createCharacter(
   print(['', tint('bold', '═══ 환생 ═══')]);
   if (legacy.lives.length > 0) {
     print(['전생의 기록', ...chronicleLines(legacy, content, 5), `계승 포인트 ${legacy.points}`]);
+    // 가문 계보 (M11): 대를 이은 가문이나 가문의 문파가 있을 때만
+    if (familyLines(legacy).length || familySectSeed(legacy, content))
+      print(['', '가문 계보', ...familyTreeLines(legacy, content)]);
+    const goals = legacyGoalLines(legacy, content);
+    if (goals.length) print(['', '아직 열리지 않은 것', ...goals]);
   }
   let choices = defaultChoices(content);
   const heir = heirOption(legacy, content);

@@ -149,6 +149,32 @@ function placeSites(world: WorldMap, rng: Rng, content: Content): void {
   makeTown(startTile);
   world.start = { x: startTile.x, y: startTile.y };
 
+  // 길목 마을 (M11): 시작 마을에서 적당히 떨어진 고리(waypointMin~Max)에, 서로 다른 방향으로.
+  // 갓 태어난 몸으로 버틸 만한 마을이 여럿 있어야 대안 시작점(먼 객지·옛 사문)이 겹치지 않는다.
+  const angle = (t: { x: number; y: number }) =>
+    Math.atan2(t.y - world.start.y, t.x - world.start.x);
+  const apart = (a: number, b2: number) => {
+    const d = Math.abs(a - b2) % (2 * Math.PI);
+    return Math.min(d, 2 * Math.PI - d);
+  };
+  const ring: number[] = [];
+  for (let k = 0; k < b.waypointTowns && world.sites.length < b.townCount; k++) {
+    const pool = world.tiles.filter((t) => {
+      if (t.siteId || t.terrain === '강호' || t.terrain === '설원' || !farFromSites(t))
+        return false;
+      const d = distance(t, world.start);
+      return (
+        d >= b.waypointMin &&
+        d <= b.waypointMax &&
+        ring.every((a) => apart(a, angle(t)) >= (Math.PI * 2) / (b.waypointTowns + 1))
+      );
+    });
+    if (!pool.length) break;
+    const t = rng.pick(pool);
+    ring.push(angle(t));
+    makeTown(t);
+  }
+
   // 나머지 마을: 거리 제약을 지키며 무작위 배치 (실패하면 제약 완화)
   for (let attempt = 0; world.sites.length < b.townCount && attempt < 2000; attempt++) {
     const t = rng.pick(world.tiles);
@@ -177,9 +203,9 @@ export function placeFactionHq(world: WorldMap, f: Faction, rng: Rng, content: C
   }
   const far = (t: Tile) =>
     world.sites.every((s) => distance(s, t) >= content.balance.siteMinDistance);
-  const candidates = world.tiles.filter(
-    (t) => !t.siteId && f.hqTerrain.includes(t.terrain) && far(t),
-  );
+  const near = (t: Tile) => f.hqNear === undefined || distance(t, world.start) <= f.hqNear;
+  const fits = world.tiles.filter((t) => !t.siteId && f.hqTerrain.includes(t.terrain) && far(t));
+  const candidates = fits.filter(near).length ? fits.filter(near) : fits;
   const pool = candidates.length ? candidates : world.tiles.filter((t) => !t.siteId);
   const t = rng.pick(pool);
   world.sites.push({

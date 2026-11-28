@@ -9,6 +9,7 @@ import {
 } from '../core/template.js';
 import type { Content, Narration, WorldText } from '../content/schema.js';
 import { hourName, seasonName } from './clock.js';
+import { withFamilySect } from './family.js';
 import type { GameState, RngStream } from './state.js';
 
 /**
@@ -20,10 +21,15 @@ export class Ctx {
   readonly out: string[] = [];
   private readonly rngs = new Map<RngStream, Rng>();
 
+  /** 이 강호의 콘텐츠: 가문의 문파(M11)가 있으면 그 세력이 덧붙는다 */
+  readonly c: Content;
+
   constructor(
     readonly s: GameState,
-    readonly c: Content,
-  ) {}
+    content: Content,
+  ) {
+    this.c = withFamilySect(content, s.familySect);
+  }
 
   rng(stream: RngStream): Rng {
     let r = this.rngs.get(stream);

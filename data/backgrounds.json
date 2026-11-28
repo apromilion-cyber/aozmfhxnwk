@@ -82,5 +82,21 @@
     "unlock": {
       "days": 40
     }
+  },
+  {
+    "id": "wandering_scholar",
+    "name": "떠돌이 서생",
+    "description": "과거에 거듭 낙방하고 붓 대신 검을 든 서생. 몸은 약하나 책으로 익힌 심법과 눈썰미가 남다르다.",
+    "statBonus": {
+      "str": 0,
+      "agi": 1,
+      "con": 1,
+      "wis": 3
+    },
+    "startingArts": ["nangin_geom", "jasan_simbeop"],
+    "silver": 25,
+    "unlock": {
+      "totalDays": 200
+    }
   }
 ]

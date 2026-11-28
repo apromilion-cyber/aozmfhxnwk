@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import { Rng } from '../core/rng.js';
-import { MartialStyle, StatsSchema, Terrain, type Content } from '../content/schema.js';
+import { Alignment, MartialStyle, StatsSchema, Terrain, type Content } from '../content/schema.js';
 import { getArt, getBackground } from '../content/lookup.js';
 import { maxHp, maxInternal } from './character.js';
 
 /** 세이브 포맷 버전. 구조 변경 시 반드시 올리고 save.ts 에 마이그레이션을 추가한다. */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 /** 용도별 RNG 스트림. 한 시스템의 변경이 다른 시스템의 난수열을 흔들지 않게 분리한다. */
 export const RNG_STREAMS = ['encounter', 'combat', 'growth', 'narration', 'world'] as const;
@@ -170,6 +170,8 @@ const RecordSchema = z.object({
   /** 장비를 얻은 경로별 횟수: shop · drop(무작위 전리품) · npc(인물의 장비) · fortune */
   gearGained: z.record(z.string(), z.number().int().min(0)),
   endingId: z.string().nullable(), // 은거·창파로 맺은 엔딩 (사망은 null → death 엔딩)
+  /** M11: 창파로 연 문파의 이름 (다음 생애의 강호에 가문의 문파로 선다) */
+  sectName: z.string().nullable(),
 });
 export type RunRecord = z.infer<typeof RecordSchema>;
 
@@ -324,8 +326,20 @@ export const GameStateSchema = z.object({
   textMemory: z.record(z.string(), z.number().int().min(0)),
   /** 첫 생애 안내: 켜져 있는지, 이미 보여 준 안내 id */
   tutorial: TutorialSchema,
+  /** M11: 전생이 세운 문파 (이 강호에 실제 세력으로 서 있다). 세력 정의는 family.ts 가 만든다. */
+  familySect: z
+    .object({
+      name: z.string(),
+      founder: z.string(),
+      alignment: Alignment,
+      arts: z.array(z.string()).min(1),
+      realm: z.number().int().min(0),
+      livesAgo: z.number().int().min(1),
+    })
+    .nullable(),
 });
 export type GameState = z.infer<typeof GameStateSchema>;
+export type FamilySect = NonNullable<GameState['familySect']>;
 
 /** 시드로 출신 자질을 굴린다. UI가 캐릭터 생성 화면에서 미리보기로 쓸 수 있도록 분리. */
 export function rollStats(seed: number, backgroundId: string, content: Content) {

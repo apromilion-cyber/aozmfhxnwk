@@ -83,6 +83,11 @@ export const UnlockSchema = z.object({
   days: z.number().int().min(0).optional(), // 이만큼 생존한 생애
   sect: z.boolean().optional(), // 문파에 입문했던 생애
   lives: z.number().int().min(1).optional(), // 지금까지의 생애 수
+  // M11: 여러 생애에 걸친 조건
+  totalDays: z.number().int().min(1).optional(), // 모든 생애의 생존일 합
+  endings: z.number().int().min(1).optional(), // 맞아 본 엔딩의 가짓수
+  generation: z.number().int().min(2).optional(), // 가문이 이 대(代)까지 이어짐
+  sectLives: z.number().int().min(2).optional(), // 같은 문파에 몸담은 생애 수
 });
 export type Unlock = z.infer<typeof UnlockSchema>;
 
@@ -158,6 +163,7 @@ export const FactionSchema = z.object({
   kind: z.enum(['sect', 'bandits', 'cult', 'government', 'merchant']),
   hqName: z.string().min(1),
   hqTerrain: z.array(Terrain).min(1), // '도시' 면 마을 하나를 본거지로 삼는다
+  hqNear: z.number().positive().optional(), // 본산을 시작 마을에서 이 거리 안에 (M11 가문의 문파)
   power: z.number().positive(),
   aggression: z.number().min(0).max(1),
   memberTitle: z.string().min(1),
@@ -187,6 +193,8 @@ export const NamesSchema = z.object({
   townPrefix: z.array(z.string().min(1)).min(5),
   townSuffix: z.array(z.string().min(1)).min(3),
   townKind: z.array(z.string().min(1)).min(1),
+  sectPrefix: z.array(z.string().min(1)).min(5), // M11: 창파한 문파 이름
+  sectSuffix: z.array(z.string().min(1)).min(3),
 });
 export type Names = z.infer<typeof NamesSchema>;
 
@@ -320,6 +328,7 @@ export const WorldTextSchema = z.object({
   masterAvenged: Texts,
   masterDeath: Texts,
   graveFoe: Texts,
+  familySect: Texts, // M11: 가문의 문파 소문 ({sect}·{founder}·{where})
   revengeDone: Texts,
 });
 export type WorldText = z.infer<typeof WorldTextSchema>;
@@ -482,6 +491,14 @@ export const BalanceSchema = z.object({
   masterLessonInsight: z.number().int().min(0),
   masterAvengeFame: z.number().int().min(0), // 사부의 원수를 갚은 명성
   revengeFame: z.number().int().min(0), // 전생의 원수를 갚은 명성
+  waypointTowns: z.number().int().min(0), // M11: 시작 마을 둘레에 서로 다른 방향으로 놓는 길목 마을 수
+  waypointMin: z.number().min(1), // 시작 마을로부터의 거리 (유클리드)
+  waypointMax: z.number().min(1),
+  familySectPower: z.number().positive(), // M11: 가문 문파의 기본 세력
+  familySectPowerPerRealm: z.number().min(0), // 개파조사의 경지 단계당
+  familySectMembers: z.number().int().min(0),
+  familySectHeirRep: z.number().int().min(0), // 가문을 이은 후손의 시작 평판
+  familySectHqNear: z.number().positive(), // 가문 문파의 본산은 시작 마을에서 이 거리 안에
 });
 export type Balance = z.infer<typeof BalanceSchema>;
 
