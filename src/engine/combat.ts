@@ -1,14 +1,11 @@
-import type {
-  Balance,
-  Content,
-  Enemy,
-  MartialArt,
-  MartialStyle,
-  Stats,
-} from '../content/schema.js';
-import { getArt, getRegion } from '../content/lookup.js';
-import type { Rng } from '../core/rng.js';
-import { siteAt, tileAt } from '../world/generate.js';
+/**
+ * 턴제 전투 진행: 시작·메뉴·플레이어와 적의 차례.
+ * 계산은 `combat-math.ts`, 위협도는 `threat.ts`, 끝맺음은 `combat-end.ts`. 바깥에서는 이 모듈로 가져다 쓴다.
+ */
+import { foeChooseArt, matchup, resolveAttack } from './combat-math.js';
+import { endOfRound, HEAVY_HIT, LOW_HP, playerDies, victory } from './combat-end.js';
+import { assessThreat, threatNotes, type Threat } from './threat.js';
+import type { Content, MartialArt } from '../content/schema.js';
 import {
   armorValue,
   foeArmor,
@@ -23,243 +20,10 @@ import {
   weaponBonus,
 } from './character.js';
 import type { Ctx } from './context.js';
-import { gainArtExp, gainExp } from './growth.js';
-import { boutLost, boutWon } from './events.js';
-import { checkBounty } from './quests.js';
-import { onFoeDefeated } from './reputation.js';
+import { gainArtExp } from './growth.js';
+import { boutLost } from './events.js';
 import { addInjury } from './injury.js';
-import { dropFoeGear } from './equipment.js';
-import { avengeGrave } from './legends.js';
-import { onMasterKill } from './master.js';
-import { dropFragment } from './manuals.js';
-import { addRumor } from './rumor.js';
-import { onSectKill } from './sect.js';
 import { noStatus, type CombatState, type CombatStatus, type Foe, type Player } from './state.js';
-
-export interface AttackInput {
-  attacker: Stats;
-  defender: Stats;
-  defenderEvasion: number;
-  art: MartialArt;
-  stage: number;
-  defending: boolean;
-  /** 상성·연계 배율 (기본 1) */
-  multiplier?: number;
-  /** 무기 고정 피해 (배율 전에 더한다) */
-  bonus?: number;
-  /** 방어구 고정 감쇄 */
-  armor?: number;
-}
-
-export interface AttackOutcome {
-  hit: boolean;
-  crit: boolean;
-  damage: number;
-}
-
-export function hitChance(
-  b: Balance,
-  attacker: Stats,
-  defender: Stats,
-  defEvasion: number,
-): number {
-  const p = b.baseHitChance + (attacker.agi - defender.agi) * b.hitPerAgiDiff - defEvasion;
-  return Math.max(b.minHitChance, Math.min(b.maxHitChance, p));
-}
-
-/** 공격 1회 판정. 순수 함수 (난수는 인자로 받은 rng 에서만). */
-export function resolveAttack(b: Balance, rng: Rng, input: AttackInput): AttackOutcome {
-  const { attacker, defender, art, stage } = input;
-  if (!rng.chance(hitChance(b, attacker, defender, input.defenderEvasion))) {
-    return { hit: false, crit: false, damage: 0 };
-  }
-  const crit = rng.chance(b.critChance);
-  const variance = 1 + (rng.next() * 2 - 1) * b.damageVariance;
-  let dmg =
-    (art.power * (1 + stage * b.artStageDamageBonus) + attacker.str + (input.bonus ?? 0)) *
-    variance;
-  dmg *= input.multiplier ?? 1;
-  dmg -= defender.con * b.defenseReductionPerCon + (input.armor ?? 0);
-  if (crit) dmg *= b.critMultiplier;
-  if (input.defending) dmg *= b.defendDamageMultiplier;
-  return { hit: true, crit, damage: Math.max(1, Math.round(dmg)) };
-}
-
-/**
- * 계열 상성 배율. 상대의 현재 자세(마지막으로 펼친 계열)를 깨뜨리면 강해지고,
- * 상대 자세가 내 계열을 깨뜨리는 상극이면 약해진다.
- */
-export function matchup(c: Content, attack: MartialStyle, stance: MartialStyle | null): number {
-  if (!stance) return 1;
-  if (c.styleMatchups[attack]?.includes(stance)) return c.balance.counterMultiplier;
-  if (c.styleMatchups[stance]?.includes(attack)) return c.balance.counteredMultiplier;
-  return 1;
-}
-
-/** 데이터 정의 적을 전투 상대 스냅샷으로 */
-export function enemyFoe(enemy: Enemy): Foe {
-  return {
-    name: enemy.name,
-    description: enemy.description,
-    stats: enemy.stats,
-    maxHp: enemy.hp,
-    internalEnergy: enemy.internalEnergy,
-    arts: enemy.arts,
-    artStage: enemy.artStage,
-    exp: enemy.exp,
-    silver: enemy.silver,
-    factionId: enemy.factionId ?? null,
-    npcId: null,
-    gear: [...enemy.gear],
-  };
-}
-
-/** 기대 피해량 (난수 없이 평균값). 위협도 판정용. */
-function expectedDamage(b: Balance, input: AttackInput): number {
-  const { attacker, defender, art, stage } = input;
-  const hit = hitChance(b, attacker, defender, input.defenderEvasion);
-  const raw =
-    (art.power * (1 + stage * b.artStageDamageBonus) + attacker.str + (input.bonus ?? 0)) *
-    (input.multiplier ?? 1);
-  const dmg = Math.max(1, raw - defender.con * b.defenseReductionPerCon - (input.armor ?? 0));
-  return hit * dmg * (1 + b.critChance * (b.critMultiplier - 1));
-}
-
-export type Threat = 'trivial' | 'even' | 'dangerous' | 'deadly';
-
-/** 출혈의 라운드당 기대 피해: 자주 맞힐수록 출혈이 끊이지 않는다 (겹치지 않고 갱신된다) */
-function expectedBleed(b: Balance, art: MartialArt, hit: number): number {
-  const fx = art.onHit;
-  if (fx?.status !== 'bleed') return 0;
-  return fx.power * Math.min(1, hit * fx.chance * b.bleedRounds);
-}
-
-/** 이 초식이 상대를 기절시켜 다음 행동을 빼앗을 확률 */
-function stunChance(art: MartialArt, hit: number): number {
-  return art.onHit?.status === 'stun' ? hit * art.onHit.chance : 0;
-}
-
-interface Swing {
-  art: MartialArt;
-  /** 라운드당 기대 피해 (출혈 포함) */
-  dpr: number;
-  /** 상대를 기절시킬 확률 */
-  stun: number;
-}
-
-function playerSwing(
-  p: Player,
-  c: Content,
-  foe: Foe,
-  foeStance: MartialStyle | null,
-): Swing | null {
-  const b = c.balance;
-  const me = effectiveStats(p, c);
-  const hit = hitChance(b, me, foe.stats, foeEvasion(foe.gear, c));
-  const swings = attackArts(p, c)
-    .filter(({ art }) => art.internalCost <= p.internalEnergy)
-    .map(({ art, stage }) => ({
-      art,
-      stun: stunChance(art, hit),
-      dpr:
-        expectedDamage(b, {
-          attacker: me,
-          defender: foe.stats,
-          defenderEvasion: foeEvasion(foe.gear, c),
-          art,
-          stage,
-          defending: false,
-          multiplier: matchup(c, art.style, foeStance) * synergyMultiplier(p, c, art),
-          bonus: weaponBonus(p, c, art),
-          armor: foeArmor(foe.gear, c),
-        }) + expectedBleed(b, art, hit),
-    }))
-    .sort((x, y) => y.dpr - x.dpr || x.art.id.localeCompare(y.art.id));
-  return swings[0] ?? null;
-}
-
-function foeSwing(p: Player, c: Content, foe: Foe, playerStance: MartialStyle | null): Swing {
-  const b = c.balance;
-  const me = effectiveStats(p, c);
-  const art = foeChooseArt(foe, foe.internalEnergy, playerStance, c);
-  const hit = hitChance(b, foe.stats, me, evasion(p, c));
-  return {
-    art,
-    stun: stunChance(art, hit),
-    dpr:
-      expectedDamage(b, {
-        attacker: foe.stats,
-        defender: me,
-        defenderEvasion: evasion(p, c),
-        art,
-        stage: foe.artStage,
-        defending: false,
-        multiplier: matchup(c, art.style, playerStance),
-        armor: armorValue(p, c),
-        bonus: foeWeaponBonus(foe.gear, c, art),
-      }) + expectedBleed(b, art, hit),
-  };
-}
-
-/**
- * 첫 몇 합의 예상 흐름: 내가 가장 센 초식을 펼치고, 상대는 그 자세를 보고 초식을 고르고,
- * 나는 다시 상대 자세에 맞춰 고른다. 상성·출혈·기절을 모두 반영한다.
- */
-function expectedExchange(p: Player, foe: Foe, c: Content): { mine: Swing | null; theirs: Swing } {
-  const opening = playerSwing(p, c, foe, null);
-  const theirs = foeSwing(p, c, foe, opening?.art.style ?? null);
-  return { mine: playerSwing(p, c, foe, theirs.art.style) ?? opening, theirs };
-}
-
-/**
- * 위협 비율: (내가 적을 쓰러뜨리는 데 걸리는 턴) / (적이 나를 쓰러뜨리는 데 걸리는 턴).
- * 기절당하는 만큼 내 차례가 줄어든다. 클수록 위험하다.
- */
-export function threatRatio(p: Player, foe: Foe, c: Content): number {
-  const { mine, theirs } = expectedExchange(p, foe, c);
-  if (!mine) return Infinity;
-  const myDpr = Math.max(0.01, mine.dpr * (1 - theirs.stun));
-  const theirDpr = Math.max(0.01, theirs.dpr * (1 - mine.stun));
-  return foe.maxHp / myDpr / (Math.max(1, p.hp) / theirDpr);
-}
-
-/** 위협도: 공정한 죽음(RULES 5.3)을 위해 전투 시작 시 플레이어에게 알린다. */
-export function assessThreat(p: Player, foe: Foe, c: Content): Threat {
-  const ratio = threatRatio(p, foe, c);
-  if (ratio < 0.5) return 'trivial';
-  if (ratio < 1.2) return 'even';
-  if (ratio < 2.5) return 'dangerous';
-  return 'deadly';
-}
-
-const EFFECT_WORD = { bleed: '출혈', stun: '기절', injury: '내상' } as const;
-
-/**
- * 전투 시작 시 위협도 아래에 붙는 귀띔: 상대 수법의 부가 효과와 상성.
- * 위협도 숫자만으로는 알 수 없는 "왜 위험한가"를 글자로 알린다.
- */
-export function threatNotes(p: Player, foe: Foe, c: Content): string[] {
-  const effects = [
-    ...new Set(
-      foe.arts.flatMap((id) => {
-        const fx = getArt(c, id).onHit;
-        return fx ? [EFFECT_WORD[fx.status]] : [];
-      }),
-    ),
-  ];
-  const notes: string[] = [];
-  if (effects.length) notes.push(`상대의 수법에 ${effects.join('·')}이(가) 실려 있다.`);
-  const { mine, theirs } = expectedExchange(p, foe, c);
-  const myStyle = mine?.art.style;
-  if (myStyle && matchup(c, theirs.art.style, myStyle) > 1)
-    notes.push(`상대의 ${theirs.art.style}은(는) 나의 ${myStyle}을(를) 누르는 상극이다.`);
-  if (effects.includes('내상')) notes.push('내상은 싸움이 끝나도 남는다.');
-  return notes;
-}
-
-/** 서술 분기 기준 (수치 밸런스가 아니라 묘사용 문턱) */
-const HEAVY_HIT = 0.25; // 최대 기혈의 25% 이상이면 강타
-const LOW_HP = 0.3; // 최대 기혈의 30% 이하면 빈사
 
 const THREAT_TEXT: Record<Threat, string> = {
   trivial: '상대의 기세가 약하다. 어렵지 않게 제압할 수 있겠다.',
@@ -322,21 +86,6 @@ export function combatMenu(p: Player, c: Content, combat: CombatState | null = n
   if (stance) lines.push(`상대 자세: ${stance} (▲ 상극으로 깨뜨림 · ▼ 상대 자세에 막힘)`);
   lines.push('명령: 공격 [번호](a) · 방어(d) · 도주(f) · 사용 [번호](u) · 상태(st)');
   return lines;
-}
-
-/** 적의 초식 선택: 쓸 수 있는 것 중 (위력 × 상성)이 가장 큰 것. 동점이면 id 순. */
-function foeChooseArt(
-  foe: Foe,
-  internal: number,
-  playerStance: MartialStyle | null,
-  c: Content,
-): MartialArt {
-  const scored = foe.arts
-    .map((id) => getArt(c, id))
-    .filter((a) => a.internalCost <= internal && a.power > 0)
-    .map((a) => ({ a, score: a.power * matchup(c, a.style, playerStance) }))
-    .sort((x, y) => y.score - x.score || x.a.id.localeCompare(y.a.id));
-  return scored[0]?.a ?? getArt(c, 'bare_hand');
 }
 
 /** 상극/피상극 서술 */
@@ -449,118 +198,6 @@ export function foeTurn(ctx: Ctx, defending: boolean): boolean {
   return endOfRound(ctx);
 }
 
-function playerDies(ctx: Ctx, cause: string): true {
-  const bout = ctx.s.combat?.bout;
-  if (bout) {
-    boutLost(ctx, bout, false);
-    return true;
-  }
-  ctx.narrate('death');
-  const combat = ctx.s.combat;
-  ctx.s.status = 'dead';
-  ctx.s.event = null;
-  ctx.s.record.causeOfDeath = cause;
-  const foe = combat?.foe;
-  if (foe) ctx.s.record.killer = { ...foe, npcId: null, factionId: null };
-  ctx.s.combat = null;
-  return true;
-}
-
-/** 라운드 끝: 출혈 피해. 플레이어가 쓰러지면 true. */
-function endOfRound(ctx: Ctx): boolean {
-  const combat = ctx.s.combat;
-  if (!combat) return false;
-  const p = ctx.s.player;
-  const bleed = (status: CombatStatus): number => {
-    if (status.bleed <= 0) return 0;
-    status.bleed -= 1;
-    const dmg = status.bleedDmg;
-    if (status.bleed === 0) status.bleedDmg = 0;
-    return dmg;
-  };
-  const foeBleed = bleed(combat.foeStatus);
-  if (foeBleed > 0) {
-    ctx.narrate('bleed', { target: combat.foe.name, dmg: foeBleed });
-    combat.hp = Math.max(0, combat.hp - foeBleed);
-    if (combat.hp <= 0) {
-      victory(ctx, combat.foe);
-      return false;
-    }
-  }
-  const myBleed = bleed(combat.playerStatus);
-  if (myBleed > 0) {
-    ctx.narrate('bleed', { target: p.name, dmg: myBleed });
-    p.hp = Math.max(0, p.hp - myBleed);
-    if (p.hp <= 0) return playerDies(ctx, `${combat.foe.name}에게 입은 상처`);
-  }
-  const tags = [
-    combat.foeStance ? `상대 자세 ${combat.foeStance}` : '',
-    combat.foeStatus.bleed > 0 ? '상대 출혈' : '',
-    combat.playerStatus.bleed > 0 ? '나 출혈' : '',
-    combat.foeStatus.stunned ? '상대 기절' : '',
-    combat.playerStatus.stunned ? '나 기절' : '',
-  ].filter(Boolean);
-  ctx.say(
-    `  ─ 【${combat.foe.name}】 기혈 ${combat.hp}/${combat.foe.maxHp} · 나 ${p.hp}${tags.length ? ` · ${tags.join(' · ')}` : ''}`,
-  );
-  return false;
-}
-
-function placeName(ctx: Ctx): string {
-  const { x, y } = ctx.s.player;
-  const site = siteAt(ctx.s.world, x, y);
-  const t = tileAt(ctx.s.world, x, y);
-  return site?.name ?? (t ? getRegion(ctx.c, t.regionId).name : '어딘가');
-}
-
-function victory(ctx: Ctx, foe: Foe): void {
-  const r = ctx.rng('combat');
-  const silver = r.int(foe.silver[0], Math.max(foe.silver[0], foe.silver[1]));
-  const p = ctx.s.player;
-  ctx.narrate('victory', {
-    target: foe.name,
-    quick: (ctx.s.combat?.round ?? 0) <= 1,
-    close: p.hp <= maxHp(p, ctx.c) * LOW_HP,
-    named: !!foe.npcId,
-  });
-  const bout = ctx.s.combat?.bout;
-  const revenge = ctx.s.combat?.revenge ?? null;
-  ctx.s.status = 'exploring';
-  ctx.s.combat = null;
-  if (bout) {
-    // 무림대회 비무: 상대는 죽지 않고, 전리품·평판 변화도 없다
-    gainExp(ctx, foe.exp);
-    return boutWon(ctx, bout, foe);
-  }
-  ctx.s.record.kills += 1;
-  ctx.s.player.silver += silver;
-  ctx.say(`무공 수위 +${foe.exp}${silver > 0 ? ` · 은자 ${silver}냥을 챙겼다.` : ''}`);
-  if (foe.npcId) {
-    const npc = ctx.s.npcs.find((n) => n.id === foe.npcId);
-    if (npc) {
-      npc.alive = false;
-      npc.gear = []; // 장비는 이긴 사람 몫
-    }
-    onMasterKill(ctx, foe.npcId);
-    addRumor(
-      ctx,
-      ctx.worldText('playerKill', {
-        victim: foe.name,
-        player: ctx.s.player.name,
-        place: placeName(ctx),
-      }),
-      2,
-    );
-    checkBounty(ctx, foe.npcId);
-    dropFragment(ctx, foe);
-  }
-  dropFoeGear(ctx, foe);
-  onFoeDefeated(ctx, foe);
-  onSectKill(ctx, foe);
-  gainExp(ctx, foe.exp);
-  if (revenge !== null) avengeGrave(ctx, revenge);
-}
-
 export function playerAttack(ctx: Ctx, index: number): void {
   const combat = ctx.s.combat;
   if (!combat) return;
@@ -644,3 +281,7 @@ export function playerFlee(ctx: Ctx): void {
   ctx.narrate('fleeFail', { attacker: combat.foe.name });
   foeTurn(ctx, false);
 }
+
+export { enemyFoe, hitChance, matchup, resolveAttack } from './combat-math.js';
+export type { AttackInput, AttackOutcome } from './combat-math.js';
+export { assessThreat, threatNotes, threatRatio, type Threat } from './threat.js';
