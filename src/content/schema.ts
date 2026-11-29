@@ -782,6 +782,7 @@ export const NarrationSchema = z.object({
   groupMiss: Texts,
   groupDefeat: Texts,
   comboStrike: Texts, // M16.4 협공: {allies} 함께 친 동료들, {target}, {art}
+  chargeBroken: Texts, // M16.5 기를 모으던 {target}이 기절해 큰 초식이 끊길 때
   defend: Texts,
   fleeSuccess: Texts,
   fleeFail: Texts,

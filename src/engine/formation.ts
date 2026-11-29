@@ -133,5 +133,7 @@ export function formationEndOfRound(ctx: Ctx, combat: CombatState): void {
       enemy.hp + Math.max(1, Math.round(enemy.snapshot.maxHp * def.regen)),
     );
   }
+  // 큰 초식을 모으던 자는 물러나지 않는다 (예고 다음 차례에 펼친다)
+  if (combat.enemies[state.front]?.pattern?.charging) return;
   state.front = firstAlive(combat, (state.front + 1) % combat.enemies.length);
 }

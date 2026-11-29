@@ -79,7 +79,8 @@ export function patternTurn(
     TELEGRAPH_MARK + ctx.pickText(def.big.telegraph, { name, art: art.name }, `p.${def.id}.tel`),
     GUIDE,
   );
-  if (bigIsLethal(ctx.s.player, ctx.c, combat, enemy)) ctx.say(LETHAL);
+  // 예고 라운드 끝과 펼침 라운드 끝, 출혈이 두 번 든다
+  if (bigIsLethal(ctx.s.player, ctx.c, combat, enemy, 2)) ctx.say(LETHAL);
   return 'charge';
 }
 
@@ -112,9 +113,22 @@ export function bigStrikeDamage(
   });
 }
 
-/** 펼치면(출혈까지 더해) 주인공이 쓰러질 수 있는가 */
-export const bigIsLethal = (p: Player, c: Content, combat: CombatState, enemy: FighterState) =>
-  bigStrikeDamage(p, c, combat, enemy) + combat.allies[0].status.bleedDmg >= p.hp;
+/**
+ * 펼치면(펼치기 전에 남은 출혈 `ticks`번까지 더해) 주인공이 쓰러질 수 있는가.
+ * shortcut: 예고 뒤 다른 적의 타격은 세지 않는다, 무리 전투 경고를 늘릴 때 라운드 끝에 다시 잰다.
+ */
+export const bigIsLethal = (
+  p: Player,
+  c: Content,
+  combat: CombatState,
+  enemy: FighterState,
+  ticks = 1,
+) => {
+  const bleed = combat.allies[0].status;
+  return (
+    bigStrikeDamage(p, c, combat, enemy) + Math.min(bleed.bleed, ticks) * bleed.bleedDmg >= p.hp
+  );
+};
 
 /** 큰 초식을 모으는 중인 살아 있는 적 */
 export const chargingEnemies = (combat: CombatState): FighterState[] =>
@@ -141,5 +155,5 @@ export function takeBig(
 export function breakCharge(ctx: Ctx, combat: CombatState, enemy: FighterState): void {
   if (!enemy.pattern?.charging || !enemy.status.stunned) return;
   enemy.pattern.charging = false;
-  ctx.say(`${fighterLabel(combat, enemy)}의 기세가 흩어졌다.`);
+  ctx.narrate('chargeBroken', { target: fighterLabel(combat, enemy) });
 }

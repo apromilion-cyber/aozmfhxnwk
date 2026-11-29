@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { checkTemplate } from '../src/core/template.js';
 import { getArt, getEnemy } from '../src/content/lookup.js';
 import { parseContent } from '../src/content/load.js';
-import type { Content } from '../src/content/schema.js';
+import type { Content, Formation } from '../src/content/schema.js';
 import {
   assessCombatThreat,
   combatMenu,
@@ -207,6 +207,37 @@ describe('M16.5 단계와 큰 초식', () => {
     expect(run(dead, '방어').messages.some((m) => m.startsWith(RELEASE))).toBe(false);
   });
 
+  it('차륜진에서 모으던 적은 물러나지 않고 다음 라운드에 바로 펼친다', () => {
+    const wheel: Formation = {
+      id: 'test_wheel',
+      name: '시험 차륜진',
+      kind: 'wheel',
+      eye: 0,
+      power: 1,
+      guard: 1,
+      regen: 0,
+      breakCombo: false,
+      announce: ['a', 'b', 'c'],
+      clue: '단서',
+      broken: ['a', 'b', 'c'],
+    };
+    const c = { ...certain, formations: [...certain.formations, wheel] };
+    const ctx = new Ctx(game(), c);
+    const thug = enemyFoe(getEnemy(c, 'nokrim_thug'));
+    startCombat(ctx, chiefFoe(c), { reinforcements: [thug], formation: 'test_wheel' });
+    const s = ctx.commit();
+    s.player.hp = 999;
+    const a = run(s, '방어', c);
+    expect(chiefOf(a.state).pattern?.charging).toBe(true);
+    expect(a.state.combat!.formation?.front).toBe(0);
+    const b = run(a.state, '방어', c);
+    expect(b.messages.some((m) => m.startsWith(RELEASE))).toBe(true);
+  });
+
+  it('기세가 흩어지는 문장은 변주가 셋 이상', () => {
+    expect(content.narration.chargeBroken.length).toBeGreaterThanOrEqual(3);
+  });
+
   it('모으지 않은 적에게 큰 초식을 꺼내면 예외', () => {
     const s = chiefFight();
     const ctx = new Ctx(s, certain);
@@ -246,6 +277,15 @@ describe('M16.5 예고와 위협도', () => {
     const out = run(s, '방어');
     expect(out.messages.some((m) => m.includes('목숨이 위태롭다'))).toBe(true);
     expect(assessCombatThreat(out.state.player, out.state.combat!, certain)).toBe('deadly');
+  });
+
+  it('출혈이 예고 라운드와 펼침 라운드에 두 번 들면 그것까지 쳐서 경고한다', () => {
+    const open = big(chargedAt(999));
+    const s = chiefFight(certain, 1, open + 8);
+    Object.assign(s.combat!.allies[0].status, { bleed: 3, bleedDmg: 5 });
+    const out = run(s, '방어');
+    expect(out.messages.some((m) => m.startsWith(TELEGRAPH))).toBe(true);
+    expect(out.messages.some((m) => m.includes('목숨이 위태롭다'))).toBe(true);
   });
 
   it('치명적이지 않으면 경고하지 않는다', () => {
