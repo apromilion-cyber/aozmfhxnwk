@@ -63,6 +63,7 @@
 - **협공·진법(M16.4)** `협공 [적 번호] [초식]`(`combo` 명령, `playerAttack`의 `combo`)은 살아 있는 동료가 먼저 같은 적을 치고, 한 명이라도 맞히면 주인공 초식 위력이 `balance.combo.bonus`배가 된다(내력 `combo.internalCost` 추가, 그 라운드 동료는 따로 치지 않는다). 적 진법은 `data/formations.json`(`kind` 포위 `encircle`·차륜 `wheel`, 진안 `eye`, `power`·`guard`·`regen`, 깨는 법 `breakStyle`·`breakCombo`)이고, 인카운터의 `formation`이 펼친다. 진행은 `combat.formation`(선택 필드, 세이브 버전 그대로)과 `formation.ts`. 진이 서면 시작을 알리고 깨는 단서를 주며, 위협도(`assessCombatThreat`)가 진법 배율을 반영한다.
 - **고수 패턴(M16.5)** `data/patterns.json`(`phases`: 기혈 비율 `below` 이하에서 쓰는 초식 `arts`·위력 `power`, `big`: 큰 초식 `art`·`power`·`cooldown`·`minPhase`)을 적 정의의 `pattern`이 가리키고, 전투 스냅샷 `Foe.pattern`으로 넘어간다. 진행은 적 참가자의 `pattern`(단계·`charging`·`cooldown`, 선택 필드라 세이브 v12 그대로)과 `pattern.ts`. **큰 초식은 한 차례 기를 모아 예고(`‼`)한 뒤에만 펼친다(`⚡`)**: `takeBig`은 모으지 않은 적에게 부르면 예외이고, `tests/pattern.test.ts`가 시드 60개로 예고 없는 큰 초식이 없음을 강제한다. 모으던 적이 기절하면 기세가 흩어진다. 예고된 일격이 치명적이면 예고에 경고를 붙이고 `assessCombatThreat`가 `deadly`를 낸다(`bigStrikeDamage`). 적의 초식 선택은 `phaseFoe`, 배율은 `phasePower`를 거친다.
 - **서사 무리 전투(◆B 결정)** 무리 전투는 무작위로 나오지 않고 네 장면에서만 일어난다. 전투 인카운터의 `triggers`(`revenge` 문파 원수의 복수 · `war` 세력 전쟁 · `raid` 산적의 습격 · `brawl` 패싸움)가 장면용 무리를 표시하며, `rollEncounter`의 무작위 후보에서 빠진다. `story-group.ts`의 `storyGroup`(태그·위험도·지형·세력으로 고르기)·`startGroup`(알림 줄 + 무리 그대로)·`startNpcFight`(인물 싸움: 적대 세력의 습격은 같은 칸 같은 세력 인물 + 복수 무리, 시비는 같은 세력 인물 가세, 전쟁 암살 표적은 호위, 개인 원한·`도전`은 1:1). 산악·산적 땅의 기습은 `balance.storyGroups.raidChance`로 산적 무리, 전쟁 정탐을 마치면 `checkArrival`이 순찰대를 부른다. `storyGroups.enabled=false`면 모두 1:1, 적은 최대 `maxFoes`명.
+- **인연과 가문(M17)** 상태(M17.1, 세이브 v13·계승 기록 v4): 인물의 `npc.memory`(플레이어에게 받은 은혜·원한과 출처 문장, 최대 `NPC_MEMORY_MAX` 5개)·`npc.ties`(인물끼리 혈육·벗·원수), `player.spouse`·`children`·`disciples`, `record.bonds`(보은·복수·전파 횟수). 생애 결산은 배우자·자녀·제자를 계승 기록에 남긴다. 배우자·제자 인물은 죽어도 인물 정리에서 남는다.
 
 ## 3. 결정론
 
@@ -89,11 +90,11 @@
 ## 5. 세이브 호환
 
 - `GameState` 구조를 바꾸면 반드시 세 가지를 함께 한다.
-  1. `src/engine/state.ts`의 `SAVE_VERSION`을 올린다 (현재 **12**).
+  1. `src/engine/state.ts`의 `SAVE_VERSION`을 올린다 (현재 **13**).
   2. `src/engine/migrations.ts`에 `N → N+1` 변환 함수를 추가한다.
   3. `tests/fixtures/save-vN.json` 픽스처를 추가한다 (살아 있는 캐릭터로 몇 턴 진행한 상태).
 - `tests/compat.test.ts`가 v1부터 현재까지 모든 픽스처를 불러와 이어 플레이한다. 기존 픽스처는 고치지 않는다.
-- 계승 기록(`Legacy`, `saves/legacy.json`)은 생애 사이에만 바뀐다. 구조를 바꾸면 `src/engine/legacy.ts`의 `LEGACY_VERSION`(현재 **3**)을 올리고 `LEGACY_MIGRATIONS`에 `N → N+1` 변환을 넣는다. `tests/fixtures/legacy-vN.json`도 추가해 `tests/compat.test.ts`가 각 버전에서 다음 생애를 이어서 결산하는지 확인한다.
+- 계승 기록(`Legacy`, `saves/legacy.json`)은 생애 사이에만 바뀐다. 구조를 바꾸면 `src/engine/legacy.ts`의 `LEGACY_VERSION`(현재 **4**)을 올리고 `LEGACY_MIGRATIONS`에 `N → N+1` 변환을 넣는다. `tests/fixtures/legacy-vN.json`도 추가해 `tests/compat.test.ts`가 각 버전에서 다음 생애를 이어서 결산하는지 확인한다.
 - 터미널 게임은 저장 폴더 잠금을 잡고 실행한다. 환생·결산의 세이브와 계승 갱신은 `ui/storage.ts`의 `persistLifeChange`에 맡긴다. `life-change.json`에 남은 갱신은 게임 시작 시 `recoverLifeChange`가 완료한다.
 
 ## 6. 밸런스

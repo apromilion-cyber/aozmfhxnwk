@@ -59,6 +59,9 @@ function life(over: Partial<LifeRecord> = {}): LifeRecord {
     lineage: null,
     points: 20,
     founded: null,
+    spouse: null,
+    children: [],
+    disciples: [],
     ...over,
   };
 }

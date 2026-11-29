@@ -85,6 +85,7 @@ export function newGame(
       delveRooms: [],
       insightGained: {},
       trials: { tried: 0, failed: 0, passed: [] },
+      bonds: { repaid: 0, avenged: 0, spread: 0 },
     },
     run: { modifiers: [...setup.modifiers], startId: setup.start.id, lineage: setup.lineage },
     legends,

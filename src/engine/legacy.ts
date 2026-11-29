@@ -3,6 +3,7 @@ import { Alignment, type Content } from '../content/schema.js';
 import { getEnding, realmFor } from '../content/lookup.js';
 import { resolveEnding } from './ending.js';
 import { foundedSect } from './family.js';
+import { npcRealmIndex } from './npc.js';
 import { unlockedContent, type Unlocked } from './legacy-unlock.js';
 import { CreatedArtSchema, FoeSchema, type GameState } from './state.js';
 
@@ -11,7 +12,7 @@ import { CreatedArtSchema, FoeSchema, type GameState } from './state.js';
  * 세이브(한 생애)와 달리 영구 죽음으로 지워지지 않으며, 별도 파일에 저장된다.
  * 이 모듈은 순수 함수만 담는다. 파일 IO 는 ui/storage.ts 가 맡는다.
  */
-export const LEGACY_VERSION = 3;
+export const LEGACY_VERSION = 4;
 
 export const LifeRecordSchema = z.object({
   name: z.string(),
@@ -38,6 +39,17 @@ export const LifeRecordSchema = z.object({
   founded: z
     .object({ name: z.string(), alignment: Alignment, realm: z.number().int().min(0) })
     .nullable(),
+  /** M17 (v4): 배우자 이름 · 자녀 이름 · 제자 (경지·세력은 생애가 끝날 때, 정리된 인물이면 null) */
+  spouse: z.string().nullable(),
+  children: z.array(z.string()),
+  disciples: z.array(
+    z.object({
+      name: z.string(),
+      artId: z.string(),
+      realmId: z.string().nullable(),
+      factionId: z.string().nullable(),
+    }),
+  ),
 });
 export type LifeRecord = z.infer<typeof LifeRecordSchema>;
 
@@ -77,6 +89,17 @@ export const LEGACY_MIGRATIONS: Record<number, (old: Raw) => Raw> = {
   }),
   // v2 → v3 (M15.5): 자창무공. 옛 생애들은 자기 무공을 세우지 않았다.
   2: (old) => ({ ...old, version: 3, createdArts: [] }),
+  // v3 → v4 (M17): 혼인·자녀·제자. 옛 생애들은 가정을 꾸리거나 제자를 받지 않았다.
+  3: (old) => ({
+    ...old,
+    version: 4,
+    lives: (Array.isArray(old.lives) ? old.lives : []).map((l) => ({
+      ...asObj(l),
+      spouse: null,
+      children: [],
+      disciples: [],
+    })),
+  }),
 };
 
 export function migrateLegacy(raw: unknown): unknown {
@@ -173,6 +196,17 @@ export function lifeRecord(s: GameState, c: Content): LifeRecord {
     lineage: s.run.lineage,
     points: lifePoints(s, c, endingId),
     founded: endingId === 'sect_founder' ? foundedSect(s, c) : null,
+    spouse: p.spouse?.name ?? null,
+    children: p.children.map((x) => x.name),
+    disciples: p.disciples.map((d) => {
+      const npc = s.npcs.find((n) => n.id === d.npcId);
+      return {
+        name: d.name,
+        artId: d.artId,
+        realmId: npc ? c.realms[npcRealmIndex(npc, c)]!.id : null,
+        factionId: npc?.factionId ?? null,
+      };
+    }),
   };
 }
 

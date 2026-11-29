@@ -50,6 +50,20 @@ export const FactionStateSchema = z.object({
 });
 export type FactionState = z.infer<typeof FactionStateSchema>;
 
+export const NPC_MEMORY_MAX = 5;
+export const NpcMemorySchema = z.object({
+  day: z.number().int().min(0),
+  kind: z.enum(['favor', 'grudge']),
+  amount: z.number().int().min(1).max(100),
+  cause: z.string(), // 일지에 보이는 출처 문장
+});
+export type NpcMemory = z.infer<typeof NpcMemorySchema>;
+export const NpcTieSchema = z.object({
+  npcId: z.string(),
+  bond: z.enum(['kin', 'friend', 'enemy']),
+});
+export type NpcTie = z.infer<typeof NpcTieSchema>;
+
 export const NpcSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -68,6 +82,10 @@ export const NpcSchema = z.object({
   relation: z.number().int().min(-100).max(100), // 플레이어에 대한 감정
   met: z.boolean(),
   gear: z.array(z.string()), // 차고 다니는 장비 (아이템 id, 자리마다 하나)
+  /** M17: 플레이어에게 받은 은혜·원한과 그 출처 (오래된 것부터, 최대 NPC_MEMORY_MAX개) */
+  memory: z.array(NpcMemorySchema).max(NPC_MEMORY_MAX),
+  /** M17: 다른 인물과의 관계 (혈육·벗·원수) — 은원이 이 줄을 따라 번진다 */
+  ties: z.array(NpcTieSchema),
 });
 export type Npc = z.infer<typeof NpcSchema>;
 

@@ -267,6 +267,9 @@ function respawn(ctx: Ctx): void {
     const keep = new Set([...s.player.quests, ...s.questBoard].map((q) => q.targetNpcId));
     const m = s.player.master;
     if (m) keep.add(m.npcId).add(m.enemyNpcId);
+    const p = s.player;
+    if (p.spouse) keep.add(p.spouse.npcId);
+    for (const d of p.disciples) keep.add(d.npcId);
     s.npcs = s.npcs.filter((n) => n.alive || n.fellAsCompanion || keep.has(n.id));
   }
 }

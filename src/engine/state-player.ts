@@ -144,6 +144,20 @@ export const PlayerSchema = z.object({
   heart: z.string().nullable(), // M15.3: 운용하는 주 심법 (익힌 내공 무공 id)
   trial: TrialSchema.nullable(), // M15.2: 진행 중인 돌파 시련
   createdArts: z.array(CreatedArtSchema), // M15.5: 스스로 만든 무공
+  /** M17: 배우자 (인물 id·이름·혼인한 날) */
+  spouse: z.object({ npcId: z.string(), name: z.string(), sinceDay: z.number().int() }).nullable(),
+  /** M17: 자녀 — 다음 생애의 계승 후보 */
+  children: z.array(z.object({ name: z.string(), bornDay: z.number().int() })),
+  /** M17: 받은 제자 (가르친 무공·횟수) */
+  disciples: z.array(
+    z.object({
+      npcId: z.string(),
+      name: z.string(),
+      sinceDay: z.number().int(),
+      artId: z.string(),
+      lessons: z.number().int().min(0),
+    }),
+  ),
 });
 export type Player = z.infer<typeof PlayerSchema>;
 /** 시드로 출신 자질을 굴린다. UI가 캐릭터 생성 화면에서 미리보기로 쓸 수 있도록 분리. */
@@ -199,6 +213,9 @@ export function newPlayer(
     heart: null,
     trial: null,
     createdArts: [],
+    spouse: null,
+    children: [],
+    disciples: [],
   };
   player.hp = maxHp(player, content);
   player.internalEnergy = maxInternal(player, content);

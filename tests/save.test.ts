@@ -14,9 +14,25 @@ const load = (text: string) => deserialize(text, content);
 const NO_GEAR = { weapon: null, armor: null, trinket: null };
 /** v11(M15)에서 생긴 주인공 칸 */
 const M15 = { heart: null, trial: null, createdArts: [] };
+/** v13(M17)에서 생긴 주인공 칸 */
+const M17 = { spouse: null, children: [], disciples: [] };
 
 /** v8 에서 인물에 장비(gear)가 붙었다: 그 밖의 필드가 보존됐는지 본다 */
-const withoutGear = (npcs: object[]) => npcs.map(({ gear: _gear, ...n }: { gear?: unknown }) => n);
+const withoutGear = (npcs: object[]) =>
+  npcs.map(
+    ({
+      gear: _gear,
+      memory: _memory,
+      ties: _ties,
+      ...n
+    }: {
+      gear?: unknown;
+      memory?: unknown;
+      ties?: unknown;
+    }) => n,
+  );
+/** v13 에서 인물에 은원 기억(memory)·관계(ties)가 붙었다 */
+const withBonds = (npcs: object[]) => npcs.map((n) => ({ ...n, memory: [], ties: [] }));
 
 describe('세이브', () => {
   it('직렬화 왕복 후 동일하다', () => {
@@ -128,6 +144,7 @@ describe('세이브 마이그레이션 v3 → v4', () => {
       master: null,
       ...M15,
       companions: [],
+      ...M17,
     });
     expect(s.event).toEqual(v3.event);
     expect(withoutGear(s.npcs)).toEqual(v3.npcs);
@@ -157,6 +174,7 @@ describe('세이브 마이그레이션 v4 → v5', () => {
       master: null,
       ...M15,
       companions: [],
+      ...M17,
     });
     expect(s.combat).toEqual({
       allies: [{ kind: 'player', stance: v4.combat.playerStance, status: v4.combat.playerStatus }],
@@ -201,7 +219,7 @@ describe('세이브 마이그레이션 v9 → v10 (M14 넓은 강호)', () => {
     ]);
     expect(s.world.tiles).toEqual(v9.world.tiles);
     expect(s.world.sites).toEqual(v9.world.sites.map((x: object) => ({ ...x, refId: null })));
-    expect(s.player).toEqual({ ...v9.player, ...M15, companions: [] });
+    expect(s.player).toEqual({ ...v9.player, ...M15, companions: [], ...M17 });
     expect(s.delve).toBeNull();
     expect(s.record).toMatchObject({
       zones: ['jungwon'],
@@ -226,7 +244,7 @@ describe('세이브 마이그레이션 v10 → v11 (M15 경지와 무공의 깊�
 
   it('경지·무공은 그대로, 돌파·심법·자창무공·깨달음 기록은 빈 채로 이어진다', () => {
     const s = load(v10Text);
-    expect(s.player).toEqual({ ...v10.player, ...M15, companions: [] });
+    expect(s.player).toEqual({ ...v10.player, ...M15, companions: [], ...M17 });
     expect(s.record).toMatchObject({
       insightGained: {},
       trials: { tried: 0, failed: 0, passed: [] },
@@ -250,7 +268,13 @@ describe('세이브 마이그레이션 v11 → v12 (M16 동료와 전투 참가�
   it('탐색 중인 생애는 동행 없이 이어진다', () => {
     const raw = JSON.parse(v11Text);
     const s = load(v11Text);
-    expect(s).toEqual({ ...raw, version: SAVE_VERSION, player: { ...raw.player, companions: [] } });
+    expect(s).toEqual({
+      ...raw,
+      version: SAVE_VERSION,
+      npcs: withBonds(raw.npcs),
+      player: { ...raw.player, companions: [], ...M17 },
+      record: { ...raw.record, bonds: { repaid: 0, avenged: 0, spread: 0 } },
+    });
     expect(game().player.companions).toEqual([]);
   });
 
@@ -277,7 +301,7 @@ describe('세이브 마이그레이션 v11 → v12 (M16 동료와 전투 참가�
     };
 
     const s = load(JSON.stringify(raw));
-    expect(s.player).toEqual({ ...raw.player, companions: [] });
+    expect(s.player).toEqual({ ...raw.player, companions: [], ...M17 });
     expect(s.combat).toEqual({
       allies: [{ kind: 'player', stance: '권장', status: playerStatus }],
       enemies: [

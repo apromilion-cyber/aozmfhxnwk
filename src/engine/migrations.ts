@@ -255,4 +255,16 @@ export const MIGRATIONS: Record<number, (old: Raw, content: Content) => Raw> = {
       },
     };
   },
+  // v12 → v13 (M17 인연과 가문): 은원 기억·인물 관계·혼인·자녀·제자는 빈 채로 시작한다.
+  // 인물끼리의 관계를 채우는 규칙은 M17.2에서 정한다.
+  12: (old) => ({
+    ...old,
+    npcs: (Array.isArray(old.npcs) ? old.npcs : []).map((n) => ({
+      ...obj(n),
+      memory: [],
+      ties: [],
+    })),
+    player: { ...obj(old.player), spouse: null, children: [], disciples: [] },
+    record: { ...obj(old.record), bonds: { repaid: 0, avenged: 0, spread: 0 } },
+  }),
 };

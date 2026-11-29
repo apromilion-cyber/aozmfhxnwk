@@ -184,6 +184,8 @@ export function createNpc(
     relation: 0,
     met: false,
     gear: [],
+    memory: [],
+    ties: [],
   };
 }
 

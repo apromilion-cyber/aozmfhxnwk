@@ -83,6 +83,8 @@ export function legendNpcs(rng: Rng, world: WorldMap, c: Content, seeds: LegendS
         relation: -50,
         met: false,
         gear: [],
+        memory: [],
+        ties: [],
       };
     });
 }

@@ -12,7 +12,7 @@ import {
 } from './state-world.js';
 
 /** 세이브 포맷 버전. 구조 변경 시 반드시 올리고 migrations.ts 에 마이그레이션을 추가한다. */
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 /** 용도별 RNG 스트림. 한 시스템의 변경이 다른 시스템의 난수열을 흔들지 않게 분리한다. */
 export const RNG_STREAMS = ['encounter', 'combat', 'growth', 'narration', 'world'] as const;
@@ -48,6 +48,12 @@ const RecordSchema = z.object({
     tried: z.number().int().min(0),
     failed: z.number().int().min(0),
     passed: z.array(z.string()),
+  }),
+  /** M17: 은원 사건 — 보은·복수·소문으로 번진 횟수 */
+  bonds: z.object({
+    repaid: z.number().int().min(0),
+    avenged: z.number().int().min(0),
+    spread: z.number().int().min(0),
   }),
 });
 export type RunRecord = z.infer<typeof RecordSchema>;
