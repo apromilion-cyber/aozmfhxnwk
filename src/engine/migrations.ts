@@ -6,6 +6,7 @@ import { enemyFoe } from './combat.js';
 import { newGame } from './newgame.js';
 import { factionLeaderName, rollNpcGear } from './npc.js';
 import type { Npc } from './state.js';
+import { assignTies } from './ties.js';
 
 type Raw = Record<string, unknown>;
 const obj = (v: unknown): Raw => (typeof v === 'object' && v !== null ? (v as Raw) : {});
@@ -257,14 +258,22 @@ export const MIGRATIONS: Record<number, (old: Raw, content: Content) => Raw> = {
   },
   // v12 → v13 (M17 인연과 가문): 은원 기억·인물 관계·혼인·자녀·제자는 빈 채로 시작한다.
   // 인물끼리의 관계를 채우는 규칙은 M17.2에서 정한다.
-  12: (old) => ({
+  12: (old, content) => ({
     ...old,
-    npcs: (Array.isArray(old.npcs) ? old.npcs : []).map((n) => ({
-      ...obj(n),
-      memory: [],
-      ties: [],
-    })),
+    npcs: tiedNpcs(old, content),
     player: { ...obj(old.player), spouse: null, children: [], disciples: [] },
     record: { ...obj(old.record), bonds: { repaid: 0, avenged: 0, spread: 0 } },
   }),
 };
+
+/** v12→v13: 인물에 빈 기억과 관계를 붙이고 M17.2 규칙으로 관계를 채운다. */
+function tiedNpcs(old: Raw, content: Content): unknown[] {
+  const npcs = (Array.isArray(old.npcs) ? old.npcs : []).map((n) => ({
+    ...obj(n),
+    memory: [],
+    ties: [],
+  })) as unknown as Npc[];
+  const seed = typeof old.seed === 'number' ? old.seed : 0;
+  assignTies(npcs, seed, new Set(npcs.map((n) => n.id)), content.balance.bonds);
+  return npcs;
+}

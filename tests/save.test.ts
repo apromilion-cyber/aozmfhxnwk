@@ -31,8 +31,9 @@ const withoutGear = (npcs: object[]) =>
       ties?: unknown;
     }) => n,
   );
-/** v13 에서 인물에 은원 기억(memory)·관계(ties)가 붙었다 */
-const withBonds = (npcs: object[]) => npcs.map((n) => ({ ...n, memory: [], ties: [] }));
+/** v13: 빈 기억, 관계는 M17.2 규칙으로 채워진다 */
+const withBonds = (npcs: object[]) =>
+  npcs.map((n) => ({ ...n, memory: [], ties: expect.any(Array) as unknown }));
 
 describe('세이브', () => {
   it('직렬화 왕복 후 동일하다', () => {

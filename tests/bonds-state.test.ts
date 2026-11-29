@@ -9,9 +9,9 @@ import { content, ctxOf, game } from './helpers/fixtures.js';
 const fixture = (f: string) => readFileSync(new URL(`./fixtures/${f}`, import.meta.url), 'utf8');
 
 describe('M17.1 인연과 가문 상태', () => {
-  it('새 게임은 은원·관계·혼인·자녀·제자가 빈 채로 시작한다', () => {
+  it('새 게임은 은원·혼인·자녀·제자가 빈 채로 시작한다', () => {
     const s = game();
-    expect(s.npcs.every((n) => n.memory.length === 0 && n.ties.length === 0)).toBe(true);
+    expect(s.npcs.every((n) => n.memory.length === 0)).toBe(true); // 관계는 M17.2가 채운다
     expect(s.player.spouse).toBeNull();
     expect(s.player.children).toEqual([]);
     expect(s.player.disciples).toEqual([]);
@@ -20,7 +20,7 @@ describe('M17.1 인연과 가문 상태', () => {
 
   it('v12 세이브를 불러오면 새 칸은 빈 값이다', () => {
     const s = deserialize(fixture('save-v12.json'), content);
-    expect(s.npcs.every((n) => n.memory.length === 0 && n.ties.length === 0)).toBe(true);
+    expect(s.npcs.every((n) => n.memory.length === 0)).toBe(true); // 관계는 M17.2가 채운다
     expect(s.player.spouse).toBeNull();
     expect(s.player.children).toEqual([]);
     expect(s.player.disciples).toEqual([]);

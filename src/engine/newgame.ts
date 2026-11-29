@@ -4,6 +4,7 @@ import { generateWorld } from '../world/generate.js';
 import { Ctx } from './context.js';
 import { factionLeaderName, generateNpcs, rollNpcGear } from './npc.js';
 import { refreshBoards } from './quests.js';
+import { assignTies } from './ties.js';
 import { newPlayer, SAVE_VERSION, type GameState } from './state.js';
 import { maxHp, maxInternal } from './character.js';
 import { computeTerritory } from './territory.js';
@@ -94,6 +95,7 @@ export function newGame(
     familySect: setup.familySect,
   };
   applySetup(state, content, setup);
+  assignTies(state.npcs, seed, new Set(state.npcs.map((n) => n.id)), content.balance.bonds);
   noteZone(state);
   state.territory = computeTerritory(state, content);
   const ctx = new Ctx(state, raw);

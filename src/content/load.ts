@@ -20,6 +20,7 @@ export function parseContent(raw: unknown): Content {
   assertUniqueIds('tutorial', c.tutorial);
   assertUniqueIds('formations', c.formations);
   assertUniqueIds('patterns', c.patterns);
+  assertUniqueIds('bondEvents', c.bondEvents);
 
   const artIds = new Set(c.martialArts.map((a) => a.id));
   const enemyIds = new Set(c.enemies.map((e) => e.id));

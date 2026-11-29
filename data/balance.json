@@ -11,6 +11,16 @@
   "companionsEnabled": true,
   "combo": { "bonus": 1.3, "internalCost": 4 },
   "storyGroups": { "enabled": true, "raidChance": 0.5, "maxFoes": 4 },
+  "bonds": {
+    "visitChance": 0.2,
+    "killBase": 80,
+    "kin": 0.8,
+    "friend": 0.5,
+    "enemy": 0.5,
+    "talkFavor": 20,
+    "maxTies": 3,
+    "kinChance": 0.2
+  },
   "companions": {
     "minRelation": 18,
     "minFactionRep": 0,

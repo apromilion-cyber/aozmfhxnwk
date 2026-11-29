@@ -295,6 +295,21 @@ export const PatternSchema = z.object({
 });
 export type Pattern = z.infer<typeof PatternSchema>;
 
+/**
+ * M17.2 은원 사건. 기억이 깊어진 인물이 찾아온다. repay: 보은(은자·깨달음) · revenge: 복수(습격).
+ * `minAmount` 같은 종류 기억의 합이 이만큼 이상일 때, `honor` 인물 협의 범위. 서술 변수: name·player·cause
+ */
+export const BondEventSchema = z.object({
+  id: Id,
+  kind: z.enum(['repay', 'revenge']),
+  minAmount: z.number().int().min(1).max(100),
+  honor: z.tuple([z.number().min(-1).max(1), z.number().min(-1).max(1)]).optional(),
+  text: Texts,
+  silver: z.tuple([z.number().int().min(0), z.number().int().min(0)]).optional(),
+  insight: z.number().int().min(1).optional(),
+});
+export type BondEvent = z.infer<typeof BondEventSchema>;
+
 export const FactionSchema = z.object({
   id: Id,
   name: z.string().min(1),
@@ -579,6 +594,17 @@ export const BalanceSchema = z.object({
     enabled: z.boolean(),
     raidChance: z.number().min(0).max(1),
     maxFoes: z.number().int().min(1).max(4),
+  }),
+  /** M17.2 은원: 방문 확률, 처치 기준량과 관계별 전파 배율, 대화 은혜, 관계 상한·혈육 확률 */
+  bonds: z.object({
+    visitChance: z.number().min(0).max(1),
+    killBase: z.number().int().min(1).max(100),
+    kin: z.number().min(0).max(1),
+    friend: z.number().min(0).max(1),
+    enemy: z.number().min(0).max(1),
+    talkFavor: z.number().int().min(1).max(100),
+    maxTies: z.number().int().min(1).max(8),
+    kinChance: z.number().min(0).max(1),
   }),
   companions: z.object({
     minRelation: z.number().int().min(0).max(100),
@@ -946,6 +972,7 @@ export const ContentSchema = z.object({
   landmarks: z.array(LandmarkSchema),
   formations: z.array(FormationSchema),
   patterns: z.array(PatternSchema),
+  bondEvents: z.array(BondEventSchema).min(1),
   legacy: LegacyContentSchema,
   tutorial: z.array(TutorialTipSchema),
 });
