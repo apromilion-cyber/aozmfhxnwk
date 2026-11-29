@@ -14,6 +14,7 @@ import {
 import { expireQuests, postGuardQuests, refreshBoards } from './quests.js';
 import { expireCuts, rollCut } from './trade.js';
 import { dailyEvents } from './events.js';
+import { dailyArcs } from './arcs.js';
 import { addRumor } from './rumor.js';
 import { assignTies, tieEnemies } from './ties.js';
 import { dailySectCheck } from './sect.js';
@@ -49,6 +50,7 @@ export function dailyTick(ctx: Ctx): void {
   resolveClashes(ctx);
   respawn(ctx);
   dailyEvents(ctx);
+  dailyArcs(ctx);
   ctx.s.territory = computeTerritory(ctx.s, ctx.c);
   expireQuests(ctx);
   dailySectCheck(ctx);

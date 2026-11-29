@@ -168,6 +168,18 @@ export const GameStateSchema = z.object({
   tradeCuts: z
     .array(z.object({ routeId: z.string(), untilDay: z.number().int(), byPlayer: z.boolean() }))
     .optional(),
+  /** M18.4: 장기 사건 아크 진행 (arcs.ts). winner = 이긴 성향. 선택 필드라 세이브 버전 그대로 */
+  arcs: z
+    .array(
+      z.object({
+        id: z.string(),
+        stage: z.number().int().min(0),
+        stageDay: z.number().int().min(0),
+        done: z.boolean(),
+        winner: z.string().nullable(),
+      }),
+    )
+    .optional(),
 });
 export type GameState = z.infer<typeof GameStateSchema>;
 export type FamilySect = NonNullable<GameState['familySect']>;

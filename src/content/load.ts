@@ -23,6 +23,7 @@ export function parseContent(raw: unknown): Content {
   assertUniqueIds('bondEvents', c.bondEvents);
   assertUniqueIds('topics', c.topics);
   assertUniqueIds('missions', c.missions);
+  assertUniqueIds('arcs', c.arcs);
 
   const artIds = new Set(c.martialArts.map((a) => a.id));
   const enemyIds = new Set(c.enemies.map((e) => e.id));
@@ -241,6 +242,17 @@ export function parseContent(raw: unknown): Content {
     c.worldText.hours.length === c.balance.ticksPerDay,
     'worldText.hours 는 ticksPerDay 개여야 합니다',
   );
+  for (const a of c.arcs) {
+    a.stages.forEach((st, i) => {
+      const where = `arcs.${a.id}.stages[${i}]`;
+      ref(
+        st.resolve === undefined || i === a.stages.length - 1,
+        `${where} resolve 는 마지막 단계만`,
+      );
+      const ok = new Set(['a', 'b', ...(st.resolve !== undefined ? ['winner', 'loser'] : [])]);
+      for (const v of checkTemplate(st.text)) ref(ok.has(v), `${where}.text 모르는 변수 {${v}}`);
+    });
+  }
   checkTemplates(c, 'content');
   symmetrizeRelations(c);
   return c;

@@ -44,6 +44,7 @@ import bondEvents1 from '../../data/bonds/m17.json' with { type: 'json' };
 import topics0 from '../../data/topics.json' with { type: 'json' };
 import topics1 from '../../data/topics/m17.json' with { type: 'json' };
 import missions0 from '../../data/missions.json' with { type: 'json' };
+import arcs0 from '../../data/arcs.json' with { type: 'json' };
 import legacy0 from '../../data/legacy.json' with { type: 'json' };
 import tutorial0 from '../../data/tutorial.json' with { type: 'json' };
 
@@ -71,6 +72,7 @@ export const rawContent: Record<string, unknown> = {
   bondEvents: [...bondEvents0, ...bondEvents1],
   topics: [...topics0, ...topics1],
   missions: missions0,
+  arcs: arcs0,
   legacy: legacy0,
   tutorial: tutorial0,
 };

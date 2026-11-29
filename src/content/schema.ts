@@ -349,6 +349,27 @@ export const MissionSchema = z.object({
 });
 export type Mission = z.infer<typeof MissionSchema>;
 
+/** M18.4 장기 사건 아크: 두 성향 진영 사이에서 단계별로 진행되는 큰 사건 */
+export const ArcStageSchema = z.object({
+  name: z.string().min(1),
+  days: z.number().int().min(0), // 다음 단계까지 (0 = 그날 끝)
+  text: z.string().min(1), // 알림. {a} {b} 진영, resolve 단계는 {winner} {loser}
+  relation: z.number().int().optional(), // 두 진영 세력끼리 관계 이동
+  power: z.tuple([z.number().int(), z.number().int()]).optional(), // 진영마다 세력값 이동
+  war: z.boolean().optional(), // 전쟁이 없으면 두 진영의 가장 강한 세력끼리 전쟁
+  resolve: z.number().int().min(0).optional(), // 세력값 합이 큰 진영이 이김, 승 +N 패 −N (마지막 단계만)
+});
+export const ArcSchema = z.object({
+  id: Id,
+  name: z.string().min(1),
+  sides: z.tuple([Alignment, Alignment]),
+  minDay: z.number().int().min(0),
+  chance: z.number().min(0).max(1), // 하루 시작 확률 (시드·날짜 해시)
+  stages: z.array(ArcStageSchema).min(1),
+});
+export type Arc = z.infer<typeof ArcSchema>;
+export type ArcStage = z.infer<typeof ArcStageSchema>;
+
 export const FactionSchema = z.object({
   id: Id,
   name: z.string().min(1),
@@ -1080,6 +1101,7 @@ export const ContentSchema = z.object({
       message: '화제 종류마다 하나 이상',
     }),
   missions: z.array(MissionSchema).min(1),
+  arcs: z.array(ArcSchema),
   legacy: LegacyContentSchema,
   tutorial: z.array(TutorialTipSchema),
 });

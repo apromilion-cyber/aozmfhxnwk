@@ -1,3 +1,4 @@
+import { arcNewsLines } from './arcs.js';
 import { isCompanion } from './companions.js';
 import { getFaction } from '../content/lookup.js';
 import type { Ctx } from './context.js';
@@ -236,6 +237,7 @@ export function newsLines(ctx: Ctx): string[] {
   const t = currentTournament(ctx);
   if (t)
     lines.push(`  🏆 무림대회: ${t.startDay + 1}일째 ${siteName(ctx, t.siteId)} ('대회'로 안내)`);
+  lines.push(...arcNewsLines(ctx));
   const recent = ctx.s.events
     .filter((e) => e.done)
     .slice(-5)
