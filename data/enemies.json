@@ -71,7 +71,8 @@
     "exp": 60,
     "silver": [20, 60],
     "factionId": "jeogyeom",
-    "gear": ["tiger_claw_gauntlets", "rattan_armor"]
+    "gear": ["tiger_claw_gauntlets", "rattan_armor"],
+    "pattern": "black_assassin_shadow"
   },
   {
     "id": "snow_beast",
@@ -532,7 +533,8 @@
     "exp": 42,
     "silver": [8, 25],
     "factionId": "jangang",
-    "gear": ["blue_steel_sword"]
+    "gear": ["blue_steel_sword"],
+    "pattern": "pirate_captain_tide"
   },
   {
     "id": "venom_hermit",
@@ -551,7 +553,8 @@
     "exp": 42,
     "silver": [8, 25],
     "factionId": "mandok",
-    "gear": ["iron_knuckles"]
+    "gear": ["iron_knuckles"],
+    "pattern": "venom_hermit_miasma"
   },
   {
     "id": "frost_wolf",
@@ -659,7 +662,8 @@
     "artStage": 4,
     "exp": 58,
     "silver": [9, 30],
-    "gear": ["blue_steel_sword", "padded_robe"]
+    "gear": ["blue_steel_sword", "padded_robe"],
+    "pattern": "twin_sword_mirror"
   },
   {
     "id": "giant_python",
@@ -732,7 +736,8 @@
     "exp": 78,
     "silver": [11, 35],
     "factionId": "jeogyeom",
-    "gear": ["pine_pattern_sword", "rattan_armor"]
+    "gear": ["pine_pattern_sword", "rattan_armor"],
+    "pattern": "cult_elder_flame"
   },
   {
     "id": "ghost_assassin",
@@ -787,7 +792,8 @@
     "exp": 78,
     "silver": [11, 35],
     "factionId": "heukrang",
-    "gear": ["nine_ring_saber", "rattan_armor"]
+    "gear": ["nine_ring_saber", "rattan_armor"],
+    "pattern": "bandit_king_wrath"
   },
   {
     "id": "blood_cultist_master",
@@ -877,7 +883,8 @@
     "artStage": 6,
     "exp": 126,
     "silver": [14, 45],
-    "gear": ["silver_dragon_spear", "fish_scale_armor", "warm_jade"]
+    "gear": ["silver_dragon_spear", "fish_scale_armor", "warm_jade"],
+    "pattern": "fallen_hero_ruin"
   },
   {
     "id": "fake_alchemist",

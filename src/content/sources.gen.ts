@@ -19,8 +19,9 @@ import encounters1 from '../../data/encounters/core.json' with { type: 'json' };
 import encounters2 from '../../data/encounters/jungwon.json' with { type: 'json' };
 import encounters3 from '../../data/encounters/landmarks.json' with { type: 'json' };
 import encounters4 from '../../data/encounters/m15.json' with { type: 'json' };
-import encounters5 from '../../data/encounters/namgang.json' with { type: 'json' };
-import encounters6 from '../../data/encounters/seoyeok.json' with { type: 'json' };
+import encounters5 from '../../data/encounters/m16.json' with { type: 'json' };
+import encounters6 from '../../data/encounters/namgang.json' with { type: 'json' };
+import encounters7 from '../../data/encounters/seoyeok.json' with { type: 'json' };
 import balance0 from '../../data/balance.json' with { type: 'json' };
 import narration0 from '../../data/narration.json' with { type: 'json' };
 import factions0 from '../../data/factions.json' with { type: 'json' };
@@ -48,7 +49,7 @@ export const rawContent: Record<string, unknown> = {
   backgrounds: backgrounds0,
   realms: realms0,
   enemies: [...enemies0, ...enemies1, ...enemies2, ...enemies3, ...enemies4, ...enemies5],
-  encounters: [...encounters0, ...encounters1, ...encounters2, ...encounters3, ...encounters4, ...encounters5, ...encounters6],
+  encounters: [...encounters0, ...encounters1, ...encounters2, ...encounters3, ...encounters4, ...encounters5, ...encounters6, ...encounters7],
   balance: balance0,
   narration: narration0,
   factions: factions0,

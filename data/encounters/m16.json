@@ -1,0 +1,471 @@
+[
+  {
+    "id": "enc_m16_wolf_packs",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 6,
+    "weight": 0.4,
+    "enemyId": "wolf_pack",
+    "reinforcements": ["wolf_pack"],
+    "terrains": ["산악", "평야"],
+    "text": [
+      "늑대 울음이 두 방향에서 들린다. 무리 둘이 한꺼번에 몰려온다.",
+      "풀숲이 갈라지며 늑대 떼가 나타난다. 그 뒤로 또 한 무리가 따라붙는다.",
+      "굶주린 늑대 무리 둘이 길을 사이에 두고 이빨을 드러낸다."
+    ]
+  },
+  {
+    "id": "enc_m16_heukrang_raid",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 0.4,
+    "enemyId": "heukrang_raider",
+    "reinforcements": ["nokrim_thug"],
+    "faction": "heukrang",
+    "terrains": ["산악"],
+    "text": [
+      "흑랑채 돌격대가 녹림도 하나를 데리고 길을 막는다.",
+      "말발굽 소리와 함께 흑랑채 돌격대가 내려온다. 뒤에서 녹림도가 칼을 뽑는다.",
+      "\"통행세다!\" 흑랑채 돌격대가 외치자 녹림도가 옆으로 돌아선다."
+    ]
+  },
+  {
+    "id": "enc_m16_jangang_wheel",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 0.4,
+    "enemyId": "river_raider_lieutenant",
+    "reinforcements": ["river_pirate", "river_pirate"],
+    "formation": "jangang_wheel",
+    "faction": "jangang",
+    "terrains": ["강호"],
+    "text": [
+      "나룻배 세 척이 물가에 닿는다. 수적 부두목이 수적 둘을 거느리고 뛰어내린다.",
+      "갈대밭에서 노 젓는 소리가 멎는다. 수적 부두목과 수적 둘이 길을 막는다.",
+      "\"짐은 두고 가라.\" 수적 부두목 뒤로 수적 둘이 칼을 겨눈다."
+    ]
+  },
+  {
+    "id": "enc_m16_salt_smugglers",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 6,
+    "weight": 0.4,
+    "enemyId": "salt_smuggler",
+    "reinforcements": ["river_pirate"],
+    "faction": "jangang",
+    "terrains": ["강호"],
+    "text": [
+      "소금 짐을 진 밀매꾼이 수적과 함께 길을 막는다. 본 것을 잊으라는 눈빛이다.",
+      "밀매꾼이 짐을 내려놓고 도를 뽑는다. 강가에 숨어 있던 수적이 따라 나선다.",
+      "소금 냄새가 진동한다. 밀매꾼과 수적이 앞뒤를 막아선다."
+    ]
+  },
+  {
+    "id": "enc_m16_jeogyeom_hwaryun",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 0.4,
+    "enemyId": "cult_acolyte",
+    "reinforcements": ["cult_needler", "cult_acolyte"],
+    "formation": "jeogyeom_hwaryun",
+    "faction": "jeogyeom",
+    "terrains": ["사막"],
+    "text": [
+      "모래 언덕 너머에서 붉은 옷의 신도 둘과 침수 하나가 나타난다.",
+      "경문 읊는 소리가 바람을 타고 온다. 적염교 신도들이 침수를 가운데 두고 다가온다.",
+      "붉은 깃발이 꽂힌다. 적염교 신도 둘과 침수가 길을 둘러싼다."
+    ]
+  },
+  {
+    "id": "enc_m16_cult_scouts",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 6,
+    "weight": 0.4,
+    "enemyId": "cult_scout",
+    "reinforcements": ["cult_scout"],
+    "faction": "jeogyeom",
+    "terrains": ["사막"],
+    "text": [
+      "적염교 척후 둘이 모래 속에서 몸을 일으킨다.",
+      "비침이 발치에 꽂힌다. 적염교 척후 둘이 양쪽에서 다가온다.",
+      "붉은 두건을 쓴 척후 둘이 길을 막는다. 하나가 다른 하나에게 손짓한다."
+    ]
+  },
+  {
+    "id": "enc_m16_sand_raiders",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 0.4,
+    "enemyId": "sand_bandit",
+    "reinforcements": ["salt_road_raider"],
+    "terrains": ["사막"],
+    "text": [
+      "모래바람 속에서 마적 둘이 말을 몰아온다.",
+      "창을 든 사막 마적과 도를 든 소금길 마적이 앞뒤를 막는다.",
+      "\"물과 은자를 내놔라!\" 마적 둘이 동시에 외친다."
+    ]
+  },
+  {
+    "id": "enc_m16_desert_vermin",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 6,
+    "weight": 0.3,
+    "enemyId": "desert_scorpion",
+    "reinforcements": ["sand_viper"],
+    "terrains": ["사막"],
+    "text": [
+      "모래가 꿈틀거린다. 거대 전갈과 모래 독사가 함께 기어 나온다.",
+      "전갈의 꼬리가 치켜든다. 그 옆에서 독사가 혀를 날름거린다.",
+      "발밑 모래가 꺼진다. 전갈 둥지에 독사까지 깃들어 있었다."
+    ]
+  },
+  {
+    "id": "enc_m16_bounty_pair",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 0.3,
+    "enemyId": "bounty_hunter",
+    "reinforcements": ["escort_deserter"],
+    "terrains": ["평야"],
+    "text": [
+      "현상금 사냥꾼이 방을 펼쳐 얼굴을 대조한다. 옆의 낙오 무사가 도를 뽑는다.",
+      "\"닮았군.\" 현상금 사냥꾼과 표국 낙오 무사가 길을 막는다.",
+      "길가 주막에서 둘이 일어선다. 현상금 사냥꾼과 그가 고용한 칼잡이다."
+    ]
+  },
+  {
+    "id": "enc_m16_tomb_gang",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 0.4,
+    "enemyId": "tomb_gang_leader",
+    "reinforcements": ["grave_robber", "grave_robber"],
+    "terrains": ["산악", "평야"],
+    "text": [
+      "무덤가에서 삽 소리가 멎는다. 도굴단 우두머리가 도굴꾼 둘을 데리고 나선다.",
+      "\"본 놈은 묻어 버려라.\" 도굴단 우두머리 뒤로 도굴꾼 둘이 다가온다.",
+      "흙투성이 사내 셋이 길을 막는다. 가운데 선 자가 도를 뽑는다."
+    ]
+  },
+  {
+    "id": "enc_m16_gambling_debt",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 6,
+    "weight": 0.3,
+    "enemyId": "gambling_enforcer",
+    "reinforcements": ["drunken_brawler"],
+    "terrains": ["평야", "강호"],
+    "text": [
+      "도박장 해결사가 취한 무인을 데리고 다가온다. 빚을 받으러 왔다는 얼굴이다.",
+      "\"사람을 잘못 봤나? 상관없다.\" 해결사와 술 취한 무인이 길을 막는다.",
+      "술 냄새를 풍기는 무인이 비틀거리며 다가온다. 그 뒤로 도박장 해결사가 웃는다."
+    ]
+  },
+  {
+    "id": "enc_m16_rogue_monks",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 0.3,
+    "enemyId": "iron_fist_monk",
+    "reinforcements": ["fake_monk"],
+    "terrains": ["산악"],
+    "text": [
+      "파계승과 가짜 탁발승이 산길을 막는다. 시주를 강요하는 눈빛이다.",
+      "목탁 대신 주먹을 쥔 승려 둘이 다가온다.",
+      "\"부처님께 바칠 것을 내놓으시오.\" 파계승 옆에서 가짜 탁발승이 웃는다."
+    ]
+  },
+  {
+    "id": "enc_m16_jungle_camp",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 0.4,
+    "enemyId": "camp_spearman",
+    "reinforcements": ["southern_hill_bandit", "southern_hill_bandit"],
+    "faction": "heukrang",
+    "terrains": ["밀림", "산악"],
+    "text": [
+      "덩굴 사이에서 산채 창수가 산적 둘을 데리고 나온다.",
+      "나무 위에서 산적 둘이 뛰어내린다. 그 뒤로 창을 든 산채 창수가 선다.",
+      "밀림 속 산채의 파수꾼들이다. 창수 하나와 산적 둘이 길을 막는다."
+    ]
+  },
+  {
+    "id": "enc_m16_swamp_pirates",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 6,
+    "weight": 0.3,
+    "enemyId": "swamp_pirate",
+    "reinforcements": ["swamp_pirate"],
+    "terrains": ["밀림", "강호"],
+    "text": [
+      "늪지 갈대 사이에서 수적 둘이 거룻배를 밀고 나온다.",
+      "진흙탕 속에서 늪지 수적 둘이 몸을 일으킨다.",
+      "물안개 너머로 작살이 날아든다. 늪지 수적 둘이다."
+    ]
+  },
+  {
+    "id": "enc_m16_mandok_herbalists",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 0.4,
+    "enemyId": "poison_herbalist",
+    "reinforcements": ["gu_sorcerer"],
+    "faction": "mandok",
+    "terrains": ["밀림"],
+    "text": [
+      "독초꾼이 바구니를 내려놓는다. 그 뒤에서 고독 술사가 벌레 소리를 낸다.",
+      "비린 냄새가 번진다. 만독곡의 독초꾼과 고독 술사가 길을 막는다.",
+      "\"약재를 훔치러 왔느냐?\" 독초꾼과 고독 술사가 양쪽에서 다가온다."
+    ]
+  },
+  {
+    "id": "enc_m16_jungle_hunters",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 0.3,
+    "enemyId": "black_panther",
+    "reinforcements": ["venom_spiders"],
+    "terrains": ["밀림"],
+    "text": [
+      "흑표범이 나무에서 뛰어내린다. 발밑에서는 독거미 떼가 몰려든다.",
+      "어둠 속에서 노란 눈이 빛난다. 거미줄 사이로 흑표범이 다가온다.",
+      "독거미 떼를 피하려던 순간 흑표범이 앞을 막는다."
+    ]
+  },
+  {
+    "id": "enc_m16_ice_raiders",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 6,
+    "weight": 0.4,
+    "enemyId": "ice_raider",
+    "reinforcements": ["avalanche_bandit", "avalanche_bandit"],
+    "terrains": ["설원"],
+    "text": [
+      "눈더미 뒤에서 빙하 약탈자와 설산 산적 둘이 나타난다.",
+      "눈보라 속에서 산적 셋이 길을 막는다. 앞선 자가 비도를 꺼낸다.",
+      "\"털가죽과 식량을 두고 가라.\" 약탈자 뒤로 산적 둘이 다가온다."
+    ]
+  },
+  {
+    "id": "enc_m16_palace_disciples",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 6,
+    "weight": 0.3,
+    "enemyId": "outer_palace_disciple",
+    "reinforcements": ["outer_palace_disciple"],
+    "faction": "bukhae",
+    "terrains": ["설원"],
+    "text": [
+      "빙궁 외궁 제자 둘이 검을 뽑는다. 빙궁 땅에 허락 없이 들어왔다는 것이다.",
+      "흰옷의 제자 둘이 눈밭에서 일어선다. 검끝에 서리가 맺힌다.",
+      "\"빙궁의 경계다.\" 외궁 제자 둘이 길을 막는다."
+    ]
+  },
+  {
+    "id": "enc_m16_frost_wolves",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 0.4,
+    "enemyId": "frost_wolf",
+    "reinforcements": ["starving_snow_wolf", "starving_snow_wolf"],
+    "terrains": ["설원"],
+    "text": [
+      "서리 늑대 우두머리가 울부짖자 굶주린 늑대 둘이 따라붙는다.",
+      "눈 위에 늑대 발자국이 셋. 우두머리가 앞장서 다가온다.",
+      "하얀 입김 속에서 늑대 세 마리가 원을 그린다."
+    ]
+  },
+  {
+    "id": "enc_m16_bukhae_hanseol",
+    "kind": "combat",
+    "minDanger": 7,
+    "maxDanger": 10,
+    "weight": 0.3,
+    "enemyId": "palace_warden",
+    "reinforcements": ["outer_palace_disciple", "outer_palace_disciple"],
+    "formation": "bukhae_hanseol",
+    "faction": "bukhae",
+    "terrains": ["설원"],
+    "text": [
+      "빙궁 호법이 외궁 제자 둘을 거느리고 눈보라 속에서 나타난다.",
+      "서리가 땅을 덮는다. 빙궁 호법 뒤로 제자 둘이 차례를 기다린다.",
+      "\"빙궁의 진을 맛보아라.\" 호법의 말에 제자 둘이 검을 세운다."
+    ]
+  },
+  {
+    "id": "enc_m16_mercenaries",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 9,
+    "weight": 0.4,
+    "enemyId": "mercenary_captain",
+    "reinforcements": ["army_deserter", "army_deserter"],
+    "terrains": ["평야"],
+    "text": [
+      "용병대장이 탈영병 둘을 거느리고 길을 막는다. 몸값을 받을 생각이다.",
+      "창 세 자루가 동시에 겨눠진다. 용병대장과 그 수하들이다.",
+      "\"누가 너를 노리는지 알고 싶나?\" 용병대장 뒤로 탈영병 둘이 다가온다."
+    ]
+  },
+  {
+    "id": "enc_m16_blood_blades",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 9,
+    "weight": 0.3,
+    "enemyId": "blood_blade",
+    "reinforcements": ["whirling_saber"],
+    "terrains": ["산악", "사막"],
+    "text": [
+      "피 냄새를 풍기는 혈도객과 회선도객이 나란히 걸어온다.",
+      "도 두 자루가 햇빛에 번뜩인다. 혈도객과 회선도객이다.",
+      "\"오늘은 둘이서 나눠 먹지.\" 혈도객이 웃자 회선도객이 칼을 돌린다."
+    ]
+  },
+  {
+    "id": "enc_m16_sect_traitors",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 9,
+    "weight": 0.3,
+    "enemyId": "sect_traitor",
+    "reinforcements": ["ronin_swordsman"],
+    "terrains": ["평야", "산악"],
+    "text": [
+      "사문 배신자가 떠돌이 낭인을 고용해 길목을 지킨다.",
+      "검 두 자루가 앞을 막는다. 사문을 배신한 자와 그를 따르는 낭인이다.",
+      "\"추격자인가?\" 사문 배신자가 묻기도 전에 낭인이 검을 뽑는다."
+    ]
+  },
+  {
+    "id": "enc_m16_heukrang_officers",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 9,
+    "weight": 0.4,
+    "enemyId": "heukrang_lieutenant",
+    "reinforcements": ["heukrang_raider"],
+    "faction": "heukrang",
+    "terrains": ["산악"],
+    "text": [
+      "흑랑채 부채주가 돌격대 하나를 데리고 산길을 막는다.",
+      "늑대 가죽을 두른 부채주가 손짓하자 돌격대가 옆으로 돈다.",
+      "\"총채주께 바칠 목이 하나 더 생겼군.\" 부채주와 돌격대가 다가온다."
+    ]
+  },
+  {
+    "id": "enc_m16_flame_priest",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 9,
+    "weight": 0.4,
+    "enemyId": "flame_priest",
+    "reinforcements": ["cult_acolyte", "cult_acolyte"],
+    "faction": "jeogyeom",
+    "terrains": ["사막"],
+    "text": [
+      "화공 사제가 신도 둘을 거느리고 붉은 불을 피운다.",
+      "모래 위에 불꽃 문양이 그려진다. 화공 사제와 신도 둘이 둘러선다.",
+      "\"불로 정화하리라.\" 화공 사제 뒤로 신도 둘이 다가온다."
+    ]
+  },
+  {
+    "id": "enc_m16_frost_swordsman",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 9,
+    "weight": 0.3,
+    "enemyId": "frost_swordsman",
+    "reinforcements": ["outer_palace_disciple"],
+    "faction": "bukhae",
+    "terrains": ["설원"],
+    "text": [
+      "한빙검객이 외궁 제자를 데리고 눈밭을 가로지른다.",
+      "검기에 눈이 흩날린다. 한빙검객과 제자 하나가 길을 막는다.",
+      "\"빙궁의 손님은 아니로군.\" 한빙검객 옆에서 제자가 검을 뽑는다."
+    ]
+  },
+  {
+    "id": "enc_m16_pirate_captains",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 9,
+    "weight": 0.3,
+    "enemyId": "pirate_captain",
+    "reinforcements": ["river_raider_lieutenant"],
+    "faction": "jangang",
+    "terrains": ["강호"],
+    "text": [
+      "수채 두목이 부두목을 데리고 배에서 내린다.",
+      "깃발을 단 배가 물가에 닿는다. 수채 두목과 부두목이 동시에 뛰어내린다.",
+      "\"장강은 우리 물이다.\" 수채 두목 뒤로 부두목이 검을 뽑는다."
+    ]
+  },
+  {
+    "id": "enc_m16_bandit_king_court",
+    "kind": "combat",
+    "minDanger": 7,
+    "maxDanger": 10,
+    "weight": 0.3,
+    "enemyId": "bandit_king",
+    "reinforcements": ["heukrang_raider", "nokrim_thug"],
+    "faction": "heukrang",
+    "terrains": ["산악"],
+    "text": [
+      "녹림 총채주가 돌격대와 녹림도를 거느리고 산채 앞을 막는다.",
+      "북소리가 울린다. 녹림 총채주가 수하 둘을 좌우에 세운다.",
+      "\"내 산에 들어온 값을 치러라.\" 총채주 뒤로 돌격대와 녹림도가 칼을 뽑는다."
+    ]
+  },
+  {
+    "id": "enc_m16_cult_tribunal",
+    "kind": "combat",
+    "minDanger": 7,
+    "maxDanger": 10,
+    "weight": 0.3,
+    "enemyId": "cult_elder",
+    "reinforcements": ["cult_enforcer"],
+    "faction": "jeogyeom",
+    "terrains": ["사막"],
+    "text": [
+      "적염교 장로가 집법자를 데리고 이단을 심판하러 왔다.",
+      "붉은 가마에서 장로가 내린다. 그 앞을 집법자가 막아선다.",
+      "\"교의 적이다.\" 장로의 말에 집법자가 검을 뽑는다."
+    ]
+  },
+  {
+    "id": "enc_m16_mandok_coven",
+    "kind": "combat",
+    "minDanger": 7,
+    "maxDanger": 10,
+    "weight": 0.3,
+    "enemyId": "mandok_elder",
+    "reinforcements": ["poison_herbalist", "gu_sorcerer"],
+    "faction": "mandok",
+    "terrains": ["밀림"],
+    "text": [
+      "만독곡 장로가 독초꾼과 고독 술사를 거느리고 나타난다.",
+      "독안개가 짙어진다. 장로를 가운데 두고 둘이 좌우로 벌어선다.",
+      "\"곡의 비밀을 엿본 자로군.\" 만독곡 장로 뒤로 둘이 다가온다."
+    ]
+  }
+]

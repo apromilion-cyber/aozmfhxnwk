@@ -72,6 +72,29 @@ describe('도달 가능성 (판정은 src/content/coverage.ts)', () => {
   });
 });
 
+describe('다대다 전투 볼륨 (M16.6)', () => {
+  it('진법 4+(차륜진 포함), 고수 패턴 10+, 무리 인카운터 32+', () => {
+    expect(content.formations.length).toBeGreaterThanOrEqual(4);
+    expect(content.formations.some((f) => f.kind === 'wheel')).toBe(true);
+    expect(content.patterns.length).toBeGreaterThanOrEqual(10);
+    const groups = content.encounters.filter((e) => e.kind === 'combat' && e.reinforcements);
+    expect(groups.length).toBeGreaterThanOrEqual(32);
+  });
+
+  it('무리 전투 서술은 상황마다 변주가 6개 이상', () => {
+    const n = content.narration;
+    for (const key of ['groupHit', 'groupMiss', 'groupDefeat', 'comboStrike'] as const)
+      expect(n[key].length, key).toBeGreaterThanOrEqual(6);
+  });
+
+  it('초반(위험도 3 이하)에서 시작하는 무리 인카운터는 없다', () => {
+    const early = content.encounters.filter(
+      (e) => e.kind === 'combat' && e.reinforcements && e.minDanger <= 3,
+    );
+    expect(early.map((e) => e.id)).toEqual([]);
+  });
+});
+
 describe('지형 한정 인카운터', () => {
   it('terrains 가 있는 인카운터는 다른 지형에서 일어나지 않는다', () => {
     const s = game(1);

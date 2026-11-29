@@ -286,7 +286,8 @@
     "artStage": 10,
     "exp": 260,
     "silver": [44, 108],
-    "gear": ["blood_moon_saber", "soft_gold_vest", "night_pearl"]
+    "gear": ["blood_moon_saber", "soft_gold_vest", "night_pearl"],
+    "pattern": "saber_tyrant_dominion"
   },
   {
     "id": "master_iron_palm",

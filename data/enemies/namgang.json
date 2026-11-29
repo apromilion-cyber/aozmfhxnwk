@@ -176,6 +176,7 @@
     "exp": 78,
     "silver": [16, 46],
     "factionId": "mandok",
-    "gear": ["cold_jade_ring"]
+    "gear": ["cold_jade_ring"],
+    "pattern": "mandok_elder_venom"
   }
 ]

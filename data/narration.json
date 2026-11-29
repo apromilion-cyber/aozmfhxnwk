@@ -229,17 +229,29 @@
   "groupHit": [
     "{attacker}이(가) {art}(으)로 {target}을(를) {?critical:세게|정면으로} 친다. 피해 {dmg}.",
     "{attacker}의 {art}이(가) {target}의 허점을 찌른다. {?critical:치명타, |}피해 {dmg}.",
-    "{target}이(가) {attacker}의 {art}에 밀려난다. {?critical:치명타, |}피해 {dmg}."
+    "{target}이(가) {attacker}의 {art}에 밀려난다. {?critical:치명타, |}피해 {dmg}.",
+    "{attacker}이(가) 틈을 놓치지 않고 {art}을(를) {target}에게 꽂는다. {?critical:급소다! |}피해 {dmg}.",
+    "어지러운 난전 속에서 {attacker}의 {art}이(가) {target}을(를) 정확히 맞힌다. 피해 {dmg}.",
+    "{target}이(가) 다른 쪽을 막는 사이, {attacker}이(가) {art}(으)로 옆구리를 친다. {?critical:치명타, |}피해 {dmg}.",
+    "{attacker}의 {art}에 {target}이(가) {?critical:크게 |}휘청인다. 피해 {dmg}."
   ],
   "groupMiss": [
     "{attacker}이(가) {art}을(를) 펼치지만 {target}은(는) 몸을 비켜 낸다.",
     "{target}이(가) 물러서자 {attacker}의 {art}이(가) 허공을 가른다.",
-    "{attacker}의 {art}이(가) {target}의 옷자락을 스치고 만다."
+    "{attacker}의 {art}이(가) {target}의 옷자락을 스치고 만다.",
+    "{attacker}의 {art}이(가) {target}의 옷깃만 스친다.",
+    "난전에 밀려 {attacker}의 {art}이(가) 빗나간다. {target}은(는) 무사하다.",
+    "{target}이(가) 몸을 틀어 {attacker}의 {art}을(를) 흘려보낸다.",
+    "{attacker}이(가) {art}을(를) 내지르지만 {target}이(가) 한발 먼저 물러난다."
   ],
   "groupDefeat": [
     "{target}이(가) 쓰러진다. 남은 적은 여전히 병기를 겨눈다.",
     "{target}의 무릎이 꺾인다. 다른 적들이 싸움을 이어 간다.",
-    "{target}이(가) 바닥에 몸을 뉜다. 아직 싸움은 끝나지 않았다."
+    "{target}이(가) 바닥에 몸을 뉜다. 아직 싸움은 끝나지 않았다.",
+    "{target}이(가) 병기를 떨어뜨리며 주저앉는다. 싸움은 아직 끝나지 않았다.",
+    "{target}이(가) 땅에 쓰러져 움직이지 않는다. 남은 자들이 눈빛을 바꾼다.",
+    "{target}이(가) 신음과 함께 무너진다. 한 자리가 비었다.",
+    "{target}이(가) 뒤로 넘어간다. 남은 적들이 거리를 다시 잰다."
   ],
   "chargeBroken": [
     "{target}의 기세가 흩어졌다. 모으던 기가 허공으로 새어 나간다.",
@@ -249,7 +261,11 @@
   "comboStrike": [
     "{allies}이(가) {target}의 빈틈을 벌린다. 그 틈으로 {art}이(가) 파고든다.",
     "{allies}의 공세에 {target}의 자세가 흔들린다. 숨을 맞춰 {art}을(를) 이어 붙인다.",
-    "눈짓 하나로 호흡이 맞는다. {allies}이(가) 먼저 몰아치고, {art}이(가) {target}을(를) 덮친다."
+    "눈짓 하나로 호흡이 맞는다. {allies}이(가) 먼저 몰아치고, {art}이(가) {target}을(를) 덮친다.",
+    "{allies}이(가) {target}의 병기를 묶어 둔다. 그 틈에 {art}이(가) 꽂힌다.",
+    "{allies}의 견제에 {target}이(가) 한쪽을 비운다. 기다렸다는 듯 {art}을(를) 펼친다.",
+    "호흡을 맞춘 {allies}이(가) 먼저 치고, 이어서 {art}이(가) {target}을(를) 덮친다.",
+    "{allies}이(가) 앞을 막는 동안 등 뒤로 돌아 {art}을(를) {target}에게 날린다."
   ],
   "defend": [
     "자세를 낮추고 호흡을 고른다.",
