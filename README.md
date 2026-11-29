@@ -115,3 +115,5 @@ docs/        로드맵, 필수 수칙, 세계관
 - [필수 수칙](docs/RULES.md) — 기여 전 반드시 읽을 것
 - [세계관](docs/lore/README.md)
 - [무협체 문체 가이드](docs/lore/style-guide.md) — 서술 데이터를 쓰기 전에 읽을 것
+- [문서 목차](docs/INDEX.md) — `docs/` 전체 목록
+- [에이전트 가이드](CLAUDE.md) · [AGENTS.md](AGENTS.md) — 코딩 에이전트용 규칙 (같은 내용)
