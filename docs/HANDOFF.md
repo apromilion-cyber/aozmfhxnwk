@@ -16,7 +16,7 @@
 - `npm run check` 결과는 아래 현재 상태에서 확인한다.
 - 세이브·계승 기록은 개발 중 `./saves/`에 쌓인다 (`MURIM_HOME`으로 바꿀 수 있음, git 무시).
 
-## 현재 상태 (2026-11-29 기준, M16 완료 · ◆B 결정 · M17.1 완료)
+## 현재 상태 (2026-11-29 기준, M16 완료 · ◆B 결정 · M17.2 완료)
 
 - **1.0은 출시하지 않는다.** 개발은 3기 2.0 확장 로드맵(`docs/ROADMAP.md`, M13~M20)을 단계 단위로 진행한다. 2기 기록은 `docs/history/ROADMAP-M8-M12.md`.
 - **M13 확장 기반 완료.** 세계관(`docs/lore/`), 콘텐츠 폴더 분할·분포 리포트·안내서(`docs/CONTENT.md`), 모듈 분리, 시뮬 섹션·오래 버티는 봇·비교, 벤치.
@@ -40,6 +40,8 @@
 - **◆B 결정 반영: 서사 무리 전투.** 동료는 그대로(무협에서 필수). 무리 전투는 네 장면에서만: 적대 세력의 습격(복수), 전쟁 암살 표적의 호위·정탐 뒤 순찰대(전쟁), 산악·산적 땅의 기습(산적의 습격, `balance.storyGroups.raidChance` 0.5), 시비(패싸움). 인카운터 `triggers`, `src/engine/story-group.ts`. 설계 `docs/superpowers/specs/2026-11-29-story-group-fights-design.md`, 계획 `docs/superpowers/plans/2026-11-29-story-group-fights.md`. 테스트 581개 통과. 기본 봇 2,000판: 생존 중앙값 29.2일 → 27.5일, 3일 내 사망 2%, 30일째 일류, 무리 전투 2%, 무리 전투 사망 10%.
 - **◆B 남은 판단 결정:** M17(인연과 가문)을 먼저, 전체 범위(M17.1~M17.7). M18은 그 뒤.
 - **M17.1 인연과 가문 상태 설계 완료.** 세이브 **v13** · 계승 기록 **v4**. 인물에 `memory`(은혜·원한과 출처, 최대 5개)·`ties`(인물끼리 혈육·벗·원수), 주인공에 `spouse`·`children`·`disciples`, 기록에 `bonds`(보은·복수·전파). 계승 생애 기록에 배우자·자녀·제자(이름·무공·경지·세력). 모두 빈 값으로 시작하며 플레이는 바뀌지 않는다. 배우자·제자 인물은 정리에서 남는다. 픽스처 `save-v13.json`(배우자·자녀·제자·기억이 든 12일째 생애)·`legacy-v4.json`. 설계 `docs/superpowers/specs/2026-11-29-m17-1-bonds-state-design.md`, 계획 `docs/superpowers/plans/2026-11-29-m17-1-bonds-state.md`. 테스트 589개 통과.
+- **M17.2 은원 골격 완료.** `ties.ts`(`assignTies`: 시드·id 해시로 같은 세력 벗 하나 + 20% 혈육, 새 강호·리스폰·v12 변환 / `tieEnemies`: 인물끼리 죽이면 원수). `bonds.ts`: `remember`(기억 5개, 원한 기억만으로는 기존 원한 습격 문턱 -50을 넘지 않음)·`spreadFromSlain`(플레이어가 죽인 인물의 혈육·벗 원한, 원수 은혜)·`checkBondVisit`(이동 때, 보은은 은자·깨달음 출처 `bond`, 복수는 1:1이며 원수 경지가 플레이어보다 낮고 기혈 70% 이상일 때만)·`bondJournalLines`(`일지`의 "은원"). 대화로 관계가 30을 넘으면 은혜 20. 새 데이터 종류 `data/bonds.json`(표본 `repay_gift`·`revenge_visit`), `balance.bonds`(visitChance 0.05). 설계 `docs/superpowers/specs/2026-11-29-m17-2-bonds-skeleton-design.md`, 계획 `docs/superpowers/plans/2026-11-29-m17-2-bonds-skeleton.md`. 테스트 607개 통과.
+- M17.2 밸런스: 처음 안(경지 +1 이하·무리 습격·방문 0.2)은 생존 중앙값 27.5일 → 22.3일, 인물 손 사망 10% → 27%. 커밋 이분과 끄기 실험으로 원인을 복수 방문으로 짚고 좁혔다. 최종 기본 봇 2,000판: 생존 중앙값 27.5일 → 28.3일, 3일 내 사망 49판 → 48판(2%), 30일째 일류. 오래 버티는 봇 400판 30일 50% → 52% · 60일 21% → 20% · 100일 12% → 10%. 대화 은혜 탓에 사사 비율이 12% → 25%로 올랐다(관계 +10). 벤치(확장 크기) 틱 1.9ms · `step()` 2.5ms.
 - 개발 절차: superpowers(설계 → `docs/superpowers/plans/` 계획 → TDD → 최종 리뷰)와 ponytail 원칙(가장 작은 완전한 변경)을 `CLAUDE.md`·`AGENTS.md`에 규칙으로 넣었다. M16.5 계획은 `docs/superpowers/plans/2026-11-29-m16-5-master-patterns.md`.
 - M16.4~M16.7은 세션 브랜치 `ccr-3f780899-bpzxn5`에 push했다(공용 브랜치 `claude/wuxia-roguelike-rpg-setup-i21ug7` 위). 공용 브랜치로 합칠지는 사용자가 정한다.
 - 버전: `package.json` `0.3.0-beta.0`.
@@ -48,7 +50,7 @@
 
 ## 다음 할 일
 
-1. **M17.2 은원 골격:** 인물이 도움·피해를 `npc.memory`에 기억하고, `npc.ties`를 따라 소문으로 퍼지며, 보은·복수로 찾아온다(표본 사건 2종). `일지`에 출처 문장. `ties`를 채우는 규칙(옛 세이브 인물 포함)도 이 단계에서 정한다.
+1. **M17.3 대화 확장:** 로드맵 M17.3. 은원 사건 빈도(30일 생애의 절반 이상)·사사 비율 상승은 M17.7에서 지표로 본다.
 2. M15 완료 보고(2026-11-28)에서 사용자 답을 기다리는 것은 아래 목록의 앞 두 항목이다. 답이 오기 전에는 후반 곡선 기준선이나 화경~생사경 수치를 바꾸지 않는다.
 
 ## Codex로 넘길 때

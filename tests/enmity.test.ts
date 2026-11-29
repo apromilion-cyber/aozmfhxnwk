@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { NPC_GRUDGE_THRESHOLD } from '../src/engine/npc.js';
 import { readFileSync } from 'node:fs';
 import { newGame } from '../src/engine/newgame.js';
 import { deserialize } from '../src/engine/save.js';
@@ -94,7 +95,11 @@ describe('M17.2 기억과 전파', () => {
     remember(ctx, npc, 'grudge', 50, '원한');
     expect(npc.relation).toBe(-20);
     remember(ctx, npc, 'grudge', 100, '큰 원한');
-    expect(npc.relation).toBe(-100);
+    // 기억만으로는 기존 원한 습격 문턱(-50)을 넘지 않는다: 복수는 방문(경지 제한)으로만
+    expect(npc.relation).toBe(NPC_GRUDGE_THRESHOLD + 1);
+    npc.relation = -80;
+    remember(ctx, npc, 'grudge', 30, '또 원한');
+    expect(npc.relation).toBe(-80);
   });
 
   it('죽은 이의 혈육·벗은 원한을, 원수는 은혜를 품는다. 죽은 관계 인물과 사라진 id는 건너뛴다', () => {
@@ -213,6 +218,7 @@ describe('M17.2 보은·복수 방문', () => {
 
   it('원한을 품은 인물이 찾아와 덤빈다', () => {
     const { s, npc } = visitor('grudge', 50);
+    s.player.exp = content.realms[2]!.expRequired;
     const ctx = new Ctx(s, sure);
     expect(checkBondVisit(ctx)).toBe(true);
     expect(ctx.s.status).toBe('combat');
@@ -222,10 +228,13 @@ describe('M17.2 보은·복수 방문', () => {
     expect(npc.memory).toEqual([]);
   });
 
-  it('플레이어보다 경지가 높은 원수는 찾아오지 않고, 기억은 남는다', () => {
+  it('원수는 플레이어보다 경지가 낮고 플레이어가 성할 때만 온다, 못 오면 기억은 남는다', () => {
+    const hurt = visitor('grudge', 90);
+    hurt.s.player.exp = content.realms[2]!.expRequired;
+    hurt.s.player.hp = 1;
+    expect(checkBondVisit(new Ctx(hurt.s, sure))).toBe(false);
     const { s, npc } = visitor('grudge', 90);
     s.player.exp = 0;
-    npc.exp = content.realms[1]!.expRequired;
     const ctx = new Ctx(s, sure);
     expect(checkBondVisit(ctx)).toBe(false);
     expect(npc.memory.length).toBe(1);

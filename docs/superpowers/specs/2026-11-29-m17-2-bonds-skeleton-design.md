@@ -49,7 +49,7 @@ M17 완료 기준 가운데 "30일에 닿은 생애의 절반 이상에서 은�
 
 ### 방문 — `checkBondVisit(ctx)`
 
-`step.ts` 이동 판정에서 `checkNpcAmbush` 앞. 후보: 살아 있고, 동료·사부가 아니며, 플레이어와 같은 권역이고, 은혜 합 또는 원한 합이 그 종류 사건의 최소 `minAmount` 이상인 인물. 원한 방문은 인물 경지가 플레이어 경지 이하일 때만(공정성, 못 오면 기억은 남는다). 복수는 1:1(`duel` 장면). 처음 +1 이하·`ambush`로 했다가 봇 생존 중앙값이 27.5일 → 22.3일로 떨어져 좁혔다. 후보가 있으면 `encounter` 스트림으로 `balance.bonds.visitChance`(0.2) 판정, 가장 기억이 깊은 인물(동률이면 id)이 플레이어 칸으로 온다.
+`step.ts` 이동 판정에서 `checkNpcAmbush` 앞. 후보: 살아 있고, 동료·사부가 아니며, 플레이어와 같은 권역이고, 은혜 합 또는 원한 합이 그 종류 사건의 최소 `minAmount` 이상인 인물. 원한 방문은 인물 경지가 플레이어보다 낮고 플레이어 기혈이 70% 이상일 때만(공정성, 못 오면 기억은 남는다). 복수는 1:1(`duel` 장면). 처음 "+1 이하·무리 습격·visitChance 0.2"로 했다가 봇 생존 중앙값이 27.5일 → 22.3일(인물 손 사망 10% → 27%)로 떨어져 좁혔다(1,000판 이분: 0.05와 이 조건에서 28.3일). 후보가 있으면 `encounter` 스트림으로 `balance.bonds.visitChance`(0.05) 판정, 가장 기억이 깊은 인물(동률이면 id)이 플레이어 칸으로 온다.
 
 - 보은(`repay`): 서술, 은자 `silver` 범위, 깨달음 `insight`(출처 `bond`), 은혜 기억을 지우고 `relation +10`, `record.bonds.repaid += 1`.
 - 복수(`revenge`): 서술, 원한 기억을 지우고 `record.bonds.avenged += 1`, `startNpcFight(ctx, npc, 'duel')` (1:1).
@@ -64,7 +64,7 @@ M17 완료 기준 가운데 "30일에 닿은 생애의 절반 이상에서 은�
 
 ### 밸런스 칸
 
-`balance.bonds: { visitChance 0.2, killBase 80, kin 0.8, friend 0.5, enemy 0.5, talkFavor 20, maxTies 3, kinChance 0.2 }`.
+`balance.bonds: { visitChance 0.05, killBase 80, kin 0.8, friend 0.5, enemy 0.5, talkFavor 20, maxTies 3, kinChance 0.2 }`.
 
 ## 검증
 

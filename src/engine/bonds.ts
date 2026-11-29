@@ -2,10 +2,11 @@ import { applyJosa } from '../core/korean.js';
 import { realmFor } from '../content/lookup.js';
 import type { BondEvent } from '../content/schema.js';
 import { zoneAt } from '../world/generate.js';
+import { maxHp } from './character.js';
 import { isCompanion } from './companions.js';
 import type { Ctx } from './context.js';
 import { gainInsight } from './growth.js';
-import { npcRealmIndex } from './npc.js';
+import { NPC_GRUDGE_THRESHOLD, npcRealmIndex } from './npc.js';
 import { NPC_MEMORY_MAX, type Npc, type NpcMemory } from './state.js';
 import { startNpcFight } from './story-group.js';
 
@@ -13,7 +14,8 @@ const clamp = (v: number) => Math.max(-100, Math.min(100, Math.round(v)));
 
 /**
  * M17.2: 인물이 플레이어에게 받은 은혜·원한을 기억한다. 넘치면 가장 오래된 기억을 버린다.
- * 은혜는 관계를 절반만큼 올리고, 원한은 그만큼 내린다.
+ * 은혜는 관계를 절반만큼 올리고, 원한은 그만큼 내린다. 단 원한 기억만으로는 기존 원한 습격 문턱
+ * (`NPC_GRUDGE_THRESHOLD`)을 넘지 않는다: 그 습격은 경지를 가리지 않으므로 복수는 방문으로만 한다.
  */
 export function remember(
   ctx: Ctx,
@@ -25,7 +27,12 @@ export function remember(
   const a = Math.max(1, Math.min(100, Math.round(amount)));
   npc.memory.push({ day: ctx.s.day, kind, amount: a, cause: applyJosa(cause) });
   if (npc.memory.length > NPC_MEMORY_MAX) npc.memory.splice(0, npc.memory.length - NPC_MEMORY_MAX);
-  npc.relation = clamp(npc.relation + (kind === 'favor' ? a / 2 : -a));
+  if (kind === 'favor') npc.relation = clamp(npc.relation + a / 2);
+  else
+    npc.relation = Math.min(
+      npc.relation,
+      Math.max(NPC_GRUDGE_THRESHOLD + 1, clamp(npc.relation - a)),
+    );
 }
 
 /**
@@ -50,7 +57,7 @@ const honorFits = (e: BondEvent, npc: Npc) =>
   !e.honor || (npc.honor >= e.honor[0] && npc.honor <= e.honor[1]);
 
 /**
- * 이동할 때: 같은 권역에서 기억이 깊은 인물이 찾아온다 (보은·복수). 원수는 플레이어 경지 이하만 와서 1:1로 맞선다.
+ * 이동할 때: 같은 권역에서 기억이 깊은 인물이 찾아온다 (보은·복수). 원수는 플레이어보다 경지가 낮고 플레이어 기혈이 70% 이상일 때만 와서 1:1로 맞선다.
  * 후보가 없으면 난수를 쓰지 않는다. 방문하면 그 종류의 기억을 지운다.
  */
 export function checkBondVisit(ctx: Ctx): boolean {
@@ -58,6 +65,8 @@ export function checkBondVisit(ctx: Ctx): boolean {
   const events = ctx.c.bondEvents;
   const zone = zoneAt(s.world, s.player.x, s.player.y);
   const playerRealm = ctx.c.realms.indexOf(realmFor(ctx.c, s.player.exp));
+  // shortcut: 70%는 상수, 복수 빈도는 M17.7에서 balance로 옮길 때 함께
+  const fit = s.player.hp >= maxHp(s.player, ctx.c) * 0.7;
   let best: { npc: Npc; kind: BondEvent['kind']; amount: number; options: BondEvent[] } | null =
     null;
   for (const npc of s.npcs) {
@@ -69,7 +78,7 @@ export function checkBondVisit(ctx: Ctx): boolean {
     const amount = Math.max(favor, grudge);
     if (best && (amount < best.amount || (amount === best.amount && npc.id > best.npc.id)))
       continue;
-    if (kind === 'revenge' && npcRealmIndex(npc, ctx.c) > playerRealm) continue;
+    if (kind === 'revenge' && (!fit || npcRealmIndex(npc, ctx.c) >= playerRealm)) continue;
     if (zoneAt(s.world, npc.x, npc.y) !== zone) continue;
     const options = events.filter(
       (e) => e.kind === kind && e.minAmount <= amount && honorFits(e, npc),
