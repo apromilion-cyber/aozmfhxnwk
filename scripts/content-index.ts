@@ -36,6 +36,7 @@ export const SOURCES = [
   { key: 'patterns', name: 'patterns', list: true },
   { key: 'bondEvents', name: 'bonds', list: true },
   { key: 'topics', name: 'topics', list: true },
+  { key: 'missions', name: 'missions', list: true },
   { key: 'legacy', name: 'legacy', list: false },
   { key: 'tutorial', name: 'tutorial', list: true },
 ] as const;

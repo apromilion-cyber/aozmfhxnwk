@@ -332,6 +332,23 @@ export const TopicSchema = z
   });
 export type Topic = z.infer<typeof TopicSchema>;
 
+/**
+ * M18.2 문파 임무: 문도 `members`명을 `days`일 보낸다. 성공률 = `odds` + 평균 수위 × `balance.sectManage.oddsPerExp`.
+ * 성공하면 금고 `silver`, 본산 영향력 `influence`, 문도 수위 `exp`.
+ */
+export const MissionSchema = z.object({
+  id: Id,
+  name: z.string().min(1),
+  text: z.string().min(1),
+  members: z.number().int().min(1),
+  days: z.number().int().min(1),
+  odds: z.number().min(0).max(1),
+  silver: z.number().int().min(0),
+  influence: z.number().int().min(0).max(100),
+  exp: z.number().int().min(0),
+});
+export type Mission = z.infer<typeof MissionSchema>;
+
 export const FactionSchema = z.object({
   id: Id,
   name: z.string().min(1),
@@ -652,6 +669,22 @@ export const BalanceSchema = z.object({
   }),
   /** M18.1: 창파 이끌기 — 본산 마을의 첫 영향력 */
   sectLead: z.object({ startInfluence: z.number().int().min(0).max(100) }),
+  /** M18.2: 문파 경영 — 모집·수련·임무·주 정산 */
+  sectManage: z.object({
+    recruitCost: z.number().int().min(0),
+    maxMembers: z.number().int().min(1),
+    startLoyalty: z.number().int().min(1).max(100),
+    trainCost: z.number().int().min(0),
+    trainExp: z.number().int().min(0),
+    oddsPerExp: z.number().min(0),
+    successLoyalty: z.number().int().min(0),
+    failLoyalty: z.number().int().min(0),
+    settleEvery: z.number().int().min(1),
+    incomePerInfluence: z.number().min(0),
+    wage: z.number().int().min(0),
+    paidLoyalty: z.number().int().min(0),
+    unpaidLoyalty: z.number().int().min(0),
+  }),
   /** M17.5: 제자 들이기(경지·관계·수)와 가르침, 다음 생애의 제자 관계 */
   disciples: z.object({
     minRealm: z.number().int().min(0),
@@ -1034,6 +1067,7 @@ export const ContentSchema = z.object({
     .refine((ts) => ['rumor', 'request', 'secret'].every((k) => ts.some((t) => t.kind === k)), {
       message: '화제 종류마다 하나 이상',
     }),
+  missions: z.array(MissionSchema).min(1),
   legacy: LegacyContentSchema,
   tutorial: z.array(TutorialTipSchema),
 });

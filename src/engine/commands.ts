@@ -61,7 +61,18 @@ export type Command =
   | { type: 'breakthrough'; confirm: boolean }
   | { type: 'heart'; index: number | null }
   | { type: 'create'; index: number | null }
-  | { type: 'escape' };
+  | { type: 'escape' }
+  | { type: 'manage'; action: ManageAction; index?: number };
+
+export type ManageAction = 'view' | 'recruit' | 'train' | 'dispatch';
+const MANAGE: Record<string, ManageAction> = {
+  모집: 'recruit',
+  recruit: 'recruit',
+  수련: 'train',
+  train: 'train',
+  파견: 'dispatch',
+  dispatch: 'dispatch',
+};
 
 const DIR_ALIASES: Record<string, Direction> = {
   n: 'n',
@@ -195,6 +206,8 @@ const VERBS: Record<string, Verb> = {
   sect: 'sect',
   문파: 'sect',
   사문: 'sect',
+  경영: 'manage',
+  manage: 'manage',
   join: 'join',
   입문: 'join',
   learn: 'learn',
@@ -303,6 +316,9 @@ export function parseCommand(input: string): Command | null {
   if (bare !== null) return { type: 'attack', index: bare };
 
   const type = VERBS[verb];
+  // `문파 경영 …` 은 `경영 …` 과 같다 (M18.2)
+  if (type === 'sect' && arg === '경영')
+    return parseCommand(input.trim().split(/\s+/).slice(1).join(' '));
   const index = toIndex(arg);
   switch (type) {
     case undefined:
@@ -340,6 +356,14 @@ export function parseCommand(input: string): Command | null {
       return { type, confirm: CONFIRM.has(arg) };
     case 'map':
       return ZONES.has(arg) ? { type, list: false, zones: true } : { type, list: LIST.has(arg) };
+    case 'manage': {
+      if (!arg) return { type, action: 'view' };
+      const action = MANAGE[arg];
+      if (!action || extra || (second && action !== 'dispatch')) return null;
+      return action === 'dispatch'
+        ? { type, action, index: toIndex(second) ?? -1 }
+        : { type, action };
+    }
     case 'master':
     case 'companions':
     case 'escape':

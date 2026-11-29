@@ -1,0 +1,35 @@
+[
+  {
+    "id": "gather_herbs",
+    "name": "약초 채집",
+    "text": "뒷산 골짜기에서 금창약에 쓸 약초를 캐 온다.",
+    "members": 1,
+    "days": 2,
+    "odds": 0.8,
+    "silver": 20,
+    "influence": 0,
+    "exp": 10
+  },
+  {
+    "id": "escort_caravan",
+    "name": "상단 호위",
+    "text": "이웃 고을까지 가는 상단의 짐수레를 지킨다.",
+    "members": 2,
+    "days": 4,
+    "odds": 0.6,
+    "silver": 60,
+    "influence": 2,
+    "exp": 25
+  },
+  {
+    "id": "clear_bandits",
+    "name": "산적 토벌",
+    "text": "고갯길에 자리 잡은 산적 떼를 몰아내 고을의 근심을 덜어 준다.",
+    "members": 3,
+    "days": 5,
+    "odds": 0.45,
+    "silver": 90,
+    "influence": 5,
+    "exp": 50
+  }
+]

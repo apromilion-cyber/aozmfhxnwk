@@ -48,6 +48,7 @@ import { checkArrival } from './quests.js';
 import { atOwnHq, join, leaveSect, learnFromSect, sectInfo, sectTask } from './sect.js';
 import { apprentice, masterCmd } from './master.js';
 import { marry } from './family-life.js';
+import { manage } from './sect-manage.js';
 import { takeDisciple, teach } from './disciples.js';
 import { challenge, npcListLines, talk } from './social.js';
 import type { GameState } from './state.js';
@@ -369,6 +370,8 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       return apprentice(ctx, cmd.index);
     case 'marry':
       return marry(ctx, cmd.index, cmd.confirm);
+    case 'manage':
+      return manage(ctx, cmd.action, cmd.index);
     case 'disciple':
       return takeDisciple(ctx, cmd.index, cmd.confirm);
     case 'teach':
