@@ -3,7 +3,7 @@ import { parseCommand } from '../src/engine/commands.js';
 import { step } from '../src/engine/step.js';
 import type { GameState } from '../src/engine/state.js';
 import { arcSides, dailyArcs, startArc } from '../src/engine/arcs.js';
-import { relation } from '../src/engine/events.js';
+import { dailyEvents, relation } from '../src/engine/events.js';
 import { activeWars } from '../src/engine/quests.js';
 import { parseContent } from '../src/content/load.js';
 import { rawContent } from '../src/content/sources.gen.js';
@@ -163,6 +163,41 @@ describe('M18.4 아크 진행', () => {
     expect(ctx.out.join('\n')).toContain(`【${def.name} · ${def.stages[last]!.name}】`);
   });
 
+  it('결말은 전쟁이 끝날 때까지 기다리고, 아크 동안의 전쟁 승자 진영이 이긴다', () => {
+    const ctx = ctxOf(game(1));
+    const [as, bs] = arcSides(ctx, def);
+    for (const f of as) f.power = 90;
+    for (const f of bs) f.power = 20;
+    ctx.s.events = [];
+    startArc(ctx, def);
+    const last = def.stages.length - 1;
+    const arc = ctx.s.arcs![0]!;
+    arc.stage = last - 1;
+    arc.stageDay = ctx.s.day;
+    const war = {
+      id: 500,
+      kind: 'war' as const,
+      factions: [as[0]!.id, bs[0]!.id],
+      siteId: null,
+      startDay: ctx.s.day,
+      endDay: ctx.s.day + 99,
+      done: false,
+      score: 0,
+      winner: null as string | null,
+      field: [],
+      playerRound: 0,
+    };
+    ctx.s.events.push(war);
+    ctx.s.day += def.stages[last - 1]!.days + 3;
+    dailyArcs(ctx);
+    expect(arc.stage).toBe(last - 1);
+    war.done = true;
+    war.winner = bs[0]!.id;
+    dailyArcs(ctx);
+    expect(arc.done).toBe(true);
+    expect(arc.winner).toBe(def.sides[1]);
+  });
+
   it('한 생애에 아크마다 한 번', () => {
     const ctx = ctxOf(game(1));
     startArc(ctx, def);
@@ -179,8 +214,9 @@ describe('M18.4 아크 진행', () => {
     const go = () => {
       const { s } = firstStart(1);
       const ctx = ctxOf(s);
-      for (let i = 0; i < 60; i++) {
+      for (let i = 0; i < 90; i++) {
         ctx.s.day += 1;
+        dailyEvents(ctx);
         dailyArcs(ctx);
       }
       return ctx.s.arcs;

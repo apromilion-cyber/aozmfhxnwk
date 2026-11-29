@@ -32,6 +32,21 @@ export function startArc(ctx: Ctx, def: Arc): void {
 
 type ArcState = NonNullable<Ctx['s']['arcs']>[number];
 
+/** 이 아크가 시작된 뒤 두 진영 사이에 일어난 전쟁들 (오래된 순). 결말 전까지는 기다림 없이 넘어가므로 시작일이 정확하다 */
+function sideWars(ctx: Ctx, def: Arc, arc: ArcState) {
+  const before = def.stages.slice(0, arc.stage).reduce((sum, x) => sum + x.days, 0);
+  const from = arc.stageDay - before;
+  const [as, bs] = arcSides(ctx, def).map((fs) => new Set(fs.map((f) => f.id)));
+  const [fa, fb] = [as!, bs!];
+  return ctx.s.events.filter(
+    (e) =>
+      e.kind === 'war' &&
+      e.startDay >= from &&
+      e.factions.some((id) => fa.has(id)) &&
+      e.factions.some((id) => fb.has(id)),
+  );
+}
+
 function applyStage(ctx: Ctx, def: Arc, arc: ArcState): void {
   const st: ArcStage | undefined = def.stages[arc.stage];
   if (!st) return;
@@ -50,7 +65,9 @@ function applyStage(ctx: Ctx, def: Arc, arc: ArcState): void {
         f.power = Math.max(b.factionMinPower, Math.min(b.factionMaxPower, f.power + d));
   }
   if (st.resolve !== undefined) {
-    const aWins = total(as) >= total(bs);
+    // 아크 동안 두 진영이 싸운 전쟁이 있으면 마지막 전쟁의 승자, 없으면 세력값 합
+    const w = sideWars(ctx, def, arc).at(-1)?.winner;
+    const aWins = w ? as.some((f) => f.id === w) : total(as) >= total(bs);
     const [win, lose] = aWins ? [as, bs] : [bs, as];
     for (const f of win) f.power = Math.min(b.factionMaxPower, f.power + st.resolve);
     for (const f of lose) f.power = Math.max(b.factionMinPower, f.power - st.resolve);
@@ -82,6 +99,12 @@ export function dailyArcs(ctx: Ctx): void {
       live.done = true;
       return;
     }
+    // 결말은 아크가 연 전쟁이 끝날 때까지 기다린다
+    if (
+      def.stages[live.stage + 1]?.resolve !== undefined &&
+      sideWars(ctx, def, live).some((e) => !e.done)
+    )
+      return;
     live.stage += 1;
     live.stageDay = s.day;
     applyStage(ctx, def, live);
