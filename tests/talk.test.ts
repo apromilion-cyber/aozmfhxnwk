@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { argOptions, completeArg, resolveArgName } from '../src/engine/args.js';
 import { parseCommand } from '../src/engine/commands.js';
 import { completeQuest, postRequest } from '../src/engine/quests.js';
+import type { Content } from '../src/content/schema.js';
+import { Ctx } from '../src/engine/context.js';
 import { talk } from '../src/engine/social.js';
 import type { GameState, Npc } from '../src/engine/state.js';
 import { addTie } from '../src/engine/ties.js';
@@ -9,6 +11,19 @@ import { content, ctxOf, game } from './helpers/fixtures.js';
 
 const T = content.balance.talk;
 const topic = (id: string) => content.topics.find((t) => t.id === id)!;
+/** M17.3 표본 화제 여섯만 (M17.6 볼륨과 무관하게 성향·보상을 본다) */
+const SAMPLE = [
+  'rumor_chivalrous',
+  'rumor_shady',
+  'request_letter',
+  'request_score',
+  'secret_martial',
+  'secret_stash',
+];
+const sample: Content = {
+  ...content,
+  topics: content.topics.filter((t) => SAMPLE.includes(t.id)),
+};
 
 /** 플레이어 칸에 인물 하나만 세운다 */
 function alone(relation: number, honor = 0.5, seed = 1): { s: GameState; npc: Npc } {
@@ -26,6 +41,7 @@ describe('M17.3 화제 데이터와 파서', () => {
     for (const t of content.topics.filter((x) => x.kind === 'request'))
       expect(['delivery', 'bounty']).toContain(t.request);
     expect(content.balance.talk.requestRelation).toBe(10);
+    expect(content.topics.length).toBeGreaterThanOrEqual(30); // M17.6 볼륨
   });
 
   it('대화 [번호] [화제]: 화제 단어·번호를 읽고 모르는 화제는 거부한다', () => {
@@ -49,7 +65,7 @@ describe('M17.3 화제 응답', () => {
     const lines = (honor: number) => {
       const { s } = alone(0, honor);
       s.rumors = [{ id: 1, day: 0, text: '흑풍채가 길을 막았다 한다.', weight: 1 }];
-      const ctx = ctxOf(s);
+      const ctx = new Ctx(s, sample);
       talk(ctx, 0, 'rumor');
       return ctx.out.join('\n');
     };
@@ -140,7 +156,7 @@ describe('M17.3 화제 응답', () => {
     talk(ctxOf(shallow.s), 0, 'secret');
     expect(shallow.s.record.insightGained.talk ?? 0).toBe(0);
     const { s, npc } = alone(60, 0.5);
-    const ctx = ctxOf(s);
+    const ctx = new Ctx(s, sample);
     talk(ctx, 0, 'secret');
     expect(s.record.insightGained.talk).toBe(topic('secret_martial').insight);
     expect(s.player.flags).toContain(`secret:${npc.id}`);

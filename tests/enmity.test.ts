@@ -24,8 +24,9 @@ const fixture = (f: string) => readFileSync(new URL(`./fixtures/${f}`, import.me
 
 describe('M17.2 은원 사건 데이터', () => {
   it('보은·복수 사건 표본이 하나씩 있다', () => {
-    const kinds = content.bondEvents.map((e) => e.kind).sort();
-    expect(kinds).toEqual(['repay', 'revenge']);
+    const kinds = new Set(content.bondEvents.map((e) => e.kind));
+    expect([...kinds].sort()).toEqual(['repay', 'revenge']);
+    expect(content.bondEvents.length).toBeGreaterThanOrEqual(12); // M17.6 볼륨
     expect(content.balance.bonds.maxTies).toBe(3);
   });
 });
@@ -179,8 +180,10 @@ describe('M17.2 기억과 전파', () => {
 });
 
 /** 방문이 반드시 일어나는 콘텐츠 */
+/** 방문 확률 1, 사건은 M17.2 표본 둘만 (M17.6 볼륨과 무관하게 수치를 본다) */
 const sure: Content = {
   ...content,
+  bondEvents: content.bondEvents.filter((e) => ['repay_gift', 'revenge_visit'].includes(e.id)),
   balance: { ...content.balance, bonds: { ...B, visitChance: 1 } },
 };
 
