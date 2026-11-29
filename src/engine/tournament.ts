@@ -133,7 +133,7 @@ export function tournament(ctx: Ctx): void {
     `비무대에 오른다. 무림대회 ${label}의 상대는 ${npcLabel(npc, ctx.c)}.`,
     '(비무에서 지면 죽지 않고 탈락한다. 도주는 기권이다.)',
   );
-  startCombat(ctx, npcFoe(npc, ctx.c));
+  startCombat(ctx, npcFoe(npc, ctx.c), { solo: true });
   if (ctx.s.combat) ctx.s.combat.bout = { eventId: ev.id, round };
 }
 

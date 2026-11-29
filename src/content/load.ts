@@ -34,7 +34,9 @@ export function parseContent(raw: unknown): Content {
   for (const e of c.enemies) for (const a of e.arts) ref(artIds.has(a), `enemies.${e.id} → ${a}`);
   for (const e of c.encounters) {
     ref(e.minDanger <= e.maxDanger, `encounters.${e.id} minDanger > maxDanger`);
-    if (e.kind === 'combat') ref(enemyIds.has(e.enemyId), `encounters.${e.id} → ${e.enemyId}`);
+    if (e.kind === 'combat')
+      for (const enemy of [e.enemyId, ...(e.reinforcements ?? [])])
+        ref(enemyIds.has(enemy), `encounters.${e.id} → ${enemy}`);
   }
   for (const e of c.enemies)
     for (const g of e.gear) {

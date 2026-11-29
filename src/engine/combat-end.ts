@@ -4,7 +4,8 @@ import { siteAt, tileAt } from '../world/generate.js';
 import { maxHp } from './character.js';
 import type { Ctx } from './context.js';
 import { gainExp, gainInsight } from './growth.js';
-import { assessThreat } from './threat.js';
+import { assessThreat, groupWarning } from './threat.js';
+import { fighterLabel, groupRoster, isGroupCombat } from './combat-participants.js';
 import { boutLost, boutWon } from './events.js';
 import { checkBounty } from './quests.js';
 import { onFoeDefeated } from './reputation.js';
@@ -14,27 +15,33 @@ import { onMasterKill } from './master.js';
 import { dropFragment } from './manuals.js';
 import { addRumor } from './rumor.js';
 import { onSectKill } from './sect.js';
-import { type CombatStatus, type Foe } from './state.js';
+import type { CombatStatus, FighterState, Foe } from './state.js';
 
 /** 서술 분기 기준 (수치 밸런스가 아니라 묘사용 문턱) */
 export const HEAVY_HIT = 0.25; // 최대 기혈의 25% 이상이면 강타
 export const LOW_HP = 0.3; // 최대 기혈의 30% 이하면 빈사
 
-export function playerDies(ctx: Ctx, cause: string): true {
+export function playerDies(ctx: Ctx, cause: string, foe?: Foe): true {
   const bout = ctx.s.combat?.bout;
   if (bout) {
     boutLost(ctx, bout, false);
     return true;
   }
   ctx.narrate('death');
-  const combat = ctx.s.combat;
   ctx.s.status = 'dead';
   ctx.s.event = null;
   ctx.s.record.causeOfDeath = cause;
-  const foe = combat?.enemies[0].snapshot;
   if (foe) ctx.s.record.killer = { ...foe, npcId: null, factionId: null };
   ctx.s.combat = null;
   return true;
+}
+
+function bleedDamage(status: CombatStatus): number {
+  if (status.bleed <= 0) return 0;
+  status.bleed -= 1;
+  const dmg = status.bleedDmg;
+  if (status.bleed === 0) status.bleedDmg = 0;
+  return dmg;
 }
 
 /** 라운드 끝: 출혈 피해. 플레이어가 쓰러지면 true. */
@@ -43,30 +50,46 @@ export function endOfRound(ctx: Ctx): boolean {
   if (!combat) return false;
   const p = ctx.s.player;
   const player = combat.allies[0];
-  const enemy = combat.enemies[0];
-  const foe = enemy.snapshot;
-  const bleed = (status: CombatStatus): number => {
-    if (status.bleed <= 0) return 0;
-    status.bleed -= 1;
-    const dmg = status.bleedDmg;
-    if (status.bleed === 0) status.bleedDmg = 0;
-    return dmg;
-  };
-  const foeBleed = bleed(enemy.status);
-  if (foeBleed > 0) {
-    ctx.narrate('bleed', { target: foe.name, dmg: foeBleed });
-    enemy.hp = Math.max(0, enemy.hp - foeBleed);
-    if (enemy.hp <= 0) {
-      victory(ctx, foe);
-      return false;
-    }
+  const [enemy] = combat.enemies;
+  const [, ...allies] = combat.allies;
+  for (const foe of combat.enemies) {
+    if (foe.hp <= 0) continue;
+    const dmg = bleedDamage(foe.status);
+    if (dmg <= 0) continue;
+    ctx.narrate('bleed', { target: fighterLabel(combat, foe), dmg });
+    foe.hp = Math.max(0, foe.hp - dmg);
+    if (foe.hp <= 0) defeatEnemy(ctx, foe);
+    if (!ctx.s.combat) return false;
   }
-  const myBleed = bleed(player.status);
+  for (const ally of allies) {
+    if (ally.hp <= 0) continue;
+    const dmg = bleedDamage(ally.status);
+    if (dmg <= 0) continue;
+    ctx.narrate('bleed', { target: fighterLabel(combat, ally), dmg });
+    ally.hp = Math.max(0, ally.hp - dmg);
+  }
+  const myBleed = bleedDamage(player.status);
   if (myBleed > 0) {
     ctx.narrate('bleed', { target: p.name, dmg: myBleed });
     p.hp = Math.max(0, p.hp - myBleed);
-    if (p.hp <= 0) return playerDies(ctx, `${foe.name}에게 입은 상처`);
+    if (p.hp <= 0) {
+      const source = combat.enemies[combat.playerBleedFrom ?? 0]?.snapshot;
+      const cause = source ? `${source.name}에게 입은 상처` : '출혈';
+      return playerDies(ctx, cause, source);
+    }
   }
+  if (player.status.bleed === 0) delete combat.playerBleedFrom;
+  if (isGroupCombat(combat)) {
+    const myStatus = [
+      `나 기혈 ${p.hp}/${maxHp(p, ctx.c)}`,
+      player.status.bleed ? '출혈' : '',
+      player.status.stunned ? '기절' : '',
+    ].filter(Boolean);
+    ctx.say(...groupRoster(combat), myStatus.join(' · '));
+    if (combat.enemies.length > 1) ctx.say(groupWarning(p, combat, ctx.c));
+    return false;
+  }
+  const foe = enemy.snapshot;
   const tags = [
     enemy.stance ? `상대 자세 ${enemy.stance}` : '',
     enemy.status.bleed > 0 ? '상대 출혈' : '',
@@ -102,20 +125,32 @@ function combatInsight(ctx: Ctx, foe: Foe): void {
   ctx.say(`생사의 고비에서 무리(武理) 한 자락이 보였다. (깨달음 +${amount})`);
 }
 
-export function victory(ctx: Ctx, foe: Foe): void {
+/** 쓰러진 적의 보상은 한 번만, 전투 종료는 마지막 적이 쓰러졌을 때 한다. */
+export function defeatEnemy(ctx: Ctx, enemy: FighterState): void {
+  const combat = ctx.s.combat;
+  if (!combat) return;
+  const remaining = combat.enemies.some((foe) => foe.hp > 0);
+  victory(ctx, enemy.snapshot, remaining, fighterLabel(combat, enemy));
+}
+
+export function victory(ctx: Ctx, foe: Foe, remaining = false, label = foe.name): void {
   const r = ctx.rng('combat');
   const silver = r.int(foe.silver[0], Math.max(foe.silver[0], foe.silver[1]));
   const p = ctx.s.player;
-  ctx.narrate('victory', {
-    target: foe.name,
-    quick: (ctx.s.combat?.round ?? 0) <= 1,
-    close: p.hp <= maxHp(p, ctx.c) * LOW_HP,
-    named: !!foe.npcId,
-  });
+  if (remaining) ctx.narrate('groupDefeat', { target: label });
+  else
+    ctx.narrate('victory', {
+      target: label,
+      quick: (ctx.s.combat?.round ?? 0) <= 1,
+      close: p.hp <= maxHp(p, ctx.c) * LOW_HP,
+      named: !!foe.npcId,
+    });
   const bout = ctx.s.combat?.bout;
   const revenge = ctx.s.combat?.revenge ?? null;
-  ctx.s.status = 'exploring';
-  ctx.s.combat = null;
+  if (!remaining) {
+    ctx.s.status = 'exploring';
+    ctx.s.combat = null;
+  }
   if (bout) {
     // 무림대회 비무: 상대는 죽지 않고, 전리품·평판 변화도 없다
     gainExp(ctx, foe.exp);
@@ -148,5 +183,5 @@ export function victory(ctx: Ctx, foe: Foe): void {
   onSectKill(ctx, foe);
   combatInsight(ctx, foe);
   gainExp(ctx, foe.exp);
-  if (revenge !== null) avengeGrave(ctx, revenge);
+  if (!remaining && revenge !== null) avengeGrave(ctx, revenge);
 }

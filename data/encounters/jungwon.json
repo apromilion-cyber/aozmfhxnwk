@@ -70,6 +70,21 @@
     ]
   },
   {
+    "id": "enc_mountain_bandit_group",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "enemyId": "nokrim_thug",
+    "reinforcements": ["mountain_dart_thrower"],
+    "terrains": ["산악"],
+    "text": [
+      "산길을 막은 녹림도가 도를 뽑는다. 위쪽 바위에서 비도수가 몸을 일으킨다.",
+      "고갯마루에 산적 둘이 버티고 서 있다. 하나는 도를 들고, 다른 하나는 비도를 쥔다.",
+      "비도가 발치에 꽂힌다. 비도를 던진 자의 앞을 칼 찬 녹림도가 가로막는다."
+    ]
+  },
+  {
     "id": "enc_river_raider_lieutenant",
     "kind": "combat",
     "minDanger": 4,

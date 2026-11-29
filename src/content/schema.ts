@@ -216,7 +216,12 @@ const EncounterBase = {
 };
 
 export const EncounterSchema = z.discriminatedUnion('kind', [
-  z.object({ ...EncounterBase, kind: z.literal('combat'), enemyId: Id }),
+  z.object({
+    ...EncounterBase,
+    kind: z.literal('combat'),
+    enemyId: Id,
+    reinforcements: z.array(Id).min(1).max(3).optional(),
+  }),
   z.object({ ...EncounterBase, kind: z.literal('event'), effects: EffectsSchema }),
 ]);
 export type Encounter = z.infer<typeof EncounterSchema>;
@@ -484,6 +489,7 @@ export const BalanceSchema = z.object({
   baseInternal: z.number(),
   internalPerWis: z.number(),
   internalPerArtStage: z.number(),
+  companionsEnabled: z.boolean(),
   encounterBaseChance: z.number().min(0).max(1),
   encounterPerDanger: z.number().min(0).max(1),
   ambushPerDangerOnRest: z.number().min(0).max(1),
@@ -689,6 +695,9 @@ export const NarrationSchema = z.object({
   enemyHit: Texts,
   enemyCrit: Texts,
   enemyMiss: Texts,
+  groupHit: Texts,
+  groupMiss: Texts,
+  groupDefeat: Texts,
   defend: Texts,
   fleeSuccess: Texts,
   fleeFail: Texts,

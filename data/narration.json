@@ -226,6 +226,21 @@
       "when": "style=암기"
     }
   ],
+  "groupHit": [
+    "{attacker}이(가) {art}(으)로 {target}을(를) {?critical:세게|정면으로} 친다. 피해 {dmg}.",
+    "{attacker}의 {art}이(가) {target}의 허점을 찌른다. {?critical:치명타, |}피해 {dmg}.",
+    "{target}이(가) {attacker}의 {art}에 밀려난다. {?critical:치명타, |}피해 {dmg}."
+  ],
+  "groupMiss": [
+    "{attacker}이(가) {art}을(를) 펼치지만 {target}은(는) 몸을 비켜 낸다.",
+    "{target}이(가) 물러서자 {attacker}의 {art}이(가) 허공을 가른다.",
+    "{attacker}의 {art}이(가) {target}의 옷자락을 스치고 만다."
+  ],
+  "groupDefeat": [
+    "{target}이(가) 쓰러진다. 남은 적은 여전히 병기를 겨눈다.",
+    "{target}의 무릎이 꺾인다. 다른 적들이 싸움을 이어 간다.",
+    "{target}이(가) 바닥에 몸을 뉜다. 아직 싸움은 끝나지 않았다."
+  ],
   "defend": [
     "자세를 낮추고 호흡을 고른다.",
     "방어 자세를 취하며 내력을 갈무리한다.",

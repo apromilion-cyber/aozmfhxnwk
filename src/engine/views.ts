@@ -1,3 +1,4 @@
+import { groupRoster, isGroupCombat } from './combat-participants.js';
 /** 정보 화면: 상태·평판·무공·도움말, 생애 결산 요약. `step.ts`에서 분리. */
 import type { Content } from '../content/schema.js';
 import { contentFor } from './family.js';
@@ -56,7 +57,9 @@ export function describeStatus(ctx: Ctx): void {
   ].filter(Boolean);
   if (extra.length) ctx.say(...extra);
   const enemy = s.combat?.enemies[0];
-  if (enemy) ctx.say(`상대: 【${enemy.snapshot.name}】 기혈 ${enemy.hp}/${enemy.snapshot.maxHp}`);
+  if (s.combat && isGroupCombat(s.combat)) ctx.say(...groupRoster(s.combat));
+  else if (enemy)
+    ctx.say(`상대: 【${enemy.snapshot.name}】 기혈 ${enemy.hp}/${enemy.snapshot.maxHp}`);
 }
 
 export function describeRep(ctx: Ctx): void {
@@ -103,7 +106,8 @@ export function describeHelp(ctx: Ctx): void {
     '인물: 대화 [번호](talk) · 도전 [번호](fight) · 사사 [번호](경지 높은 인물에게 사사) · 사부(사부의 거처·가르침)',
     '마을: 객잔(inn) · 소문(rumor) · 상점(shop) · 구매 [번호](buy) · 판매 [번호](sell) · 의뢰(board) · 수락 [번호](accept)',
     '장비: 장비(eq) · 착용 [소지품 번호](wear) · 해제 [무기/호신구/장신구]',
-    '전투: 공격 [번호](a, 또는 숫자만) · 방어(d) · 도주(f) · 사용 [번호](u)',
+    '전투: 공격 [초식 번호](a, 또는 숫자만) · 방어(d) · 도주(f) · 사용 [번호](u)',
+    '무리 전투: 공격 [적 번호] [초식 번호 생략 가능]. 숫자만 입력하면 첫 적에게 그 초식을 쓴다.',
     '심법: 심법 [번호](heart) — 주 심법 운용. 초식과의 궁합(◎ 같은 성질 · ○ 무난 · ✕ 상극)이 위력·내상에 영향',
     '창안: 창안 [번호](create) — 대성한 초식 무공 둘을 합쳐 자기 무공을 세운다 (절정부터, 마을·본산)',
     '비급: 비급(b) · 해독 [번호] · 서책(마을 노점) · 서책구매 [번호] · 감정 [번호](마을)',

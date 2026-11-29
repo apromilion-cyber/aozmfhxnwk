@@ -9,6 +9,7 @@ import type { GameState } from './state.js';
 import { heartOptions } from './heart.js';
 import { creationOptions } from './create.js';
 import { routesFrom } from './travel.js';
+import { attackArts } from './character.js';
 
 /**
  * 번호 인자를 받는 명령에서, 번호 대신 쓸 수 있는 이름 목록 (번호 순).
@@ -18,6 +19,11 @@ export function argOptions(s: GameState, raw: Content, type: Command['type']): s
   const c = contentFor(s, raw);
   const p = s.player;
   switch (type) {
+    case 'attack':
+      if (!s.combat) return [];
+      return s.combat.enemies.length > 1
+        ? s.combat.enemies.map((enemy) => (enemy.hp > 0 ? enemy.snapshot.name : ''))
+        : attackArts(p, c).map(({ art }) => art.name);
     case 'train':
       return p.arts.map((a) => getArt(c, a.id).name);
     case 'use':
@@ -57,7 +63,7 @@ export function completeArg(s: GameState, c: Content, line: string): string[] {
   const [, head = '', partial = ''] = m;
   const type = verbType(head.trim());
   if (!type) return [];
-  const hits = [...new Set(argOptions(s, c, type))].filter((n) => n.startsWith(partial));
+  const hits = [...new Set(argOptions(s, c, type))].filter((n) => n && n.startsWith(partial));
   return hits.map((n) => head + n);
 }
 
@@ -74,6 +80,7 @@ export function resolveArgName(s: GameState, c: Content, line: string): string {
   if (!type || type === 'unequip') return line;
   const names = argOptions(s, c, type);
   let index = names.indexOf(arg);
+  if (type === 'attack' && index >= 0 && names.lastIndexOf(arg) !== index) return line;
   if (index < 0) {
     const prefixed = names.flatMap((n, i) => (n.startsWith(arg) ? [i] : []));
     if (prefixed.length === 1) index = prefixed[0] ?? -1;

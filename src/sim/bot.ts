@@ -1,7 +1,8 @@
 import { Rng } from '../core/rng.js';
 import type { Content } from '../content/schema.js';
 import { artMultiplier, attackArts, maxHp } from '../engine/character.js';
-import { assessThreat, enemyFoe, matchup } from '../engine/combat.js';
+import { assessCombatThreat, assessThreat, enemyFoe, matchup } from '../engine/combat.js';
+import { firstEnemy } from '../engine/combat-participants.js';
 import { delveCleared } from '../engine/delve.js';
 import { Ctx } from '../engine/context.js';
 import { availableChoices } from '../engine/fortune.js';
@@ -101,12 +102,12 @@ export function heuristicCommand(
     const combat = s.combat;
     if (
       combat?.round === 1 &&
-      assessThreat(p, combat.enemies[0].snapshot, c) === 'deadly' &&
+      assessCombatThreat(p, combat, c) === 'deadly' &&
       rng.chance(style.fleeDeadly)
     )
       return { type: 'flee' };
     const arts = attackArts(p, c);
-    const stance = combat?.enemies[0].stance ?? null;
+    const stance = (combat && firstEnemy(combat)?.stance) ?? null;
     const score = (i: number) => {
       const a = arts[i];
       if (!a || a.art.internalCost > p.internalEnergy) return -1;
@@ -554,8 +555,12 @@ export function randomCommand(rng: Rng): Command {
     case 5:
       return rng.pick<Command>([{ type: 'status' }, { type: 'arts' }, { type: 'help' }]);
     case 6:
-    case 7:
-      return { type: 'attack', index: rng.int(-1, 4) };
+    case 7: {
+      const index = rng.int(-1, 4);
+      return rng.chance(0.25)
+        ? { type: 'attack', index, target: rng.int(-1, 4) }
+        : { type: 'attack', index };
+    }
     case 8:
       return { type: 'defend' };
     default:

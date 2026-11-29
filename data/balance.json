@@ -8,6 +8,7 @@
   "baseInternal": 5,
   "internalPerWis": 2,
   "internalPerArtStage": 3,
+  "companionsEnabled": true,
   "encounterBaseChance": 0.12,
   "encounterPerDanger": 0.07,
   "ambushPerDangerOnRest": 0.03,

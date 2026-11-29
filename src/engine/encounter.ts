@@ -57,8 +57,10 @@ export function rollEncounter(ctx: Ctx, chance: number, combatOnly = false): boo
   );
   ctx.s.record.encounters += 1;
   ctx.say('', ctx.pickText(enc.text, { name: ctx.s.player.name }, `enc.${enc.id}`));
-  if (enc.kind === 'combat') startCombat(ctx, enemyFoe(getEnemy(ctx.c, enc.enemyId)));
-  else applyEffects(ctx, enc.effects, enc.landmark ? 'landmark' : 'event');
+  if (enc.kind === 'combat') {
+    const reinforcements = (enc.reinforcements ?? []).map((id) => enemyFoe(getEnemy(ctx.c, id)));
+    startCombat(ctx, enemyFoe(getEnemy(ctx.c, enc.enemyId)), { reinforcements });
+  } else applyEffects(ctx, enc.effects, enc.landmark ? 'landmark' : 'event');
   return true;
 }
 
@@ -73,6 +75,8 @@ export function checkNpcAmbush(ctx: Ctx): boolean {
   const rng = ctx.rng('encounter');
   const playerRealm = ctx.c.realms.indexOf(realmFor(ctx.c, ctx.s.player.exp));
   for (const npc of npcsHere(ctx.s)) {
+    if (ctx.c.balance.companionsEnabled && ctx.s.player.companions.some((c) => c.npcId === npc.id))
+      continue;
     const grudge = npc.relation <= -50;
     const hostile = isHostileFaction(ctx, npc.factionId) || grudge;
     // 악인은 해볼 만한 상대를 노린다. 고수는 하수를 상대하지 않는다.

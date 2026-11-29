@@ -44,6 +44,8 @@ const CombatantSchema = z.object({
   ...TurnState,
 });
 
+export type FighterState = z.infer<typeof CombatantSchema>;
+
 const AllyCombatantSchema = CombatantSchema.extend({
   snapshot: FoeSchema.extend({ npcId: z.string().min(1) }),
 });
@@ -55,6 +57,8 @@ export const CombatSchema = z.object({
     .rest(AllyCombatantSchema)
     .refine((allies) => allies.length <= 1 + MAX_COMPANIONS),
   enemies: z.tuple([CombatantSchema]).rest(CombatantSchema),
+  /** 무리 전투에서 주인공의 출혈을 일으킨 적의 번호(배열 인덱스). */
+  playerBleedFrom: z.number().int().min(0).optional(),
   round: z.number().int().min(1),
   /** 무림대회 비무: 지면 죽지 않고 탈락한다 */
   bout: z.object({ eventId: z.number().int(), round: z.number().int().min(0) }).nullable(),

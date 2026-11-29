@@ -3,9 +3,9 @@
  * 계산은 `combat-math.ts`, 위협도는 `threat.ts`, 끝맺음은 `combat-end.ts`. 바깥에서는 이 모듈로 가져다 쓴다.
  */
 import { foeChooseArt, matchup, resolveAttack } from './combat-math.js';
-import { endOfRound, HEAVY_HIT, LOW_HP, playerDies, victory } from './combat-end.js';
-import { assessThreat, threatNotes, type Threat } from './threat.js';
-import type { Content, MartialArt } from '../content/schema.js';
+import { defeatEnemy, endOfRound, HEAVY_HIT, LOW_HP, playerDies } from './combat-end.js';
+import { assessThreat, groupWarning, threatNotes, type Threat } from './threat.js';
+import type { Content } from '../content/schema.js';
 import {
   armorValue,
   foeArmor,
@@ -26,7 +26,22 @@ import type { Ctx } from './context.js';
 import { gainArtExp } from './growth.js';
 import { boutLost } from './events.js';
 import { addInjury } from './injury.js';
-import { noStatus, type CombatState, type CombatStatus, type Foe, type Player } from './state.js';
+import {
+  combatAllies,
+  fighterLabel,
+  firstEnemy,
+  groupRoster,
+  isGroupCombat,
+  newFighter,
+} from './combat-participants.js';
+import {
+  applyOnHit,
+  consumeStun,
+  narrateGroupStrike,
+  narrateMatchup,
+  npcStrike,
+} from './combat-strike.js';
+import type { CombatState, FighterState, Foe, Player } from './state.js';
 
 const THREAT_TEXT: Record<Threat, string> = {
   trivial: '상대의 기세가 약하다. 어렵지 않게 제압할 수 있겠다.',
@@ -52,99 +67,66 @@ function scaleFoe(foe: Foe, k: number): Foe {
   };
 }
 
-export function startCombat(ctx: Ctx, rawFoe: Foe): void {
-  const foe = scaleFoe(rawFoe, foeScale(ctx));
+export function startCombat(
+  ctx: Ctx,
+  rawFoe: Foe,
+  options: { reinforcements?: Foe[]; solo?: boolean } = {},
+): void {
+  const scale = foeScale(ctx);
+  const foe = scaleFoe(rawFoe, scale);
+  const reinforcements = (options.reinforcements ?? []).map((enemy) => scaleFoe(enemy, scale));
   ctx.s.status = 'combat';
-  ctx.s.combat = {
-    allies: [{ kind: 'player', stance: null, status: noStatus() }],
-    enemies: [
-      {
-        snapshot: foe,
-        hp: foe.maxHp,
-        internalEnergy: foe.internalEnergy,
-        stance: null,
-        status: noStatus(),
-      },
-    ],
+  const combat: CombatState = {
+    allies: combatAllies(ctx, [foe, ...reinforcements], options.solo ?? false),
+    enemies: [newFighter(foe), ...reinforcements.map(newFighter)],
     round: 1,
     bout: null,
     revenge: null,
   };
-  ctx.say(
-    `⚔ 【${foe.name}】 — ${foe.description}`,
-    `  ${THREAT_TEXT[assessThreat(ctx.s.player, foe, ctx.c)]}`,
-    ...threatNotes(ctx.s.player, foe, ctx.c).map((n) => `  · ${n}`),
-    ...combatMenu(ctx.s.player, ctx.c, ctx.s.combat),
-  );
+  ctx.s.combat = combat;
+  const p = ctx.s.player;
+  if (reinforcements.length) {
+    ctx.say('⚔ 적 무리와 교전한다.');
+    for (const enemy of combat.enemies) {
+      ctx.say(
+        ...threatNotes(p, enemy.snapshot, ctx.c).map(
+          (note) => `  · ${fighterLabel(combat, enemy)}: ${note}`,
+        ),
+      );
+    }
+  } else {
+    ctx.say(
+      `⚔ 【${foe.name}】 — ${foe.description}`,
+      `  ${THREAT_TEXT[assessThreat(p, foe, ctx.c)]}`,
+      ...threatNotes(p, foe, ctx.c).map((n) => `  · ${n}`),
+    );
+  }
+  ctx.say(...combatMenu(p, ctx.c, combat));
 }
 
 const MARK = (m: number) => (m > 1 ? '▲' : m < 1 ? '▼' : '');
 
 export function combatMenu(p: Player, c: Content, combat: CombatState | null = null): string[] {
-  const stance = combat?.enemies[0].stance ?? null;
+  const multipleEnemies = (combat?.enemies.length ?? 0) > 1;
+  const stance = multipleEnemies ? null : (combat?.enemies[0].stance ?? null);
   const arts = attackArts(p, c)
     .map(
       ({ art, stage }, i) =>
         `${i + 1}.${art.name}${MARK(matchup(c, art.style, stance))}${AFFINITY_MARK[heartAffinity(p, c, art)]}(${art.style} ${stage}성, 내력 ${art.internalCost})`,
     )
     .join('  ');
-  const lines = [`초식: ${arts}`];
+  const lines = combat && isGroupCombat(combat) ? groupRoster(combat) : [];
+  if (combat && multipleEnemies) lines.push(groupWarning(p, combat, c));
+  lines.push(`초식: ${arts}`);
   if (stance) lines.push(`상대 자세: ${stance} (▲ 상극으로 깨뜨림 · ▼ 상대 자세에 막힘)`);
   const heart = heartArt(p, c);
   if (heart)
     lines.push(
       `심법: ${heart.name}[${heart.nature}] (◎ 같은 성질 · ○ 무난 · ✕ 상극: 위력이 줄고 내상 위험)`,
     );
-  lines.push('명령: 공격 [번호](a) · 방어(d) · 도주(f) · 사용 [번호](u) · 상태(st)');
+  const attack = multipleEnemies ? '공격 [적 번호] [초식 번호 생략 가능](a)' : '공격 [번호](a)';
+  lines.push(`명령: ${attack} · 방어(d) · 도주(f) · 사용 [번호](u) · 상태(st)`);
   return lines;
-}
-
-/** 상극/피상극 서술 */
-function narrateMatchup(
-  ctx: Ctx,
-  m: number,
-  vars: { art: string; target: string; stance: string | null },
-): void {
-  if (!vars.stance || m === 1) return;
-  ctx.narrate(m > 1 ? 'counter' : 'countered', { ...vars, stance: vars.stance });
-}
-
-/** 적중 부가 효과를 상대 상태에 건다. 대상이 플레이어면 내상은 영구 피해로 남는다. */
-function applyOnHit(
-  ctx: Ctx,
-  art: MartialArt,
-  target: { name: string; status: CombatStatus; isPlayer: boolean },
-): boolean {
-  const fx = art.onHit;
-  if (!fx || !ctx.rng('combat').chance(fx.chance)) return false;
-  switch (fx.status) {
-    case 'bleed':
-      target.status.bleed = ctx.c.balance.bleedRounds;
-      target.status.bleedDmg = Math.max(target.status.bleedDmg, fx.power);
-      return false;
-    case 'stun':
-      target.status.stunned = true;
-      ctx.narrate('stun', { target: target.name });
-      return false;
-    case 'injury': {
-      if (!target.isPlayer) {
-        const enemy = ctx.s.combat?.enemies[0];
-        if (enemy) enemy.internalEnergy = Math.max(0, enemy.internalEnergy - fx.power * 2);
-        ctx.say(`${target.name}의 내력이 흐트러진다.`);
-        return false;
-      }
-      ctx.narrate('injuryInflicted', { dmg: fx.power });
-      return addInjury(ctx, fx.power, ctx.s.combat?.enemies[0].snapshot.name ?? '내상');
-    }
-  }
-}
-
-/** 기절한 쪽은 이번 행동을 잃는다. 잃었으면 true. */
-function consumeStun(ctx: Ctx, status: CombatStatus, name: string): boolean {
-  if (!status.stunned) return false;
-  status.stunned = false;
-  ctx.narrate('stunned', { target: name });
-  return true;
 }
 
 /**
@@ -158,60 +140,93 @@ export function playerStunned(ctx: Ctx): boolean {
   return true;
 }
 
-/** 상대의 차례. 플레이어가 쓰러지면 true. */
+/** 동료가 먼저 돕고, 살아 있는 적이 번호 순으로 공격한다. */
 export function foeTurn(ctx: Ctx, defending: boolean): boolean {
   const combat = ctx.s.combat;
   if (!combat) return false;
-  const player = combat.allies[0];
-  const enemy = combat.enemies[0];
-  const foe = enemy.snapshot;
-  const p = ctx.s.player;
-  if (!consumeStun(ctx, enemy.status, foe.name)) {
-    const art = foeChooseArt(foe, enemy.internalEnergy, player.stance, ctx.c);
-    enemy.internalEnergy -= art.internalCost;
-    const m = matchup(ctx.c, art.style, player.stance);
-    enemy.stance = art.style;
-    const out = resolveAttack(ctx.c.balance, ctx.rng('combat'), {
-      attacker: foe.stats,
-      defender: effectiveStats(p, ctx.c),
-      defenderEvasion: evasion(p, ctx.c),
-      art,
-      stage: foe.artStage,
-      defending,
-      multiplier: m,
-      armor: armorValue(p, ctx.c),
-      bonus: foeWeaponBonus(foe.gear, ctx.c, art),
-    });
-    const max = maxHp(p, ctx.c);
-    const after = p.hp - out.damage;
-    const vars = {
-      attacker: foe.name,
-      art: art.name,
-      dmg: out.damage,
-      style: art.style,
-      heavy: out.damage >= max * HEAVY_HIT,
-      low: after > 0 && after <= max * LOW_HP,
-      lethal: after <= 0,
-      defending,
-    };
-    if (!out.hit) ctx.narrate('enemyMiss', vars);
-    else {
-      narrateMatchup(ctx, m, { art: art.name, target: p.name, stance: player.stance });
-      ctx.narrate(out.crit ? 'enemyCrit' : 'enemyHit', vars);
-      p.hp = Math.max(0, p.hp - out.damage);
-      if (p.hp > 0 && applyOnHit(ctx, art, { name: p.name, status: player.status, isPlayer: true }))
-        return true; // 내상으로 절명
+  const [, ...allies] = combat.allies;
+  for (const ally of allies) {
+    const enemy = firstEnemy(combat);
+    if (!enemy) return false;
+    if (ally.hp <= 0) continue;
+    npcStrike(ctx, combat, ally, enemy);
+    if (enemy.hp <= 0) defeatEnemy(ctx, enemy);
+    if (!ctx.s.combat) return false;
+  }
+
+  for (const [index, enemy] of combat.enemies.entries()) {
+    if (enemy.hp <= 0) continue;
+    const targets = [null, ...allies.filter((ally) => ally.hp > 0)];
+    const target = targets[index % targets.length];
+    if (target) {
+      npcStrike(ctx, combat, enemy, target);
+      continue;
+    }
+    if (strikePlayer(ctx, combat, enemy, defending)) return true;
+    if (ctx.s.player.hp <= 0) {
+      combat.round += 1;
+      return playerDies(ctx, enemy.snapshot.name, enemy.snapshot);
     }
   }
   combat.round += 1;
-  if (p.hp <= 0) return playerDies(ctx, foe.name);
   return endOfRound(ctx);
 }
 
-export function playerAttack(ctx: Ctx, index: number): void {
+function strikePlayer(
+  ctx: Ctx,
+  combat: CombatState,
+  enemy: FighterState,
+  defending: boolean,
+): boolean {
+  const player = combat.allies[0];
+  const foe = enemy.snapshot;
+  const p = ctx.s.player;
+  const name = fighterLabel(combat, enemy);
+  if (consumeStun(ctx, enemy.status, name)) return false;
+  const art = foeChooseArt(foe, enemy.internalEnergy, player.stance, ctx.c);
+  enemy.internalEnergy -= art.internalCost;
+  const m = matchup(ctx.c, art.style, player.stance);
+  enemy.stance = art.style;
+  const out = resolveAttack(ctx.c.balance, ctx.rng('combat'), {
+    attacker: foe.stats,
+    defender: effectiveStats(p, ctx.c),
+    defenderEvasion: evasion(p, ctx.c),
+    art,
+    stage: foe.artStage,
+    defending,
+    multiplier: m,
+    armor: armorValue(p, ctx.c),
+    bonus: foeWeaponBonus(foe.gear, ctx.c, art),
+  });
+  const max = maxHp(p, ctx.c);
+  const after = p.hp - out.damage;
+  const vars = {
+    attacker: foe.name,
+    art: art.name,
+    dmg: out.damage,
+    style: art.style,
+    heavy: out.damage >= max * HEAVY_HIT,
+    low: after > 0 && after <= max * LOW_HP,
+    lethal: after <= 0,
+    defending,
+  };
+  if (out.hit) narrateMatchup(ctx, m, { art: art.name, target: p.name, stance: player.stance });
+  if (isGroupCombat(combat)) narrateGroupStrike(ctx, out, name, p.name, art.name);
+  else ctx.narrate(out.hit ? (out.crit ? 'enemyCrit' : 'enemyHit') : 'enemyMiss', vars);
+  if (!out.hit) return false;
+  p.hp = Math.max(0, after);
+  return p.hp > 0 && applyOnHit(ctx, art, { name: p.name, status: player.status }, enemy);
+}
+
+export function playerAttack(ctx: Ctx, index: number, target?: number): void {
   const combat = ctx.s.combat;
   if (!combat) return;
   const p = ctx.s.player;
+  const enemy = target === undefined ? firstEnemy(combat) : combat.enemies[target];
+  if (!enemy || enemy.hp <= 0) {
+    ctx.say('공격할 수 있는 적 번호가 아니다.', ...combatMenu(p, ctx.c, combat));
+    return;
+  }
   const choice = attackArts(p, ctx.c)[index];
   if (!choice) {
     ctx.say('그런 초식은 없다.', ...combatMenu(p, ctx.c, combat));
@@ -224,10 +239,11 @@ export function playerAttack(ctx: Ctx, index: number): void {
     );
     return; // 턴 소모 없음
   }
+  if (isGroupCombat(combat) && playerStunned(ctx)) return;
   p.internalEnergy -= art.internalCost;
   const player = combat.allies[0];
-  const enemy = combat.enemies[0];
   const foe = enemy.snapshot;
+  const name = fighterLabel(combat, enemy);
   const m = matchup(ctx.c, art.style, enemy.stance);
   player.stance = art.style;
   const out = resolveAttack(ctx.c.balance, ctx.rng('combat'), {
@@ -244,7 +260,7 @@ export function playerAttack(ctx: Ctx, index: number): void {
   const after = enemy.hp - out.damage;
   const vars = {
     art: art.name,
-    target: foe.name,
+    target: name,
     dmg: out.damage,
     style: art.style,
     heavy: out.damage >= foe.maxHp * HEAVY_HIT,
@@ -252,18 +268,17 @@ export function playerAttack(ctx: Ctx, index: number): void {
     lethal: after <= 0,
     first: combat.round <= 1,
   };
-  if (!out.hit) ctx.narrate('playerMiss', vars);
-  else {
-    narrateMatchup(ctx, m, { art: art.name, target: foe.name, stance: enemy.stance });
-    ctx.narrate(out.crit ? 'playerCrit' : 'playerHit', vars);
-    enemy.hp = Math.max(0, enemy.hp - out.damage);
-    if (enemy.hp > 0)
-      applyOnHit(ctx, art, { name: foe.name, status: enemy.status, isPlayer: false });
+  if (out.hit) narrateMatchup(ctx, m, { art: art.name, target: name, stance: enemy.stance });
+  if (isGroupCombat(combat)) narrateGroupStrike(ctx, out, p.name, name, art.name);
+  else ctx.narrate(out.hit ? (out.crit ? 'playerCrit' : 'playerHit') : 'playerMiss', vars);
+  if (out.hit) {
+    enemy.hp = Math.max(0, after);
+    if (enemy.hp > 0) applyOnHit(ctx, art, { name, status: enemy.status, fighter: enemy });
   }
   gainArtExp(ctx, art.id, ctx.c.balance.combatArtExp);
   if (heartAffinity(p, ctx.c, art) === 'clash' && clashBackfire(ctx, art.name)) return;
-  if (enemy.hp <= 0) return victory(ctx, foe);
-  foeTurn(ctx, false);
+  if (enemy.hp <= 0) defeatEnemy(ctx, enemy);
+  if (ctx.s.combat) foeTurn(ctx, false);
 }
 
 /** 심법과 상극인 초식을 억지로 펼치면 기운이 엇갈려 내상을 입을 수 있다 (M15.3). 죽으면 true */
@@ -289,7 +304,14 @@ export function playerFlee(ctx: Ctx): void {
   if (!combat) return;
   if (combat.bout) return boutLost(ctx, combat.bout, true);
   const b = ctx.c.balance;
-  const foe = combat.enemies[0].snapshot;
+  const foe = combat.enemies.reduce<Foe | undefined>(
+    (fastest, enemy) =>
+      enemy.hp > 0 && (!fastest || enemy.snapshot.stats.agi > fastest.stats.agi)
+        ? enemy.snapshot
+        : fastest,
+    undefined,
+  );
+  if (!foe) return;
   const agiDiff = effectiveStats(ctx.s.player, ctx.c).agi - foe.stats.agi;
   const chance = Math.max(0.05, Math.min(0.95, b.fleeBaseChance + agiDiff * b.fleePerAgiDiff));
   if (ctx.rng('combat').chance(chance)) {
@@ -306,4 +328,10 @@ export function playerFlee(ctx: Ctx): void {
 
 export { enemyFoe, hitChance, matchup, resolveAttack } from './combat-math.js';
 export type { AttackInput, AttackOutcome } from './combat-math.js';
-export { assessThreat, threatNotes, threatRatio, type Threat } from './threat.js';
+export {
+  assessCombatThreat,
+  assessThreat,
+  threatNotes,
+  threatRatio,
+  type Threat,
+} from './threat.js';

@@ -14,6 +14,7 @@ import {
   resumeDelve,
   showRoom,
 } from './delve.js';
+import { isGroupCombat } from './combat-participants.js';
 import { maxHp, maxInternal } from './character.js';
 import {
   combatMenu,
@@ -198,11 +199,15 @@ function dispatchDelve(ctx: Ctx, cmd: Command): void {
 }
 
 function dispatchCombat(ctx: Ctx, cmd: Command): void {
-  const acts = cmd.type === 'attack' || cmd.type === 'defend' || cmd.type === 'flee';
+  const combat = ctx.s.combat;
+  const duelAttack = cmd.type === 'attack' && combat && !isGroupCombat(combat);
+  const acts = duelAttack || cmd.type === 'defend' || cmd.type === 'flee';
   if ((acts || (cmd.type === 'use' && cmd.index !== null)) && playerStunned(ctx)) return;
   switch (cmd.type) {
     case 'attack':
-      return playerAttack(ctx, cmd.index);
+      if (cmd.targetOrArt && combat && combat.enemies.length > 1)
+        return playerAttack(ctx, 0, cmd.index);
+      return playerAttack(ctx, cmd.index, cmd.target);
     case 'defend':
       return playerDefend(ctx);
     case 'flee':
@@ -212,9 +217,9 @@ function dispatchCombat(ctx: Ctx, cmd: Command): void {
       if (useItem(ctx, cmd.index)) foeTurn(ctx, false);
       return;
     case 'look': {
-      const combat = ctx.s.combat;
       const enemy = combat?.enemies[0];
-      if (enemy) ctx.say(`【${enemy.snapshot.name}】 기혈 ${enemy.hp}/${enemy.snapshot.maxHp}`);
+      if (combat && enemy && !isGroupCombat(combat))
+        ctx.say(`【${enemy.snapshot.name}】 기혈 ${enemy.hp}/${enemy.snapshot.maxHp}`);
       return ctx.say(...combatMenu(ctx.s.player, ctx.c, combat));
     }
     case 'equip':

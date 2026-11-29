@@ -44,12 +44,21 @@ export function hitChance(
 
 /** 공격 1회 판정. 순수 함수 (난수는 인자로 받은 rng 에서만). */
 export function resolveAttack(b: Balance, rng: Rng, input: AttackInput): AttackOutcome {
-  const { attacker, defender, art, stage } = input;
+  const { attacker, defender } = input;
   if (!rng.chance(hitChance(b, attacker, defender, input.defenderEvasion))) {
     return { hit: false, crit: false, damage: 0 };
   }
   const crit = rng.chance(b.critChance);
   const variance = 1 + (rng.next() * 2 - 1) * b.damageVariance;
+  return { hit: true, crit, damage: attackDamage(b, input, crit, variance) };
+}
+
+export function maxAttackDamage(b: Balance, input: AttackInput): number {
+  return attackDamage(b, input, b.critChance > 0, 1 + b.damageVariance);
+}
+
+function attackDamage(b: Balance, input: AttackInput, crit: boolean, variance: number): number {
+  const { attacker, defender, art, stage } = input;
   let dmg =
     (art.power * (1 + stage * b.artStageDamageBonus) + attacker.str + (input.bonus ?? 0)) *
     variance;
@@ -57,7 +66,7 @@ export function resolveAttack(b: Balance, rng: Rng, input: AttackInput): AttackO
   dmg -= defender.con * b.defenseReductionPerCon + (input.armor ?? 0);
   if (crit) dmg *= b.critMultiplier;
   if (input.defending) dmg *= b.defendDamageMultiplier;
-  return { hit: true, crit, damage: Math.max(1, Math.round(dmg)) };
+  return Math.max(1, Math.round(dmg));
 }
 
 /**

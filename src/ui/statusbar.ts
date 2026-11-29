@@ -24,16 +24,19 @@ export function statusBar(s: GameState, c: Content, mode: DisplayMode): string {
     ...(p.injury > 0 ? [`내상 ${p.injury}`] : []),
     ...(site ? [site.name] : []),
   ];
-  const enemy = s.combat?.enemies[0];
+  const combat = s.status === 'combat' ? s.combat : null;
+  const enemy = combat?.enemies[0];
   const tag =
-    s.status === 'combat' && enemy
-      ? `교전: ${enemy.snapshot.name} ${enemy.hp}/${enemy.snapshot.maxHp}`
+    combat && enemy
+      ? combat.enemies.length > 1
+        ? `교전: 남은 적 ${combat.enemies.filter((fighter) => fighter.hp > 0).length}명`
+        : `교전: ${enemy.snapshot.name} ${enemy.hp}/${enemy.snapshot.maxHp}`
       : s.status === 'event'
         ? '기연: 선택 대기'
         : '';
   if (mode === 'reader') return `${[...parts, tag].filter(Boolean).join(', ')}. 명령> `;
   const hp = paint(mode, low ? ['bold', 'red'] : 'green', parts[1] ?? '');
   const body = [parts[0], hp, ...parts.slice(2)].join(' · ');
-  const combat = tag ? ' ' + paint(mode, ['bold', 'red'], `⚔ ${tag}`) : '';
-  return `${paint(mode, 'cyan', '[')}${body}${paint(mode, 'cyan', ']')}${combat}> `;
+  const combatTag = tag ? ' ' + paint(mode, ['bold', 'red'], `⚔ ${tag}`) : '';
+  return `${paint(mode, 'cyan', '[')}${body}${paint(mode, 'cyan', ']')}${combatTag}> `;
 }

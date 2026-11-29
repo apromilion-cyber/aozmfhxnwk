@@ -91,7 +91,9 @@ export function orphanManuals(c: Content): string[] {
 /** 인카운터나 기연 전투로 나오지 않는 적 id */
 export function unseenEnemies(c: Content): string[] {
   const appears = new Set([
-    ...c.encounters.flatMap((e) => (e.kind === 'combat' ? [e.enemyId] : [])),
+    ...c.encounters.flatMap((e) =>
+      e.kind === 'combat' ? [e.enemyId, ...(e.reinforcements ?? [])] : [],
+    ),
     ...fortuneOutcomes(c).flatMap((o) => (o.combat ? [o.combat] : [])),
     ...c.delves.flatMap((d) =>
       Object.values(d.rooms).flatMap((r) => (r.guardian ? [r.guardian] : [])),
@@ -161,7 +163,9 @@ export function realmForDanger(c: Content, danger: number): number {
 /** 적이 처음 나오는 위험도 (인카운터의 minDanger 최솟값, 기연 전용이면 null) */
 export function enemyFirstDanger(c: Content, enemyId: string): number | null {
   const ds = c.encounters.flatMap((e) =>
-    e.kind === 'combat' && e.enemyId === enemyId ? [e.minDanger] : [],
+    e.kind === 'combat' && (e.enemyId === enemyId || e.reinforcements?.includes(enemyId))
+      ? [e.minDanger]
+      : [],
   );
   return ds.length ? Math.min(...ds) : null;
 }

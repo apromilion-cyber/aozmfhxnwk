@@ -11,7 +11,7 @@ export type Command =
   | { type: 'help' }
   | { type: 'map'; list: boolean; zones?: boolean }
   | { type: 'rep' }
-  | { type: 'attack'; index: number }
+  | { type: 'attack'; index: number; target?: number; targetOrArt?: true }
   | { type: 'defend' }
   | { type: 'flee' }
   | { type: 'use'; index: number | null }
@@ -252,7 +252,7 @@ function toIndex(arg: string): number | null {
 
 /** 사용자 입력 문자열 → Command. 파싱 실패 시 null. */
 export function parseCommand(input: string): Command | null {
-  const [verb = '', arg = ''] = input.trim().toLowerCase().split(/\s+/);
+  const [verb = '', arg = '', second = '', extra = ''] = input.trim().toLowerCase().split(/\s+/);
   const dir = DIR_ALIASES[verb];
   if (dir) return { type: 'move', dir };
   if (verb === 'go' || verb === 'move' || verb === '이동') {
@@ -269,7 +269,10 @@ export function parseCommand(input: string): Command | null {
     case undefined:
       return null;
     case 'attack':
-      return { type, index: arg ? (index ?? -1) : 0 };
+      if (extra) return null;
+      if (second) return { type, index: toIndex(second) ?? -1, target: index ?? -1 };
+      // 한 숫자를 붙인 공격은 적이 여럿이면 대상, 그 밖에는 초식 번호다.
+      return arg ? { type, index: index ?? -1, targetOrArt: true } : { type, index: 0 };
     case 'talk':
     case 'apprentice':
       return { type, index: arg ? (index ?? -1) : 0 };

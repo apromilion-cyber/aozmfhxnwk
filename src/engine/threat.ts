@@ -1,5 +1,11 @@
 /** 위협도: 난수 없이 기대값으로 한 번의 공방을 견주어 전투 시작 전에 위험을 알린다 (M8 공정성). */
-import { foeChooseArt, hitChance, matchup, type AttackInput } from './combat-math.js';
+import {
+  foeChooseArt,
+  hitChance,
+  matchup,
+  maxAttackDamage,
+  type AttackInput,
+} from './combat-math.js';
 import type { Balance, Content, MartialArt, MartialStyle } from '../content/schema.js';
 import { getArt } from '../content/lookup.js';
 import {
@@ -15,7 +21,7 @@ import {
   heartArt,
   weaponBonus,
 } from './character.js';
-import { type Foe, type Player } from './state.js';
+import type { CombatState, FighterState, Foe, Player } from './state.js';
 
 /** 기대 피해량 (난수 없이 평균값). 위협도 판정용. */
 function expectedDamage(b: Balance, input: AttackInput): number {
@@ -128,7 +134,10 @@ export function threatRatio(p: Player, foe: Foe, c: Content): number {
 
 /** 위협도: 공정한 죽음(RULES 5.3)을 위해 전투 시작 시 플레이어에게 알린다. */
 export function assessThreat(p: Player, foe: Foe, c: Content): Threat {
-  const ratio = threatRatio(p, foe, c);
+  return threatLevel(threatRatio(p, foe, c));
+}
+
+function threatLevel(ratio: number): Threat {
   if (ratio < 0.5) return 'trivial';
   if (ratio < 1.2) return 'even';
   if (ratio < 2.5) return 'dangerous';
@@ -168,4 +177,78 @@ export function threatNotes(p: Player, foe: Foe, c: Content): string[] {
   }
   if (effects.includes('내상')) notes.push('내상은 싸움이 끝나도 남는다.');
   return notes;
+}
+
+/** 무리가 한 라운드에 주인공에게 몰아칠 수 있는 최악의 피해와 내상. */
+function worstStrike(p: Player, c: Content, enemy: FighterState, stances: (MartialStyle | null)[]) {
+  const foe = enemy.snapshot;
+  const defender = effectiveStats(p, c);
+  const defenderEvasion = evasion(p, c);
+  const armor = armorValue(p, c);
+  let damage = 0;
+  let bleed = 0;
+  let injury = 0;
+  for (const id of new Set([...foe.arts, 'bare_hand'])) {
+    const art = getArt(c, id);
+    if (art.power <= 0 || art.internalCost > enemy.internalEnergy) continue;
+    damage = Math.max(
+      damage,
+      maxAttackDamage(c.balance, {
+        attacker: foe.stats,
+        defender,
+        defenderEvasion,
+        art,
+        stage: foe.artStage,
+        defending: false,
+        multiplier: Math.max(1, ...stances.map((stance) => matchup(c, art.style, stance))),
+        armor,
+        bonus: foeWeaponBonus(foe.gear, c, art),
+      }),
+    );
+    if (art.onHit?.status === 'bleed') bleed = Math.max(bleed, art.onHit.power);
+    if (art.onHit?.status === 'injury') injury = Math.max(injury, art.onHit.power);
+  }
+  return { damage, bleed, injury };
+}
+
+/** 동료가 공격을 나눠 받아 주지 못하는 경우를 기준으로 무리 위협을 보수적으로 잰다. */
+export function assessCombatThreat(p: Player, combat: CombatState, c: Content): Threat {
+  if (combat.enemies.length === 1) return assessThreat(p, combat.enemies[0].snapshot, c);
+  const stances = [combat.allies[0].stance, ...attackArts(p, c).map(({ art }) => art.style)];
+  let damage = 0;
+  let bleed = combat.allies[0].status.bleedDmg;
+  let injury = 0;
+  let incoming = 0;
+  let turns = 0;
+  let actionChance = 1;
+  for (const enemy of combat.enemies) {
+    if (enemy.hp <= 0) continue;
+    const peak = worstStrike(p, c, enemy, stances);
+    damage += peak.damage;
+    bleed = Math.max(bleed, peak.bleed);
+    injury += peak.injury;
+    const { mine, theirs } = expectedExchange(
+      p,
+      { ...enemy.snapshot, internalEnergy: enemy.internalEnergy },
+      c,
+    );
+    if (!mine) return 'deadly';
+    incoming += theirs.dpr;
+    actionChance *= 1 - theirs.stun;
+    turns += enemy.hp / Math.max(0.01, mine.dpr);
+  }
+  if (damage + bleed >= p.hp || p.injury + injury >= c.balance.injuryMax) return 'deadly';
+  return threatLevel((turns * incoming) / (Math.max(1, p.hp) * Math.max(0.01, actionChance)));
+}
+
+const GROUP_THREAT: Record<Threat, string> = {
+  trivial: '낮음',
+  even: '보통',
+  dangerous: '위태로움. 방심하면 목숨이 위태롭다.',
+  deadly: '감당할 수 없는 무리다. 목숨이 위태롭다. 도주를 고려하라.',
+};
+
+export function groupWarning(p: Player, combat: CombatState, c: Content): string {
+  const alive = combat.enemies.filter((enemy) => enemy.hp > 0).length;
+  return `⚠ 무리 위협도: ${GROUP_THREAT[assessCombatThreat(p, combat, c)]} 적 ${alive}명은 같은 라운드에 각각 공격할 수 있다.`;
 }
