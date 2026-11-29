@@ -120,6 +120,14 @@ M14부터 권역별 콘텐츠는 폴더로 나눈다: `data/enemies/<권역>.jso
 - `text`: 변주 3개 이상. 변수 `{name}`(인물) `{player}`. 의뢰·보상 줄은 엔진이 붙인다.
 - 부탁·비밀에 필요한 관계와 부탁 완수 은혜는 `balance.talk`. 로더가 `request`는 부탁에만, `silver`·`insight`는 비밀에만 있는지 검사한다.
 
+### 3.2.5 혼인과 자녀 서술 (M17.4)
+
+새 데이터 종류는 없다. `data/world-text.json`의 세 키와 `balance.family`(혼인 관계·예물, 자녀 간격·상한)를 쓴다.
+
+- `married`: 혼례 서술. 변수 `{name}`(배우자).
+- `childBorn`: 자정의 출생 알림. 변수 `{child}`(이름) `{spouse}`.
+- `childName`: 자녀 이름 템플릿. 변수 `{family}`(가문 성 한 글자) 뒤에 `[운|현|…]`로 이름 글자를 고른다.
+
 ### 3.3 기연 (`fortunes`)
 
 선택지가 있는 사건. 노드(`nodes`)를 잇는 작은 그래프다.

@@ -566,6 +566,7 @@ export function randomCommand(rng: Rng): Command {
         { type: 'apprentice', index: rng.int(-1, 3) },
         { type: 'master' },
         { type: 'recruit', index: rng.int(-1, 3), confirm: rng.chance(0.5) },
+        { type: 'marry', index: rng.int(-1, 3), confirm: rng.chance(0.5) },
         { type: 'dismiss', index: rng.int(-1, 2) },
         { type: 'companions' },
       ]);

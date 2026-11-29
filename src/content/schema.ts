@@ -564,6 +564,10 @@ export const WorldTextSchema = z.object({
   greetNeutral: Texts,
   greetHostile: Texts,
   topicRefuse: Texts,
+  // M17.4: 혼인과 자녀
+  married: Texts,
+  childBorn: Texts,
+  childName: Texts,
   npcAmbush: Texts,
   companionJoined: Texts,
   companionLeft: Texts,
@@ -634,6 +638,13 @@ export const BalanceSchema = z.object({
     requestRelation: z.number().int().min(-100).max(100),
     secretRelation: z.number().int().min(-100).max(100),
     requestFavor: z.number().int().min(1).max(100),
+  }),
+  /** M17.4: 혼인(관계·예물)과 자녀(혼인 뒤 childEvery일마다, 최대 maxChildren) */
+  family: z.object({
+    marryRelation: z.number().int().min(-100).max(100),
+    marrySilver: z.number().int().min(0),
+    childEvery: z.number().int().min(1),
+    maxChildren: z.number().int().min(0),
   }),
   companions: z.object({
     minRelation: z.number().int().min(0).max(100),

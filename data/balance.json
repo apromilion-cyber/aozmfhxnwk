@@ -26,6 +26,12 @@
     "secretRelation": 50,
     "requestFavor": 30
   },
+  "family": {
+    "marryRelation": 80,
+    "marrySilver": 100,
+    "childEvery": 20,
+    "maxChildren": 3
+  },
   "companions": {
     "minRelation": 18,
     "minFactionRep": 0,

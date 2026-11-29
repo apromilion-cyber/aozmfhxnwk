@@ -79,14 +79,19 @@ export function familyTreeLines(legacy: Legacy, c: Content): string[] {
       const r = m.record;
       const art = r.bestArt ? ` · 가전 ${artName(c, r.bestArt.id)}` : '';
       const founded = r.founded ? ` · 「${r.founded.name}」 개파` : '';
+      const home =
+        (r.spouse ? ` · 배우자 ${r.spouse}` : '') +
+        (r.children.length ? ` · 자녀 ${r.children.length}` : '');
       out.push(
-        `${'  '.repeat(m.generation)}${m.generation}대 ${r.name} (제${m.life}생) — ${realm(r.realmId)} · ${r.days}일 · 「${ending(r.endingId)}」${art}${founded}`,
+        `${'  '.repeat(m.generation)}${m.generation}대 ${r.name} (제${m.life}생) — ${realm(r.realmId)} · ${r.days}일 · 「${ending(r.endingId)}」${art}${founded}${home}`,
       );
     }
   }
   const alone = legacy.lives.length - inLine.size;
   if (lines.length === 0)
-    out.push('아직 대를 이은 가문이 없다. (살아서 생애를 맺으면 후손으로 태어날 수 있다)');
+    out.push(
+      '아직 대를 이은 가문이 없다. (살아서 생애를 맺거나 자녀를 남기면 후손으로 태어날 수 있다)',
+    );
   if (alone > 0) out.push(`대를 잇지 않은 생애 ${alone}번`);
   const sect = familySectSeed(legacy, c);
   if (sect)

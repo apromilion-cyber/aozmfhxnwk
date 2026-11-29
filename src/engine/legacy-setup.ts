@@ -42,13 +42,17 @@ export interface Heir {
   silver: number;
   fame: number;
   arts: string[]; // 가전(家傳) 무공
+  /** M17.4: 직전 생애의 맏이 (자녀가 없으면 null) */
+  child: string | null;
 }
 
-/** 직전 생애가 살아서 끝났다면(은거·창파·군림) 그 후손으로 태어날 수 있다 */
+/** 직전 생애가 살아서 끝났거나(은거·창파·군림) 자녀를 남겼다면(M17.4) 그 후손으로 태어날 수 있다 */
 export function heirOption(legacy: Legacy, raw: Content): Heir | null {
   const c = withCreatedArts(raw, legacy.createdArts);
   const last = legacy.lives.at(-1);
-  if (!last || getEnding(c, last.endingId).trigger === 'death') return null;
+  if (!last) return null;
+  const child = last.children[0] ?? null;
+  if (getEnding(c, last.endingId).trigger === 'death' && !child) return null;
   const b = c.balance;
   const arts = last.bestArt && c.martialArts.some((a) => a.id === last.bestArt?.id);
   const founderBonus = last.endingId === 'sect_founder';
@@ -62,6 +66,7 @@ export function heirOption(legacy: Legacy, raw: Content): Heir | null {
     silver: Math.min(b.heirSilverCap, Math.floor(last.silver * b.heirSilverRatio)),
     fame: Math.floor(last.fame * b.heirFameRatio),
     arts: [...(arts && last.bestArt ? [last.bestArt.id] : []), ...(second ? [second] : [])],
+    child,
   };
 }
 

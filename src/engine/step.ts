@@ -47,6 +47,7 @@ import { appraise, bookstall, buyBook, decode, manualLines } from './manuals.js'
 import { checkArrival } from './quests.js';
 import { atOwnHq, join, leaveSect, learnFromSect, sectInfo, sectTask } from './sect.js';
 import { apprentice, masterCmd } from './master.js';
+import { marry } from './family-life.js';
 import { challenge, npcListLines, talk } from './social.js';
 import type { GameState } from './state.js';
 import {
@@ -365,6 +366,8 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       return dismissCompanion(ctx, cmd.index);
     case 'apprentice':
       return apprentice(ctx, cmd.index);
+    case 'marry':
+      return marry(ctx, cmd.index, cmd.confirm);
     case 'master':
       return masterCmd(ctx);
     case 'challenge':

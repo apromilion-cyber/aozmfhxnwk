@@ -22,6 +22,11 @@ export function isCompanion(ctx: { s: GameState; c: Content }, npcId: string): b
   );
 }
 
+/** M17.4: 배우자는 착수금·보수 없이 동행한다 */
+const isSpouse = (ctx: Ctx, npcId: string): boolean => ctx.s.player.spouse?.npcId === npcId;
+const hireFee = (ctx: Ctx, npc: Npc): number =>
+  isSpouse(ctx, npc.id) ? 0 : ctx.c.balance.companions.hireFee;
+
 function opposedVirtue(ctx: Ctx, npc: Npc): boolean {
   const { opposedVirtue: virtue, opposedHonor: honor } = ctx.c.balance.companions;
   const p = ctx.s.player;
@@ -51,7 +56,7 @@ export function recruitBlock(ctx: Ctx, npc: Npc): RecruitBlock | null {
   if (opposedVirtue(ctx, npc)) return 'virtue';
   if (badReputation(ctx, npc)) return 'reputation';
   if (npc.relation <= NPC_GRUDGE_THRESHOLD) return 'grudge';
-  if (p.silver < b.hireFee) return 'silver';
+  if (p.silver < hireFee(ctx, npc)) return 'silver';
   if (npc.relation < b.minRelation) return 'affinity';
   return null;
 }
@@ -91,6 +96,7 @@ function terms(ctx: Ctx): string[] {
     `보수를 못 주면 충성도 -${b.unpaidLoss}, 성향이나 평판이 어긋나면 -${b.conflictLoss}. 충성도 0이면 떠난다.`,
     '악랄한 동료는 충성도가 다하면 원한을 품고 떠난다. 다시 마주치면 기습할 수 있다.',
     '동료는 전투에서 기혈이 다하면 이 생애 동안 다시 살아나지 않는다.',
+    '배우자는 착수금과 보수 없이 동행한다.',
   ];
 }
 
@@ -116,7 +122,7 @@ export function recruit(ctx: Ctx, index: number | null, confirm: boolean): void 
   }
   if (recruitBlock(ctx, npc)) return ctx.say(`${npcLabel(npc, ctx.c)} · ${blockText(ctx, npc)}`);
   const b = ctx.c.balance.companions;
-  ctx.s.player.silver -= b.hireFee;
+  ctx.s.player.silver -= hireFee(ctx, npc);
   ctx.s.player.companions.push({ npcId: npc.id, loyalty: b.startingLoyalty });
   npc.met = true;
   ctx.say(ctx.worldText('companionJoined', { name: npc.name }), ...terms(ctx));
@@ -129,7 +135,7 @@ export function companionsCommand(ctx: Ctx): void {
   if (!companions.length) return ctx.say('동행하는 이가 없다. 동행으로 영입 조건을 확인한다.');
   ctx.say(
     '동행 중인 인물 · 평상시 작별 [번호]로 동행을 끝낸다.',
-    `다음 자정 보수 총 ${companions.length * b.dailyWage}냥 · 가진 은자 ${ctx.s.player.silver}냥.`,
+    `다음 자정 보수 총 ${companions.filter((x) => !isSpouse(ctx, x.npcId)).length * b.dailyWage}냥 · 가진 은자 ${ctx.s.player.silver}냥.`,
   );
   companions.forEach(({ npcId, loyalty }, i) => {
     const npc = ctx.s.npcs.find((n) => n.id === npcId && n.alive);
@@ -197,8 +203,9 @@ export function dailyCompanions(ctx: Ctx): void {
       removeCompanion(ctx, ally.npcId);
       continue;
     }
-    const paid = p.silver >= b.dailyWage;
-    if (paid) {
+    const free = isSpouse(ctx, npc.id);
+    const paid = free || p.silver >= b.dailyWage;
+    if (paid && !free) {
       p.silver -= b.dailyWage;
       wagesPaid += b.dailyWage;
     }

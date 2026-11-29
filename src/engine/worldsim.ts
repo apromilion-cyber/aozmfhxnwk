@@ -20,6 +20,7 @@ import { landmarkRumor } from './landmark.js';
 import type { Npc } from './state.js';
 import { computeTerritory } from './territory.js';
 import { dailyCompanions } from './companions.js';
+import { dailyFamily } from './family-life.js';
 
 const HOSTILE = -30;
 
@@ -50,6 +51,7 @@ export function dailyTick(ctx: Ctx): void {
   expireQuests(ctx);
   dailySectCheck(ctx);
   dailyCompanions(ctx);
+  dailyFamily(ctx);
   landmarkRumor(ctx);
   if (ctx.s.day % ctx.c.balance.questRefreshDays === 0) refreshBoards(ctx);
 }

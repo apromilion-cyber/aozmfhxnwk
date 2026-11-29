@@ -21,6 +21,7 @@ export function argOptions(s: GameState, raw: Content, type: Command['type']): s
   const p = s.player;
   switch (type) {
     case 'recruit':
+    case 'marry':
     case 'talk':
       return npcsHere(s).map((npc) => npc.name);
     case 'dismiss':
@@ -89,7 +90,7 @@ export function resolveArgName(s: GameState, c: Content, line: string): string {
   if (!type || type === 'unequip') return line;
   const names = argOptions(s, c, type);
   const suffixed =
-    type === 'recruit'
+    type === 'recruit' || type === 'marry'
       ? /^(.*)\s+(확정|y|yes|confirm)$/i.exec(arg)
       : type === 'talk'
         ? /^(.*)\s+(소문|부탁|비밀)$/.exec(arg)
@@ -100,6 +101,7 @@ export function resolveArgName(s: GameState, c: Content, line: string): string {
     (type === 'attack' ||
       type === 'combo' ||
       type === 'recruit' ||
+      type === 'marry' ||
       type === 'talk' ||
       type === 'dismiss') &&
     index >= 0 &&
@@ -110,6 +112,10 @@ export function resolveArgName(s: GameState, c: Content, line: string): string {
     const prefixed = names.flatMap((n, i) => (n.startsWith(name) ? [i] : []));
     if (prefixed.length === 1) index = prefixed[0] ?? -1;
   }
-  const tail = !suffixed ? '' : type === 'recruit' ? ' 확정' : ` ${suffixed[2]}`;
+  const tail = !suffixed
+    ? ''
+    : type === 'recruit' || type === 'marry'
+      ? ' 확정'
+      : ` ${suffixed[2]}`;
   return index >= 0 ? `${verb} ${index + 1}${tail}` : line;
 }
