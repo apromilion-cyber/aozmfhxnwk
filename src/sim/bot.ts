@@ -31,7 +31,9 @@ import { NPC_GRUDGE_THRESHOLD, npcFoe, npcRealmIndex, npcsHere } from '../engine
 import type { Command, Direction } from '../engine/commands.js';
 import { step } from '../engine/step.js';
 import { MAX_COMPANIONS } from '../engine/state.js';
-import type { CombatState, GameState, Player } from '../engine/state.js';
+import type { CombatState, GameState, Npc, Player } from '../engine/state.js';
+import { marryBlock } from '../engine/family-life.js';
+import { discipleBlock } from '../engine/disciples.js';
 import {
   artStageCap,
   getArt,
@@ -164,8 +166,11 @@ export function heuristicCommand(
         n.relation < c.balance.masterRelation &&
         npcRealmIndex(n, c) > Math.max(1, myRealm),
     );
-    if (friend >= 0 && rng.chance(0.8)) return { type: 'talk', index: friend };
+    if (friend >= 0 && rng.chance(0.8)) return talkTo(s, c, people, friend);
   }
+  // 인연(M17.7): 혼인·구애·제자·가르침 — 플레이어와 같은 판정을 쓴다
+  const bonds = bondCommand(s, c);
+  if (bonds) return bonds;
   // 다음 사흘의 보수와 객잔비를 남길 수 있으면, 같은 칸의 인물에게 동행을 청한다.
   const contract = c.balance.companions;
   const reserveDays = 3;
@@ -347,6 +352,40 @@ export function heuristicCommand(
 const easy = (t: string) => t === 'trivial';
 
 /** 악인의 길을 걷는 봇: 시드로 다섯 중 하나 */
+/** 말을 건다. 비밀을 들을 만큼 가까운데 아직 못 들었으면 비밀 화제로 */
+function talkTo(s: GameState, c: Content, people: Npc[], index: number): Command {
+  const npc = people[index];
+  const secret =
+    !!npc &&
+    npc.relation >= c.balance.talk.secretRelation &&
+    !s.player.flags.includes(`secret:${npc.id}`);
+  return secret ? { type: 'talk', index, topic: 'secret' } : { type: 'talk', index };
+}
+
+/** 인연(M17.7): 예물 뒤에도 객잔비가 남으면 혼인, 동행 동료에게 구애, 제자 들이기·하루 한 번 가르침 */
+function bondCommand(s: GameState, c: Content): Command | null {
+  const p = s.player;
+  const ctx = new Ctx(s, c);
+  const people = npcsHere(s);
+  const f = c.balance.family;
+  if (!p.spouse && p.silver >= f.marrySilver + c.balance.innPrice) {
+    const bride = people.findIndex((n) => marryBlock(ctx, n) === null);
+    if (bride >= 0) return { type: 'marry', index: bride, confirm: true };
+    const suitor = people.findIndex(
+      (n) => isCompanion(ctx, n.id) && marryBlock(ctx, n) === 'affinity',
+    );
+    if (suitor >= 0) return talkTo(s, c, people, suitor);
+  }
+  const pupil = people.findIndex((n) => discipleBlock(ctx, n) === null);
+  if (pupil >= 0) return { type: 'disciple', index: pupil, confirm: true };
+  const lesson = people.findIndex(
+    (n) =>
+      p.disciples.some((d) => d.npcId === n.id) && !p.flags.includes(`lesson:${n.id}:${s.day}`),
+  );
+  if (lesson >= 0) return { type: 'teach', index: lesson };
+  return null;
+}
+
 export function isVillain(s: GameState): boolean {
   return Rng.hashSeed(`${s.seed}:villain`) % 5 === 0;
 }
