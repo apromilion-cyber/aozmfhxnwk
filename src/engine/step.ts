@@ -204,7 +204,8 @@ function dispatchDelve(ctx: Ctx, cmd: Command): void {
 
 function dispatchCombat(ctx: Ctx, cmd: Command): void {
   const combat = ctx.s.combat;
-  const duelAttack = cmd.type === 'attack' && combat && !isGroupCombat(combat);
+  const duelAttack =
+    (cmd.type === 'attack' || cmd.type === 'combo') && combat && !isGroupCombat(combat);
   const acts = duelAttack || cmd.type === 'defend' || cmd.type === 'flee';
   if ((acts || (cmd.type === 'use' && cmd.index !== null)) && playerStunned(ctx)) return;
   switch (cmd.type) {
@@ -212,6 +213,10 @@ function dispatchCombat(ctx: Ctx, cmd: Command): void {
       if (cmd.targetOrArt && combat && combat.enemies.length > 1)
         return playerAttack(ctx, 0, cmd.index);
       return playerAttack(ctx, cmd.index, cmd.target);
+    case 'combo':
+      if (cmd.targetOrArt && combat && combat.enemies.length > 1)
+        return playerAttack(ctx, 0, cmd.index, true);
+      return playerAttack(ctx, cmd.index, cmd.target, true);
     case 'defend':
       return playerDefend(ctx);
     case 'flee':
@@ -230,7 +235,7 @@ function dispatchCombat(ctx: Ctx, cmd: Command): void {
     case 'unequip':
       return ctx.say('싸우는 중에는 장비를 바꿀 수 없다.');
     default:
-      return ctx.say('싸우는 중이다! (공격 a · 방어 d · 도주 f · 사용 u)');
+      return ctx.say('싸우는 중이다! (공격 a · 협공 co · 방어 d · 도주 f · 사용 u)');
   }
 }
 
@@ -389,6 +394,7 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       return sellItem(ctx, cmd.index);
 
     case 'attack':
+    case 'combo':
     case 'defend':
     case 'flee':
       return ctx.say('주위에 적이 없다.');

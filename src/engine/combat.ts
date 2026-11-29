@@ -42,6 +42,14 @@ import {
   narrateMatchup,
   npcStrike,
 } from './combat-strike.js';
+import {
+  formationActs,
+  formationLines,
+  formationGuard,
+  formationPower,
+  onEnemyStruck,
+  startFormation,
+} from './formation.js';
 import type { CombatState, FighterState, Foe, Player } from './state.js';
 
 const THREAT_TEXT: Record<Threat, string> = {
@@ -71,7 +79,7 @@ function scaleFoe(foe: Foe, k: number): Foe {
 export function startCombat(
   ctx: Ctx,
   rawFoe: Foe,
-  options: { reinforcements?: Foe[]; solo?: boolean } = {},
+  options: { reinforcements?: Foe[]; solo?: boolean; formation?: string } = {},
 ): void {
   const scale = foeScale(ctx);
   const foe = scaleFoe(rawFoe, scale);
@@ -102,6 +110,7 @@ export function startCombat(
       ...threatNotes(p, foe, ctx.c).map((n) => `  · ${n}`),
     );
   }
+  if (options.formation && reinforcements.length) startFormation(ctx, combat, options.formation);
   ctx.say(...combatMenu(p, ctx.c, combat));
 }
 
@@ -118,6 +127,7 @@ export function combatMenu(p: Player, c: Content, combat: CombatState | null = n
     .join('  ');
   const lines = combat && isGroupCombat(combat) ? groupRoster(combat) : [];
   if (combat && multipleEnemies) lines.push(groupWarning(p, combat, c));
+  if (combat) lines.push(...formationLines(c, combat));
   if (combat && combat.allies.length > 1 && c.balance.companionsEnabled)
     lines.push('⚠ 동료는 기혈이 다하면 이 생애 동안 다시 살아나지 않는다.');
   lines.push(`초식: ${arts}`);
@@ -128,7 +138,11 @@ export function combatMenu(p: Player, c: Content, combat: CombatState | null = n
       `심법: ${heart.name}[${heart.nature}] (◎ 같은 성질 · ○ 무난 · ✕ 상극: 위력이 줄고 내상 위험)`,
     );
   const attack = multipleEnemies ? '공격 [적 번호] [초식 번호 생략 가능](a)' : '공격 [번호](a)';
-  lines.push(`명령: ${attack} · 방어(d) · 도주(f) · 사용 [번호](u) · 상태(st)`);
+  const combo =
+    combat && livingAllies(combat).length > 0
+      ? ` · 협공 [적 번호] [초식](co, 내력 +${c.balance.combo.internalCost})`
+      : '';
+  lines.push(`명령: ${attack}${combo} · 방어(d) · 도주(f) · 사용 [번호](u) · 상태(st)`);
   return lines;
 }
 
@@ -143,12 +157,20 @@ export function playerStunned(ctx: Ctx): boolean {
   return true;
 }
 
-/** 동료가 먼저 돕고, 살아 있는 적이 번호 순으로 공격한다. */
-export function foeTurn(ctx: Ctx, defending: boolean): boolean {
+function livingAllies(combat: CombatState): FighterState[] {
+  const [, ...allies] = combat.allies;
+  return allies.filter((ally) => ally.hp > 0);
+}
+
+/**
+ * 동료가 먼저 돕고, 살아 있는 적이 번호 순으로 공격한다 (차륜진이면 나선 한 명만).
+ * 협공으로 동료가 이미 친 라운드면(alliesActed) 동료는 다시 치지 않는다.
+ */
+export function foeTurn(ctx: Ctx, defending: boolean, alliesActed = false): boolean {
   const combat = ctx.s.combat;
   if (!combat) return false;
   const [, ...allies] = combat.allies;
-  for (const ally of allies) {
+  for (const ally of alliesActed ? [] : allies) {
     const enemy = firstEnemy(combat);
     if (!enemy) return false;
     if (ally.hp <= 0) continue;
@@ -158,7 +180,7 @@ export function foeTurn(ctx: Ctx, defending: boolean): boolean {
   }
 
   for (const [index, enemy] of combat.enemies.entries()) {
-    if (enemy.hp <= 0) continue;
+    if (enemy.hp <= 0 || !formationActs(ctx.c, combat, enemy)) continue;
     const targets = [null, ...allies.filter((ally) => ally.hp > 0)];
     const target = targets[index % targets.length];
     if (target) {
@@ -198,7 +220,7 @@ function strikePlayer(
     art,
     stage: foe.artStage,
     defending,
-    multiplier: m,
+    multiplier: m * formationPower(ctx.c, combat),
     armor: armorValue(p, ctx.c),
     bonus: foeWeaponBonus(foe.gear, ctx.c, art),
   });
@@ -222,11 +244,15 @@ function strikePlayer(
   return p.hp > 0 && applyOnHit(ctx, art, { name: p.name, status: player.status }, enemy);
 }
 
-export function playerAttack(ctx: Ctx, index: number, target?: number): void {
+/**
+ * 주인공의 공격. 협공(combo)이면 살아 있는 동료가 먼저 같은 적을 치고, 한 명이라도 맞히면
+ * 주인공의 초식 위력이 `balance.combo.bonus`배가 된다. 협공은 내력을 더 쓴다 (M16.4).
+ */
+export function playerAttack(ctx: Ctx, index: number, target?: number, combo = false): void {
   const combat = ctx.s.combat;
   if (!combat) return;
   const p = ctx.s.player;
-  const enemy = target === undefined ? firstEnemy(combat) : combat.enemies[target];
+  let enemy = target === undefined ? firstEnemy(combat) : combat.enemies[target];
   if (!enemy || enemy.hp <= 0) {
     ctx.say('공격할 수 있는 적 번호가 아니다.', ...combatMenu(p, ctx.c, combat));
     return;
@@ -237,17 +263,42 @@ export function playerAttack(ctx: Ctx, index: number, target?: number): void {
     return;
   }
   const { art, stage } = choice;
-  if (p.internalEnergy < art.internalCost) {
+  const partners = combo ? livingAllies(combat) : [];
+  if (combo && !partners.length) {
+    ctx.say('함께 협공할 동료가 없다.', ...combatMenu(p, ctx.c, combat));
+    return; // 턴 소모 없음
+  }
+  const cost = art.internalCost + (combo ? ctx.c.balance.combo.internalCost : 0);
+  if (p.internalEnergy < cost) {
     ctx.say(
-      `내력이 부족해 ${art.name}을(를) 펼칠 수 없다. (내력 ${p.internalEnergy}/${art.internalCost})`,
+      `내력이 부족해 ${combo ? '협공으로 ' : ''}${art.name}을(를) 펼칠 수 없다. (내력 ${p.internalEnergy}/${cost})`,
     );
     return; // 턴 소모 없음
   }
   if (isGroupCombat(combat) && playerStunned(ctx)) return;
-  p.internalEnergy -= art.internalCost;
+  p.internalEnergy -= cost;
+  let comboLanded = false;
+  for (const ally of partners) {
+    if (enemy.hp <= 0) break;
+    comboLanded = npcStrike(ctx, combat, ally, enemy) || comboLanded;
+    if (enemy.hp <= 0) defeatEnemy(ctx, enemy);
+    if (!ctx.s.combat) return;
+  }
+  if (enemy.hp <= 0) {
+    const next = firstEnemy(combat);
+    if (!next) return;
+    enemy = next;
+    comboLanded = false;
+  }
   const player = combat.allies[0];
   const foe = enemy.snapshot;
   const name = fighterLabel(combat, enemy);
+  if (comboLanded)
+    ctx.narrate('comboStrike', {
+      allies: partners.map((ally) => ally.snapshot.name).join('와(과) '),
+      target: name,
+      art: art.name,
+    });
   const m = matchup(ctx.c, art.style, enemy.stance);
   player.stance = art.style;
   const out = resolveAttack(ctx.c.balance, ctx.rng('combat'), {
@@ -257,7 +308,11 @@ export function playerAttack(ctx: Ctx, index: number, target?: number): void {
     art,
     stage,
     defending: false,
-    multiplier: m * artMultiplier(p, ctx.c, art),
+    multiplier:
+      m *
+      artMultiplier(p, ctx.c, art) *
+      (comboLanded ? ctx.c.balance.combo.bonus : 1) *
+      formationGuard(ctx.c, combat, enemy),
     bonus: weaponBonus(p, ctx.c, art),
     armor: foeArmor(foe.gear, ctx.c),
   });
@@ -278,11 +333,12 @@ export function playerAttack(ctx: Ctx, index: number, target?: number): void {
   if (out.hit) {
     enemy.hp = Math.max(0, after);
     if (enemy.hp > 0) applyOnHit(ctx, art, { name, status: enemy.status, fighter: enemy });
+    onEnemyStruck(ctx, enemy, { style: art.style, combo: comboLanded });
   }
   gainArtExp(ctx, art.id, ctx.c.balance.combatArtExp);
   if (heartAffinity(p, ctx.c, art) === 'clash' && clashBackfire(ctx, art.name)) return;
   if (enemy.hp <= 0) defeatEnemy(ctx, enemy);
-  if (ctx.s.combat) foeTurn(ctx, false);
+  if (ctx.s.combat) foeTurn(ctx, false, partners.length > 0);
 }
 
 /** 심법과 상극인 초식을 억지로 펼치면 기운이 엇갈려 내상을 입을 수 있다 (M15.3). 죽으면 true */

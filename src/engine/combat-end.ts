@@ -8,6 +8,7 @@ import { gainExp, gainInsight } from './growth.js';
 import { assessThreat, groupWarning } from './threat.js';
 import { fighterLabel, groupRoster, isGroupCombat } from './combat-participants.js';
 import { boutLost, boutWon } from './events.js';
+import { formationEndOfRound, formationLines, onEnemyDown } from './formation.js';
 import { checkBounty } from './quests.js';
 import { onFoeDefeated } from './reputation.js';
 import { dropFoeGear } from './equipment.js';
@@ -81,6 +82,7 @@ export function endOfRound(ctx: Ctx): boolean {
     }
   }
   if (player.status.bleed === 0) delete combat.playerBleedFrom;
+  formationEndOfRound(ctx, combat);
   if (isGroupCombat(combat)) {
     const myStatus = [
       `나 기혈 ${p.hp}/${maxHp(p, ctx.c)}`,
@@ -89,6 +91,7 @@ export function endOfRound(ctx: Ctx): boolean {
     ].filter(Boolean);
     ctx.say(...groupRoster(combat), myStatus.join(' · '));
     if (combat.enemies.length > 1) ctx.say(groupWarning(p, combat, ctx.c));
+    ctx.say(...formationLines(ctx.c, combat).slice(0, 1));
     return false;
   }
   const foe = enemy.snapshot;
@@ -132,6 +135,7 @@ export function defeatEnemy(ctx: Ctx, enemy: FighterState): void {
   const combat = ctx.s.combat;
   if (!combat) return;
   const remaining = combat.enemies.some((foe) => foe.hp > 0);
+  if (remaining) onEnemyDown(ctx, enemy);
   victory(ctx, enemy.snapshot, remaining, fighterLabel(combat, enemy));
 }
 

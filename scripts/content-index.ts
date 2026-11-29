@@ -32,6 +32,7 @@ export const SOURCES = [
   { key: 'fortunes', name: 'fortunes', list: true },
   { key: 'delves', name: 'delves', list: true },
   { key: 'landmarks', name: 'landmarks', list: true },
+  { key: 'formations', name: 'formations', list: true },
   { key: 'legacy', name: 'legacy', list: false },
   { key: 'tutorial', name: 'tutorial', list: true },
 ] as const;

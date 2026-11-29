@@ -221,10 +221,37 @@ export const EncounterSchema = z.discriminatedUnion('kind', [
     kind: z.literal('combat'),
     enemyId: Id,
     reinforcements: z.array(Id).min(1).max(3).optional(),
+    /** M16.4: 무리가 펼치는 진법 (reinforcements 필요) */
+    formation: Id.optional(),
   }),
   z.object({ ...EncounterBase, kind: z.literal('event'), effects: EffectsSchema }),
 ]);
 export type Encounter = z.infer<typeof EncounterSchema>;
+
+/**
+ * M16.4 적 진법. 진이 살아 있는 동안 적의 타격이 세지고(power), 포위진은 진안이 아닌 자를 감싸고(guard),
+ * 차륜진은 한 명씩 번갈아 나서며 쉬는 자가 기혈을 되찾는다(regen). 진안이 쓰러지거나, 진안이 breakStyle
+ * 계열에 맞거나, (breakCombo 이면) 협공에 맞으면 진이 깨진다.
+ */
+export const FormationSchema = z.object({
+  id: Id,
+  name: z.string().min(1),
+  kind: z.enum(['encircle', 'wheel']),
+  /** 진안(陣眼)의 자리: 인카운터의 [enemyId, ...reinforcements] 안의 번호 (0부터) */
+  eye: z.number().int().min(0).max(3),
+  power: z.number().min(1).max(2),
+  guard: z.number().min(0.1).max(1).default(1),
+  regen: z.number().min(0).max(0.5).default(0),
+  breakStyle: MartialStyle.optional(),
+  breakCombo: z.boolean().default(false),
+  /** 진이 펼쳐질 때: {name} 진 이름, {eye} 진안 */
+  announce: Texts,
+  /** 깨는 단서 (한 줄, 매번 같은 안내): {eye} 진안, {style} 깨는 계열 */
+  clue: z.string().min(1),
+  /** 진이 깨질 때: {name} {eye} */
+  broken: Texts,
+});
+export type Formation = z.infer<typeof FormationSchema>;
 
 export const FactionSchema = z.object({
   id: Id,
@@ -494,6 +521,11 @@ export const BalanceSchema = z.object({
   internalPerWis: z.number(),
   internalPerArtStage: z.number(),
   companionsEnabled: z.boolean(),
+  /** M16.4 협공: 동료가 같은 적을 먼저 치고, 한 명이라도 맞히면 주인공의 초식 위력이 bonus 배 */
+  combo: z.object({
+    bonus: z.number().min(1).max(3),
+    internalCost: z.number().int().min(0),
+  }),
   companions: z.object({
     minRelation: z.number().int().min(0).max(100),
     minFactionRep: z.number().int().min(0).max(100),
@@ -714,6 +746,7 @@ export const NarrationSchema = z.object({
   groupHit: Texts,
   groupMiss: Texts,
   groupDefeat: Texts,
+  comboStrike: Texts, // M16.4 협공: {allies} 함께 친 동료들, {target}, {art}
   defend: Texts,
   fleeSuccess: Texts,
   fleeFail: Texts,
@@ -856,6 +889,7 @@ export const ContentSchema = z.object({
   fortunes: z.array(FortuneSchema),
   delves: z.array(DelveSchema),
   landmarks: z.array(LandmarkSchema),
+  formations: z.array(FormationSchema),
   legacy: LegacyContentSchema,
   tutorial: z.array(TutorialTipSchema),
 });

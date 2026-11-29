@@ -21,6 +21,10 @@ import {
   heartArt,
   weaponBonus,
 } from './character.js';
+import { activeFormation, formationActs, formationGuard, formationPower } from './formation.js';
+
+/** 차륜진 어림: 한 명을 쓰러뜨리는 동안 다른 이가 쉬며 기혈을 되찾는 라운드 수 */
+const WHEEL_REST_ROUNDS = 4;
 import type { CombatState, FighterState, Foe, Player } from './state.js';
 
 /** 기대 피해량 (난수 없이 평균값). 위협도 판정용. */
@@ -211,9 +215,15 @@ function worstStrike(p: Player, c: Content, enemy: FighterState, stances: (Marti
   return { damage, bleed, injury };
 }
 
-/** 동료가 공격을 나눠 받아 주지 못하는 경우를 기준으로 무리 위협을 보수적으로 잰다. */
+/**
+ * 동료가 공격을 나눠 받아 주지 못하는 경우를 기준으로 무리 위협을 보수적으로 잰다.
+ * 진법이 서 있으면 적의 타격 배율과 감싸기를 반영한다. 차륜진의 최악 피해는 다음 라운드에 나설 수 있는
+ * 누구든 한 명이 치는 것으로 보되, 쉬는 자가 되찾는 기혈만큼 쓰러뜨리는 데 오래 걸린다고 본다.
+ */
 export function assessCombatThreat(p: Player, combat: CombatState, c: Content): Threat {
   if (combat.enemies.length === 1) return assessThreat(p, combat.enemies[0].snapshot, c);
+  const power = formationPower(c, combat);
+  const wheel = combat.enemies.some((enemy) => !formationActs(c, combat, enemy));
   const stances = [combat.allies[0].stance, ...attackArts(p, c).map(({ art }) => art.style)];
   let damage = 0;
   let bleed = combat.allies[0].status.bleedDmg;
@@ -224,7 +234,8 @@ export function assessCombatThreat(p: Player, combat: CombatState, c: Content): 
   for (const enemy of combat.enemies) {
     if (enemy.hp <= 0) continue;
     const peak = worstStrike(p, c, enemy, stances);
-    damage += peak.damage;
+    const strike = Math.ceil(peak.damage * power);
+    damage = wheel ? Math.max(damage, strike) : damage + strike;
     bleed = Math.max(bleed, peak.bleed);
     injury += peak.injury;
     const { mine, theirs } = expectedExchange(
@@ -233,10 +244,11 @@ export function assessCombatThreat(p: Player, combat: CombatState, c: Content): 
       c,
     );
     if (!mine) return 'deadly';
-    incoming += theirs.dpr;
+    incoming = wheel ? Math.max(incoming, theirs.dpr * power) : incoming + theirs.dpr * power;
     actionChance *= 1 - theirs.stun;
-    turns += enemy.hp / Math.max(0.01, mine.dpr);
+    turns += enemy.hp / Math.max(0.01, mine.dpr * formationGuard(c, combat, enemy));
   }
+  if (wheel) turns *= 1 + (activeFormation(c, combat)?.regen ?? 0) * WHEEL_REST_ROUNDS;
   if (damage + bleed >= p.hp || p.injury + injury >= c.balance.injuryMax) return 'deadly';
   return threatLevel((turns * incoming) / (Math.max(1, p.hp) * Math.max(0.01, actionChance)));
 }

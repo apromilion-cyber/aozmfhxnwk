@@ -36,6 +36,7 @@ import delves0 from '../../data/delves.json' with { type: 'json' };
 import delves1 from '../../data/delves/m14.json' with { type: 'json' };
 import landmarks0 from '../../data/landmarks.json' with { type: 'json' };
 import landmarks1 from '../../data/landmarks/m14.json' with { type: 'json' };
+import formations0 from '../../data/formations.json' with { type: 'json' };
 import legacy0 from '../../data/legacy.json' with { type: 'json' };
 import tutorial0 from '../../data/tutorial.json' with { type: 'json' };
 
@@ -58,6 +59,7 @@ export const rawContent: Record<string, unknown> = {
   fortunes: [...fortunes0, ...fortunes1],
   delves: [...delves0, ...delves1],
   landmarks: [...landmarks0, ...landmarks1],
+  formations: formations0,
   legacy: legacy0,
   tutorial: tutorial0,
 };

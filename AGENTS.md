@@ -58,6 +58,7 @@
 - **동행·전투 상태(M16.1):** `player.companions`는 NPC id와 충성도를 담는다(최대 2명). 호감은 `npc.relation`을 쓴다. `combat.allies[0]`은 주인공이며 기혈·내력은 `player`에 둔다. 적은 쓰러진 뒤에도 `combat.enemies`에서 번호가 유지된다.
 - **무리 전투(M16.2)** `combat-participants.ts`가 참가자를 만들고 표시 번호를 붙인다. `combat-strike.ts`가 NPC끼리의 공방과 적중 효과를 처리한다. `assessCombatThreat`는 플레이어와 기본 봇이 함께 쓴다.
 - **동료 영입·이탈(M16.3)** `companions.ts`가 영입 판정, 자정의 보수와 충성도, 이탈·배신, 전사를 맡는다. `balance.companions`의 조건을 플레이어와 봇이 함께 쓴다.
+- **협공·진법(M16.4)** `협공 [적 번호] [초식]`(`combo` 명령, `playerAttack`의 `combo`)은 살아 있는 동료가 먼저 같은 적을 치고, 한 명이라도 맞히면 주인공 초식 위력이 `balance.combo.bonus`배가 된다(내력 `combo.internalCost` 추가, 그 라운드 동료는 따로 치지 않는다). 적 진법은 `data/formations.json`(`kind` 포위 `encircle`·차륜 `wheel`, 진안 `eye`, `power`·`guard`·`regen`, 깨는 법 `breakStyle`·`breakCombo`)이고, 인카운터의 `formation`이 펼친다. 진행은 `combat.formation`(선택 필드, 세이브 버전 그대로)과 `formation.ts`. 진이 서면 시작을 알리고 깨는 단서를 주며, 위협도(`assessCombatThreat`)가 진법 배율을 반영한다.
 
 ## 3. 결정론
 

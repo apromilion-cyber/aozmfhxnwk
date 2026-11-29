@@ -3,6 +3,7 @@ import type { MartialArt, MartialStyle } from '../content/schema.js';
 import { foeArmor, foeEvasion, foeWeaponBonus } from './character.js';
 import { foeChooseArt, matchup, resolveAttack, type AttackOutcome } from './combat-math.js';
 import { fighterLabel } from './combat-participants.js';
+import { formationGuard, formationPower, onEnemyStruck } from './formation.js';
 import type { Ctx } from './context.js';
 import { addInjury } from './injury.js';
 import type { CombatState, CombatStatus, FighterState } from './state.js';
@@ -79,16 +80,21 @@ export function consumeStun(ctx: Ctx, status: CombatStatus, name: string): boole
   return true;
 }
 
+/** NPC 한 명의 공격. 맞히면 true. 진법이 서 있으면 적의 타격과 감싸기를 반영한다 (M16.4). */
 export function npcStrike(
   ctx: Ctx,
   combat: CombatState,
   attacker: FighterState,
   target: FighterState,
-): void {
+): boolean {
   const name = fighterLabel(combat, attacker);
-  if (consumeStun(ctx, attacker.status, name)) return;
+  if (consumeStun(ctx, attacker.status, name)) return false;
   const art = foeChooseArt(attacker.snapshot, attacker.internalEnergy, target.stance, ctx.c);
+  const targetIsEnemy = combat.enemies.includes(target);
   const multiplier = matchup(ctx.c, art.style, target.stance);
+  const formation = targetIsEnemy
+    ? formationGuard(ctx.c, combat, target)
+    : formationPower(ctx.c, combat);
   attacker.stance = art.style;
   attacker.internalEnergy -= art.internalCost;
   const out = resolveAttack(ctx.c.balance, ctx.rng('combat'), {
@@ -98,7 +104,7 @@ export function npcStrike(
     art,
     stage: attacker.snapshot.artStage,
     defending: false,
-    multiplier,
+    multiplier: multiplier * formation,
     bonus: foeWeaponBonus(attacker.snapshot.gear, ctx.c, art),
     armor: foeArmor(target.snapshot.gear, ctx.c),
   });
@@ -106,8 +112,10 @@ export function npcStrike(
   if (out.hit)
     narrateMatchup(ctx, multiplier, { art: art.name, target: targetName, stance: target.stance });
   narrateGroupStrike(ctx, out, name, targetName, art.name);
-  if (!out.hit) return;
+  if (!out.hit) return false;
   target.hp = Math.max(0, target.hp - out.damage);
   if (target.hp > 0)
     applyOnHit(ctx, art, { name: targetName, status: target.status, fighter: target });
+  if (targetIsEnemy) onEnemyStruck(ctx, target, { style: art.style, combo: false });
+  return true;
 }

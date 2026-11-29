@@ -85,6 +85,23 @@
     ]
   },
   {
+    "id": "enc_heukrang_samjae",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 7,
+    "weight": 0.5,
+    "enemyId": "heukrang_scout",
+    "reinforcements": ["nokrim_thug", "nokrim_thug"],
+    "formation": "heukrang_samjae",
+    "faction": "heukrang",
+    "terrains": ["산악"],
+    "text": [
+      "산길 양쪽 수풀이 동시에 흔들린다. 흑랑채 척후 하나와 녹림도 둘이 길을 막는다.",
+      "고갯마루에서 짧은 휘파람이 울린다. 흑랑채 척후가 녹림도 둘을 거느리고 내려온다.",
+      "바위 뒤에서 녹림도 둘이 뛰쳐나온다. 그 뒤에 선 흑랑채 척후가 무리에 손짓한다."
+    ]
+  },
+  {
     "id": "enc_river_raider_lieutenant",
     "kind": "combat",
     "minDanger": 4,

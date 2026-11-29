@@ -46,6 +46,13 @@ export function delveRewards(c: Content) {
   );
 }
 
+/** 어느 인카운터도 펼치지 않는 진법 id (M16.4) */
+export function orphanFormations(c: Content): string[] {
+  return c.formations
+    .filter((f) => !c.encounters.some((e) => e.kind === 'combat' && e.formation === f.id))
+    .map((f) => f.id);
+}
+
 /** 이어진 기연도 인카운터도 없는 명승 id (M14.5) */
 export function lonelyLandmarks(c: Content): string[] {
   return c.landmarks

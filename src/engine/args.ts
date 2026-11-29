@@ -27,6 +27,7 @@ export function argOptions(s: GameState, raw: Content, type: Command['type']): s
         ({ npcId }) => s.npcs.find((n) => n.id === npcId && n.alive)?.name ?? '',
       );
     case 'attack':
+    case 'combo':
       if (!s.combat) return [];
       return s.combat.enemies.length > 1
         ? s.combat.enemies.map((enemy) => (enemy.hp > 0 ? enemy.snapshot.name : ''))
@@ -90,7 +91,7 @@ export function resolveArgName(s: GameState, c: Content, line: string): string {
   const name = recruitConfirm?.[1] ?? arg;
   let index = names.indexOf(name);
   if (
-    (type === 'attack' || type === 'recruit' || type === 'dismiss') &&
+    (type === 'attack' || type === 'combo' || type === 'recruit' || type === 'dismiss') &&
     index >= 0 &&
     names.lastIndexOf(name) !== index
   )

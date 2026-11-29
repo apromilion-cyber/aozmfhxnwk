@@ -132,6 +132,7 @@ describe('서술 데이터의 변수', () => {
     groupHit: ['attacker', 'target', 'art', 'dmg', 'critical'],
     groupMiss: ['attacker', 'target', 'art'],
     groupDefeat: ['target'],
+    comboStrike: ['allies', 'target', 'art'],
     defend: ['low'],
     fleeSuccess: ['low'],
     fleeFail: ['attacker'],

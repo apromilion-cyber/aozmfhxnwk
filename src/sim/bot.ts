@@ -4,6 +4,7 @@ import { artMultiplier, attackArts, maxHp } from '../engine/character.js';
 import { assessCombatThreat, assessThreat, enemyFoe, matchup } from '../engine/combat.js';
 import { isCompanion, recruitBlock } from '../engine/companions.js';
 import { firstEnemy } from '../engine/combat-participants.js';
+import { activeFormation } from '../engine/formation.js';
 import { delveCleared } from '../engine/delve.js';
 import { Ctx } from '../engine/context.js';
 import { availableChoices } from '../engine/fortune.js';
@@ -108,23 +109,7 @@ export function heuristicCommand(
       rng.chance(style.fleeDeadly)
     )
       return { type: 'flee' };
-    const arts = attackArts(p, c);
-    const stance = (combat && firstEnemy(combat)?.stance) ?? null;
-    const score = (i: number) => {
-      const a = arts[i];
-      if (!a || a.art.internalCost > p.internalEnergy) return -1;
-      return (
-        a.art.power *
-        (1 + a.stage * 0.12) *
-        matchup(c, a.art.style, stance) *
-        artMultiplier(p, c, a.art)
-      );
-    };
-    let best = arts.length - 1;
-    arts.forEach((_, i) => {
-      if (score(i) > score(best)) best = i;
-    });
-    return { type: 'attack', index: best };
+    return combatAttack(s, c, rng);
   }
   // 엔딩: 큰 엔딩은 조건이 되면 바로, 은거는 오래 산 뒤 가끔
   if (s.status === 'exploring' && style.voluntaryEnds) {
@@ -590,8 +575,8 @@ export function randomCommand(rng: Rng): Command {
     case 7: {
       const index = rng.int(-1, 4);
       return rng.chance(0.25)
-        ? { type: 'attack', index, target: rng.int(-1, 4) }
-        : { type: 'attack', index };
+        ? { type: rng.pick(['attack', 'combo'] as const), index, target: rng.int(-1, 4) }
+        : { type: rng.chance(0.15) ? 'combo' : 'attack', index };
     }
     case 8:
       return { type: 'defend' };
@@ -599,6 +584,47 @@ export function randomCommand(rng: Rng): Command {
       return { type: 'flee' };
   }
 }
+
+/**
+ * 봇의 공격: 진법이 서 있으면 진안을 노리고 깨는 계열에 무게를 둔다 (M16.4).
+ * 동료가 살아 있고 내력이 넉넉하면 협공한다 (진법이 있으면 늘, 없으면 반쯤).
+ */
+function combatAttack(s: GameState, c: Content, rng: Rng): Command {
+  const p = s.player;
+  const combat = s.combat;
+  const formation = activeFormation(c, combat);
+  const eye = combat?.formation ? combat.enemies[combat.formation.eye] : undefined;
+  const target = eye && eye.hp > 0 ? eye : combat ? firstEnemy(combat) : undefined;
+  const targetIndex = combat && target ? combat.enemies.indexOf(target) : -1;
+  const stance = target?.stance ?? null;
+  const arts = attackArts(p, c);
+  const score = (i: number) => {
+    const a = arts[i];
+    if (!a || a.art.internalCost > p.internalEnergy) return -1;
+    const breaks = target === eye && formation?.breakStyle === a.art.style ? BOT_BREAK_WEIGHT : 1;
+    return (
+      a.art.power *
+      (1 + a.stage * 0.12) *
+      matchup(c, a.art.style, stance) *
+      artMultiplier(p, c, a.art) *
+      breaks
+    );
+  };
+  let best = arts.length - 1;
+  arts.forEach((_, i) => {
+    if (score(i) > score(best)) best = i;
+  });
+  const partners = combat?.allies.slice(1).some((ally) => 'hp' in ally && ally.hp > 0) ?? false;
+  const cost = (arts[best]?.art.internalCost ?? 0) + c.balance.combo.internalCost;
+  const combo = partners && p.internalEnergy >= cost && (!!formation || rng.chance(0.5));
+  const type = combo ? 'combo' : 'attack';
+  if (combat && combat.enemies.length > 1 && targetIndex >= 0)
+    return { type, index: best, target: targetIndex };
+  return { type, index: best };
+}
+
+/** 진안을 깨는 계열 초식에 더하는 무게 */
+const BOT_BREAK_WEIGHT = 1.5;
 
 export interface SimResult {
   state: GameState;

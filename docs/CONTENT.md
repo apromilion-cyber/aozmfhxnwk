@@ -81,6 +81,17 @@ M14부터 권역별 콘텐츠는 폴더로 나눈다: `data/enemies/<권역>.jso
 - 이벤트는 `"kind": "event"`와 `effects`(`hp`·`internalEnergy`·`silver`·`insight`·`injury`·`exp`·`fame`·`virtue`·`stats`)를 쓴다.
 - 세력 인카운터는 `faction`(세력 id)을 단다.
 - `weight`는 같은 칸의 다른 인카운터에 견준 빈도다. 기존 값(0.5~3)에 맞춘다.
+- 무리 전투는 `reinforcements`(추가 적 id, 최대 3)를 단다. 진법을 펼치게 하려면 `formation`(진법 id)도 단다.
+
+### 3.2.1 진법 (`formations`, M16.4)
+
+무리가 펼치는 진. `data/formations.json`(또는 `data/formations/*.json`)에 두고, 인카운터의 `formation`으로 잇는다. 어느 인카운터도 쓰지 않는 진법은 `volume.test`가 잡는다.
+
+- `kind`: `encircle`(포위: 진안이 아닌 자가 받는 피해 `guard`배) · `wheel`(차륜: 한 명씩 번갈아 나서고 쉬는 자가 라운드마다 최대 기혈의 `regen`만큼 회복).
+- `eye`: 진안의 자리. 인카운터의 `[enemyId, ...reinforcements]` 안의 번호(0부터).
+- `power`: 진이 서 있는 동안 적 타격 배율(1~2). 위협도가 반영한다.
+- 깨는 법: 진안이 쓰러지면 늘 깨진다. `breakStyle`(이 계열로 진안을 맞히면)과 `breakCombo`(진안에 협공을 맞히면)를 더할 수 있다.
+- `announce`·`broken`은 변주 3개 이상(`{name}` 진 이름, `{eye}` 진안). `clue`는 한 줄 안내(`{eye}`, `{style}` 깨는 계열)이며, 깨는 법을 빠짐없이 적는다.
 
 ### 3.3 기연 (`fortunes`)
 

@@ -18,6 +18,7 @@ export function parseContent(raw: unknown): Content {
   assertUniqueIds('manuals', c.manuals);
   assertUniqueIds('fortunes', c.fortunes);
   assertUniqueIds('tutorial', c.tutorial);
+  assertUniqueIds('formations', c.formations);
 
   const artIds = new Set(c.martialArts.map((a) => a.id));
   const enemyIds = new Set(c.enemies.map((e) => e.id));
@@ -37,6 +38,13 @@ export function parseContent(raw: unknown): Content {
     if (e.kind === 'combat')
       for (const enemy of [e.enemyId, ...(e.reinforcements ?? [])])
         ref(enemyIds.has(enemy), `encounters.${e.id} → ${enemy}`);
+    if (e.kind === 'combat' && e.formation) {
+      const formation = c.formations.find((f) => f.id === e.formation);
+      const members = 1 + (e.reinforcements?.length ?? 0);
+      ref(!!formation, `encounters.${e.id}.formation → ${e.formation}`);
+      ref(members >= 2, `encounters.${e.id} 진법은 reinforcements 가 필요합니다`);
+      ref((formation?.eye ?? 0) < members, `encounters.${e.id} 진안 자리가 무리 밖입니다`);
+    }
   }
   for (const e of c.enemies)
     for (const g of e.gear) {

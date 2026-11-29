@@ -12,6 +12,7 @@ export type Command =
   | { type: 'map'; list: boolean; zones?: boolean }
   | { type: 'rep' }
   | { type: 'attack'; index: number; target?: number; targetOrArt?: true }
+  | { type: 'combo'; index: number; target?: number; targetOrArt?: true }
   | { type: 'defend' }
   | { type: 'flee' }
   | { type: 'use'; index: number | null }
@@ -108,6 +109,9 @@ const VERBS: Record<string, Verb> = {
   a: 'attack',
   attack: 'attack',
   공격: 'attack',
+  co: 'combo',
+  combo: 'combo',
+  협공: 'combo',
   d: 'defend',
   defend: 'defend',
   방어: 'defend',
@@ -279,6 +283,7 @@ export function parseCommand(input: string): Command | null {
     case undefined:
       return null;
     case 'attack':
+    case 'combo':
       if (extra) return null;
       if (second) return { type, index: toIndex(second) ?? -1, target: index ?? -1 };
       // 한 숫자를 붙인 공격은 적이 여럿이면 대상, 그 밖에는 초식 번호다.

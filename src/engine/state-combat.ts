@@ -57,6 +57,17 @@ export const CombatSchema = z.object({
     .rest(AllyCombatantSchema)
     .refine((allies) => allies.length <= 1 + MAX_COMPANIONS),
   enemies: z.tuple([CombatantSchema]).rest(CombatantSchema),
+  /**
+   * M16.4 적 진법: 진법 id, 진안(적 번호), 차륜진에서 이번 라운드에 나선 적 번호.
+   * 진이 깨지면 지운다. 선택 필드라 v12 세이브를 그대로 읽는다.
+   */
+  formation: z
+    .object({
+      id: z.string(),
+      eye: z.number().int().min(0),
+      front: z.number().int().min(0),
+    })
+    .optional(),
   /** 무리 전투에서 주인공의 출혈을 일으킨 적의 번호(배열 인덱스). */
   playerBleedFrom: z.number().int().min(0).optional(),
   round: z.number().int().min(1),
