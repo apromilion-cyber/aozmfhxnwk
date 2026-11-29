@@ -164,6 +164,10 @@ export const GameStateSchema = z.object({
     .nullable(),
   /** M18: 이 생애에 세워 이끄는 문파 (창파 이끌기). 문도는 강호 인물이 아닌 가벼운 기록 */
   ownSect: OwnSectSchema.nullable(),
+  /** M18.3: 끊긴 상단 길 (길 목록은 지도에서 정해진다, trade.ts). 선택 필드라 세이브 버전 그대로 */
+  tradeCuts: z
+    .array(z.object({ routeId: z.string(), untilDay: z.number().int(), byPlayer: z.boolean() }))
+    .optional(),
 });
 export type GameState = z.infer<typeof GameStateSchema>;
 export type FamilySect = NonNullable<GameState['familySect']>;

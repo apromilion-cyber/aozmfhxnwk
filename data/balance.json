@@ -48,6 +48,17 @@
     "paidLoyalty": 3,
     "unpaidLoyalty": 20
   },
+  "trade": {
+    "cutChance": 0.08,
+    "cutDays": 10,
+    "cutPrice": 25,
+    "marketSwing": 10,
+    "influencePrice": 0.2,
+    "influencePriceMax": 20,
+    "questInfluence": 3,
+    "guardInfluence": 6,
+    "raidSilver": 30
+  },
   "disciples": {
     "minRealm": 3,
     "takeRelation": 50,

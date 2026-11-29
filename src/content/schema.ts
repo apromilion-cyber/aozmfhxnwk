@@ -685,6 +685,18 @@ export const BalanceSchema = z.object({
     paidLoyalty: z.number().int().min(0),
     unpaidLoyalty: z.number().int().min(0),
   }),
+  /** M18.3: 상단 길 끊김·물가 배율(퍼센트)·문파 영향력 */
+  trade: z.object({
+    cutChance: z.number().min(0).max(1),
+    cutDays: z.number().int().min(1),
+    cutPrice: z.number().int().min(0),
+    marketSwing: z.number().int().min(0),
+    influencePrice: z.number().min(0),
+    influencePriceMax: z.number().int().min(0),
+    questInfluence: z.number().int().min(0),
+    guardInfluence: z.number().int().min(0),
+    raidSilver: z.number().int().min(0),
+  }),
   /** M17.5: 제자 들이기(경지·관계·수)와 가르침, 다음 생애의 제자 관계 */
   disciples: z.object({
     minRealm: z.number().int().min(0),

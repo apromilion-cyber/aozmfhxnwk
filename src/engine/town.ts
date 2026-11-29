@@ -1,5 +1,5 @@
 import { getItem } from '../content/lookup.js';
-import { siteAt } from '../world/generate.js';
+import { siteAt, type Site } from '../world/generate.js';
 import { maxHp, maxInternal } from './character.js';
 import { bondJournalLines } from './bonds.js';
 import type { Ctx } from './context.js';
@@ -8,6 +8,7 @@ import { equip, isGear, itemTag, noteGear, sell, sellPrice, shopStock } from './
 import { healInjury } from './injury.js';
 import { deliveryDays } from './quests.js';
 import { freshRumors } from './rumor.js';
+import { priceLine, townPrice } from './trade.js';
 
 function currentTown(ctx: Ctx) {
   const site = siteAt(ctx.s.world, ctx.s.player.x, ctx.s.player.y);
@@ -52,12 +53,14 @@ export function hearRumors(ctx: Ctx): void {
   ctx.say(`  ${ctx.worldText('hearsay')}`);
 }
 
-export function itemPrice(ctx: Ctx, base: number): number {
+/** 사는 값: 상인 평판 할인 뒤 마을 물가 배율 (M18.3). 판매가는 그대로 */
+export function itemPrice(ctx: Ctx, base: number, town?: Site): number {
   const merchant = ctx.s.factions.find(
     (f) => ctx.c.factions.find((d) => d.id === f.id)?.kind === 'merchant',
   );
   const rep = merchant?.playerRep ?? 0;
-  return Math.max(1, Math.round(base * (1 - rep / 250)));
+  const mult = town ? townPrice(ctx, town).mult : 0;
+  return Math.max(1, Math.round(base * (1 - rep / 250) * (1 + mult / 100)));
 }
 
 export function shop(ctx: Ctx): void {
@@ -65,9 +68,10 @@ export function shop(ctx: Ctx): void {
   if (!town) return;
   ctx.say(
     '상점에 진열된 물건 (구매 [번호] · 판매 [소지품 번호])',
+    priceLine(ctx, town),
     ...shopStock(ctx, town).map(
       (it, i) =>
-        `  ${i + 1}. ${it.name} — ${itemPrice(ctx, it.price)}냥${itemTag(it)} · ${it.description}`,
+        `  ${i + 1}. ${it.name} — ${itemPrice(ctx, it.price, town)}냥${itemTag(it)} · ${it.description}`,
     ),
   );
 }
@@ -77,7 +81,7 @@ export function buy(ctx: Ctx, index: number): void {
   if (!town) return;
   const item = shopStock(ctx, town)[index];
   if (!item) return ctx.say('그런 물건은 없다. (상점: shop)');
-  if (!pay(ctx, itemPrice(ctx, item.price))) return;
+  if (!pay(ctx, itemPrice(ctx, item.price, town))) return;
   const inv = ctx.s.player.inventory;
   const slot = inv.find((x) => x.id === item.id);
   if (slot) slot.qty += 1;

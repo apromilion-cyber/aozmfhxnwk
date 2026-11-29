@@ -291,7 +291,9 @@ export function heuristicCommand(
     const stock = shopStock(ctx, town);
     const want = stock.findIndex(
       (it) =>
-        isGear(it) && it.tier > gearTier(it.kind) && itemPrice(ctx, it.price) + 30 <= p.silver,
+        isGear(it) &&
+        it.tier > gearTier(it.kind) &&
+        itemPrice(ctx, it.price, town) + 30 <= p.silver,
     );
     if (want >= 0) return { type: 'buy', index: want };
   }
