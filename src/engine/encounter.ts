@@ -58,7 +58,7 @@ export function rollEncounter(ctx: Ctx, chance: number, combatOnly = false): boo
   ctx.s.record.encounters += 1;
   ctx.say('', ctx.pickText(enc.text, { name: ctx.s.player.name }, `enc.${enc.id}`));
   if (enc.kind === 'combat') startCombat(ctx, enemyFoe(getEnemy(ctx.c, enc.enemyId)));
-  else applyEffects(ctx, enc.effects);
+  else applyEffects(ctx, enc.effects, enc.landmark ? 'landmark' : 'event');
   return true;
 }
 

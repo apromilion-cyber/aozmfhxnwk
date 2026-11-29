@@ -3,7 +3,7 @@ import type { Manual } from '../content/schema.js';
 import { getArt, getManual } from '../content/lookup.js';
 import { siteAt } from '../world/generate.js';
 import type { Ctx } from './context.js';
-import { gainArtExp, gainExp } from './growth.js';
+import { gainArtExp, gainExp, gainInsight } from './growth.js';
 import { addInjury } from './injury.js';
 import type { Foe, ManualCopy } from './state.js';
 
@@ -103,6 +103,11 @@ export function decode(ctx: Ctx, index: number): boolean {
     return true;
   }
   learnArt(ctx, def.artId, `${def.name}을(를) 끝까지 해독했다.`);
+  const g = ctx.c.balance.insightGain.manualDone;
+  if (g > 0) {
+    gainInsight(ctx, g, 'manual');
+    ctx.say(`구결을 곱씹는 사이 무공 전반의 이치가 조금 트였다. (깨달음 +${g})`);
+  }
   return true;
 }
 

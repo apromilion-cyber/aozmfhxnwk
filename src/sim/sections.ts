@@ -172,8 +172,73 @@ export const wideSection: Section = {
   },
 };
 
+/** 깨달음 출처의 이름 (M15.4, `growth.ts`의 InsightSource) */
+const INSIGHT_SOURCE: Record<string, string> = {
+  combat: '버거운 상대를 이김',
+  fortune: '기연',
+  landmark: '명승',
+  manual: '비급 해독',
+  master: '사부의 가르침',
+  talk: '인물의 한 수',
+  event: '인카운터',
+  delve: '비경',
+  item: '물건',
+  legacy: '전생',
+};
+
+/** 출처별 판당 깨달음 (많은 순) */
+export function insightBySource(runs: readonly RunSummary[]): [string, number][] {
+  const sum: Record<string, number> = {};
+  for (const r of runs) for (const [k, v] of Object.entries(r.insight)) sum[k] = (sum[k] ?? 0) + v;
+  return Object.entries(sum)
+    .map(([k, v]): [string, number] => [k, ratio(v, runs.length)])
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+const insightLine = (runs: readonly RunSummary[]) =>
+  insightBySource(runs)
+    .map(([k, v]) => `${INSIGHT_SOURCE[k] ?? k} ${v.toFixed(1)}`)
+    .join(' · ');
+
+/** 깨달음 (M15.4): 출처별 획득량 */
+export const insightSection: Section = {
+  id: 'insight',
+  title: '깨달음',
+  ready: (input) => input.runs.length > 0,
+  console: ({ runs, long }) => [
+    `깨달음(판당): ${insightLine(runs) || '없음'}${long.length ? ` | 오래 버티는 봇: ${insightLine(long) || '없음'}` : ''}`,
+  ],
+  markdown: ({ runs, long }) => {
+    const total = (xs: readonly RunSummary[]) => insightBySource(xs).reduce((a, [, v]) => a + v, 0);
+    const perDay = (xs: readonly RunSummary[]) =>
+      ratio(
+        xs.reduce((a, r) => a + Object.values(r.insight).reduce((x, y) => x + y, 0), 0),
+        xs.reduce((a, r) => a + r.days, 0),
+      );
+    const rows = (xs: readonly RunSummary[]) =>
+      insightBySource(xs).map(([k, v]) => `| ${INSIGHT_SOURCE[k] ?? k} | ${v.toFixed(2)} |`);
+    return [
+      `깨달음은 수련(무공 숙련)과 돌파(성공률)에 쓴다. 출처별로 한 판에 얻은 양의 평균 (기본 봇 ${runs.length}판 · 판당 ${total(runs).toFixed(1)} · 하루 ${perDay(runs).toFixed(2)}).`,
+      '',
+      '| 출처 | 판당 |',
+      '| --- | --: |',
+      ...rows(runs),
+      ...(long.length
+        ? [
+            '',
+            `오래 버티는 봇 ${long.length}판 (판당 ${total(long).toFixed(1)} · 하루 ${perDay(long).toFixed(2)}):`,
+            '',
+            '| 출처 | 판당 |',
+            '| --- | --: |',
+            ...rows(long),
+          ]
+        : []),
+    ];
+  },
+};
+
 /** 등록된 섹션 (순서대로 출력) */
-export const SECTIONS: readonly Section[] = [lateCurveSection, wideSection];
+export const SECTIONS: readonly Section[] = [lateCurveSection, wideSection, insightSection];
 
 export function renderSections(
   input: SectionInput,

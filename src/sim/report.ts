@@ -61,6 +61,8 @@ export interface RunSummary {
   gear: Record<string, number>;
   /** M14: 넓은 강호 — 밟은 권역·먼 길·비경·명승·길 위의 사건 */
   wide: WideSummary;
+  /** M15.4: 깨달음 출처별 획득량 */
+  insight: Record<string, number>;
 }
 
 export interface WideSummary {
@@ -185,6 +187,7 @@ export function summarizeRun(i: number, c: Content, opts: RunOptions = {}): RunS
     lessons: p.master?.lessons ?? 0,
     masterAvenged: !!p.master?.avenged,
     gear: { ...state.record.gearGained },
+    insight: { ...state.record.insightGained },
     wide: {
       zones: [...state.record.zones],
       travels: state.record.travels,

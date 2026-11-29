@@ -35,7 +35,7 @@ export function visitLandmark(ctx: Ctx): boolean {
   if (!rec.landmarks.includes(l.id)) {
     rec.landmarks.push(l.id);
     ctx.say(`✦ 명승(名勝) — ${l.name}을(를) 처음 밟았다.`);
-    if (l.visit) applyEffects(ctx, l.visit);
+    if (l.visit) applyEffects(ctx, l.visit, 'landmark');
   }
   const p = ctx.s.player;
   const linked = ctx.c.fortunes.filter(

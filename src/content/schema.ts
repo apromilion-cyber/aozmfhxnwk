@@ -619,6 +619,12 @@ export const BalanceSchema = z.object({
     armor: z.array(z.number().min(0).max(1)),
     trinket: z.array(z.number().min(0).max(1)),
   }),
+  /** M15.4 깨달음 출처: 위태로운·감당할 수 없는 상대를 이김 · 비급 해독을 마침 */
+  insightGain: z.object({
+    combatDangerous: z.number().int().min(0),
+    combatDeadly: z.number().int().min(0),
+    manualDone: z.number().int().min(0),
+  }),
   /** M15.3 심법 궁합: 같은 성질 · 중정이 낀 짝 · 상극(양강↔음유)의 위력 배율 증감, 상극 초식을 펼칠 때 내상 */
   heart: z.object({
     match: z.number().min(0),

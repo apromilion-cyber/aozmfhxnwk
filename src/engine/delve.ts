@@ -156,7 +156,7 @@ function resolveRoom(ctx: Ctx): void {
     const t = room.trap;
     const ok = ctx.rng('encounter').chance(checkChance(ctx, t.stat, t.difficulty));
     ctx.say(`  (${STAT_NAME[t.stat]} 판정 ${ok ? '성공' : '실패'})`, ok ? t.success : t.failure);
-    if (!ok) applyEffects(ctx, t.effects);
+    if (!ok) applyEffects(ctx, t.effects, 'delve');
     done();
     return;
   }
@@ -164,7 +164,7 @@ function resolveRoom(ctx: Ctx): void {
     const r = room.treasure;
     const p = ctx.s.player;
     ctx.say(r.text);
-    if (r.effects) applyEffects(ctx, r.effects);
+    if (r.effects) applyEffects(ctx, r.effects, 'delve');
     if (r.learnArt) learnArt(ctx, r.learnArt, '비경에서 얻었다.');
     if (r.manual) giveFragments(ctx, r.manual.id, r.manual.fragments, false);
     if (r.item) {

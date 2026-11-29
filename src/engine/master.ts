@@ -2,7 +2,7 @@ import { Rng } from '../core/rng.js';
 import { getArt, getFaction, realmFor } from '../content/lookup.js';
 import { siteAt } from '../world/generate.js';
 import type { Ctx } from './context.js';
-import { gainArtExp } from './growth.js';
+import { gainArtExp, gainInsight } from './growth.js';
 import { learnArt } from './manuals.js';
 import { npcLabel, npcRealmIndex, npcsHere } from './npc.js';
 import { addRumor } from './rumor.js';
@@ -173,7 +173,7 @@ export function masterCmd(ctx: Ctx): void {
     const id = secretArt(ctx, npc);
     if (id) learnArt(ctx, id, `사부 ${m.name}의 비전으로`);
     else {
-      p.insight += 10;
+      gainInsight(ctx, 10, 'master');
       ctx.say('사부가 평생의 깨달음을 들려준다. (깨달음 +10)');
     }
     ctx.s.tick += ctx.c.balance.masterLessonTicks;
@@ -192,7 +192,7 @@ export function masterCmd(ctx: Ctx): void {
   ctx.say(ctx.worldText('masterLesson', { name: m.name, art: getArt(ctx.c, npc.artId).name }));
   if (p.arts.some((a) => a.id === npc.artId)) gainArtExp(ctx, npc.artId, b.masterLessonArtExp);
   else learnArt(ctx, npc.artId, `사부 ${m.name}에게서`);
-  p.insight += b.masterLessonInsight;
+  gainInsight(ctx, b.masterLessonInsight, 'master');
   ctx.say(`(깨달음 +${b.masterLessonInsight})`);
   ctx.s.tick += b.masterLessonTicks;
 }

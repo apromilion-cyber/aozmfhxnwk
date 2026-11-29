@@ -27,6 +27,31 @@ export function gainArtExp(ctx: Ctx, artId: string, amount: number): void {
   }
 }
 
+/**
+ * 깨달음(悟) 출처 (M15.4). 리포트가 출처별 획득량을 본다 (`record.insightGained`).
+ * combat: 버거운 상대를 이김 · fortune: 기연 · landmark: 명승 · manual: 비급 해독을 마침 ·
+ * master: 사부의 가르침 · talk: 인물의 한 수 · event: 인카운터 · delve: 비경 · item: 물건 · legacy: 전생
+ */
+export type InsightSource =
+  | 'combat'
+  | 'fortune'
+  | 'landmark'
+  | 'manual'
+  | 'master'
+  | 'talk'
+  | 'event'
+  | 'delve'
+  | 'item'
+  | 'legacy';
+
+/** 깨달음을 얻는다 (모든 획득은 여기를 거친다) */
+export function gainInsight(ctx: Ctx, amount: number, source: InsightSource): void {
+  if (amount <= 0) return;
+  ctx.s.player.insight += amount;
+  const rec = ctx.s.record.insightGained;
+  rec[source] = (rec[source] ?? 0) + amount;
+}
+
 /** 무공 수위 경험 획득. 경지 상승 시 기혈·내력이 차오른다. */
 export function gainExp(ctx: Ctx, amount: number): void {
   const p = ctx.s.player;

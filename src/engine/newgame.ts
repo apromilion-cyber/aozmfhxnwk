@@ -148,6 +148,7 @@ function applySetup(state: GameState, c: Content, setup: LifeSetup): void {
   );
   p.silver = Math.floor(p.silver * silverMult) + setup.silver;
   p.insight += setup.insight;
+  if (setup.insight > 0) state.record.insightGained.legacy = setup.insight;
   p.fame += setup.fame;
   p.exp = Math.min(p.exp + setup.exp, expCap(c, p.exp)); // 물려받은 수위도 돌파 시련을 넘지 못한다 (M15)
   for (const id of setup.items) {

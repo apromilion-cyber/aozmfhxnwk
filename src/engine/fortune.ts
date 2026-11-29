@@ -134,7 +134,7 @@ function applyOutcome(ctx: Ctx, o: Outcome): void {
   const ev = ctx.s.event;
   ctx.say(o.text);
   const p = ctx.s.player;
-  if (o.effects) applyEffects(ctx, o.effects);
+  if (o.effects) applyEffects(ctx, o.effects, 'fortune');
   if (ctx.s.status === 'dead') return;
   if (o.flag && !p.flags.includes(o.flag)) p.flags.push(o.flag);
   if (o.learnArt) learnArt(ctx, o.learnArt, '기연을 얻었다.');

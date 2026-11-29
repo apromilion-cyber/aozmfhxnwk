@@ -138,6 +138,7 @@
     "trinket": [0, 0, 0.15, 0.3, 0.5, 0.7, 0.85, 1, 1]
   },
   "npcRealmCap": 4,
+  "insightGain": { "combatDangerous": 1, "combatDeadly": 3, "manualDone": 2 },
   "heart": {
     "match": 0.15,
     "balanced": 0.05,

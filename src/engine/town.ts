@@ -116,7 +116,7 @@ export function useItem(ctx: Ctx, index: number): boolean {
     return false; // 장비 교체는 전투 턴을 쓰지 않는다 (전투 중에는 거절된다)
   }
   ctx.say(`${item.name}을(를) 사용했다.`);
-  applyEffects(ctx, item.effects);
+  applyEffects(ctx, item.effects, 'item');
   slot.qty -= 1;
   if (slot.qty <= 0) inv.splice(index, 1);
   return true;

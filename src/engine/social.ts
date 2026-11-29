@@ -1,6 +1,7 @@
 import type { Content } from '../content/schema.js';
 import { getFaction } from '../content/lookup.js';
 import { startCombat } from './combat.js';
+import { gainInsight } from './growth.js';
 import type { Ctx } from './context.js';
 import { npcFoe, npcLabel, npcRealmIndex, npcsHere, npcWeapon } from './npc.js';
 import { isHostileFaction, repLabel } from './reputation.js';
@@ -47,7 +48,7 @@ export function talk(ctx: Ctx, index: number): void {
   // 관계가 처음으로 깊어지면, 경지가 높고 협의 있는 이는 한 수 가르쳐 준다
   const mentor = npcRealmIndex(npc, ctx.c) >= 2 && npc.honor > 0;
   if (before < 30 && npc.relation >= 30 && mentor) {
-    ctx.s.player.insight += 4;
+    gainInsight(ctx, 4, 'talk');
     ctx.say(`${npc.name}이(가) 무리(武理) 한 자락을 일러 준다. (깨달음 +4)`);
   }
   ctx.s.tick += 1;

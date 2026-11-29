@@ -1,7 +1,7 @@
 import type { Effects } from '../content/schema.js';
 import { clampVitals } from './character.js';
 import type { Ctx } from './context.js';
-import { gainExp } from './growth.js';
+import { gainExp, gainInsight, type InsightSource } from './growth.js';
 import { addInjury, healInjury } from './injury.js';
 import { changeVirtue } from './reputation.js';
 
@@ -9,8 +9,8 @@ const STAT_NAME = { str: '근력', agi: '민첩', con: '체질', wis: '오성' }
 
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
-/** 효과 적용. 은자가 모자라면 적용하지 않고 false. */
-export function applyEffects(ctx: Ctx, fx: Effects): boolean {
+/** 효과 적용. 은자가 모자라면 적용하지 않고 false. source: 깨달음이 어디서 왔는지 (M15.4) */
+export function applyEffects(ctx: Ctx, fx: Effects, source: InsightSource): boolean {
   const p = ctx.s.player;
   if (fx.silver !== undefined && fx.silver < 0 && p.silver < -fx.silver) {
     ctx.say('...하지만 가진 은자가 모자라 그냥 지나쳤다.');
@@ -30,8 +30,11 @@ export function applyEffects(ctx: Ctx, fx: Effects): boolean {
     p.silver += fx.silver;
     parts.push(`은자 ${signed(fx.silver)}`);
   }
-  if (fx.insight) {
-    p.insight += fx.insight;
+  if (fx.insight && fx.insight > 0) {
+    gainInsight(ctx, fx.insight, source);
+    parts.push(`깨달음 ${signed(fx.insight)}`);
+  } else if (fx.insight) {
+    p.insight = Math.max(0, p.insight + fx.insight);
     parts.push(`깨달음 ${signed(fx.insight)}`);
   }
   if (fx.fame) {

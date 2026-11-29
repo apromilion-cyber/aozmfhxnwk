@@ -3,7 +3,8 @@ import { getRegion } from '../content/lookup.js';
 import { siteAt, tileAt } from '../world/generate.js';
 import { maxHp } from './character.js';
 import type { Ctx } from './context.js';
-import { gainExp } from './growth.js';
+import { gainExp, gainInsight } from './growth.js';
+import { assessThreat } from './threat.js';
 import { boutLost, boutWon } from './events.js';
 import { checkBounty } from './quests.js';
 import { onFoeDefeated } from './reputation.js';
@@ -83,6 +84,21 @@ function placeName(ctx: Ctx): string {
   return site?.name ?? (t ? getRegion(ctx.c, t.regionId).name : '어딘가');
 }
 
+/**
+ * 버거운 상대를 이기면 깨달음을 얻는다 (M15.4). 위태로움·감당할 수 없음으로 보이던 상대만.
+ * 위협도는 기혈이 온전하다고 보고 잰다 (싸움 끝의 상처가 판정을 흔들지 않게).
+ */
+function combatInsight(ctx: Ctx, foe: Foe): void {
+  const p = ctx.s.player;
+  const threat = assessThreat({ ...p, hp: maxHp(p, ctx.c) }, foe, ctx.c);
+  const g = ctx.c.balance.insightGain;
+  const amount =
+    threat === 'deadly' ? g.combatDeadly : threat === 'dangerous' ? g.combatDangerous : 0;
+  if (amount <= 0) return;
+  gainInsight(ctx, amount, 'combat');
+  ctx.say(`생사의 고비에서 무리(武理) 한 자락이 보였다. (깨달음 +${amount})`);
+}
+
 export function victory(ctx: Ctx, foe: Foe): void {
   const r = ctx.rng('combat');
   const silver = r.int(foe.silver[0], Math.max(foe.silver[0], foe.silver[1]));
@@ -127,6 +143,7 @@ export function victory(ctx: Ctx, foe: Foe): void {
   dropFoeGear(ctx, foe);
   onFoeDefeated(ctx, foe);
   onSectKill(ctx, foe);
+  combatInsight(ctx, foe);
   gainExp(ctx, foe.exp);
   if (revenge !== null) avengeGrave(ctx, revenge);
 }
