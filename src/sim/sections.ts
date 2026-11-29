@@ -237,8 +237,110 @@ export const insightSection: Section = {
   },
 };
 
+/** 후반 성장의 수치 (M15.7, 테스트와 ROADMAP 완료 기준에 쓴다) */
+export interface LateGrowthStats {
+  /** 오래 버티는 봇: 60·100일 생존자 가운데 절정 이상 · 초절정 이상의 비율 */
+  peakAt: { day: number; alive: number; peakUp: number; superUp: number }[];
+  /** 오래 버티는 봇: 생애 중 한 번이라도 초절정 이상에 닿은 판 */
+  superReached: number;
+  /** 모든 판(기본 + 오래 버티는 봇): 돌파 시도 · 실패 · 돌파하다 죽은 수 */
+  tried: number;
+  failed: number;
+  deaths: number;
+  /** 끝에 심법을 운용한 판의 비율과 심법별 비율 */
+  heartUse: number;
+  hearts: [string, number][];
+  /** 자창무공을 하나라도 만든 판 */
+  created: number;
+  /** 계승 사슬에서 닿은 최고 경지별 사슬 수 */
+  chainTop: [string, number][];
+}
+
+export function lateGrowthStats(input: SectionInput): LateGrowthStats {
+  const { runs, long, chains, c } = input;
+  const peak = c.realms.findIndex((r) => r.id === 'peak');
+  const sup = c.realms.findIndex((r) => r.trial);
+  const all = [...runs, ...long];
+  const peakAt = LATE_DAYS.map((day, k) => {
+    const alive = long.filter((r) => (r.realmAt[k] ?? -1) >= 0);
+    return {
+      day,
+      alive: alive.length,
+      peakUp: ratio(alive.filter((r) => (r.realmAt[k] ?? -1) >= peak).length, alive.length),
+      superUp: ratio(alive.filter((r) => (r.realmAt[k] ?? -1) >= sup).length, alive.length),
+    };
+  }).filter((x) => x.day >= 60);
+  const hearts: Record<string, number> = {};
+  for (const r of all)
+    if (r.growth.heart) hearts[r.growth.heart] = (hearts[r.growth.heart] ?? 0) + 1;
+  const tops: Record<string, number> = {};
+  for (const ch of chains) {
+    const name = c.realms[ch.maxRealm]?.name ?? '?';
+    tops[name] = (tops[name] ?? 0) + 1;
+  }
+  return {
+    peakAt,
+    superReached: ratio(
+      long.filter((r) => r.realm >= sup || (r.reach[sup] ?? -1) >= 0).length,
+      long.length,
+    ),
+    tried: all.reduce((a, r) => a + r.growth.tried, 0),
+    failed: all.reduce((a, r) => a + r.growth.failed, 0),
+    deaths: all.filter((r) => r.growth.trialDeath).length,
+    heartUse: ratio(all.filter((r) => r.growth.heart).length, all.length),
+    hearts: Object.entries(hearts)
+      .map(([id, n]): [string, number] => [
+        c.martialArts.find((a) => a.id === id)?.name ?? id,
+        ratio(n, all.length),
+      ])
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])),
+    created: ratio(all.filter((r) => r.growth.created > 0).length, all.length),
+    chainTop: c.realms
+      .map((r): [string, number] => [r.name, ratio(tops[r.name] ?? 0, chains.length)])
+      .filter(([, v]) => v > 0),
+  };
+}
+
+/** 후반 성장 (M15.7): 60·100일 경지 분포, 돌파 시도와 실패 사망률, 심법 사용률, 자창무공 비율 */
+export const lateGrowthSection: Section = {
+  id: 'late-growth',
+  title: '후반 성장',
+  ready: (input) => input.long.length > 0,
+  console: (input) => {
+    const g = lateGrowthStats(input);
+    const at = g.peakAt.map(
+      (x) => `${x.day}일 생존자 절정+ ${pct(x.peakUp)}·초절정+ ${pct(x.superUp)}`,
+    );
+    return [
+      `후반 성장: ${at.join(' · ')} · 초절정 도달 ${pct(g.superReached)} · 돌파 ${g.tried}번(실패 ${pct(ratio(g.failed, g.tried))}, 실패 사망 ${pct(ratio(g.deaths, g.tried))}) · 심법 ${pct(g.heartUse)} · 자창무공 ${pct(g.created)}`,
+    ];
+  },
+  markdown: (input) => {
+    const g = lateGrowthStats(input);
+    return [
+      `오래 버티는 봇 ${input.long.length}판(경지 분포)과 기본 봇 ${input.runs.length}판을 합친 판(돌파·심법·자창무공), 계승 사슬 ${input.chains.length}개.`,
+      'M15 완료 기준: 100일 생존자의 절반 이상이 절정 이상 · 초절정 이상 5% 이상 · 돌파 실패 사망은 시도의 15% 이하 · 생사경은 계승을 거듭한 생애에서 드물게.',
+      '',
+      '| 날 | 생존 판 | 절정 이상 | 초절정 이상 |',
+      '| --: | --: | --: | --: |',
+      ...g.peakAt.map((x) => `| ${x.day} | ${x.alive} | ${pct(x.peakUp)} | ${pct(x.superUp)} |`),
+      '',
+      `- 생애 중 초절정 이상에 닿은 판(오래 버티는 봇): ${pct(g.superReached)}`,
+      `- 돌파 시도 ${g.tried}번 · 실패 ${g.failed}번(${pct(ratio(g.failed, g.tried))}) · 돌파하다 죽은 판 ${g.deaths}(시도의 ${pct(ratio(g.deaths, g.tried))})`,
+      `- 끝에 심법을 운용한 판 ${pct(g.heartUse)}: ${g.hearts.map(([n, v]) => `${n} ${pct(v)}`).join(' · ') || '없음'}`,
+      `- 자창무공을 만든 판 ${pct(g.created)}`,
+      `- 계승 사슬의 최고 경지: ${g.chainTop.map(([n, v]) => `${n} ${pct(v)}`).join(' · ') || '없음'}`,
+    ];
+  },
+};
+
 /** 등록된 섹션 (순서대로 출력) */
-export const SECTIONS: readonly Section[] = [lateCurveSection, wideSection, insightSection];
+export const SECTIONS: readonly Section[] = [
+  lateCurveSection,
+  wideSection,
+  insightSection,
+  lateGrowthSection,
+];
 
 export function renderSections(
   input: SectionInput,

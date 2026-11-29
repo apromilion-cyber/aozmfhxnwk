@@ -63,6 +63,17 @@ export interface RunSummary {
   wide: WideSummary;
   /** M15.4: 깨달음 출처별 획득량 */
   insight: Record<string, number>;
+  /** M15.7: 후반 성장 — 돌파 시도·실패·돌파하다 죽었는가 · 끝에 운용한 심법 · 이번 생애에 만든 자창무공 수 */
+  growth: LateGrowth;
+}
+
+export interface LateGrowth {
+  tried: number;
+  failed: number;
+  passed: string[];
+  trialDeath: boolean;
+  heart: string | null;
+  created: number;
 }
 
 export interface WideSummary {
@@ -188,6 +199,14 @@ export function summarizeRun(i: number, c: Content, opts: RunOptions = {}): RunS
     masterAvenged: !!p.master?.avenged,
     gear: { ...state.record.gearGained },
     insight: { ...state.record.insightGained },
+    growth: {
+      tried: state.record.trials.tried,
+      failed: state.record.trials.failed,
+      passed: [...state.record.trials.passed],
+      trialDeath: state.status === 'dead' && !!state.record.causeOfDeath?.includes('돌파 실패'),
+      heart: p.heart,
+      created: p.flags.filter((f) => f.startsWith('created:')).length,
+    },
     wide: {
       zones: [...state.record.zones],
       travels: state.record.travels,
@@ -218,6 +237,8 @@ export interface ChainSummary {
   familyJoined: number; // 그 문파에 입문한 생애 수
   heirLives: number; // 후손으로 태어난 생애 수
   maxGeneration: number;
+  /** M15.7: 사슬에서 닿은 가장 높은 경지 (인덱스) */
+  maxRealm: number;
 }
 
 /** 해금 조건이 있는 콘텐츠의 수 (출신·계승 특성·수정자·시작 지점) */
@@ -251,6 +272,7 @@ export function summarizeChain(
     familyJoined: 0,
     heirLives: 0,
     maxGeneration: 1,
+    maxRealm: 0,
   };
   const total = unlockableCount(c);
   let opened = 0;
@@ -271,6 +293,10 @@ export function summarizeChain(
     if (res.record.sects.includes(FAMILY_SECT_ID)) out.familyJoined += 1;
     if (setup.lineage) out.heirLives += 1;
     out.maxGeneration = Math.max(out.maxGeneration, setup.lineage?.generation ?? 1);
+    out.maxRealm = Math.max(
+      out.maxRealm,
+      c.realms.findIndex((r) => r.id === res.record.realmId),
+    );
     if (life > 0 && setup.modifiers.length === 0 && setup.start.kind === 'default')
       out.plain.push(d);
     const n = res.newlyUnlocked;

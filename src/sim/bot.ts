@@ -258,18 +258,21 @@ export function heuristicCommand(
   if (inTown && p.silver >= 30 && salve < 0) return { type: 'buy', index: 0 };
   if (inTown && p.silver >= 60 && rng.chance(0.5)) return { type: 'buybook', index: rng.int(0, 1) };
   if (hpRatio < 0.5) return { type: 'rest' };
-  // 자창무공 (M15.5): 마을·본산에서 만들 수 있으면 가장 센 짝으로 세운다
-  if ((town?.kind === 'town' || town?.kind === 'hq') && p.insight >= c.balance.create.insight) {
-    const made = createdThisLife(p) < c.balance.create.perLife;
-    const ready = c.realms.indexOf(realmFor(c, p.exp)) >= c.balance.create.minRealm;
-    const options = made && ready ? creationOptions(ctx) : [];
-    if (options.length) {
-      let best = 0;
-      options.forEach((o, i) => {
-        if (o.art.power > (options[best]?.art.power ?? 0)) best = i;
-      });
-      return { type: 'create', index: best };
-    }
+  // 자창무공 (M15.5): 만들 수 있는 짝이 있으면 깨달음을 아껴 두었다가 마을·본산에서 가장 센 짝으로 세운다
+  const canCreate =
+    createdThisLife(p) < c.balance.create.perLife &&
+    c.realms.indexOf(realmFor(c, p.exp)) >= c.balance.create.minRealm;
+  const creations = canCreate ? creationOptions(ctx) : [];
+  if (
+    creations.length &&
+    (town?.kind === 'town' || town?.kind === 'hq') &&
+    p.insight >= c.balance.create.insight
+  ) {
+    let best = 0;
+    creations.forEach((o, i) => {
+      if (o.art.power > (creations[best]?.art.power ?? 0)) best = i;
+    });
+    return { type: 'create', index: best };
   }
   // 돌파 (M15.2): 벽에 막혔으면 깨달음을 아껴 두었다가, 마을·본산에서 해볼 만할 때 폐관한다
   const walled = realmWall(c, p.exp);
@@ -283,8 +286,21 @@ export function heuristicCommand(
   const trainable = p.arts
     .map((a, i) => ({ a, i }))
     .filter(({ a }) => a.stage < artStageCap(c, getArt(c, a.id), p.exp));
-  if (trainable.length && ((p.insight > 0 && !walled) || rng.chance(0.2))) {
-    return { type: 'train', index: rng.pick(trainable).i };
+  // 깨달음을 아끼는 중(벽·자창무공)이면 깨달음이 없을 때만 가끔 수련한다 (수련은 깨달음을 함께 쓴다)
+  const saving = !!walled || creations.length > 0;
+  if (
+    trainable.length &&
+    (saving ? p.insight === 0 && rng.chance(0.2) : p.insight > 0 || rng.chance(0.2))
+  ) {
+    // 자창무공을 세울 수 있는 경지인데 대성한 짝이 없으면, 대성에 가장 가까운 초식 무공부터
+    const pending = canCreate && creations.length === 0;
+    const near = pending
+      ? trainable
+          .map((t) => ({ ...t, art: getArt(c, t.a.id) }))
+          .filter(({ art }) => art.power > 0 && !art.id.startsWith('created_') && art.maxStage > 1)
+          .sort((x, y) => y.a.stage / y.art.maxStage - x.a.stage / x.art.maxStage || x.i - y.i)[0]
+      : undefined;
+    return { type: 'train', index: near?.i ?? rng.pick(trainable).i };
   }
   // 비경 (M14.4): 입구의 경고를 읽고, 수호자가 모두 해볼 만하면 들어간다
   if (here?.kind === 'delve' && hpRatio >= 0.9 && delveWorth(s, c))
