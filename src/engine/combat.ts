@@ -5,7 +5,7 @@
 import { foeChooseArt, matchup, resolveAttack } from './combat-math.js';
 import { defeatEnemy, endOfRound, HEAVY_HIT, LOW_HP, playerDies } from './combat-end.js';
 import { assessThreat, groupWarning, threatNotes, type Threat } from './threat.js';
-import type { Content } from '../content/schema.js';
+import type { Content, MartialArt } from '../content/schema.js';
 import {
   armorValue,
   foeArmor,
@@ -27,6 +27,7 @@ import type { Ctx } from './context.js';
 import { gainArtExp } from './growth.js';
 import { boutLost } from './events.js';
 import { addInjury } from './injury.js';
+import { breakCharge, patternTurn, phaseFoe, phasePower, takeBig, updatePhase } from './pattern.js';
 import {
   combatAllies,
   fighterLabel,
@@ -181,14 +182,19 @@ export function foeTurn(ctx: Ctx, defending: boolean, alliesActed = false): bool
 
   for (const [index, enemy] of combat.enemies.entries()) {
     if (enemy.hp <= 0 || !formationActs(ctx.c, combat, enemy)) continue;
+    updatePhase(ctx, combat, enemy);
+    breakCharge(ctx, combat, enemy);
+    const turn = enemy.status.stunned ? 'normal' : patternTurn(ctx, combat, enemy);
+    if (turn === 'charge') continue;
+    const big = turn === 'release' ? takeBig(ctx, combat, enemy) : undefined;
     const targets = [null, ...allies.filter((ally) => ally.hp > 0)];
-    const target = targets[index % targets.length];
+    const target = big ? null : targets[index % targets.length];
     if (target) {
       npcStrike(ctx, combat, enemy, target);
       if (target.hp <= 0) companionFalls(ctx, target);
       continue;
     }
-    if (strikePlayer(ctx, combat, enemy, defending)) return true;
+    if (strikePlayer(ctx, combat, enemy, defending, big)) return true;
     if (ctx.s.player.hp <= 0) {
       combat.round += 1;
       return playerDies(ctx, enemy.snapshot.name, enemy.snapshot);
@@ -203,13 +209,15 @@ function strikePlayer(
   combat: CombatState,
   enemy: FighterState,
   defending: boolean,
+  big?: { art: MartialArt; power: number },
 ): boolean {
   const player = combat.allies[0];
   const foe = enemy.snapshot;
   const p = ctx.s.player;
   const name = fighterLabel(combat, enemy);
   if (consumeStun(ctx, enemy.status, name)) return false;
-  const art = foeChooseArt(foe, enemy.internalEnergy, player.stance, ctx.c);
+  const art =
+    big?.art ?? foeChooseArt(phaseFoe(ctx.c, enemy), enemy.internalEnergy, player.stance, ctx.c);
   enemy.internalEnergy -= art.internalCost;
   const m = matchup(ctx.c, art.style, player.stance);
   enemy.stance = art.style;
@@ -220,7 +228,7 @@ function strikePlayer(
     art,
     stage: foe.artStage,
     defending,
-    multiplier: m * formationPower(ctx.c, combat),
+    multiplier: m * formationPower(ctx.c, combat) * phasePower(ctx.c, enemy) * (big?.power ?? 1),
     armor: armorValue(p, ctx.c),
     bonus: foeWeaponBonus(foe.gear, ctx.c, art),
   });

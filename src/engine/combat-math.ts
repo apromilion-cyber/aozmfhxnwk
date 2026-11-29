@@ -95,6 +95,7 @@ export function enemyFoe(enemy: Enemy): Foe {
     factionId: enemy.factionId ?? null,
     npcId: null,
     gear: [...enemy.gear],
+    ...(enemy.pattern ? { pattern: enemy.pattern } : {}),
   };
 }
 

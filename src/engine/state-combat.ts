@@ -18,6 +18,8 @@ export const FoeSchema = z.object({
   npcId: z.string().nullable(),
   /** 차고 있는 장비 (아이템 id). 이름난 NPC 는 실제 장비를 들고 싸우고, 쓰러지면 남긴다. */
   gear: z.array(z.string()),
+  /** 고수 패턴 id (M16.5) */
+  pattern: z.string().optional(),
 });
 export type Foe = z.infer<typeof FoeSchema>;
 
@@ -42,6 +44,14 @@ const CombatantSchema = z.object({
   hp: z.number().int(),
   internalEnergy: z.number().int(),
   ...TurnState,
+  /** M16.5 고수 패턴 진행: 단계, 큰 초식을 모으는 중인지, 다시 모으기까지 남은 차례 */
+  pattern: z
+    .object({
+      phase: z.number().int().min(0),
+      charging: z.boolean(),
+      cooldown: z.number().int().min(0),
+    })
+    .optional(),
 });
 
 export type FighterState = z.infer<typeof CombatantSchema>;

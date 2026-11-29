@@ -10,6 +10,7 @@ export function newFighter<T extends Foe>(snapshot: T) {
     internalEnergy: snapshot.internalEnergy,
     stance: null,
     status: noStatus(),
+    ...(snapshot.pattern ? { pattern: { phase: 0, charging: false, cooldown: 0 } } : {}),
   };
 }
 

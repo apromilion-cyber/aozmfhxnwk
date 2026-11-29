@@ -6,6 +6,7 @@ import { fighterLabel } from './combat-participants.js';
 import { formationGuard, formationPower, onEnemyStruck } from './formation.js';
 import type { Ctx } from './context.js';
 import { addInjury } from './injury.js';
+import { phaseFoe, phasePower } from './pattern.js';
 import type { CombatState, CombatStatus, FighterState } from './state.js';
 
 export function narrateMatchup(
@@ -89,7 +90,12 @@ export function npcStrike(
 ): boolean {
   const name = fighterLabel(combat, attacker);
   if (consumeStun(ctx, attacker.status, name)) return false;
-  const art = foeChooseArt(attacker.snapshot, attacker.internalEnergy, target.stance, ctx.c);
+  const art = foeChooseArt(
+    phaseFoe(ctx.c, attacker),
+    attacker.internalEnergy,
+    target.stance,
+    ctx.c,
+  );
   const targetIsEnemy = combat.enemies.includes(target);
   const multiplier = matchup(ctx.c, art.style, target.stance);
   const formation = targetIsEnemy
@@ -104,7 +110,7 @@ export function npcStrike(
     art,
     stage: attacker.snapshot.artStage,
     defending: false,
-    multiplier: multiplier * formation,
+    multiplier: multiplier * formation * phasePower(ctx.c, attacker),
     bonus: foeWeaponBonus(attacker.snapshot.gear, ctx.c, art),
     armor: foeArmor(target.snapshot.gear, ctx.c),
   });
