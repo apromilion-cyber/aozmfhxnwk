@@ -39,7 +39,7 @@ export const LifeRecordSchema = z.object({
   founded: z
     .object({ name: z.string(), alignment: Alignment, realm: z.number().int().min(0) })
     .nullable(),
-  /** M17 (v4): 배우자 이름 · 자녀 이름 · 제자 (경지·세력은 생애가 끝날 때, 정리된 인물이면 null) */
+  /** M17 (v4): 배우자 이름 · 자녀 이름 · 제자 (경지·세력은 생애가 끝날 때, 죽었거나 정리된 인물이면 null) */
   spouse: z.string().nullable(),
   children: z.array(z.string()),
   disciples: z.array(
@@ -199,7 +199,7 @@ export function lifeRecord(s: GameState, c: Content): LifeRecord {
     spouse: p.spouse?.name ?? null,
     children: p.children.map((x) => x.name),
     disciples: p.disciples.map((d) => {
-      const npc = s.npcs.find((n) => n.id === d.npcId);
+      const npc = s.npcs.find((n) => n.id === d.npcId && n.alive); // 죽은 제자는 다음 생애에 남지 않는다
       return {
         name: d.name,
         artId: d.artId,

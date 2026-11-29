@@ -128,6 +128,14 @@ M14부터 권역별 콘텐츠는 폴더로 나눈다: `data/enemies/<권역>.jso
 - `childBorn`: 자정의 출생 알림. 변수 `{child}`(이름) `{spouse}`.
 - `childName`: 자녀 이름 템플릿. 변수 `{family}`(가문 성 한 글자) 뒤에 `[운|현|…]`로 이름 글자를 고른다.
 
+### 3.2.6 제자 서술 (M17.5)
+
+새 데이터 종류는 없다. `data/world-text.json`의 세 키와 `balance.disciples`(들이는 경지·관계·수, 가르침 수치, 후손 관계)를 쓴다.
+
+- `discipleTaken`: 제자를 들일 때. 변수 `{name}`(제자) `{art}`(전하는 무공).
+- `discipleLesson`: 가르칠 때. 변수 `{name}` `{art}`.
+- `discipleLegend`: 다음 생애 첫날의 소문. 변수 `{name}`(제자) `{master}`(전생의 이름).
+
 ### 3.3 기연 (`fortunes`)
 
 선택지가 있는 사건. 노드(`nodes`)를 잇는 작은 그래프다.

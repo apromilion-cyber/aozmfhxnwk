@@ -568,6 +568,10 @@ export const WorldTextSchema = z.object({
   married: Texts,
   childBorn: Texts,
   childName: Texts,
+  // M17.5: 제자
+  discipleTaken: Texts,
+  discipleLesson: Texts,
+  discipleLegend: Texts,
   npcAmbush: Texts,
   companionJoined: Texts,
   companionLeft: Texts,
@@ -645,6 +649,16 @@ export const BalanceSchema = z.object({
     marrySilver: z.number().int().min(0),
     childEvery: z.number().int().min(1),
     maxChildren: z.number().int().min(0),
+  }),
+  /** M17.5: 제자 들이기(경지·관계·수)와 가르침, 다음 생애의 제자 관계 */
+  disciples: z.object({
+    minRealm: z.number().int().min(0),
+    takeRelation: z.number().int().min(-100).max(100),
+    max: z.number().int().min(0),
+    lessonExp: z.number().int().min(0),
+    lessonRelation: z.number().int().min(0),
+    lessonInsight: z.number().int().min(0),
+    heirRelation: z.number().int().min(-100).max(100),
   }),
   companions: z.object({
     minRelation: z.number().int().min(0).max(100),

@@ -25,6 +25,8 @@ export type Command =
   | { type: 'talk'; index: number; topic?: TalkTopic }
   | { type: 'recruit'; index: number | null; confirm: boolean }
   | { type: 'marry'; index: number | null; confirm: boolean }
+  | { type: 'disciple'; index: number | null; confirm: boolean }
+  | { type: 'teach'; index: number }
   | { type: 'companions' }
   | { type: 'dismiss'; index: number }
   | { type: 'challenge'; index: number | null }
@@ -153,6 +155,12 @@ const VERBS: Record<string, Verb> = {
   혼인: 'marry',
   청혼: 'marry',
   marry: 'marry',
+  제자: 'disciple',
+  문하: 'disciple',
+  disciple: 'disciple',
+  가르침: 'teach',
+  가르치기: 'teach',
+  teach: 'teach',
   사사: 'apprentice',
   배사: 'apprentice',
   apprentice: 'apprentice',
@@ -305,6 +313,7 @@ export function parseCommand(input: string): Command | null {
       return arg ? { type, index: index ?? -1, targetOrArt: true } : { type, index: 0 };
     case 'recruit':
     case 'marry':
+    case 'disciple':
       if (extra || (second && !CONFIRM.has(second))) return null;
       return { type, index: arg ? (index ?? -1) : null, confirm: CONFIRM.has(second) };
     case 'dismiss':
@@ -315,6 +324,7 @@ export function parseCommand(input: string): Command | null {
       return { type, index: arg ? (index ?? -1) : 0, ...(topic ? { topic } : {}) };
     }
     case 'apprentice':
+    case 'teach':
       return { type, index: arg ? (index ?? -1) : 0 };
     case 'choose':
       return { type, index: index ?? -1 };

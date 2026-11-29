@@ -105,6 +105,8 @@ export interface LifeSetup {
   start: { id: string; kind: Start['kind']; factionId: string | null };
   lineage: { family: string; generation: number } | null;
   legends: LegendSeed[];
+  /** M17.5: 최근 생애들의 살아남은 제자 (이번 강호의 인물로 선다) */
+  disciples: DiscipleSeed[];
   /** M11: 전생이 세운 문파 (이번 강호에 실제 세력으로 선다) */
   familySect: FamilySect | null;
   /** M15.5: 가문이 세운 자창무공의 정의 (기억·가전·가문 문파가 가리킬 수 있다) */
@@ -126,6 +128,17 @@ export interface LegendSeed {
   livesAgo: number;
 }
 
+/** 전생의 제자 (M17.5) */
+export interface DiscipleSeed {
+  name: string;
+  artId: string;
+  realmId: string;
+  factionId: string | null;
+  master: string; // 가르친 전생의 이름
+  virtue: number; // 스승의 정사 (제자의 협의가 된다)
+  livesAgo: number;
+}
+
 export function emptySetup(): LifeSetup {
   return {
     modifiers: [],
@@ -139,6 +152,7 @@ export function emptySetup(): LifeSetup {
     start: { id: 'hometown', kind: 'default', factionId: null },
     lineage: null,
     legends: [],
+    disciples: [],
     familySect: null,
     createdArts: [],
     tutorial: false,
@@ -183,6 +197,28 @@ export function legendSeeds(legacy: Legacy, c: Content): LegendSeed[] {
     killer: l.killer,
     livesAgo: i + 1,
   }));
+}
+
+/** 최근 생애들의 제자 중 생애가 끝날 때 살아 있던 이 (realmId 가 있는 이) */
+export function discipleSeeds(legacy: Legacy, c: Content): DiscipleSeed[] {
+  const lives = legacy.lives.slice(-c.balance.legendMax).reverse();
+  return lives.flatMap((l, i) =>
+    l.disciples.flatMap((d) =>
+      d.realmId
+        ? [
+            {
+              name: d.name,
+              artId: d.artId,
+              realmId: d.realmId,
+              factionId: d.factionId,
+              master: l.name,
+              virtue: l.virtue,
+              livesAgo: i + 1,
+            },
+          ]
+        : [],
+    ),
+  );
 }
 
 /** 선택의 비용 (계승 포인트) */
@@ -253,6 +289,7 @@ export function buildSetup(
     for (const id of heir.arts) if (!setup.arts.includes(id)) setup.arts.push(id);
   }
   setup.legends = legendSeeds(legacy, c);
+  setup.disciples = discipleSeeds(legacy, c);
   setup.familySect = familySectSeed(legacy, c);
   setup.createdArts = [...legacy.createdArts];
 

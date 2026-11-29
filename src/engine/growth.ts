@@ -31,7 +31,7 @@ export function gainArtExp(ctx: Ctx, artId: string, amount: number): void {
  * 깨달음(悟) 출처 (M15.4). 리포트가 출처별 획득량을 본다 (`record.insightGained`).
  * combat: 버거운 상대를 이김 · fortune: 기연 · landmark: 명승 · manual: 비급 해독을 마침 ·
  * master: 사부의 가르침 · talk: 인물의 한 수 · event: 인카운터 · delve: 비경 · item: 물건 · legacy: 전생 ·
- * bond: 은혜를 갚으러 온 인물(M17.2)
+ * bond: 은혜를 갚으러 온 인물(M17.2) · teach: 제자를 가르침(M17.5)
  */
 export type InsightSource =
   | 'combat'
@@ -44,6 +44,7 @@ export type InsightSource =
   | 'delve'
   | 'item'
   | 'bond'
+  | 'teach'
   | 'legacy';
 
 /** 깨달음을 얻는다 (모든 획득은 여기를 거친다) */

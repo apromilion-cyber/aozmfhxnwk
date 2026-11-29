@@ -32,6 +32,15 @@
     "childEvery": 20,
     "maxChildren": 3
   },
+  "disciples": {
+    "minRealm": 3,
+    "takeRelation": 50,
+    "max": 3,
+    "lessonExp": 40,
+    "lessonRelation": 5,
+    "lessonInsight": 1,
+    "heirRelation": 40
+  },
   "companions": {
     "minRelation": 18,
     "minFactionRep": 0,

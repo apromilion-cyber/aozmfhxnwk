@@ -81,14 +81,15 @@ function moveNpcs(ctx: Ctx, companions: ReadonlySet<string>): void {
   const rng = ctx.rng('world');
   const sites = ctx.s.world.sites;
   const masterId = ctx.s.player.master?.npcId;
+  const disciples = new Set(ctx.s.player.disciples.map((d) => d.npcId));
   const b = ctx.c.balance;
   const w = ctx.s.world;
   const here = zoneAt(w, ctx.s.player.x, ctx.s.player.y);
   const multi = w.zones.length > 1;
   for (const n of ctx.s.npcs) {
     if (!n.alive) continue;
-    if (n.id === masterId) {
-      n.exp += b.npcTrainExpPerDay; // 사부는 거처에 머물며 수련한다
+    if (n.id === masterId || disciples.has(n.id)) {
+      n.exp += b.npcTrainExpPerDay; // 사부와 제자는 거처에 머물며 수련한다
       continue;
     }
     if (companions.has(n.id)) continue;

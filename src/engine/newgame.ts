@@ -11,6 +11,7 @@ import { computeTerritory } from './territory.js';
 import { noteZone, revealAround } from './explore.js';
 import { emptySetup, type LifeSetup } from './legacy.js';
 import { legendNpcs, placeLegends, spreadLegends } from './legends.js';
+import { discipleNpcs, spreadDisciples } from './disciples.js';
 import { expCap, getArt, getItem, getRegion } from '../content/lookup.js';
 import { distance, zoneAt } from '../world/generate.js';
 import { FAMILY_SECT_ID, familyFaction, withStateContent } from './family.js';
@@ -59,6 +60,7 @@ export function newGame(
     npcs: [
       ...generateNpcs(root.fork('npcs'), world, content),
       ...legendNpcs(legendRng, world, content, setup.legends),
+      ...discipleNpcs(legendRng, world, content, setup.disciples, setup.lineage !== null),
     ].map((n) => ({ ...n, gear: rollNpcGear(seed, n, content) })),
     rumors: [],
     rumorSeq: 0,
@@ -102,6 +104,7 @@ export function newGame(
   // 가문의 문파 소문을 전설보다 먼저: 하루 소문 상한에서 같은 중요도면 먼저 난 것이 남는다
   spreadFamilySect(ctx, setup);
   spreadLegends(ctx);
+  spreadDisciples(ctx, setup.disciples);
   refreshBoards(ctx);
   revealAround(ctx, 2);
   // 시작 권역의 마을·역참·나루와 권역 사이 관문은 누구나 안다 (먼 권역의 마을은 가 봐야 안다)
