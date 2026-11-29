@@ -217,13 +217,15 @@ describe('M17.2 보은·복수 방문', () => {
     expect(checkBondVisit(ctx)).toBe(true);
     expect(ctx.s.status).toBe('combat');
     expect(ctx.s.combat?.enemies[0]?.snapshot.npcId).toBe(npc.id);
+    expect(ctx.s.combat?.enemies.length).toBe(1);
     expect(ctx.s.record.bonds.avenged).toBe(1);
     expect(npc.memory).toEqual([]);
   });
 
-  it('두 경지 이상 높은 원수는 찾아오지 않고, 기억은 남는다', () => {
+  it('플레이어보다 경지가 높은 원수는 찾아오지 않고, 기억은 남는다', () => {
     const { s, npc } = visitor('grudge', 90);
-    npc.exp = 1_000_000;
+    s.player.exp = 0;
+    npc.exp = content.realms[1]!.expRequired;
     const ctx = new Ctx(s, sure);
     expect(checkBondVisit(ctx)).toBe(false);
     expect(npc.memory.length).toBe(1);

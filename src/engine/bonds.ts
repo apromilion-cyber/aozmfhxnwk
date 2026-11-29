@@ -50,7 +50,7 @@ const honorFits = (e: BondEvent, npc: Npc) =>
   !e.honor || (npc.honor >= e.honor[0] && npc.honor <= e.honor[1]);
 
 /**
- * 이동할 때: 같은 권역에서 기억이 깊은 인물이 찾아온다 (보은·복수). 원수는 플레이어 경지 +1 이하만 온다.
+ * 이동할 때: 같은 권역에서 기억이 깊은 인물이 찾아온다 (보은·복수). 원수는 플레이어 경지 이하만 와서 1:1로 맞선다.
  * 후보가 없으면 난수를 쓰지 않는다. 방문하면 그 종류의 기억을 지운다.
  */
 export function checkBondVisit(ctx: Ctx): boolean {
@@ -69,7 +69,7 @@ export function checkBondVisit(ctx: Ctx): boolean {
     const amount = Math.max(favor, grudge);
     if (best && (amount < best.amount || (amount === best.amount && npc.id > best.npc.id)))
       continue;
-    if (kind === 'revenge' && npcRealmIndex(npc, ctx.c) > playerRealm + 1) continue;
+    if (kind === 'revenge' && npcRealmIndex(npc, ctx.c) > playerRealm) continue;
     if (zoneAt(s.world, npc.x, npc.y) !== zone) continue;
     const options = events.filter(
       (e) => e.kind === kind && e.minAmount <= amount && honorFits(e, npc),
@@ -94,7 +94,7 @@ export function checkBondVisit(ctx: Ctx): boolean {
   );
   if (kind === 'revenge') {
     s.record.bonds.avenged += 1;
-    startNpcFight(ctx, npc, 'ambush');
+    startNpcFight(ctx, npc, 'duel');
     return true;
   }
   const silver = ev.silver ? rng.int(ev.silver[0], Math.max(ev.silver[0], ev.silver[1])) : 0;
