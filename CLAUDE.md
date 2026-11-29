@@ -11,6 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 다른 코딩 에이전트(Codex 등)용 가이드는 `AGENTS.md`. 규칙을 바꾸면 `CLAUDE.md`와 `AGENTS.md`를 함께 고친다.
 - 사용자 보고는 한국어. 새 기능 아이디어는 바로 구현하지 말고 `docs/ideas.md`에 적는다.
 - 개발은 superpowers 플러그인 절차를 따른다(설계 → `writing-plans` 계획(`docs/superpowers/plans/`) → TDD 구현 → 완료 전 검증·리뷰). 플러그인이 없는 에이전트도 같은 순서로 일한다.
+- 구현은 ponytail 원칙을 따른다: 가장 작은 완전한 변경(이미 있는 함수·패턴 재사용, 요청 없는 옵션·추상화 금지), 알고 남긴 한계는 `shortcut: <한계>, <바꿀 때>` 주석, 보고 끝에 확인하지 않은 것과 위험을 한두 줄로 적는다.
 
 ## 명령
 
@@ -50,6 +51,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **무리 전투(M16.2)** `combat-participants.ts`가 참가자를 만들고 표시 번호를 붙인다. `combat-strike.ts`가 NPC끼리의 공방과 적중 효과를 처리한다. `assessCombatThreat`는 플레이어와 기본 봇이 함께 쓴다.
 - **동료 영입·이탈(M16.3)** `companions.ts`가 영입 판정, 자정의 보수와 충성도, 이탈·배신, 전사를 맡는다. `balance.companions`의 조건을 플레이어와 봇이 함께 쓴다.
 - **협공·진법(M16.4)** `협공 [적 번호] [초식]`(`combo` 명령, `playerAttack`의 `combo`)은 살아 있는 동료가 먼저 같은 적을 치고, 한 명이라도 맞히면 주인공 초식 위력이 `balance.combo.bonus`배가 된다(내력 `combo.internalCost` 추가, 그 라운드 동료는 따로 치지 않는다). 적 진법은 `data/formations.json`(`kind` 포위 `encircle`·차륜 `wheel`, 진안 `eye`, `power`·`guard`·`regen`, 깨는 법 `breakStyle`·`breakCombo`)이고, 인카운터의 `formation`이 펼친다. 진행은 `combat.formation`(선택 필드, 세이브 버전 그대로)과 `formation.ts`. 진이 서면 시작을 알리고 깨는 단서를 주며, 위협도(`assessCombatThreat`)가 진법 배율을 반영한다.
+- **고수 패턴(M16.5)** `data/patterns.json`(`phases`: 기혈 비율 `below` 이하에서 쓰는 초식 `arts`·위력 `power`, `big`: 큰 초식 `art`·`power`·`cooldown`·`minPhase`)을 적 정의의 `pattern`이 가리키고, 전투 스냅샷 `Foe.pattern`으로 넘어간다. 진행은 적 참가자의 `pattern`(단계·`charging`·`cooldown`, 선택 필드라 세이브 v12 그대로)과 `pattern.ts`. **큰 초식은 한 차례 기를 모아 예고(`‼`)한 뒤에만 펼친다(`⚡`)**: `takeBig`은 모으지 않은 적에게 부르면 예외이고, `tests/pattern.test.ts`가 시드 60개로 예고 없는 큰 초식이 없음을 강제한다. 모으던 적이 기절하면 기세가 흩어진다. 예고된 일격이 치명적이면 예고에 경고를 붙이고 `assessCombatThreat`가 `deadly`를 낸다(`bigStrikeDamage`). 적의 초식 선택은 `phaseFoe`, 배율은 `phasePower`를 거친다.
 - **장비:** 아이템 `kind`(consumable·weapon·armor·trinket)·`tier`(1~5)·`shop`·`gear`. 착용은 `player.equipment`, 효과는 `character.ts`가 반영해 `resolveAttack`의 `bonus`/`armor`로 들어간다. 진열·전리품·판매는 `equipment.ts`.
 - **무공서·기연·문파:** `manuals.ts`(비급·노점·감정) · `fortune.ts`(기연, 노드·선택지는 `data/fortunes.json`, 참조는 로더가 검증) · `sect.ts`(입문·전수·과제·파문).
 - **계승·엔딩:** `legacy.ts`(계승 기록 스키마·변환·생애 결산. `legacy-unlock.ts` 해금 · `legacy-setup.ts` 전생 기억·후손·`buildSetup` · `legacy-view.ts` 연대기·계보를 재수출) · `ending.ts`(은거·창파·엔딩 판정) · `legends.ts`(전생 전설·무덤·노마두). 계승 기록(`Legacy`)은 세이브와 별개 파일(`saves/legacy.json`, `ui/storage.ts`)이며 생애 사이에만 바뀐다. 데이터는 `data/legacy.json`.
