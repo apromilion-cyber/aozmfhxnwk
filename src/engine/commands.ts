@@ -51,7 +51,7 @@ export type Command =
   | { type: 'leave' }
   | { type: 'choose'; index: number }
   | { type: 'retire'; confirm: boolean }
-  | { type: 'found'; confirm: boolean }
+  | { type: 'found'; confirm: boolean; lead?: boolean }
   | { type: 'legends' }
   | { type: 'news' }
   | { type: 'tourney' }
@@ -268,6 +268,8 @@ const LIST = new Set(['list', '목록', 'l']);
 const ZONES = new Set(['zone', 'zones', '권역']);
 
 const CONFIRM = new Set(['확정', 'y', 'yes', 'confirm']);
+/** 창파 이끌기 (M18.1): 엔딩 대신 문파를 이끌며 계속한다 */
+const LEAD = new Set(['이끌기', '계속', 'lead']);
 
 /** M17.3 대화 화제 */
 export type TalkTopic = 'rumor' | 'request' | 'secret';
@@ -328,8 +330,11 @@ export function parseCommand(input: string): Command | null {
       return { type, index: arg ? (index ?? -1) : 0 };
     case 'choose':
       return { type, index: index ?? -1 };
-    case 'retire':
     case 'found':
+      return LEAD.has(arg)
+        ? { type, confirm: false, lead: true }
+        : { type, confirm: CONFIRM.has(arg) };
+    case 'retire':
     case 'enter':
     case 'breakthrough':
       return { type, confirm: CONFIRM.has(arg) };

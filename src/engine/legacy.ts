@@ -195,7 +195,7 @@ export function lifeRecord(s: GameState, c: Content): LifeRecord {
     modifiers: [...s.run.modifiers],
     lineage: s.run.lineage,
     points: lifePoints(s, c, endingId),
-    founded: endingId === 'sect_founder' ? foundedSect(s, c) : null,
+    founded: foundedSect(s, c), // 창파 엔딩이든, 문파를 이끌다 끝났든 (M18.1)
     spouse: p.spouse?.name ?? null,
     children: p.children.map((x) => x.name),
     disciples: p.disciples.map((d) => {

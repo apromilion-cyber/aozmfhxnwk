@@ -329,7 +329,7 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
     case 'retire':
       return retire(ctx, cmd.confirm);
     case 'found':
-      return foundSect(ctx, cmd.confirm);
+      return foundSect(ctx, cmd.confirm, cmd.lead ?? false);
     case 'tourney':
       return tournament(ctx);
     case 'travel':

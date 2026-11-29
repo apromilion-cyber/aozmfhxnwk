@@ -32,6 +32,7 @@
     "childEvery": 6,
     "maxChildren": 3
   },
+  "sectLead": { "startInfluence": 20 },
   "disciples": {
     "minRealm": 3,
     "takeRelation": 50,

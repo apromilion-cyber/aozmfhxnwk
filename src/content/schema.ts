@@ -650,6 +650,8 @@ export const BalanceSchema = z.object({
     childEvery: z.number().int().min(1),
     maxChildren: z.number().int().min(0),
   }),
+  /** M18.1: 창파 이끌기 — 본산 마을의 첫 영향력 */
+  sectLead: z.object({ startInfluence: z.number().int().min(0).max(100) }),
   /** M17.5: 제자 들이기(경지·관계·수)와 가르침, 다음 생애의 제자 관계 */
   disciples: z.object({
     minRealm: z.number().int().min(0),

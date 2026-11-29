@@ -20,7 +20,7 @@ import {
   maxInternal,
 } from './character.js';
 import type { Ctx } from './context.js';
-import { endingHint, endingName, resolveEnding } from './ending.js';
+import { endingHint, endingName, ownSectLine, resolveEnding } from './ending.js';
 import { deviationChance, injuryLabel } from './injury.js';
 import { repLabel, title } from './reputation.js';
 import type { GameState } from './state.js';
@@ -49,6 +49,7 @@ export function describeStatus(ctx: Ctx): void {
     `강호 출도 ${day}일째 · 처치 ${s.record.kills} · 완수한 의뢰 ${s.record.questsDone}`,
   );
   const extra = [
+    s.ownSect ? ownSectLine(s) : '',
     s.run.lineage ? `가문: ${s.run.lineage.family}가(家) ${s.run.lineage.generation}대손` : '',
     s.run.modifiers.length
       ? `수정자: ${s.run.modifiers.map((id) => c.legacy.modifiers.find((m) => m.id === id)?.name ?? id).join(' · ')}`
@@ -115,7 +116,7 @@ export function describeHelp(ctx: Ctx): void {
     '비급: 비급(b) · 해독 [번호] · 서책(마을 노점) · 서책구매 [번호] · 감정 [번호](마을)',
     '문파: 문파(sect) · 입문(본산) · 배움 [번호] · 과제 · 탈문',
     '기연: 숫자 또는 선택 [번호]',
-    '생애: 은거 [확정] · 창파 [확정](마을) · 전설(연대기)',
+    '생애: 은거 [확정] · 창파 [확정|이끌기](마을) · 전설(연대기)',
     '경지: 돌파 [확정](breakthrough) — 수위가 벽에 막혔을 때 마을·본산에서 폐관해 다음 경지로',
     '강호: 정세(news, 전쟁·대회·수장) · 대회(무림대회 안내·참가)',
     '정보: 상태(st) · 무공(m) · 소지품(i) · 장비(eq) · 일지(j) · 평판(rep) · 기연록',
