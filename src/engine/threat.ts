@@ -22,6 +22,7 @@ import {
   weaponBonus,
 } from './character.js';
 import { activeFormation, formationActs, formationGuard, formationPower } from './formation.js';
+import { bigIsLethal, chargingEnemies } from './pattern.js';
 
 /** 차륜진 어림: 한 명을 쓰러뜨리는 동안 다른 이가 쉬며 기혈을 되찾는 라운드 수 */
 const WHEEL_REST_ROUNDS = 4;
@@ -180,6 +181,10 @@ export function threatNotes(p: Player, foe: Foe, c: Content): string[] {
       );
   }
   if (effects.includes('내상')) notes.push('내상은 싸움이 끝나도 남는다.');
+  if (foe.pattern)
+    notes.push(
+      '기혈이 줄면 수법이 바뀌고, 기를 모아 큰 초식을 펼친다. 예고가 보이면 방어하거나 기절시켜라.',
+    );
   return notes;
 }
 
@@ -221,6 +226,7 @@ function worstStrike(p: Player, c: Content, enemy: FighterState, stances: (Marti
  * 누구든 한 명이 치는 것으로 보되, 쉬는 자가 되찾는 기혈만큼 쓰러뜨리는 데 오래 걸린다고 본다.
  */
 export function assessCombatThreat(p: Player, combat: CombatState, c: Content): Threat {
+  if (chargingEnemies(combat).some((enemy) => bigIsLethal(p, c, combat, enemy))) return 'deadly';
   if (combat.enemies.length === 1) return assessThreat(p, combat.enemies[0].snapshot, c);
   const power = formationPower(c, combat);
   const wheel = combat.enemies.some((enemy) => !formationActs(c, combat, enemy));

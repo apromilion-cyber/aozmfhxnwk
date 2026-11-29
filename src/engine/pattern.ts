@@ -5,14 +5,18 @@
  */
 import { getArt } from '../content/lookup.js';
 import type { Content, MartialArt, Pattern } from '../content/schema.js';
+import { armorValue, attackArts, effectiveStats, evasion, foeWeaponBonus } from './character.js';
+import { matchup, maxAttackDamage } from './combat-math.js';
 import { fighterLabel } from './combat-participants.js';
 import type { Ctx } from './context.js';
-import type { CombatState, FighterState, Foe } from './state.js';
+import { formationPower } from './formation.js';
+import type { CombatState, FighterState, Foe, Player } from './state.js';
 
 export const TELEGRAPH_MARK = '‼ ';
 export const RELEASE_MARK = '⚡ ';
 const PHASE_MARK = '▶ ';
 const GUIDE = '  · 대비: 방어하면 피해가 줄고, 기절시키면 초식이 끊긴다.';
+const LETHAL = '  · 막지 않으면 목숨이 위태롭다.';
 
 export function patternOf(c: Content, enemy: FighterState): Pattern | null {
   const id = enemy.snapshot.pattern;
@@ -75,8 +79,46 @@ export function patternTurn(
     TELEGRAPH_MARK + ctx.pickText(def.big.telegraph, { name, art: art.name }, `p.${def.id}.tel`),
     GUIDE,
   );
+  if (bigIsLethal(ctx.s.player, ctx.c, combat, enemy)) ctx.say(LETHAL);
   return 'charge';
 }
+
+/**
+ * 큰 초식이 주인공에게 줄 수 있는 최대 피해. 펼치기 전에 주인공이 자세를 바꿀 수 있으므로
+ * 지금 자세와 쓸 수 있는 초식의 계열 중 가장 불리한 상성으로 잰다.
+ */
+export function bigStrikeDamage(
+  p: Player,
+  c: Content,
+  combat: CombatState,
+  enemy: FighterState,
+  defending = false,
+): number {
+  const def = patternOf(c, enemy);
+  if (!def) return 0;
+  const art = getArt(c, def.big.art);
+  const stances = [combat.allies[0].stance, ...attackArts(p, c).map((a) => a.art.style)];
+  const worst = Math.max(1, ...stances.map((stance) => matchup(c, art.style, stance)));
+  return maxAttackDamage(c.balance, {
+    attacker: enemy.snapshot.stats,
+    defender: effectiveStats(p, c),
+    defenderEvasion: evasion(p, c),
+    art,
+    stage: enemy.snapshot.artStage,
+    defending,
+    multiplier: worst * formationPower(c, combat) * phasePower(c, enemy) * def.big.power,
+    armor: armorValue(p, c),
+    bonus: foeWeaponBonus(enemy.snapshot.gear, c, art),
+  });
+}
+
+/** 펼치면(출혈까지 더해) 주인공이 쓰러질 수 있는가 */
+export const bigIsLethal = (p: Player, c: Content, combat: CombatState, enemy: FighterState) =>
+  bigStrikeDamage(p, c, combat, enemy) + combat.allies[0].status.bleedDmg >= p.hp;
+
+/** 큰 초식을 모으는 중인 살아 있는 적 */
+export const chargingEnemies = (combat: CombatState): FighterState[] =>
+  combat.enemies.filter((e) => e.hp > 0 && e.pattern?.charging);
 
 /** 모은 기를 터뜨린다: 펼칠 초식과 배율. 모으지 않은 적이면 예외 (예고 없는 큰 초식 금지). */
 export function takeBig(

@@ -5,6 +5,7 @@ import { assessCombatThreat, assessThreat, enemyFoe, matchup } from '../engine/c
 import { isCompanion, recruitBlock } from '../engine/companions.js';
 import { firstEnemy } from '../engine/combat-participants.js';
 import { activeFormation } from '../engine/formation.js';
+import { bigIsLethal, bigStrikeDamage, chargingEnemies } from '../engine/pattern.js';
 import { delveCleared } from '../engine/delve.js';
 import { Ctx } from '../engine/context.js';
 import { availableChoices } from '../engine/fortune.js';
@@ -30,7 +31,7 @@ import { NPC_GRUDGE_THRESHOLD, npcFoe, npcRealmIndex, npcsHere } from '../engine
 import type { Command, Direction } from '../engine/commands.js';
 import { step } from '../engine/step.js';
 import { MAX_COMPANIONS } from '../engine/state.js';
-import type { GameState } from '../engine/state.js';
+import type { CombatState, GameState, Player } from '../engine/state.js';
 import {
   artStageCap,
   getArt,
@@ -83,6 +84,14 @@ export const DEFAULT_BOT: BotStyle = { voluntaryEnds: true, fleeDeadly: 0.8 };
 export const LONG_BOT: BotStyle = { voluntaryEnds: false, fleeDeadly: 1 };
 
 /** 그럴듯하게 플레이하는 휴리스틱 봇. 밸런스 시뮬레이션용. */
+/** 예고된 큰 초식이 막지 않으면 치명적이고, 막으면 산다 (M16.5) */
+function bracesForBig(p: Player, c: Content, combat: CombatState): boolean {
+  return chargingEnemies(combat).some(
+    (enemy) =>
+      bigIsLethal(p, c, combat, enemy) && bigStrikeDamage(p, c, combat, enemy, true) < p.hp,
+  );
+}
+
 export function heuristicCommand(
   s: GameState,
   raw: Content,
@@ -99,6 +108,7 @@ export function heuristicCommand(
   }
   if (s.status === 'delve') return delveCommand(s, c, hpRatio, salve);
   if (s.status === 'combat') {
+    if (s.combat && bracesForBig(p, c, s.combat)) return { type: 'defend' };
     if (hpRatio < 0.3 && salve >= 0) return { type: 'use', index: salve };
     if (hpRatio < 0.25 && rng.chance(0.6)) return { type: 'flee' };
     // 사람처럼: 전투 시작 시 "감당할 수 없는 상대" 경고를 보면 대개 도망친다

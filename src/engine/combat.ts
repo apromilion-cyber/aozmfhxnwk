@@ -27,7 +27,15 @@ import type { Ctx } from './context.js';
 import { gainArtExp } from './growth.js';
 import { boutLost } from './events.js';
 import { addInjury } from './injury.js';
-import { breakCharge, patternTurn, phaseFoe, phasePower, takeBig, updatePhase } from './pattern.js';
+import {
+  breakCharge,
+  chargingEnemies,
+  patternTurn,
+  phaseFoe,
+  phasePower,
+  takeBig,
+  updatePhase,
+} from './pattern.js';
 import {
   combatAllies,
   fighterLabel,
@@ -129,6 +137,10 @@ export function combatMenu(p: Player, c: Content, combat: CombatState | null = n
   const lines = combat && isGroupCombat(combat) ? groupRoster(combat) : [];
   if (combat && multipleEnemies) lines.push(groupWarning(p, combat, c));
   if (combat) lines.push(...formationLines(c, combat));
+  for (const enemy of combat ? chargingEnemies(combat) : [])
+    lines.push(
+      `‼ ${fighterLabel(combat!, enemy)}이(가) 기를 모으는 중이다. 다음 차례에 큰 초식이 온다.`,
+    );
   if (combat && combat.allies.length > 1 && c.balance.companionsEnabled)
     lines.push('⚠ 동료는 기혈이 다하면 이 생애 동안 다시 살아나지 않는다.');
   lines.push(`초식: ${arts}`);

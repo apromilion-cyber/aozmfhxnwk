@@ -3,10 +3,16 @@ import { checkTemplate } from '../src/core/template.js';
 import { getArt, getEnemy } from '../src/content/lookup.js';
 import { parseContent } from '../src/content/load.js';
 import type { Content } from '../src/content/schema.js';
-import { enemyFoe, startCombat } from '../src/engine/combat.js';
+import {
+  assessCombatThreat,
+  combatMenu,
+  enemyFoe,
+  startCombat,
+  threatNotes,
+} from '../src/engine/combat.js';
 import { parseCommand } from '../src/engine/commands.js';
 import { Ctx } from '../src/engine/context.js';
-import { takeBig } from '../src/engine/pattern.js';
+import { bigStrikeDamage, takeBig } from '../src/engine/pattern.js';
 import { deserialize, serialize } from '../src/engine/save.js';
 import { step } from '../src/engine/step.js';
 import type { GameState } from '../src/engine/state.js';
@@ -220,5 +226,75 @@ describe('M16.5 단계와 큰 초식', () => {
       return log;
     };
     expect(go()).toEqual(go());
+  });
+});
+
+describe('M16.5 예고와 위협도', () => {
+  const chargedAt = (hp: number) => {
+    const s = run(chiefFight(), '방어').state;
+    s.player.hp = hp;
+    return s;
+  };
+  const big = (s: GameState, defending = false) =>
+    bigStrikeDamage(s.player, certain, s.combat!, chiefOf(s), defending);
+
+  it('예고된 일격이 치명적이면 예고에 경고를 붙이고 위협도는 감당할 수 없음', () => {
+    const probe = chargedAt(999);
+    const lethalHp = big(probe);
+    expect(lethalHp).toBeGreaterThan(0);
+    const s = chiefFight(certain, 1, lethalHp);
+    const out = run(s, '방어');
+    expect(out.messages.some((m) => m.includes('목숨이 위태롭다'))).toBe(true);
+    expect(assessCombatThreat(out.state.player, out.state.combat!, certain)).toBe('deadly');
+  });
+
+  it('치명적이지 않으면 경고하지 않는다', () => {
+    const out = run(chiefFight(), '방어');
+    expect(out.messages.some((m) => m.includes('목숨이 위태롭다'))).toBe(false);
+  });
+
+  it('위협 설명에 큰 초식을 알린다', () => {
+    const p = game().player;
+    expect(threatNotes(p, chiefFoe(), certain).some((n) => n.includes('큰 초식'))).toBe(true);
+  });
+
+  it('전투 메뉴가 기를 모으는 적을 보인다', () => {
+    const s = chargedAt(999);
+    const menu = combatMenu(s.player, certain, s.combat).join('\n');
+    expect(menu).toContain('기를 모으는 중');
+    expect(menu).toContain(chiefOf(s).snapshot.name);
+  });
+
+  it('봇은 막으면 사는 치명 일격 앞에서 방어한다', () => {
+    const probe = chargedAt(999);
+    const open = big(probe);
+    const guarded = big(probe, true);
+    expect(guarded).toBeLessThan(open);
+    const s = chargedAt(guarded + 1);
+    expect(heuristicCommand(s, certain, new Rng(1))).toEqual({ type: 'defend' });
+    const safe = chargedAt(open + 50);
+    expect(heuristicCommand(safe, certain, new Rng(1)).type).not.toBe('defend');
+  });
+
+  it('큰 초식에 쓰러지는 일은 늘 치명 경고 뒤에만 온다', () => {
+    let bigDeaths = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const rng = new Rng(seed);
+      let s = chiefFight(content, seed, 40 + (seed % 5) * 10);
+      let prev: string[] = [];
+      for (let turn = 0; turn < 40 && s.status === 'combat'; turn++) {
+        const out = step(s, cmd(rng.next() < 0.7 ? '공격' : '방어'), content);
+        if (out.state.status === 'dead' && out.messages.some((m) => m.startsWith('⚡ '))) {
+          bigDeaths++;
+          expect(
+            prev.some((m) => m.includes('목숨이 위태롭다')),
+            `seed ${seed}`,
+          ).toBe(true);
+        }
+        prev = out.messages;
+        s = out.state;
+      }
+    }
+    expect(bigDeaths).toBeGreaterThan(0);
   });
 });
