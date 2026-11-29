@@ -11,7 +11,8 @@ import {
   npcRealmIndex,
   rollNpcGear,
 } from './npc.js';
-import { expireQuests, refreshBoards } from './quests.js';
+import { expireQuests, postGuardQuests, refreshBoards } from './quests.js';
+import { expireCuts, rollCut } from './trade.js';
 import { dailyEvents } from './events.js';
 import { addRumor } from './rumor.js';
 import { assignTies, tieEnemies } from './ties.js';
@@ -53,6 +54,9 @@ export function dailyTick(ctx: Ctx): void {
   dailySectCheck(ctx);
   dailyCompanions(ctx);
   dailyFamily(ctx);
+  expireCuts(ctx);
+  const cut = rollCut(ctx);
+  if (cut) postGuardQuests(ctx, cut);
   dailyOwnSect(ctx);
   landmarkRumor(ctx);
   if (ctx.s.day % ctx.c.balance.questRefreshDays === 0) refreshBoards(ctx);

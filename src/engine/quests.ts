@@ -4,11 +4,21 @@ import { steps, type Site } from '../world/generate.js';
 import type { Topic } from '../content/schema.js';
 import type { Rng } from '../core/rng.js';
 import { remember } from './bonds.js';
+import { addRumor } from './rumor.js';
 import type { Ctx } from './context.js';
 import { factionHome, npcLabel, npcRealmIndex } from './npc.js';
 import { changeRep, changeVirtue } from './reputation.js';
 import type { Npc, Quest, WorldEvent } from './state.js';
 import { territoryAt } from './territory.js';
+import {
+  cutRoute,
+  isCut,
+  openRoute,
+  raidTarget,
+  routeName,
+  tradeRoutes,
+  type Route,
+} from './trade.js';
 
 /** 전쟁·청부와 무관한 의뢰의 기본값 */
 const PLAIN = { rewardInfamy: 0, enemyFactionId: null, eventId: null } as const;
@@ -41,6 +51,85 @@ export function refreshBoards(ctx: Ctx): void {
     if (contract) s.questBoard.push(contract);
   }
   for (const war of activeWars(ctx)) postWarQuests(ctx, war);
+  for (const c of s.tradeCuts ?? []) {
+    const route = tradeRoutes(s.world).find((r) => r.id === c.routeId);
+    if (route) postGuardQuests(ctx, route);
+  }
+  postRaidContract(ctx);
+}
+
+/**
+ * M18.3 길 지키기: 끊긴 길의 두 마을이 길 가운데에서 가장 가까운 산적 인물을 현상수배한다.
+ * 같은 길·마을의 의뢰가 이미 있으면 건너뛴다. 산적 인물이 없으면 의뢰도 없다.
+ */
+export function postGuardQuests(ctx: Ctx, route: Route): void {
+  const s = ctx.s;
+  const targeted = targetedSet(ctx);
+  const [a, b] = [route.a, route.b].map((id) => s.world.sites.find((x) => x.id === id));
+  if (!a || !b) return;
+  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  for (const town of [a, b]) {
+    const already = [...s.questBoard, ...s.player.quests].some(
+      (q) => q.routeId === route.id && q.siteId === town.id && !q.rewardInfamy,
+    );
+    if (already) continue;
+    const bandit = s.npcs
+      .filter(
+        (n) =>
+          n.alive &&
+          !targeted.has(n.id) &&
+          !!n.factionId &&
+          getFaction(ctx.c, n.factionId).kind === 'bandits',
+      )
+      .sort((p, q) => steps(p, mid) - steps(q, mid) || p.id.localeCompare(q.id))[0];
+    if (!bandit) return;
+    targeted.add(bandit.id);
+    const q = bountyOn(ctx, town, bandit);
+    q.title = `[교역] ${routeName(s, route)} 지키기: ${q.title.replace('현상수배: ', '')}`;
+    q.rewardFactionId = factionOfKind(ctx, 'merchant');
+    q.routeId = route.id;
+    s.questBoard.push(q);
+  }
+}
+
+/** M18.3 상단 털기: 산적이 한 마을에 배달 꼴 흑도 청부를 건다. 완수하면 그 길이 끊긴다 */
+function postRaidContract(ctx: Ctx): void {
+  const t = raidTarget(ctx);
+  const town = t && ctx.s.world.sites.find((x) => x.id === t.route.a);
+  if (!t || !town) return;
+  ctx.s.questBoard.push({
+    id: nextId(ctx),
+    kind: 'delivery',
+    siteId: town.id,
+    title: `[흑도 청부] ${getFaction(ctx.c, t.factionId).name}의 의뢰: ${routeName(ctx.s, t.route)} 상단 털기`,
+    targetNpcId: null,
+    destSiteId: t.route.b,
+    deadlineDay: null,
+    rewardSilver: ctx.c.balance.trade.raidSilver,
+    rewardFame: 0,
+    rewardFactionId: t.factionId,
+    rewardRep: 5,
+    rewardInfamy: ctx.c.balance.contractInfamy,
+    enemyFactionId: null,
+    eventId: null,
+    routeId: t.route.id,
+  });
+}
+
+/** M18.3 교역 의뢰를 마쳤을 때: 털기는 길을 끊고, 지키기는 길을 연다 */
+function settleRouteQuest(ctx: Ctx, q: Quest): void {
+  const s = ctx.s;
+  const route = tradeRoutes(s.world).find((r) => r.id === q.routeId);
+  if (!route) return;
+  if (q.rewardInfamy > 0) {
+    if (isCut(s, route.id)) return;
+    cutRoute(ctx, route, true);
+    ctx.say(`${routeName(s, route)}의 상단이 털렸다. 한동안 물건이 끊긴다.`);
+    addRumor(ctx, `누군가 ${routeName(s, route)}의 상단을 털었다.`, 2);
+  } else if (isCut(s, route.id)) {
+    openRoute(ctx, route.id);
+    ctx.say(`${routeName(s, route)}이 다시 열렸다. 상단이 길을 나선다.`);
+  }
 }
 
 function targetedSet(ctx: Ctx): Set<string | null> {
@@ -288,6 +377,7 @@ export function completeQuest(ctx: Ctx, q: Quest): void {
   }
   const from = q.fromNpcId ? ctx.s.npcs.find((n) => n.id === q.fromNpcId && n.alive) : undefined;
   if (from) remember(ctx, from, 'favor', ctx.c.balance.talk.requestFavor, '부탁을 들어주었다');
+  if (q.routeId) settleRouteQuest(ctx, q);
 }
 
 /** 마을 도착 시 호송 의뢰 확인. 전쟁 정탐을 마치면 적 순찰대가 막아선다 (싸움이 시작되면 true) */

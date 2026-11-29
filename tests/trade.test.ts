@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { parseCommand } from '../src/engine/commands.js';
 import { step } from '../src/engine/step.js';
 import type { GameState } from '../src/engine/state.js';
-import { townPrice, tradeRoutes } from '../src/engine/trade.js';
+import { completeQuest, postGuardQuests, refreshBoards } from '../src/engine/quests.js';
+import { expireCuts, isCut, rollCut, townPrice, tradeRoutes } from '../src/engine/trade.js';
 import { zoneAt } from '../src/world/generate.js';
 import { content, ctxOf, game } from './helpers/fixtures.js';
 
@@ -115,5 +116,78 @@ describe('M18.3 물가', () => {
     expect(dear).toMatch(/물가 \+25% — .*상단 길이 끊겼다/);
     const price = (t: string) => Number(/1\. .+? — (\d+)냥/.exec(t)![1]);
     expect(price(dear)).toBeGreaterThan(price(calm));
+  });
+});
+
+describe('M18.3 끊김과 교역 의뢰', () => {
+  /** 끊김이 나는 첫 날의 ctx */
+  function cutDay(seed = 1) {
+    for (let d = 1; d < 300; d++) {
+      const s = structuredClone(game(seed));
+      s.day = d;
+      const ctx = ctxOf(s);
+      const route = rollCut(ctx);
+      if (route) return { ctx, route };
+    }
+    throw new Error('끊김 없음');
+  }
+
+  it('끊김 판정은 world 난수를 쓰지 않고 결정론', () => {
+    const a = cutDay();
+    const b = cutDay();
+    expect(b.route).toEqual(a.route);
+    expect(b.ctx.s.day).toBe(a.ctx.s.day);
+    const s = structuredClone(game(1));
+    s.day = a.ctx.s.day;
+    const ctx = ctxOf(s);
+    const spy = vi.spyOn(ctx, 'rng');
+    rollCut(ctx);
+    expect(spy).not.toHaveBeenCalled();
+    expect(isCut(ctx.s, a.route.id)).toBe(true);
+    expect(ctx.s.tradeCuts?.[0]?.untilDay).toBe(s.day + content.balance.trade.cutDays);
+  });
+
+  it('기한이 지나면 길이 다시 열리고 소문이 돈다', () => {
+    const { ctx, route } = cutDay();
+    ctx.s.day += content.balance.trade.cutDays;
+    expireCuts(ctx);
+    expect(isCut(ctx.s, route.id)).toBe(false);
+    expect(ctx.s.rumors.at(-1)?.text).toContain('상단');
+  });
+
+  it('끊기면 두 마을에 길 지키기 의뢰 (다시 불러도 중복 없음)', () => {
+    const { ctx, route } = cutDay();
+    postGuardQuests(ctx, route);
+    postGuardQuests(ctx, route);
+    const guards = ctx.s.questBoard.filter((q) => q.routeId === route.id && !q.rewardInfamy);
+    expect(guards.length).toBeGreaterThan(0);
+    expect(guards.length).toBeLessThanOrEqual(2);
+    expect(new Set(guards.map((q) => q.siteId)).size).toBe(guards.length);
+    expect(new Set(guards.map((q) => q.targetNpcId)).size).toBe(guards.length);
+    expect(guards[0]!.title).toContain('상단 길 지키기');
+    expect(guards[0]!.kind).toBe('bounty');
+  });
+
+  it('길 지키기를 마치면 길이 열린다', () => {
+    const { ctx, route } = cutDay();
+    postGuardQuests(ctx, route);
+    const q = ctx.s.questBoard.find((x) => x.routeId === route.id)!;
+    ctx.s.player.quests.push(q);
+    completeQuest(ctx, q);
+    expect(isCut(ctx.s, route.id)).toBe(false);
+    expect(ctx.out.join('\n')).toContain('다시 열렸다');
+  });
+
+  it('게시판의 상단 털기 청부를 마치면 길이 끊긴다', () => {
+    const ctx = ctxOf(structuredClone(game(1)));
+    refreshBoards(ctx);
+    const q = ctx.s.questBoard.find((x) => x.routeId && x.rewardInfamy > 0)!;
+    expect(q.title).toContain('상단 털기');
+    expect(q.kind).toBe('delivery');
+    ctx.s.player.quests.push(q);
+    completeQuest(ctx, q);
+    expect(ctx.s.tradeCuts).toEqual([
+      expect.objectContaining({ routeId: q.routeId, byPlayer: true }),
+    ]);
   });
 });
