@@ -40,6 +40,7 @@ import landmarks1 from '../../data/landmarks/m14.json' with { type: 'json' };
 import formations0 from '../../data/formations.json' with { type: 'json' };
 import patterns0 from '../../data/patterns.json' with { type: 'json' };
 import bondEvents0 from '../../data/bonds.json' with { type: 'json' };
+import topics0 from '../../data/topics.json' with { type: 'json' };
 import legacy0 from '../../data/legacy.json' with { type: 'json' };
 import tutorial0 from '../../data/tutorial.json' with { type: 'json' };
 
@@ -65,6 +66,7 @@ export const rawContent: Record<string, unknown> = {
   formations: formations0,
   patterns: patterns0,
   bondEvents: bondEvents0,
+  topics: topics0,
   legacy: legacy0,
   tutorial: tutorial0,
 };

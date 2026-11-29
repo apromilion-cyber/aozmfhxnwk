@@ -21,6 +21,11 @@
     "maxTies": 3,
     "kinChance": 0.2
   },
+  "talk": {
+    "requestRelation": 10,
+    "secretRelation": 50,
+    "requestFavor": 30
+  },
   "companions": {
     "minRelation": 18,
     "minFactionRep": 0,

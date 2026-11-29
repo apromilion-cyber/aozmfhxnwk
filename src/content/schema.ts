@@ -310,6 +310,28 @@ export const BondEventSchema = z.object({
 });
 export type BondEvent = z.infer<typeof BondEventSchema>;
 
+/**
+ * M17.3 대화 화제: 소문·부탁·비밀. `honor` 인물 협의 범위(맞는 화제가 없으면 그 종류 전체에서).
+ * 부탁은 `request`(의뢰 종류), 비밀은 `silver`·`insight`. 서술 변수: name·player
+ */
+export const TopicSchema = z
+  .object({
+    id: Id,
+    kind: z.enum(['rumor', 'request', 'secret']),
+    honor: z.tuple([z.number().min(-1).max(1), z.number().min(-1).max(1)]).optional(),
+    text: Texts,
+    request: z.enum(['delivery', 'bounty']).optional(),
+    silver: z.tuple([z.number().int().min(0), z.number().int().min(0)]).optional(),
+    insight: z.number().int().min(1).optional(),
+  })
+  .refine((t) => (t.kind === 'request') === (t.request !== undefined), {
+    message: '부탁 화제만 request를 가진다',
+  })
+  .refine((t) => t.kind === 'secret' || (t.silver === undefined && t.insight === undefined), {
+    message: 'silver·insight는 비밀 화제에만',
+  });
+export type Topic = z.infer<typeof TopicSchema>;
+
 export const FactionSchema = z.object({
   id: Id,
   name: z.string().min(1),
@@ -541,6 +563,7 @@ export const WorldTextSchema = z.object({
   greetFriendly: Texts,
   greetNeutral: Texts,
   greetHostile: Texts,
+  topicRefuse: Texts,
   npcAmbush: Texts,
   companionJoined: Texts,
   companionLeft: Texts,
@@ -605,6 +628,12 @@ export const BalanceSchema = z.object({
     talkFavor: z.number().int().min(1).max(100),
     maxTies: z.number().int().min(1).max(8),
     kinChance: z.number().min(0).max(1),
+  }),
+  /** M17.3 대화: 부탁·비밀에 필요한 관계, 부탁을 들어주면 남는 은혜 */
+  talk: z.object({
+    requestRelation: z.number().int().min(-100).max(100),
+    secretRelation: z.number().int().min(-100).max(100),
+    requestFavor: z.number().int().min(1).max(100),
   }),
   companions: z.object({
     minRelation: z.number().int().min(0).max(100),
@@ -973,6 +1002,11 @@ export const ContentSchema = z.object({
   formations: z.array(FormationSchema),
   patterns: z.array(PatternSchema),
   bondEvents: z.array(BondEventSchema).min(1),
+  topics: z
+    .array(TopicSchema)
+    .refine((ts) => ['rumor', 'request', 'secret'].every((k) => ts.some((t) => t.kind === k)), {
+      message: '화제 종류마다 하나 이상',
+    }),
   legacy: LegacyContentSchema,
   tutorial: z.array(TutorialTipSchema),
 });

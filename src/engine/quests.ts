@@ -1,6 +1,9 @@
 import { startGroup, storyGroup } from './story-group.js';
 import { getFaction } from '../content/lookup.js';
 import { steps, type Site } from '../world/generate.js';
+import type { Topic } from '../content/schema.js';
+import type { Rng } from '../core/rng.js';
+import { remember } from './bonds.js';
 import type { Ctx } from './context.js';
 import { factionHome, npcLabel, npcRealmIndex } from './npc.js';
 import { changeRep, changeVirtue } from './reputation.js';
@@ -165,7 +168,12 @@ function nextId(ctx: Ctx): string {
   return `q${ctx.s.questSeq}`;
 }
 
-function makeBounty(ctx: Ctx, town: Site, targeted: Set<string | null>): Quest | null {
+function makeBounty(
+  ctx: Ctx,
+  town: Site,
+  targeted: Set<string | null>,
+  rng: Rng = ctx.rng('world'),
+): Quest | null {
   const s = ctx.s;
   const villains = s.npcs.filter((n) => {
     if (!n.alive || targeted.has(n.id)) return false;
@@ -174,8 +182,12 @@ function makeBounty(ctx: Ctx, town: Site, targeted: Set<string | null>): Quest |
     return wicked && steps(n, town) <= 14;
   });
   if (villains.length === 0) return null;
-  const target = ctx.rng('world').pick(villains);
+  const target = rng.pick(villains);
   targeted.add(target.id);
+  return bountyOn(ctx, town, target);
+}
+
+function bountyOn(ctx: Ctx, town: Site, target: Npc): Quest {
   const r = npcRealmIndex(target, ctx.c);
   return {
     id: nextId(ctx),
@@ -193,10 +205,15 @@ function makeBounty(ctx: Ctx, town: Site, targeted: Set<string | null>): Quest |
   };
 }
 
-function makeDelivery(ctx: Ctx, town: Site, towns: Site[]): Quest | null {
+function makeDelivery(
+  ctx: Ctx,
+  town: Site,
+  towns: Site[],
+  rng: Rng = ctx.rng('world'),
+): Quest | null {
   const others = towns.filter((t) => t.id !== town.id);
   if (others.length === 0) return null;
-  const dest = ctx.rng('world').pick(others);
+  const dest = rng.pick(others);
   const d = steps(town, dest);
   return {
     id: nextId(ctx),
@@ -212,6 +229,36 @@ function makeDelivery(ctx: Ctx, town: Site, towns: Site[]): Quest | null {
     rewardRep: 5,
     ...PLAIN,
   };
+}
+
+/**
+ * M17.3 인물의 부탁: 가장 가까운 마을에서 건 의뢰로 만든다 (`encounter` 스트림).
+ * 현상수배는 그 인물의 살아 있는 원수, 없으면 근처 악인, 그도 없으면 배달로 바꾼다.
+ */
+export function postRequest(ctx: Ctx, npc: Npc, topic: Topic): Quest | null {
+  const s = ctx.s;
+  const towns = s.world.sites.filter((x) => x.kind === 'town');
+  const home = towns.reduce<Site | null>(
+    (best, t) => (!best || steps(npc, t) < steps(npc, best) ? t : best),
+    null,
+  );
+  if (!home) return null;
+  const rng = ctx.rng('encounter');
+  let q: Quest | null = null;
+  if (topic.request === 'bounty') {
+    const foe = npc.ties
+      .filter((t) => t.bond === 'enemy')
+      .map((t) => s.npcs.find((n) => n.id === t.npcId && n.alive))
+      .find((n) => n !== undefined);
+    q = foe ? bountyOn(ctx, home, foe) : makeBounty(ctx, home, new Set([npc.id]), rng);
+  }
+  q ??= makeDelivery(ctx, home, towns, rng);
+  if (!q) return null;
+  q.title += ` (부탁: ${npc.name})`;
+  q.rewardFactionId = null;
+  q.fromNpcId = npc.id;
+  if (q.kind === 'delivery') q.deadlineDay = s.day + deliveryDays(ctx, q);
+  return q;
 }
 
 /** 의뢰 기한(일): 쉬지 않고 걸으면 넉넉히 닿을 정도 */
@@ -239,6 +286,8 @@ export function completeQuest(ctx: Ctx, q: Quest): void {
     war.score += (q.rewardFactionId === war.factions[0] ? 1 : -1) * ctx.c.balance.warQuestScore;
     ctx.say(`(${getFaction(ctx.c, q.rewardFactionId).name}의 전황이 유리해졌다.)`);
   }
+  const from = q.fromNpcId ? ctx.s.npcs.find((n) => n.id === q.fromNpcId && n.alive) : undefined;
+  if (from) remember(ctx, from, 'favor', ctx.c.balance.talk.requestFavor, '부탁을 들어주었다');
 }
 
 /** 마을 도착 시 호송 의뢰 확인. 전쟁 정탐을 마치면 적 순찰대가 막아선다 (싸움이 시작되면 true) */

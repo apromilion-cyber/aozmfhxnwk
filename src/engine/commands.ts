@@ -22,7 +22,7 @@ export type Command =
   | { type: 'unequip'; slot: string }
   | { type: 'sell'; index: number | null }
   | { type: 'fortunes' }
-  | { type: 'talk'; index: number }
+  | { type: 'talk'; index: number; topic?: TalkTopic }
   | { type: 'recruit'; index: number | null; confirm: boolean }
   | { type: 'companions' }
   | { type: 'dismiss'; index: number }
@@ -257,6 +257,17 @@ const ZONES = new Set(['zone', 'zones', '권역']);
 
 const CONFIRM = new Set(['확정', 'y', 'yes', 'confirm']);
 
+/** M17.3 대화 화제 */
+export type TalkTopic = 'rumor' | 'request' | 'secret';
+export const TOPICS: Record<string, TalkTopic> = {
+  소문: 'rumor',
+  부탁: 'request',
+  비밀: 'secret',
+  '1': 'rumor',
+  '2': 'request',
+  '3': 'secret',
+};
+
 /** "3" → 2 (1-based 입력을 0-based 로). 숫자가 아니면 null */
 function toIndex(arg: string): number | null {
   if (!/^\d+$/.test(arg)) return null;
@@ -293,7 +304,11 @@ export function parseCommand(input: string): Command | null {
       return { type, index: arg ? (index ?? -1) : null, confirm: CONFIRM.has(second) };
     case 'dismiss':
       return { type, index: index ?? -1 };
-    case 'talk':
+    case 'talk': {
+      if (extra || (second && !TOPICS[second])) return null;
+      const topic = TOPICS[second];
+      return { type, index: arg ? (index ?? -1) : 0, ...(topic ? { topic } : {}) };
+    }
     case 'apprentice':
       return { type, index: arg ? (index ?? -1) : 0 };
     case 'choose':

@@ -29,6 +29,7 @@ export const QuestSchema = z.object({
   rewardInfamy: z.number().int().min(0), // 흑도 청부·사파 편 전쟁 의뢰
   enemyFactionId: z.string().nullable(), // 전쟁 의뢰: 적 세력 (완수하면 평판 하락)
   eventId: z.number().int().nullable(), // 전쟁 의뢰: 어느 사건의 의뢰인지
+  fromNpcId: z.string().optional(), // M17.3 인물의 부탁: 완수하면 그 인물이 은혜로 기억 (선택 필드라 세이브 버전 그대로)
 });
 export type Quest = z.infer<typeof QuestSchema>;
 
