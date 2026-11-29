@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { parseCommand } from '../src/engine/commands.js';
 import { step } from '../src/engine/step.js';
-import type { GameState } from '../src/engine/state.js';
+import type { GameState, Quest } from '../src/engine/state.js';
+import { realmIndex } from '../src/content/lookup.js';
 import { completeQuest, postGuardQuests, refreshBoards } from '../src/engine/quests.js';
 import { expireCuts, isCut, rollCut, townPrice, tradeRoutes } from '../src/engine/trade.js';
 import { zoneAt } from '../src/world/generate.js';
@@ -189,5 +190,60 @@ describe('M18.3 끊김과 교역 의뢰', () => {
     expect(ctx.s.tradeCuts).toEqual([
       expect.objectContaining({ routeId: q.routeId, byPlayer: true }),
     ]);
+  });
+});
+
+describe('M18.3 문파 영향력', () => {
+  function leading(): GameState {
+    const s = structuredClone(game(1));
+    s.player.exp = content.realms[realmIndex(content, 'first_rate')]!.expRequired;
+    s.player.fame = 60;
+    s.player.silver = 260;
+    return run(s, '창파 이끌기').state;
+  }
+  const deliveryAt = (s: GameState, siteId: string, routeId?: string): Quest => ({
+    id: 'qx',
+    kind: 'delivery',
+    siteId,
+    title: '서신',
+    targetNpcId: null,
+    destSiteId: siteId,
+    deadlineDay: null,
+    rewardSilver: 1,
+    rewardFame: 0,
+    rewardFactionId: null,
+    rewardRep: 0,
+    rewardInfamy: 0,
+    enemyFactionId: null,
+    eventId: null,
+    ...(routeId ? { routeId } : {}),
+  });
+
+  it('이끄는 동안 의뢰를 마치면 그 마을 영향력이 오른다 (지키기는 더, 최대 100)', () => {
+    const s = leading();
+    const other = townsOf(s).find((t) => t.id !== s.ownSect!.siteId)!;
+    const ctx = ctxOf(s);
+    completeQuest(ctx, deliveryAt(s, other.id));
+    const amt = () => ctx.s.ownSect!.influence.find((x) => x.siteId === other.id)?.amount;
+    expect(amt()).toBe(content.balance.trade.questInfluence);
+    expect(ctx.out.join('\n')).toContain('영향력');
+    completeQuest(ctx, deliveryAt(s, other.id, 'a~b'));
+    expect(amt()).toBe(content.balance.trade.questInfluence + content.balance.trade.guardInfluence);
+    ctx.s.ownSect!.influence.find((x) => x.siteId === other.id)!.amount = 99;
+    completeQuest(ctx, deliveryAt(s, other.id));
+    expect(amt()).toBe(100);
+  });
+
+  it('문파가 없으면 영향력도 문구도 없다', () => {
+    const s = structuredClone(game(1));
+    const ctx = ctxOf(s);
+    completeQuest(ctx, deliveryAt(s, townsOf(s)[0]!.id));
+    expect(ctx.out.join('\n')).not.toContain('영향력');
+  });
+
+  it('경영 화면에 영향권 줄', () => {
+    const s = leading();
+    const hq = s.world.sites.find((x) => x.id === s.ownSect!.siteId)!;
+    expect(text(run(s, '경영'))).toContain(`영향권: ${hq.name} 20`);
   });
 });

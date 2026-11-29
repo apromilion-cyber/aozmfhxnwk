@@ -73,6 +73,24 @@ function nextId(prefix: string, used: readonly string[]): string {
   return `${prefix}${k}`;
 }
 
+/** 마을 영향력 +amount (최대 100). 오른 뒤 값을 돌려준다 */
+export function gainInfluence(o: OwnSect, siteId: string, amount: number): number {
+  const at = o.influence.find((x) => x.siteId === siteId);
+  if (at) at.amount = Math.min(100, at.amount + amount);
+  else if (amount) o.influence.push({ siteId, amount: Math.min(100, amount) });
+  return o.influence.find((x) => x.siteId === siteId)?.amount ?? 0;
+}
+
+/** M18.3: 이끄는 동안 의뢰를 마치면 의뢰를 건 마을에 이름이 퍼진다 (길 지키기는 더) */
+export function questInfluence(ctx: Ctx, siteId: string, guard: boolean): void {
+  const o = ctx.s.ownSect;
+  const b = ctx.c.balance.trade;
+  if (!o) return;
+  const now = gainInfluence(o, siteId, guard ? b.guardInfluence : b.questInfluence);
+  const town = ctx.s.world.sites.find((x) => x.id === siteId)?.name ?? '?';
+  ctx.say(`「${o.name}」의 이름이 ${town}에 퍼졌다. (영향력 ${now})`);
+}
+
 function view(ctx: Ctx, o: OwnSect): void {
   const b = ctx.c.balance.sectManage;
   const hq = ctx.s.world.sites.find((x) => x.id === o.siteId)?.name ?? '?';
@@ -80,6 +98,7 @@ function view(ctx: Ctx, o: OwnSect): void {
   ctx.say(
     `문파 「${o.name}」 — 본산 ${hq} · 금고 ${o.treasury}냥`,
     `다음 정산 ${nextSettle}일 뒤 · 주 수입 ${weeklyIncome(ctx, o)}냥 · 주 녹봉 ${weeklyWage(ctx, o)}냥`,
+    `영향권: ${o.influence.map((x) => `${ctx.s.world.sites.find((t) => t.id === x.siteId)?.name ?? '?'} ${x.amount}`).join(' · ') || '없음'}`,
     `문도 ${o.members.length}/${b.maxMembers}명`,
   );
   o.members.forEach((m, i) => {
@@ -189,9 +208,7 @@ function resolveMissions(ctx: Ctx, o: OwnSect): void {
     const names = team.map((m) => m.name).join('·');
     if (won) {
       o.treasury += mission.silver;
-      const hq = o.influence.find((x) => x.siteId === o.siteId);
-      if (hq) hq.amount = Math.min(100, hq.amount + mission.influence);
-      else if (mission.influence) o.influence.push({ siteId: o.siteId, amount: mission.influence });
+      gainInfluence(o, o.siteId, mission.influence);
       for (const m of team) {
         m.exp += mission.exp;
         m.loyalty = Math.min(100, m.loyalty + b.successLoyalty);

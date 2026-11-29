@@ -5,6 +5,7 @@ import type { Topic } from '../content/schema.js';
 import type { Rng } from '../core/rng.js';
 import { remember } from './bonds.js';
 import { addRumor } from './rumor.js';
+import { questInfluence } from './sect-manage.js';
 import type { Ctx } from './context.js';
 import { factionHome, npcLabel, npcRealmIndex } from './npc.js';
 import { changeRep, changeVirtue } from './reputation.js';
@@ -378,6 +379,7 @@ export function completeQuest(ctx: Ctx, q: Quest): void {
   const from = q.fromNpcId ? ctx.s.npcs.find((n) => n.id === q.fromNpcId && n.alive) : undefined;
   if (from) remember(ctx, from, 'favor', ctx.c.balance.talk.requestFavor, '부탁을 들어주었다');
   if (q.routeId) settleRouteQuest(ctx, q);
+  questInfluence(ctx, q.siteId, !!q.routeId && q.rewardInfamy === 0);
 }
 
 /** 마을 도착 시 호송 의뢰 확인. 전쟁 정탐을 마치면 적 순찰대가 막아선다 (싸움이 시작되면 true) */
