@@ -77,6 +77,7 @@
     "weight": 0.6,
     "enemyId": "nokrim_thug",
     "reinforcements": ["mountain_dart_thrower"],
+    "triggers": ["raid"],
     "terrains": ["산악"],
     "text": [
       "산길을 막은 녹림도가 도를 뽑는다. 위쪽 바위에서 비도수가 몸을 일으킨다.",
@@ -93,6 +94,7 @@
     "enemyId": "heukrang_scout",
     "reinforcements": ["nokrim_thug", "nokrim_thug"],
     "formation": "heukrang_samjae",
+    "triggers": ["revenge", "war", "raid"],
     "faction": "heukrang",
     "terrains": ["산악"],
     "text": [

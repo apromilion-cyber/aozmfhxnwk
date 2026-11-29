@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { getEnemy, getRegion } from '../src/content/lookup.js';
+import type { CombatEncounter } from '../src/content/schema.js';
 import { completeArg, resolveArgName } from '../src/engine/args.js';
 import { assessCombatThreat, assessThreat, enemyFoe, startCombat } from '../src/engine/combat.js';
 import { parseCommand } from '../src/engine/commands.js';
 import { Ctx } from '../src/engine/context.js';
-import { rollEncounter } from '../src/engine/encounter.js';
+import { startGroup } from '../src/engine/story-group.js';
 import { deserialize, serialize } from '../src/engine/save.js';
 import { step } from '../src/engine/step.js';
 import { forReader } from '../src/ui/display.js';
@@ -39,7 +40,8 @@ describe('M16.2 무리 전투', () => {
     const hp = s.player.hp;
     const rng = structuredClone(s.rngs.combat);
     const ctx = new Ctx(s, { ...content, encounters: [sample] });
-    expect(rollEncounter(ctx, 1)).toBe(true);
+    // 무리는 장면에서만 온다 (서사 무리 전투)
+    startGroup(ctx, sample as CombatEncounter, 'groupRaid', { faction: '흑랑채', name: '척후' });
     expect(s.combat?.enemies.map((enemy) => enemy.snapshot.name)).toEqual([
       bandit.name,
       thrower.name,

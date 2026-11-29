@@ -47,6 +47,7 @@ export function rollEncounter(ctx: Ctx, chance: number, combatOnly = false): boo
       danger >= e.minDanger &&
       danger <= e.maxDanger &&
       (!combatOnly || e.kind === 'combat') &&
+      !(e.kind === 'combat' && e.triggers) && // 장면용 무리는 story-group.ts 가 고른다
       (!e.terrains || (terrain !== undefined && e.terrains.includes(terrain))),
   );
   if (candidates.length === 0) return false;

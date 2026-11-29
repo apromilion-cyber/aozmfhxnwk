@@ -206,6 +206,10 @@ export const EffectsSchema = z.object({
 });
 export type Effects = z.infer<typeof EffectsSchema>;
 
+/** 서사 무리 전투의 장면: 문파 원수의 복수 · 세력 전쟁 · 산적의 습격 · 패싸움 */
+export const StoryTrigger = z.enum(['revenge', 'war', 'raid', 'brawl']);
+export type StoryTrigger = z.infer<typeof StoryTrigger>;
+
 const EncounterBase = {
   id: Id,
   minDanger: z.number().int().min(0).max(10),
@@ -225,10 +229,13 @@ export const EncounterSchema = z.discriminatedUnion('kind', [
     reinforcements: z.array(Id).min(1).max(3).optional(),
     /** M16.4: 무리가 펼치는 진법 (reinforcements 필요) */
     formation: Id.optional(),
+    /** 서사 무리 전투: 이 장면에서만 고른다 (무작위 굴림에서 빠진다) */
+    triggers: z.array(StoryTrigger).min(1).optional(),
   }),
   z.object({ ...EncounterBase, kind: z.literal('event'), effects: EffectsSchema }),
 ]);
 export type Encounter = z.infer<typeof EncounterSchema>;
+export type CombatEncounter = Extract<Encounter, { kind: 'combat' }>;
 
 /**
  * M16.4 적 진법. 진이 살아 있는 동안 적의 타격이 세지고(power), 포위진은 진안이 아닌 자를 감싸고(guard),
@@ -545,6 +552,12 @@ export const WorldTextSchema = z.object({
   graveFoe: Texts,
   familySect: Texts, // M11: 가문의 문파 소문 ({sect}·{founder}·{where})
   revengeDone: Texts,
+  // 서사 무리 전투: 처음 몰려올 때의 이유 ({faction} 세력 이름, {name} 앞장선 인물)
+  groupRevenge: Texts,
+  groupWarGuard: Texts,
+  groupWarPatrol: Texts,
+  groupRaid: Texts,
+  groupBrawl: Texts,
 });
 export type WorldText = z.infer<typeof WorldTextSchema>;
 
@@ -560,6 +573,12 @@ export const BalanceSchema = z.object({
   combo: z.object({
     bonus: z.number().min(1).max(3),
     internalCost: z.number().int().min(0),
+  }),
+  /** 서사 무리 전투: 끄면 모든 장면이 1:1. raidChance 산적의 습격이 무리가 될 확률, maxFoes 적 최대 수 */
+  storyGroups: z.object({
+    enabled: z.boolean(),
+    raidChance: z.number().min(0).max(1),
+    maxFoes: z.number().int().min(1).max(4),
   }),
   companions: z.object({
     minRelation: z.number().int().min(0).max(100),

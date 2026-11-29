@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { getRegion } from '../src/content/lookup.js';
+import { parseContent } from '../src/content/load.js';
+import type { Content } from '../src/content/schema.js';
+import { Ctx } from '../src/engine/context.js';
+import { rollEncounter } from '../src/engine/encounter.js';
+import { storyGroup } from '../src/engine/story-group.js';
+import type { GameState } from '../src/engine/state.js';
+import type { Terrain } from '../src/content/schema.js';
+import { content, game } from './helpers/fixtures.js';
+
+const TRIGGERS = ['revenge', 'war', 'raid', 'brawl'] as const;
+const tagged = content.encounters.filter((e) => e.kind === 'combat' && e.triggers);
+
+/** 주어진 지형·위험도의 칸으로 주인공을 옮긴다 */
+export function placeAt(s: GameState, terrain: Terrain, danger: number): void {
+  const i = s.world.tiles.findIndex(
+    (t) => t.terrain === terrain && getRegion(content, t.regionId).danger === danger,
+  );
+  if (i < 0) throw new Error(`${terrain} 위험도 ${danger} 칸이 없다`);
+  s.player.x = i % s.world.width;
+  s.player.y = Math.floor(i / s.world.width);
+}
+
+describe('서사 무리 전투: 데이터와 고르기', () => {
+  it('장면마다 무리 인카운터가 있고, 무리 인카운터는 모두 장면용이다', () => {
+    for (const t of TRIGGERS)
+      expect(
+        tagged.some((e) => e.kind === 'combat' && e.triggers?.includes(t)),
+        t,
+      ).toBe(true);
+    const untaggedGroups = content.encounters.filter(
+      (e) => e.kind === 'combat' && e.reinforcements && !e.triggers,
+    );
+    expect(untaggedGroups.map((e) => e.id)).toEqual([]);
+  });
+
+  it('무작위 굴림은 장면용 무리를 고르지 않는다', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const s = game(seed);
+      placeAt(s, '산악', 6);
+      const ctx = new Ctx(s, content);
+      for (let i = 0; i < 10; i++) {
+        ctx.s.status = 'exploring';
+        ctx.s.combat = null;
+        rollEncounter(ctx, 1, i % 2 === 0);
+        const combat = ctx.s.combat as GameState['combat'];
+        expect(combat?.enemies.length ?? 1, `seed ${seed}`).toBe(1);
+      }
+    }
+  });
+
+  it('storyGroup 은 장면·세력·위험도·지형으로 거르고, 없으면 null', () => {
+    const s = game();
+    placeAt(s, '산악', 6);
+    const ctx = new Ctx(s, content);
+    const raid = storyGroup(ctx, 'raid');
+    expect(raid?.kind === 'combat' && raid.triggers).toContain('raid');
+    const heukrang = storyGroup(ctx, 'revenge', 'heukrang');
+    expect(heukrang?.faction).toBe('heukrang');
+    expect(storyGroup(ctx, 'revenge', 'no_such_faction')).toBeNull();
+    placeAt(s, '평야', 1);
+    expect(storyGroup(ctx, 'raid')).toBeNull();
+  });
+
+  it('복수·전쟁 무리에 세력이 없으면 데이터 검증에서 걸린다', () => {
+    const raw = structuredClone(content) as unknown as {
+      encounters: { id: string; faction?: string; triggers?: string[] }[];
+    };
+    const enc = raw.encounters.find((e) => e.triggers?.includes('revenge'))!;
+    delete enc.faction;
+    expect(() => parseContent(raw)).toThrow(/triggers/);
+  });
+
+  it('무리 전투를 끄면 storyGroup 은 늘 null', () => {
+    const off: Content = {
+      ...content,
+      balance: {
+        ...content.balance,
+        storyGroups: { ...content.balance.storyGroups, enabled: false },
+      },
+    };
+    const s = game();
+    placeAt(s, '산악', 6);
+    expect(storyGroup(new Ctx(s, off), 'raid')).toBeNull();
+  });
+});

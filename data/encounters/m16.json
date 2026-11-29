@@ -7,6 +7,7 @@
     "weight": 0.4,
     "enemyId": "wolf_pack",
     "reinforcements": ["wolf_pack"],
+    "triggers": ["raid"],
     "terrains": ["산악", "평야"],
     "text": [
       "늑대 울음이 두 방향에서 들린다. 무리 둘이 한꺼번에 몰려온다.",
@@ -22,6 +23,7 @@
     "weight": 0.4,
     "enemyId": "heukrang_raider",
     "reinforcements": ["nokrim_thug"],
+    "triggers": ["revenge", "war", "raid"],
     "faction": "heukrang",
     "terrains": ["산악"],
     "text": [
@@ -39,6 +41,7 @@
     "enemyId": "river_raider_lieutenant",
     "reinforcements": ["river_pirate", "river_pirate"],
     "formation": "jangang_wheel",
+    "triggers": ["revenge", "war"],
     "faction": "jangang",
     "terrains": ["강호"],
     "text": [
@@ -55,6 +58,7 @@
     "weight": 0.4,
     "enemyId": "salt_smuggler",
     "reinforcements": ["river_pirate"],
+    "triggers": ["revenge", "war"],
     "faction": "jangang",
     "terrains": ["강호"],
     "text": [
@@ -72,6 +76,7 @@
     "enemyId": "cult_acolyte",
     "reinforcements": ["cult_needler", "cult_acolyte"],
     "formation": "jeogyeom_hwaryun",
+    "triggers": ["revenge", "war"],
     "faction": "jeogyeom",
     "terrains": ["사막"],
     "text": [
@@ -88,6 +93,7 @@
     "weight": 0.4,
     "enemyId": "cult_scout",
     "reinforcements": ["cult_scout"],
+    "triggers": ["revenge", "war"],
     "faction": "jeogyeom",
     "terrains": ["사막"],
     "text": [
@@ -104,6 +110,7 @@
     "weight": 0.4,
     "enemyId": "sand_bandit",
     "reinforcements": ["salt_road_raider"],
+    "triggers": ["raid"],
     "terrains": ["사막"],
     "text": [
       "모래바람 속에서 마적 둘이 말을 몰아온다.",
@@ -119,6 +126,7 @@
     "weight": 0.3,
     "enemyId": "desert_scorpion",
     "reinforcements": ["sand_viper"],
+    "triggers": ["raid"],
     "terrains": ["사막"],
     "text": [
       "모래가 꿈틀거린다. 거대 전갈과 모래 독사가 함께 기어 나온다.",
@@ -134,7 +142,8 @@
     "weight": 0.3,
     "enemyId": "bounty_hunter",
     "reinforcements": ["escort_deserter"],
-    "terrains": ["평야"],
+    "triggers": ["brawl"],
+    "terrains": ["평야", "도시"],
     "text": [
       "현상금 사냥꾼이 방을 펼쳐 얼굴을 대조한다. 옆의 낙오 무사가 도를 뽑는다.",
       "\"닮았군.\" 현상금 사냥꾼과 표국 낙오 무사가 길을 막는다.",
@@ -149,6 +158,7 @@
     "weight": 0.4,
     "enemyId": "tomb_gang_leader",
     "reinforcements": ["grave_robber", "grave_robber"],
+    "triggers": ["raid"],
     "terrains": ["산악", "평야"],
     "text": [
       "무덤가에서 삽 소리가 멎는다. 도굴단 우두머리가 도굴꾼 둘을 데리고 나선다.",
@@ -164,7 +174,8 @@
     "weight": 0.3,
     "enemyId": "gambling_enforcer",
     "reinforcements": ["drunken_brawler"],
-    "terrains": ["평야", "강호"],
+    "triggers": ["brawl"],
+    "terrains": ["평야", "강호", "도시"],
     "text": [
       "도박장 해결사가 취한 무인을 데리고 다가온다. 빚을 받으러 왔다는 얼굴이다.",
       "\"사람을 잘못 봤나? 상관없다.\" 해결사와 술 취한 무인이 길을 막는다.",
@@ -179,7 +190,8 @@
     "weight": 0.3,
     "enemyId": "iron_fist_monk",
     "reinforcements": ["fake_monk"],
-    "terrains": ["산악"],
+    "triggers": ["brawl"],
+    "terrains": ["산악", "도시"],
     "text": [
       "파계승과 가짜 탁발승이 산길을 막는다. 시주를 강요하는 눈빛이다.",
       "목탁 대신 주먹을 쥔 승려 둘이 다가온다.",
@@ -194,6 +206,7 @@
     "weight": 0.4,
     "enemyId": "camp_spearman",
     "reinforcements": ["southern_hill_bandit", "southern_hill_bandit"],
+    "triggers": ["revenge", "war", "raid"],
     "faction": "heukrang",
     "terrains": ["밀림", "산악"],
     "text": [
@@ -210,6 +223,7 @@
     "weight": 0.3,
     "enemyId": "swamp_pirate",
     "reinforcements": ["swamp_pirate"],
+    "triggers": ["raid"],
     "terrains": ["밀림", "강호"],
     "text": [
       "늪지 갈대 사이에서 수적 둘이 거룻배를 밀고 나온다.",
@@ -225,6 +239,7 @@
     "weight": 0.4,
     "enemyId": "poison_herbalist",
     "reinforcements": ["gu_sorcerer"],
+    "triggers": ["revenge", "war"],
     "faction": "mandok",
     "terrains": ["밀림"],
     "text": [
@@ -241,6 +256,7 @@
     "weight": 0.3,
     "enemyId": "black_panther",
     "reinforcements": ["venom_spiders"],
+    "triggers": ["raid"],
     "terrains": ["밀림"],
     "text": [
       "흑표범이 나무에서 뛰어내린다. 발밑에서는 독거미 떼가 몰려든다.",
@@ -256,6 +272,7 @@
     "weight": 0.4,
     "enemyId": "ice_raider",
     "reinforcements": ["avalanche_bandit", "avalanche_bandit"],
+    "triggers": ["raid"],
     "terrains": ["설원"],
     "text": [
       "눈더미 뒤에서 빙하 약탈자와 설산 산적 둘이 나타난다.",
@@ -271,6 +288,7 @@
     "weight": 0.3,
     "enemyId": "outer_palace_disciple",
     "reinforcements": ["outer_palace_disciple"],
+    "triggers": ["revenge", "war"],
     "faction": "bukhae",
     "terrains": ["설원"],
     "text": [
@@ -287,6 +305,7 @@
     "weight": 0.4,
     "enemyId": "frost_wolf",
     "reinforcements": ["starving_snow_wolf", "starving_snow_wolf"],
+    "triggers": ["raid"],
     "terrains": ["설원"],
     "text": [
       "서리 늑대 우두머리가 울부짖자 굶주린 늑대 둘이 따라붙는다.",
@@ -303,6 +322,7 @@
     "enemyId": "palace_warden",
     "reinforcements": ["outer_palace_disciple", "outer_palace_disciple"],
     "formation": "bukhae_hanseol",
+    "triggers": ["revenge", "war"],
     "faction": "bukhae",
     "terrains": ["설원"],
     "text": [
@@ -319,6 +339,7 @@
     "weight": 0.4,
     "enemyId": "mercenary_captain",
     "reinforcements": ["army_deserter", "army_deserter"],
+    "triggers": ["raid"],
     "terrains": ["평야"],
     "text": [
       "용병대장이 탈영병 둘을 거느리고 길을 막는다. 몸값을 받을 생각이다.",
@@ -334,6 +355,7 @@
     "weight": 0.3,
     "enemyId": "blood_blade",
     "reinforcements": ["whirling_saber"],
+    "triggers": ["raid"],
     "terrains": ["산악", "사막"],
     "text": [
       "피 냄새를 풍기는 혈도객과 회선도객이 나란히 걸어온다.",
@@ -349,6 +371,7 @@
     "weight": 0.3,
     "enemyId": "sect_traitor",
     "reinforcements": ["ronin_swordsman"],
+    "triggers": ["raid"],
     "terrains": ["평야", "산악"],
     "text": [
       "사문 배신자가 떠돌이 낭인을 고용해 길목을 지킨다.",
@@ -364,6 +387,7 @@
     "weight": 0.4,
     "enemyId": "heukrang_lieutenant",
     "reinforcements": ["heukrang_raider"],
+    "triggers": ["revenge", "war", "raid"],
     "faction": "heukrang",
     "terrains": ["산악"],
     "text": [
@@ -380,6 +404,7 @@
     "weight": 0.4,
     "enemyId": "flame_priest",
     "reinforcements": ["cult_acolyte", "cult_acolyte"],
+    "triggers": ["revenge", "war"],
     "faction": "jeogyeom",
     "terrains": ["사막"],
     "text": [
@@ -396,6 +421,7 @@
     "weight": 0.3,
     "enemyId": "frost_swordsman",
     "reinforcements": ["outer_palace_disciple"],
+    "triggers": ["revenge", "war"],
     "faction": "bukhae",
     "terrains": ["설원"],
     "text": [
@@ -412,6 +438,7 @@
     "weight": 0.3,
     "enemyId": "pirate_captain",
     "reinforcements": ["river_raider_lieutenant"],
+    "triggers": ["revenge", "war"],
     "faction": "jangang",
     "terrains": ["강호"],
     "text": [
@@ -428,6 +455,7 @@
     "weight": 0.3,
     "enemyId": "bandit_king",
     "reinforcements": ["heukrang_raider", "nokrim_thug"],
+    "triggers": ["revenge", "war", "raid"],
     "faction": "heukrang",
     "terrains": ["산악"],
     "text": [
@@ -444,6 +472,7 @@
     "weight": 0.3,
     "enemyId": "cult_elder",
     "reinforcements": ["cult_enforcer"],
+    "triggers": ["revenge", "war"],
     "faction": "jeogyeom",
     "terrains": ["사막"],
     "text": [
@@ -460,6 +489,7 @@
     "weight": 0.3,
     "enemyId": "mandok_elder",
     "reinforcements": ["poison_herbalist", "gu_sorcerer"],
+    "triggers": ["revenge", "war"],
     "faction": "mandok",
     "terrains": ["밀림"],
     "text": [

@@ -39,6 +39,8 @@ export function parseContent(raw: unknown): Content {
     if (e.kind === 'combat')
       for (const enemy of [e.enemyId, ...(e.reinforcements ?? [])])
         ref(enemyIds.has(enemy), `encounters.${e.id} → ${enemy}`);
+    if (e.kind === 'combat' && e.triggers?.some((t) => t === 'revenge' || t === 'war'))
+      ref(!!e.faction, `encounters.${e.id} 복수·전쟁 triggers 에는 faction 이 필요합니다`);
     if (e.kind === 'combat' && e.formation) {
       const formation = c.formations.find((f) => f.id === e.formation);
       const members = 1 + (e.reinforcements?.length ?? 0);
