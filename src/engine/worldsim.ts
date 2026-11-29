@@ -21,6 +21,7 @@ import type { Npc } from './state.js';
 import { computeTerritory } from './territory.js';
 import { dailyCompanions } from './companions.js';
 import { dailyFamily } from './family-life.js';
+import { dailyOwnSect } from './sect-manage.js';
 
 const HOSTILE = -30;
 
@@ -52,6 +53,7 @@ export function dailyTick(ctx: Ctx): void {
   dailySectCheck(ctx);
   dailyCompanions(ctx);
   dailyFamily(ctx);
+  dailyOwnSect(ctx);
   landmarkRumor(ctx);
   if (ctx.s.day % ctx.c.balance.questRefreshDays === 0) refreshBoards(ctx);
 }

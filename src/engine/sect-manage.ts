@@ -175,3 +175,67 @@ export function manage(ctx: Ctx, action: ManageAction, index?: number): void {
       return dispatch(ctx, o, index ?? -1);
   }
 }
+
+/** 자정 1: 기한이 된 임무를 판정한다 (임무가 있을 때만 world 난수를 쓴다) */
+function resolveMissions(ctx: Ctx, o: OwnSect): void {
+  const b = ctx.c.balance.sectManage;
+  for (const job of o.missions.filter((x) => x.dueDay <= ctx.s.day)) {
+    const mission = ctx.c.missions.find((x) => x.id === job.missionId);
+    const team = o.members.filter((m) => job.memberIds.includes(m.id));
+    for (const m of team) m.missionId = null;
+    // shortcut: 데이터에서 사라진 임무는 결과 없이 돌아온다 — 임무 id는 지우지 않는 규칙이라 생기지 않음
+    if (!mission) continue;
+    const won = ctx.rng('world').chance(missionOdds(ctx, mission, team));
+    const names = team.map((m) => m.name).join('·');
+    if (won) {
+      o.treasury += mission.silver;
+      const hq = o.influence.find((x) => x.siteId === o.siteId);
+      if (hq) hq.amount = Math.min(100, hq.amount + mission.influence);
+      else if (mission.influence) o.influence.push({ siteId: o.siteId, amount: mission.influence });
+      for (const m of team) {
+        m.exp += mission.exp;
+        m.loyalty = Math.min(100, m.loyalty + b.successLoyalty);
+      }
+      ctx.say(`⚑ 「${mission.name}」 성공 — ${names}이(가) 돌아왔다. 금고 +${mission.silver}냥.`);
+    } else {
+      for (const m of team) m.loyalty = Math.max(0, m.loyalty - b.failLoyalty);
+      ctx.say(
+        `⚑ 「${mission.name}」 실패 — ${names}이(가) 빈손으로 돌아왔다. 충성 −${b.failLoyalty}.`,
+      );
+    }
+  }
+  o.missions = o.missions.filter((x) => x.dueDay > ctx.s.day);
+}
+
+/** 자정 2: settleEvery일마다 영향력 수입을 받고 녹봉을 준다. 충성 0인 문도는 떠난다. */
+function settle(ctx: Ctx, o: OwnSect): void {
+  const b = ctx.c.balance.sectManage;
+  if (ctx.s.day - o.lastSettleDay < b.settleEvery) return;
+  o.lastSettleDay = ctx.s.day;
+  const income = weeklyIncome(ctx, o);
+  const wage = weeklyWage(ctx, o);
+  const paid = o.treasury + income >= wage;
+  o.treasury = Math.max(0, o.treasury + income - wage);
+  for (const m of o.members)
+    m.loyalty = paid
+      ? Math.min(100, m.loyalty + b.paidLoyalty)
+      : Math.max(0, m.loyalty - b.unpaidLoyalty);
+  ctx.say(
+    `⚑ 문파 정산 — 수입 ${income}냥 · 녹봉 ${wage}냥${paid ? '' : ' (체불, 충성 −' + b.unpaidLoyalty + ')'} · 금고 ${o.treasury}냥`,
+  );
+  const gone = o.members.filter((m) => m.loyalty <= 0);
+  if (!gone.length) return;
+  const ids = new Set(gone.map((m) => m.id));
+  o.members = o.members.filter((m) => !ids.has(m.id));
+  for (const job of o.missions) job.memberIds = job.memberIds.filter((id) => !ids.has(id));
+  o.missions = o.missions.filter((job) => job.memberIds.length > 0);
+  ctx.say(`${gone.map((m) => m.name).join('·')}이(가) 「${o.name}」을(를) 떠났다.`);
+}
+
+/** 자정 (worldsim의 하루 틱 끝): 임무 결과 → 주 정산 */
+export function dailyOwnSect(ctx: Ctx): void {
+  const o = ctx.s.ownSect;
+  if (!o) return;
+  resolveMissions(ctx, o);
+  settle(ctx, o);
+}
