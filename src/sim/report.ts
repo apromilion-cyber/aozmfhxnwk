@@ -65,6 +65,21 @@ export interface RunSummary {
   insight: Record<string, number>;
   /** M15.7: 후반 성장 — 돌파 시도·실패·돌파하다 죽었는가 · 끝에 운용한 심법 · 이번 생애에 만든 자창무공 수 */
   growth: LateGrowth;
+  /** M16.7: 동료와 전투 */
+  party: PartySummary;
+}
+
+export interface PartySummary {
+  /** 동료를 한 번이라도 들였는가 · 동료와 함께한 날 수 */
+  hired: boolean;
+  companionDays: number;
+  /** 치른 전투 수 · 그중 적이 둘 이상인 전투 · 전투 중에 낸 명령 수 */
+  combats: number;
+  groupCombats: number;
+  combatCommands: number;
+  /** 전투 중에 죽었는가 · 무리 전투에서 죽었는가 */
+  combatDeath: boolean;
+  groupDeath: boolean;
 }
 
 export interface LateGrowth {
@@ -129,8 +144,36 @@ export function summarizeRun(i: number, c: Content, opts: RunOptions = {}): RunS
   let delveEntries = 0;
   let delveDeath = false;
   let fortunes = 0;
+  const party: PartySummary = {
+    hired: false,
+    companionDays: 0,
+    combats: 0,
+    groupCombats: 0,
+    combatCommands: 0,
+    combatDeath: false,
+    groupDeath: false,
+  };
+  const withCompanion = new Set<number>();
+  let lastGroup = false;
   const observe = (s: GameState) => {
     if (s.status === 'event' && prevStatus !== 'event') fortunes++;
+    // 직전 상태가 전투였으면 이번 명령은 전투 중에 낸 것이다
+    if (prevStatus === 'combat') party.combatCommands++;
+    if (s.combat && s.status === 'combat') {
+      if (prevStatus !== 'combat') {
+        lastGroup = s.combat.enemies.length > 1;
+        party.combats++;
+        if (lastGroup) party.groupCombats++;
+      }
+    }
+    if (s.status === 'dead' && prevStatus === 'combat') {
+      party.combatDeath = true;
+      party.groupDeath = lastGroup;
+    }
+    if (s.player.companions.length > 0) {
+      party.hired = true;
+      withCompanion.add(Math.floor(dayOf(s, c)));
+    }
     if (s.delve && !inDelve) delveEntries++;
     if (s.status === 'dead' && inDelve) delveDeath = true;
     inDelve = !!s.delve;
@@ -207,6 +250,7 @@ export function summarizeRun(i: number, c: Content, opts: RunOptions = {}): RunS
       heart: p.heart,
       created: p.flags.filter((f) => f.startsWith('created:')).length,
     },
+    party: { ...party, companionDays: withCompanion.size },
     wide: {
       zones: [...state.record.zones],
       travels: state.record.travels,

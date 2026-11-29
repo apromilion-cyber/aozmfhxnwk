@@ -334,12 +334,81 @@ export const lateGrowthSection: Section = {
   },
 };
 
+/** MVP(M13.7 커밋, 1:1 전투)의 전투 한 번 평균 명령 수. 기본 봇 400판, M16.7에서 잰 값 */
+export const MVP_COMMANDS_PER_COMBAT = 3.5;
+
+/** 동료와 전투의 수치 (M16.7) */
+export interface PartyStats {
+  runs: number;
+  hired: number;
+  /** 모든 판의 생존일 가운데 동료와 함께한 날의 비율 */
+  companionDayShare: number;
+  groupShare: number;
+  commandsPerCombat: number;
+  vsMvp: number;
+  deaths: number;
+  combatDeathShare: number;
+  groupDeathShare: number;
+}
+
+export function partyStats(runs: readonly RunSummary[]): PartyStats {
+  const sum = (f: (r: RunSummary) => number) => runs.reduce((a, r) => a + f(r), 0);
+  const dead = runs.filter((r) => r.cause !== null);
+  const combats = sum((r) => r.party.combats);
+  const perCombat = ratio(
+    sum((r) => r.party.combatCommands),
+    combats,
+  );
+  return {
+    runs: runs.length,
+    hired: ratio(runs.filter((r) => r.party.hired).length, runs.length),
+    companionDayShare: ratio(
+      sum((r) => r.party.companionDays),
+      sum((r) => r.days),
+    ),
+    groupShare: ratio(
+      sum((r) => r.party.groupCombats),
+      combats,
+    ),
+    commandsPerCombat: perCombat,
+    vsMvp: perCombat / MVP_COMMANDS_PER_COMBAT,
+    deaths: dead.length,
+    combatDeathShare: ratio(dead.filter((r) => r.party.combatDeath).length, dead.length),
+    groupDeathShare: ratio(dead.filter((r) => r.party.groupDeath).length, dead.length),
+  };
+}
+
+/** 동료와 전투 (M16.7): 동료 동행, 무리 전투 비율과 사망, 전투 한 번의 명령 수 */
+export const partySection: Section = {
+  id: 'party',
+  title: '동료와 전투',
+  ready: (input) => input.runs.length > 0,
+  console: ({ runs }) => {
+    const p = partyStats(runs);
+    return [
+      `동료와 전투: 동료를 들인 판 ${pct(p.hired)} · 동행한 날 ${pct(p.companionDayShare)} · 무리 전투 ${pct(p.groupShare)} · 무리 전투 사망 ${pct(p.groupDeathShare)}(전체 사망 대비) · 전투당 명령 ${p.commandsPerCombat.toFixed(2)}(MVP ${MVP_COMMANDS_PER_COMBAT} 대비 ${pct(p.vsMvp)})`,
+    ];
+  },
+  markdown: ({ runs }) => {
+    const p = partyStats(runs);
+    return [
+      `기본 봇 ${p.runs}판의 첫 생애. M16 완료 기준: 동료를 켠 판과 끈 판의 생존 중앙값 차 20% 이내(\`--compare companionsEnabled=false\`) · 무리 전투 사망이 전체 사망의 30% 이하 · 전투 한 번의 평균 명령 수가 MVP(${MVP_COMMANDS_PER_COMBAT})의 1.5배 이하.`,
+      '',
+      `- 동료를 한 번이라도 들인 판 ${pct(p.hired)} · 모든 판의 생존일 가운데 동료와 함께한 날 ${pct(p.companionDayShare)}`,
+      `- 전투 가운데 무리 전투(적 둘 이상) ${pct(p.groupShare)}`,
+      `- 사망 ${p.deaths}판 · 전투 중 사망 ${pct(p.combatDeathShare)} · 무리 전투 사망 ${pct(p.groupDeathShare)}`,
+      `- 전투 한 번의 평균 명령 수 ${p.commandsPerCombat.toFixed(2)} — MVP 대비 ${pct(p.vsMvp)}`,
+    ];
+  },
+};
+
 /** 등록된 섹션 (순서대로 출력) */
 export const SECTIONS: readonly Section[] = [
   lateCurveSection,
   wideSection,
   insightSection,
   lateGrowthSection,
+  partySection,
 ];
 
 export function renderSections(
