@@ -3,13 +3,16 @@
  * 문파 원수의 복수(revenge) · 세력 전쟁(war) · 산적의 습격(raid) · 패싸움(brawl).
  * 장면용 무리는 인카운터의 `triggers`로 표시하며, 무작위 굴림(`rollEncounter`)에서 빠진다.
  */
-import { getEnemy } from '../content/lookup.js';
+import { getEnemy, getFaction } from '../content/lookup.js';
 import type { CombatEncounter, StoryTrigger } from '../content/schema.js';
 import { siteAt, tileAt } from '../world/generate.js';
 import { enemyFoe, startCombat } from './combat.js';
+import { isCompanion } from './companions.js';
 import type { Ctx } from './context.js';
 import { currentDanger } from './encounter.js';
-import type { Foe } from './state.js';
+import { npcFoe, npcsHere } from './npc.js';
+import { isHostileFaction } from './reputation.js';
+import type { Foe, Npc } from './state.js';
 
 /** 장면 알림 문장의 키 (`data/world-text.json`) */
 export type GroupText =
@@ -66,3 +69,46 @@ export function startGroup(
 /** 지금 칸이 마을인가 */
 export const inTown = (ctx: Ctx): boolean =>
   siteAt(ctx.s.world, ctx.s.player.x, ctx.s.player.y)?.kind === 'town';
+
+/** 인물과의 싸움이 어떻게 시작됐는가: 습격 · 시비(패싸움) · 생사결투(늘 1:1) */
+export type NpcFightScene = 'ambush' | 'brawl' | 'duel';
+
+/** 같은 칸의 같은 세력 인물 (본인·동료 제외) */
+function factionMates(ctx: Ctx, npc: Npc): Npc[] {
+  if (!npc.factionId) return [];
+  return npcsHere(ctx.s).filter(
+    (n) => n.id !== npc.id && n.factionId === npc.factionId && !isCompanion(ctx, n.id),
+  );
+}
+
+const membersOf = (ctx: Ctx, enc: CombatEncounter | null): Foe[] =>
+  enc ? groupMembers(ctx, enc) : [];
+
+/**
+ * 인물과 싸움을 시작한다. 적대 세력의 습격은 그 세력이 무리로(복수), 시비는 같은 세력 인물이
+ * 가세한다(패싸움). 개인 원한의 습격과 생사결투는 1:1이다.
+ */
+export function startNpcFight(ctx: Ctx, npc: Npc, scene: NpcFightScene): void {
+  const rule = ctx.c.balance.storyGroups;
+  let extra: Foe[] = [];
+  let announce: GroupText | null = null;
+  if (rule.enabled && scene === 'ambush' && isHostileFaction(ctx, npc.factionId)) {
+    const mates = factionMates(ctx, npc).map((n) => npcFoe(n, ctx.c));
+    extra = [...mates, ...membersOf(ctx, storyGroup(ctx, 'revenge', npc.factionId))];
+    announce = 'groupRevenge';
+  } else if (rule.enabled && scene === 'brawl') {
+    const mates = factionMates(ctx, npc).map((n) => npcFoe(n, ctx.c));
+    // 세력 없는 건달은 마을의 패거리를 부른다
+    extra =
+      mates.length || npc.factionId || !inTown(ctx)
+        ? mates
+        : membersOf(ctx, storyGroup(ctx, 'brawl'));
+    announce = 'groupBrawl';
+  }
+  extra = extra.slice(0, rule.maxFoes - 1);
+  if (extra.length && announce) {
+    const faction = npc.factionId ? getFaction(ctx.c, npc.factionId).name : '';
+    ctx.say(ctx.worldText(announce, { faction, name: npc.name }));
+  }
+  startCombat(ctx, npcFoe(npc, ctx.c), { reinforcements: extra });
+}

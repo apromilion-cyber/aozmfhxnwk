@@ -5,10 +5,10 @@ import { isCompanion } from './companions.js';
 import { getEnemy } from '../content/lookup.js';
 import type { Ctx } from './context.js';
 import { applyEffects } from './effects.js';
-import { NPC_GRUDGE_THRESHOLD, npcFoe, npcRealmIndex, npcsHere } from './npc.js';
+import { NPC_GRUDGE_THRESHOLD, npcRealmIndex, npcsHere } from './npc.js';
 import { realmFor } from '../content/lookup.js';
 import { isHostileFaction } from './reputation.js';
-import { storyGroup, startGroup } from './story-group.js';
+import { startGroup, startNpcFight, storyGroup } from './story-group.js';
 import { territoryAt } from './territory.js';
 
 export function currentDanger(ctx: Ctx): number {
@@ -105,7 +105,7 @@ export function checkNpcAmbush(ctx: Ctx): boolean {
     if (!rng.chance(hostile ? ctx.c.balance.npcAmbushChance : 0.25)) continue;
     ctx.s.record.encounters += 1;
     ctx.say('', ctx.worldText('npcAmbush', { name: npc.name, player: ctx.s.player.name }));
-    startCombat(ctx, npcFoe(npc, ctx.c));
+    startNpcFight(ctx, npc, 'ambush');
     return true;
   }
   return false;

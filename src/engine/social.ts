@@ -1,17 +1,10 @@
 import type { Content } from '../content/schema.js';
 import { getFaction } from '../content/lookup.js';
-import { startCombat } from './combat.js';
+import { startNpcFight } from './story-group.js';
 import { isCompanion } from './companions.js';
 import { gainInsight } from './growth.js';
 import type { Ctx } from './context.js';
-import {
-  NPC_GRUDGE_THRESHOLD,
-  npcFoe,
-  npcLabel,
-  npcRealmIndex,
-  npcsHere,
-  npcWeapon,
-} from './npc.js';
+import { NPC_GRUDGE_THRESHOLD, npcLabel, npcRealmIndex, npcsHere, npcWeapon } from './npc.js';
 import { isHostileFaction, repLabel } from './reputation.js';
 import type { GameState } from './state.js';
 
@@ -49,7 +42,7 @@ export function talk(ctx: Ctx, index: number): void {
     (isHostileFaction(ctx, npc.factionId) || npc.relation <= NPC_GRUDGE_THRESHOLD)
   ) {
     ctx.say(ctx.worldText('greetHostile', { name: npc.name }));
-    if (npc.temper > 0.4) startCombat(ctx, npcFoe(npc, ctx.c));
+    if (npc.temper > 0.4) startNpcFight(ctx, npc, 'brawl');
     return;
   }
   ctx.say(ctx.worldText(mood >= 20 ? 'greetFriendly' : 'greetNeutral', { name: npc.name }));
@@ -79,5 +72,5 @@ export function challenge(ctx: Ctx, index: number): void {
   npc.relation = -100;
   const side = npc.factionId ? ` ${getFaction(ctx.c, npc.factionId).name}의 이름을 걸고` : '';
   ctx.say(`${npc.name}에게 도전장을 내민다.${side} 상대가 무기를 뽑는다!`);
-  startCombat(ctx, npcFoe(npc, ctx.c));
+  startNpcFight(ctx, npc, 'duel');
 }
