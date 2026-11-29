@@ -95,6 +95,7 @@ export function newGame(
     textMemory: {},
     tutorial: { on: setup.tutorial, seen: [] },
     familySect: setup.familySect,
+    ownSect: null,
   };
   applySetup(state, content, setup);
   assignTies(state.npcs, seed, new Set(state.npcs.map((n) => n.id)), content.balance.bonds);

@@ -12,7 +12,7 @@ import {
 } from './state-world.js';
 
 /** 세이브 포맷 버전. 구조 변경 시 반드시 올리고 migrations.ts 에 마이그레이션을 추가한다. */
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 
 /** 용도별 RNG 스트림. 한 시스템의 변경이 다른 시스템의 난수열을 흔들지 않게 분리한다. */
 export const RNG_STREAMS = ['encounter', 'combat', 'growth', 'narration', 'world'] as const;
@@ -70,6 +70,38 @@ export const TutorialSchema = z.object({ on: z.boolean(), seen: z.array(z.string
 export type Tutorial = z.infer<typeof TutorialSchema>;
 
 /** 게임 전체 상태. 순수 데이터(JSON 직렬화 가능)만 담는다. 세이브 검증에도 쓰인다. */
+const Int0 = z.number().int().min(0);
+const Pct = Int0.max(100);
+/** M18.1 플레이어 문파: 문도·금고·시설·영향권·임무 (규칙은 M18.2~) */
+const OwnSectSchema = z.object({
+  name: z.string(),
+  siteId: z.string(),
+  foundedDay: Int0,
+  treasury: Int0,
+  members: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      exp: Int0,
+      loyalty: Pct,
+      joinedDay: Int0,
+      missionId: z.string().nullable(),
+    }),
+  ),
+  facilities: z.array(z.string()),
+  influence: z.array(z.object({ siteId: z.string(), amount: Pct })),
+  missions: z.array(
+    z.object({
+      id: z.string(),
+      missionId: z.string(),
+      memberIds: z.array(z.string()),
+      startDay: Int0,
+      dueDay: Int0,
+    }),
+  ),
+  lastSettleDay: Int0,
+});
+
 export const GameStateSchema = z.object({
   version: z.literal(SAVE_VERSION),
   seed: z.number().int(),
@@ -130,9 +162,12 @@ export const GameStateSchema = z.object({
       livesAgo: z.number().int().min(1),
     })
     .nullable(),
+  /** M18: 이 생애에 세워 이끄는 문파 (창파 이끌기). 문도는 강호 인물이 아닌 가벼운 기록 */
+  ownSect: OwnSectSchema.nullable(),
 });
 export type GameState = z.infer<typeof GameStateSchema>;
 export type FamilySect = NonNullable<GameState['familySect']>;
+export type OwnSect = NonNullable<GameState['ownSect']>;
 
 export * from './state-combat.js';
 export * from './state-player.js';

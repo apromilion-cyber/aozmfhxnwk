@@ -264,6 +264,8 @@ export const MIGRATIONS: Record<number, (old: Raw, content: Content) => Raw> = {
     player: { ...obj(old.player), spouse: null, children: [], disciples: [] },
     record: { ...obj(old.record), bonds: { repaid: 0, avenged: 0, spread: 0 } },
   }),
+  // v13 → v14 (M18.1): 이 생애에 이끄는 문파 (옛 생애에는 없다)
+  13: (old) => ({ ...old, ownSect: null }),
 };
 
 /** v12→v13: 인물에 빈 기억과 관계를 붙이고 M17.2 규칙으로 관계를 채운다. */
