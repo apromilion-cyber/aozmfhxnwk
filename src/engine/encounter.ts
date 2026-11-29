@@ -8,6 +8,7 @@ import { applyEffects } from './effects.js';
 import { NPC_GRUDGE_THRESHOLD, npcFoe, npcRealmIndex, npcsHere } from './npc.js';
 import { realmFor } from '../content/lookup.js';
 import { isHostileFaction } from './reputation.js';
+import { storyGroup, startGroup } from './story-group.js';
 import { territoryAt } from './territory.js';
 
 export function currentDanger(ctx: Ctx): number {
@@ -41,6 +42,17 @@ export function rollEncounter(ctx: Ctx, chance: number, combatOnly = false): boo
   const terrain = tileAt(ctx.s.world, ctx.s.player.x, ctx.s.player.y)?.terrain;
   const site = siteAt(ctx.s.world, ctx.s.player.x, ctx.s.player.y);
   const landmark = site?.kind === 'landmark' ? site.refId : null;
+  // 산적의 습격: 산악이나 산적 세력의 땅에서 쉬거나 길을 가다 기습당하면 무리가 된다
+  const banditGround =
+    terrain === '산악' ||
+    (!!owner && ctx.c.factions.find((f) => f.id === owner)?.kind === 'bandits');
+  if (combatOnly && banditGround && rng.chance(ctx.c.balance.storyGroups.raidChance)) {
+    const raid = storyGroup(ctx, 'raid');
+    if (raid) {
+      startGroup(ctx, raid, 'groupRaid');
+      return true;
+    }
+  }
   const candidates = ctx.c.encounters.filter(
     (e) =>
       (e.landmark ? e.landmark === landmark : true) &&

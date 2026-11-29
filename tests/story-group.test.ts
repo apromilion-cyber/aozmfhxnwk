@@ -39,7 +39,14 @@ describe('서사 무리 전투: 데이터와 고르기', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const s = game(seed);
       placeAt(s, '산악', 6);
-      const ctx = new Ctx(s, content);
+      // 산적의 습격(raid)은 따로 본다: 여기서는 무작위 후보만
+      const ctx = new Ctx(s, {
+        ...content,
+        balance: {
+          ...content.balance,
+          storyGroups: { ...content.balance.storyGroups, raidChance: 0 },
+        },
+      });
       for (let i = 0; i < 10; i++) {
         ctx.s.status = 'exploring';
         ctx.s.combat = null;
@@ -83,5 +90,39 @@ describe('서사 무리 전투: 데이터와 고르기', () => {
     const s = game();
     placeAt(s, '산악', 6);
     expect(storyGroup(new Ctx(s, off), 'raid')).toBeNull();
+  });
+});
+
+const withBalance = (patch: Partial<Content['balance']['storyGroups']>): Content => ({
+  ...content,
+  balance: { ...content.balance, storyGroups: { ...content.balance.storyGroups, ...patch } },
+});
+const RAID_LINES = content.worldText.groupRaid;
+
+describe('서사 무리 전투: 산적의 습격', () => {
+  it('산악의 기습은 raidChance 확률로 산적 무리가 되고, 이유를 알린다', () => {
+    const s = game();
+    placeAt(s, '산악', 6);
+    const ctx = new Ctx(s, withBalance({ raidChance: 1 }));
+    expect(rollEncounter(ctx, 1, true)).toBe(true);
+    const combat = ctx.s.combat as GameState['combat'];
+    expect(combat!.enemies.length).toBeGreaterThan(1);
+    expect(ctx.out.some((l) => RAID_LINES.some((t) => typeof t === 'string' && l === t))).toBe(
+      true,
+    );
+  });
+
+  it('raidChance 0 이거나 산악·산적 땅이 아니면 지금처럼 1:1', () => {
+    const s = game();
+    placeAt(s, '산악', 6);
+    const ctx = new Ctx(s, withBalance({ raidChance: 0 }));
+    rollEncounter(ctx, 1, true);
+    expect((ctx.s.combat as GameState['combat'])?.enemies.length ?? 1).toBe(1);
+    const t = game();
+    placeAt(t, '사막', 5);
+    const ctx2 = new Ctx(t, withBalance({ raidChance: 1 }));
+    if (ctx2.s.territory[t.player.y * t.world.width + t.player.x] === 'heukrang') return;
+    rollEncounter(ctx2, 1, true);
+    expect((ctx2.s.combat as GameState['combat'])?.enemies.length ?? 1).toBe(1);
   });
 });
