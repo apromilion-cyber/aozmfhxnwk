@@ -17,7 +17,7 @@
     "kin": 0.8,
     "friend": 0.5,
     "enemy": 0.5,
-    "talkFavor": 20,
+    "talkFavor": 30,
     "maxTies": 3,
     "kinChance": 0.2
   },
