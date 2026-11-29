@@ -1,3 +1,4 @@
+import { startGroup, storyGroup } from './story-group.js';
 import { getFaction } from '../content/lookup.js';
 import { steps, type Site } from '../world/generate.js';
 import type { Ctx } from './context.js';
@@ -240,11 +241,18 @@ export function completeQuest(ctx: Ctx, q: Quest): void {
   }
 }
 
-/** 마을 도착 시 호송 의뢰 확인 */
-export function checkArrival(ctx: Ctx, siteId: string): void {
+/** 마을 도착 시 호송 의뢰 확인. 전쟁 정탐을 마치면 적 순찰대가 막아선다 (싸움이 시작되면 true) */
+export function checkArrival(ctx: Ctx, siteId: string): boolean {
+  let patrol: string | null = null;
   for (const q of [...ctx.s.player.quests]) {
-    if (q.kind === 'delivery' && q.destSiteId === siteId) completeQuest(ctx, q);
+    if (q.kind !== 'delivery' || q.destSiteId !== siteId) continue;
+    completeQuest(ctx, q);
+    if (q.eventId !== null && q.enemyFactionId) patrol = q.enemyFactionId;
   }
+  const enc = patrol && ctx.s.status !== 'combat' ? storyGroup(ctx, 'war', patrol) : null;
+  if (!patrol || !enc) return false;
+  startGroup(ctx, enc, 'groupWarPatrol', { faction: getFaction(ctx.c, patrol).name });
+  return true;
 }
 
 /** NPC 처치 시 현상수배 확인 */

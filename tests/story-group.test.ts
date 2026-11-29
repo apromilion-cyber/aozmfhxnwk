@@ -4,8 +4,9 @@ import { parseContent } from '../src/content/load.js';
 import type { Content } from '../src/content/schema.js';
 import { Ctx } from '../src/engine/context.js';
 import { rollEncounter } from '../src/engine/encounter.js';
+import { checkArrival } from '../src/engine/quests.js';
 import { startNpcFight, storyGroup } from '../src/engine/story-group.js';
-import type { GameState } from '../src/engine/state.js';
+import type { GameState, Quest } from '../src/engine/state.js';
 import type { Terrain } from '../src/content/schema.js';
 import { content, game } from './helpers/fixtures.js';
 
@@ -197,5 +198,69 @@ describe('서사 무리 전투: 복수와 패싸움', () => {
     const ctx = new Ctx(s, withBalance({ enabled: false }));
     startNpcFight(ctx, lead!, 'ambush');
     expect(foes(ctx).length).toBe(1);
+  });
+});
+
+const warQuest = (patch: Partial<Quest>): Quest => ({
+  id: 'q-war',
+  kind: 'bounty',
+  siteId: 'x',
+  title: '[전쟁] 시험 의뢰',
+  targetNpcId: null,
+  destSiteId: null,
+  deadlineDay: null,
+  rewardSilver: 10,
+  rewardFame: 1,
+  rewardFactionId: 'cheongun',
+  rewardRep: 5,
+  rewardInfamy: 0,
+  enemyFactionId: 'heukrang',
+  eventId: 1,
+  ...patch,
+});
+
+describe('서사 무리 전투: 세력 전쟁', () => {
+  it('전쟁 암살 표적과 싸우면 그 세력의 호위가 붙는다 (생사결투여도)', () => {
+    const s = game();
+    placeAt(s, '산악', 6);
+    const [target] = crowd(s, 'heukrang', 1);
+    s.player.quests = [warQuest({ targetNpcId: target!.id })];
+    const ctx = new Ctx(s, content);
+    startNpcFight(ctx, target!, 'duel');
+    expect(foes(ctx)[0]!.snapshot.npcId).toBe(target!.id);
+    expect(foes(ctx).length).toBeGreaterThan(1);
+    expect(ctx.out.some((l) => l.includes('호위'))).toBe(true);
+  });
+
+  it('전쟁이 아닌 현상수배 표적은 생사결투 1:1', () => {
+    const s = game();
+    placeAt(s, '산악', 6);
+    const [target] = crowd(s, 'heukrang', 1);
+    s.player.quests = [warQuest({ targetNpcId: target!.id, eventId: null })];
+    const ctx = new Ctx(s, content);
+    startNpcFight(ctx, target!, 'duel');
+    expect(foes(ctx).length).toBe(1);
+  });
+
+  it('적 본거지 정탐을 완수하면 돌아서는 길에 순찰대가 막아선다', () => {
+    const s = game();
+    const hq = s.world.sites.find((x) => x.factionId === 'heukrang')!;
+    s.player.x = hq.x;
+    s.player.y = hq.y;
+    s.player.quests = [warQuest({ kind: 'delivery', destSiteId: hq.id })];
+    // 본거지의 위험도와 상관없이 순찰대가 있게 한다
+    const c: Content = {
+      ...content,
+      encounters: content.encounters.map((e) =>
+        e.kind === 'combat' && e.triggers?.includes('war')
+          ? { ...e, minDanger: 0, maxDanger: 10, terrains: undefined }
+          : e,
+      ),
+    };
+    const ctx = new Ctx(s, c);
+    expect(checkArrival(ctx, hq.id)).toBe(true);
+    expect(ctx.s.player.quests).toEqual([]);
+    expect(foes(ctx).length).toBeGreaterThan(1);
+    expect(ctx.out.some((l) => l.includes('순찰대'))).toBe(true);
   });
 });

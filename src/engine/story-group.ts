@@ -86,13 +86,20 @@ const membersOf = (ctx: Ctx, enc: CombatEncounter | null): Foe[] =>
 
 /**
  * 인물과 싸움을 시작한다. 적대 세력의 습격은 그 세력이 무리로(복수), 시비는 같은 세력 인물이
- * 가세한다(패싸움). 개인 원한의 습격과 생사결투는 1:1이다.
+ * 가세한다(패싸움). 전쟁 암살 표적은 호위가 붙는다. 개인 원한의 습격과 생사결투는 1:1이다.
  */
 export function startNpcFight(ctx: Ctx, npc: Npc, scene: NpcFightScene): void {
   const rule = ctx.c.balance.storyGroups;
   let extra: Foe[] = [];
   let announce: GroupText | null = null;
-  if (rule.enabled && scene === 'ambush' && isHostileFaction(ctx, npc.factionId)) {
+  const warTarget = ctx.s.player.quests.some(
+    (q) => q.kind === 'bounty' && q.targetNpcId === npc.id && q.eventId !== null,
+  );
+  if (rule.enabled && warTarget) {
+    // 전쟁 중인 세력의 고수는 호위를 데리고 다닌다 (생사결투여도)
+    extra = membersOf(ctx, storyGroup(ctx, 'war', npc.factionId));
+    announce = 'groupWarGuard';
+  } else if (rule.enabled && scene === 'ambush' && isHostileFaction(ctx, npc.factionId)) {
     const mates = factionMates(ctx, npc).map((n) => npcFoe(n, ctx.c));
     extra = [...mates, ...membersOf(ctx, storyGroup(ctx, 'revenge', npc.factionId))];
     announce = 'groupRevenge';

@@ -267,7 +267,7 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       const warning = dangerShiftWarning(ctx, beforeDanger);
       if (warning) ctx.say(warning);
       const site = siteAt(ctx.s.world, p.x, p.y);
-      if (site) checkArrival(ctx, site.id);
+      if (site && checkArrival(ctx, site.id)) return;
       if (checkGrave(ctx)) return;
       if (visitLandmark(ctx)) return;
       if (!checkNpcAmbush(ctx) && !rollFortune(ctx)) rollEncounter(ctx, moveEncounterChance(ctx));
