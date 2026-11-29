@@ -12,7 +12,7 @@
   "combo": { "bonus": 1.3, "internalCost": 4 },
   "storyGroups": { "enabled": true, "raidChance": 0.5, "maxFoes": 4 },
   "bonds": {
-    "visitChance": 0.08,
+    "visitChance": 0.1,
     "killBase": 80,
     "kin": 0.8,
     "friend": 0.5,
@@ -29,7 +29,7 @@
   "family": {
     "marryRelation": 60,
     "marrySilver": 100,
-    "childEvery": 7,
+    "childEvery": 6,
     "maxChildren": 3
   },
   "disciples": {
