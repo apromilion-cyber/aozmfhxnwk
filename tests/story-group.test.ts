@@ -264,3 +264,19 @@ describe('서사 무리 전투: 세력 전쟁', () => {
     expect(ctx.out.some((l) => l.includes('순찰대'))).toBe(true);
   });
 });
+
+describe('서사 무리 전투: 결정론', () => {
+  it('같은 상태에서 같은 장면이면 같은 무리와 같은 문장', () => {
+    const go = () => {
+      const s = game(5);
+      placeAt(s, '산악', 6);
+      const [lead] = crowd(s, 'heukrang', 2);
+      hostile(s, 'heukrang');
+      const ctx = new Ctx(s, content);
+      startNpcFight(ctx, lead!, 'ambush');
+      rollEncounter(ctx, 0);
+      return { out: ctx.out, combat: ctx.commit().combat };
+    };
+    expect(go()).toEqual(go());
+  });
+});
