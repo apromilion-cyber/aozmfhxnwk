@@ -22,6 +22,7 @@ import {
   heartArt,
   weaponBonus,
 } from './character.js';
+import { companionFalls } from './companions.js';
 import type { Ctx } from './context.js';
 import { gainArtExp } from './growth.js';
 import { boutLost } from './events.js';
@@ -117,6 +118,8 @@ export function combatMenu(p: Player, c: Content, combat: CombatState | null = n
     .join('  ');
   const lines = combat && isGroupCombat(combat) ? groupRoster(combat) : [];
   if (combat && multipleEnemies) lines.push(groupWarning(p, combat, c));
+  if (combat && combat.allies.length > 1 && c.balance.companionsEnabled)
+    lines.push('⚠ 동료는 기혈이 다하면 이 생애 동안 다시 살아나지 않는다.');
   lines.push(`초식: ${arts}`);
   if (stance) lines.push(`상대 자세: ${stance} (▲ 상극으로 깨뜨림 · ▼ 상대 자세에 막힘)`);
   const heart = heartArt(p, c);
@@ -160,6 +163,7 @@ export function foeTurn(ctx: Ctx, defending: boolean): boolean {
     const target = targets[index % targets.length];
     if (target) {
       npcStrike(ctx, combat, enemy, target);
+      if (target.hp <= 0) companionFalls(ctx, target);
       continue;
     }
     if (strikePlayer(ctx, combat, enemy, defending)) return true;

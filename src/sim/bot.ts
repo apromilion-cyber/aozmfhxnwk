@@ -2,6 +2,7 @@ import { Rng } from '../core/rng.js';
 import type { Content } from '../content/schema.js';
 import { artMultiplier, attackArts, maxHp } from '../engine/character.js';
 import { assessCombatThreat, assessThreat, enemyFoe, matchup } from '../engine/combat.js';
+import { isCompanion, recruitBlock } from '../engine/companions.js';
 import { firstEnemy } from '../engine/combat-participants.js';
 import { delveCleared } from '../engine/delve.js';
 import { Ctx } from '../engine/context.js';
@@ -24,9 +25,10 @@ import { isGear, shopStock } from '../engine/equipment.js';
 import { itemPrice } from '../engine/town.js';
 import { currentTournament } from '../engine/events.js';
 import { apprenticeRefusal, lessonReady } from '../engine/master.js';
-import { npcFoe, npcRealmIndex, npcsHere } from '../engine/npc.js';
+import { NPC_GRUDGE_THRESHOLD, npcFoe, npcRealmIndex, npcsHere } from '../engine/npc.js';
 import type { Command, Direction } from '../engine/commands.js';
 import { step } from '../engine/step.js';
+import { MAX_COMPANIONS } from '../engine/state.js';
 import type { GameState } from '../engine/state.js';
 import {
   artStageCap,
@@ -163,19 +165,45 @@ export function heuristicCommand(
     const friend = people.findIndex(
       (n) =>
         n.factionId === null &&
-        n.relation > -50 &&
+        n.relation > NPC_GRUDGE_THRESHOLD &&
         n.relation < c.balance.masterRelation &&
         npcRealmIndex(n, c) > Math.max(1, myRealm),
     );
     if (friend >= 0 && rng.chance(0.8)) return { type: 'talk', index: friend };
   }
+  // 다음 사흘의 보수와 객잔비를 남길 수 있으면, 같은 칸의 인물에게 동행을 청한다.
+  const contract = c.balance.companions;
+  const reserveDays = 3;
+  const hireReserve =
+    contract.hireFee +
+    c.balance.innPrice +
+    reserveDays * contract.dailyWage * (p.companions.length + 1);
+  if (
+    c.balance.companionsEnabled &&
+    p.companions.length < MAX_COMPANIONS &&
+    p.silver >= hireReserve &&
+    hpRatio >= 0.75
+  ) {
+    const bctx = new Ctx(s, c);
+    const candidates = npcsHere(s).map((npc) => {
+      const wanted =
+        p.quests.some((quest) => quest.targetNpcId === npc.id) ||
+        (m?.enemyNpcId === npc.id && !m.avenged);
+      return wanted ? 'wanted' : recruitBlock(bctx, npc);
+    });
+    const ready = candidates.indexOf(null);
+    if (ready >= 0) return { type: 'recruit', index: ready, confirm: true };
+    const friend = candidates.indexOf('affinity');
+    if (friend >= 0) return { type: 'talk', index: friend };
+  }
   // 악인의 길: 같은 칸의 협객을 감당할 만하면 친다
   const villain = isVillain(s);
+  const party = { s, c };
   if (villain) {
     const mark = npcsHere(s).findIndex((n) => {
       const align = n.factionId ? c.factions.find((f) => f.id === n.factionId)?.alignment : null;
       const good = align === '정파' || (n.factionId === null && n.honor > 0.3);
-      return good && assessThreat(p, npcFoe(n, c), c) === 'trivial';
+      return good && !isCompanion(party, n.id) && assessThreat(p, npcFoe(n, c), c) === 'trivial';
     });
     if (mark >= 0 && hpRatio >= 0.7) return { type: 'challenge', index: mark };
   }
@@ -183,7 +211,7 @@ export function heuristicCommand(
   const targets = new Set(p.quests.map((q) => q.targetNpcId).filter(Boolean));
   if (m?.enemyNpcId && !m.avenged) targets.add(m.enemyNpcId);
   const quarry = npcsHere(s).findIndex(
-    (n) => targets.has(n.id) && easy(assessThreat(p, npcFoe(n, c), c)),
+    (n) => targets.has(n.id) && !isCompanion(party, n.id) && easy(assessThreat(p, npcFoe(n, c), c)),
   );
   if (quarry >= 0 && hpRatio >= 0.6) return { type: 'challenge', index: quarry };
   // 의뢰: 마을 게시판에서 감당할 만한 것을 맡는다
@@ -203,6 +231,7 @@ export function heuristicCommand(
       const rep = s.factions.find((f) => f.id === t?.factionId)?.playerRep ?? 0;
       return (
         !!t &&
+        !isCompanion(party, t.id) &&
         (villain || rep > -20) &&
         npcRealmIndex(t, c) <= myRealm &&
         easy(assessThreat(p, npcFoe(t, c), c))
@@ -540,6 +569,9 @@ export function randomCommand(rng: Rng): Command {
         { type: 'talk', index: rng.int(-1, 3) },
         { type: 'apprentice', index: rng.int(-1, 3) },
         { type: 'master' },
+        { type: 'recruit', index: rng.int(-1, 3), confirm: rng.chance(0.5) },
+        { type: 'dismiss', index: rng.int(-1, 2) },
+        { type: 'companions' },
       ]);
     case 13:
       return { type: 'challenge', index: rng.chance(0.2) ? null : rng.int(0, 3) };

@@ -9,6 +9,18 @@
   "internalPerWis": 2,
   "internalPerArtStage": 3,
   "companionsEnabled": true,
+  "companions": {
+    "minRelation": 18,
+    "minFactionRep": 0,
+    "opposedVirtue": 30,
+    "opposedHonor": 0.4,
+    "hireFee": 48,
+    "dailyWage": 12,
+    "startingLoyalty": 60,
+    "dailyRecovery": 4,
+    "unpaidLoss": 25,
+    "conflictLoss": 20
+  },
   "encounterBaseChance": 0.12,
   "encounterPerDanger": 0.07,
   "ambushPerDangerOnRest": 0.03,

@@ -1,10 +1,11 @@
 import { getRegion } from '../content/lookup.js';
 import { siteAt, tileAt } from '../world/generate.js';
 import { enemyFoe, startCombat } from './combat.js';
+import { isCompanion } from './companions.js';
 import { getEnemy } from '../content/lookup.js';
 import type { Ctx } from './context.js';
 import { applyEffects } from './effects.js';
-import { npcFoe, npcRealmIndex, npcsHere } from './npc.js';
+import { NPC_GRUDGE_THRESHOLD, npcFoe, npcRealmIndex, npcsHere } from './npc.js';
 import { realmFor } from '../content/lookup.js';
 import { isHostileFaction } from './reputation.js';
 import { territoryAt } from './territory.js';
@@ -75,9 +76,8 @@ export function checkNpcAmbush(ctx: Ctx): boolean {
   const rng = ctx.rng('encounter');
   const playerRealm = ctx.c.realms.indexOf(realmFor(ctx.c, ctx.s.player.exp));
   for (const npc of npcsHere(ctx.s)) {
-    if (ctx.c.balance.companionsEnabled && ctx.s.player.companions.some((c) => c.npcId === npc.id))
-      continue;
-    const grudge = npc.relation <= -50;
+    if (isCompanion(ctx, npc.id)) continue;
+    const grudge = npc.relation <= NPC_GRUDGE_THRESHOLD;
     const hostile = isHostileFaction(ctx, npc.factionId) || grudge;
     // 악인은 해볼 만한 상대를 노린다. 고수는 하수를 상대하지 않는다.
     const predator =

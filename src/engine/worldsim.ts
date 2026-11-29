@@ -18,6 +18,7 @@ import { dailySectCheck } from './sect.js';
 import { landmarkRumor } from './landmark.js';
 import type { Npc } from './state.js';
 import { computeTerritory } from './territory.js';
+import { dailyCompanions } from './companions.js';
 
 const HOSTILE = -30;
 
@@ -36,14 +37,18 @@ export function advanceWorld(ctx: Ctx): void {
  */
 export function dailyTick(ctx: Ctx): void {
   growFactions(ctx);
-  moveNpcs(ctx);
-  resolveDuels(ctx);
+  const companions = new Set(
+    ctx.c.balance.companionsEnabled ? ctx.s.player.companions.map((ally) => ally.npcId) : [],
+  );
+  moveNpcs(ctx, companions);
+  resolveDuels(ctx, companions);
   resolveClashes(ctx);
   respawn(ctx);
   dailyEvents(ctx);
   ctx.s.territory = computeTerritory(ctx.s, ctx.c);
   expireQuests(ctx);
   dailySectCheck(ctx);
+  dailyCompanions(ctx);
   landmarkRumor(ctx);
   if (ctx.s.day % ctx.c.balance.questRefreshDays === 0) refreshBoards(ctx);
 }
@@ -69,7 +74,7 @@ function growFactions(ctx: Ctx): void {
  * 인물의 하루. 플레이어와 다른 권역에 있는 인물은 간소하게 (M14.6): `farNpcStride`일에 한 번만
  * 그 날수만큼 몰아서 움직이고 수련한다. 보는 이가 없는 곳의 결과(얼마나 가고 얼마나 크는가)는 같다.
  */
-function moveNpcs(ctx: Ctx): void {
+function moveNpcs(ctx: Ctx, companions: ReadonlySet<string>): void {
   const rng = ctx.rng('world');
   const sites = ctx.s.world.sites;
   const masterId = ctx.s.player.master?.npcId;
@@ -83,6 +88,7 @@ function moveNpcs(ctx: Ctx): void {
       n.exp += b.npcTrainExpPerDay; // 사부는 거처에 머물며 수련한다
       continue;
     }
+    if (companions.has(n.id)) continue;
     let days = 1;
     if (multi && zoneAt(w, n.x, n.y) !== here) {
       days = b.farNpcStride;
@@ -122,12 +128,12 @@ function relationBetween(ctx: Ctx, a: Npc, b: Npc): number {
   return a.honor * b.honor < -0.25 ? HOSTILE - 1 : 0;
 }
 
-function resolveDuels(ctx: Ctx): void {
+function resolveDuels(ctx: Ctx, companions: ReadonlySet<string>): void {
   const b = ctx.c.balance;
   const rng = ctx.rng('world');
   const byTile = new Map<number, Npc[]>();
   for (const n of ctx.s.npcs) {
-    if (!n.alive) continue;
+    if (!n.alive || companions.has(n.id)) continue;
     const key = n.y * ctx.s.world.width + n.x;
     const list = byTile.get(key);
     if (list) list.push(n);
@@ -261,6 +267,6 @@ function respawn(ctx: Ctx): void {
     const keep = new Set([...s.player.quests, ...s.questBoard].map((q) => q.targetNpcId));
     const m = s.player.master;
     if (m) keep.add(m.npcId).add(m.enemyNpcId);
-    s.npcs = s.npcs.filter((n) => n.alive || keep.has(n.id));
+    s.npcs = s.npcs.filter((n) => n.alive || n.fellAsCompanion || keep.has(n.id));
   }
 }

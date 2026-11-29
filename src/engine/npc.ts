@@ -6,6 +6,9 @@ import { gearStats } from './character.js';
 import type { WorldMap } from '../world/generate.js';
 import type { Foe, GameState, Npc } from './state.js';
 
+/** 플레이어에게 원한을 품어 기습할 수 있는 호감의 상한. */
+export const NPC_GRUDGE_THRESHOLD = -50;
+
 /** 수위에 해당하는 인물의 경지 단계 (0 = 삼류 이하). 인물은 balance.npcRealmCap 위로 오르지 않는다 (M15) */
 export function npcRealmAt(c: Content, exp: number): number {
   return Math.min(c.realms.indexOf(realmFor(c, exp)), c.balance.npcRealmCap);

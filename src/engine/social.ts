@@ -1,22 +1,35 @@
 import type { Content } from '../content/schema.js';
 import { getFaction } from '../content/lookup.js';
 import { startCombat } from './combat.js';
+import { isCompanion } from './companions.js';
 import { gainInsight } from './growth.js';
 import type { Ctx } from './context.js';
-import { npcFoe, npcLabel, npcRealmIndex, npcsHere, npcWeapon } from './npc.js';
+import {
+  NPC_GRUDGE_THRESHOLD,
+  npcFoe,
+  npcLabel,
+  npcRealmIndex,
+  npcsHere,
+  npcWeapon,
+} from './npc.js';
 import { isHostileFaction, repLabel } from './reputation.js';
 import type { GameState } from './state.js';
 
 export function npcListLines(s: GameState, c: Content): string[] {
   const here = npcsHere(s);
   if (here.length === 0) return [];
+  const actions = c.balance.companionsEnabled ? ' · 동행 [번호]' : '';
   return [
-    '이곳의 인물 (대화 [번호] · 도전 [번호] · 사사 [번호])',
+    `이곳의 인물 (대화 [번호] · 도전 [번호] · 사사 [번호]${actions})`,
     ...here.slice(0, 8).map((n, i) => {
       const realm = c.realms[npcRealmIndex(n, c)]?.name ?? '';
       const weapon = npcWeapon(n, c);
       const master = s.player.master?.npcId === n.id ? ' · 나의 사부' : '';
-      return `  ${i + 1}. ${npcLabel(n, c)} · ${realm}${weapon ? ` · ${weapon}` : ''}${master}${n.met ? ` · 관계 ${repLabel(n.relation)}` : ''}`;
+      const ally =
+        c.balance.companionsEnabled && s.player.companions.some((member) => member.npcId === n.id)
+          ? ' · 동행 중'
+          : '';
+      return `  ${i + 1}. ${npcLabel(n, c)} · ${realm}${weapon ? ` · ${weapon}` : ''}${master}${ally}${n.met ? ` · 관계 ${repLabel(n.relation)}` : ''}`;
     }),
   ];
 }
@@ -31,7 +44,10 @@ export function talk(ctx: Ctx, index: number): void {
   const factionRep = ctx.s.factions.find((f) => f.id === npc.factionId)?.playerRep ?? 0;
   const mood = npc.relation + factionRep / 2 + ctx.s.player.virtue * npc.honor * 0.3;
 
-  if (isHostileFaction(ctx, npc.factionId) || npc.relation <= -50) {
+  if (
+    !isCompanion(ctx, npc.id) &&
+    (isHostileFaction(ctx, npc.factionId) || npc.relation <= NPC_GRUDGE_THRESHOLD)
+  ) {
     ctx.say(ctx.worldText('greetHostile', { name: npc.name }));
     if (npc.temper > 0.4) startCombat(ctx, npcFoe(npc, ctx.c));
     return;
@@ -58,6 +74,7 @@ export function talk(ctx: Ctx, index: number): void {
 export function challenge(ctx: Ctx, index: number): void {
   const npc = npcsHere(ctx.s)[index];
   if (!npc) return ctx.say('그런 사람은 없다.');
+  if (isCompanion(ctx, npc.id)) return ctx.say('동행 중인 인물이다. 작별한 뒤 도전할 수 있다.');
   npc.met = true;
   npc.relation = -100;
   const side = npc.factionId ? ` ${getFaction(ctx.c, npc.factionId).name}의 이름을 걸고` : '';

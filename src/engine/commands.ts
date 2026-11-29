@@ -22,6 +22,9 @@ export type Command =
   | { type: 'sell'; index: number | null }
   | { type: 'fortunes' }
   | { type: 'talk'; index: number }
+  | { type: 'recruit'; index: number | null; confirm: boolean }
+  | { type: 'companions' }
+  | { type: 'dismiss'; index: number }
   | { type: 'challenge'; index: number | null }
   | { type: 'apprentice'; index: number }
   | { type: 'master' }
@@ -130,6 +133,13 @@ const VERBS: Record<string, Verb> = {
   판매: 'sell',
   fortunes: 'fortunes',
   기연록: 'fortunes',
+  recruit: 'recruit',
+  동행: 'recruit',
+  영입: 'recruit',
+  companions: 'companions',
+  동료: 'companions',
+  dismiss: 'dismiss',
+  작별: 'dismiss',
   talk: 'talk',
   대화: 'talk',
   fight: 'challenge',
@@ -273,6 +283,11 @@ export function parseCommand(input: string): Command | null {
       if (second) return { type, index: toIndex(second) ?? -1, target: index ?? -1 };
       // 한 숫자를 붙인 공격은 적이 여럿이면 대상, 그 밖에는 초식 번호다.
       return arg ? { type, index: index ?? -1, targetOrArt: true } : { type, index: 0 };
+    case 'recruit':
+      if (extra || (second && !CONFIRM.has(second))) return null;
+      return { type, index: arg ? (index ?? -1) : null, confirm: CONFIRM.has(second) };
+    case 'dismiss':
+      return { type, index: index ?? -1 };
     case 'talk':
     case 'apprentice':
       return { type, index: arg ? (index ?? -1) : 0 };
@@ -286,6 +301,7 @@ export function parseCommand(input: string): Command | null {
     case 'map':
       return ZONES.has(arg) ? { type, list: false, zones: true } : { type, list: LIST.has(arg) };
     case 'master':
+    case 'companions':
     case 'escape':
       return { type }; // (기본 분기의 유니온이 TS 판별 한도 25개를 넘지 않도록 따로)
     case 'unequip':

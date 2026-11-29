@@ -25,6 +25,7 @@ import {
   playerStunned,
 } from './combat.js';
 import type { Command } from './commands.js';
+import { companionsCommand, dismissCompanion, followPlayer, recruit } from './companions.js';
 import { Ctx } from './context.js';
 import { checkNpcAmbush, currentDanger, moveEncounterChance, rollEncounter } from './encounter.js';
 import {
@@ -78,6 +79,7 @@ const DELTA = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] } as const;
 export function step(state: GameState, cmd: Command, content: Content): StepResult {
   const ctx = new Ctx(cloneState(state), content);
   dispatch(ctx, cmd);
+  if (ctx.s.player.x !== state.player.x || ctx.s.player.y !== state.player.y) followPlayer(ctx);
   resumeAfterCombat(ctx);
   resumeDelve(ctx, state.record.kills);
   clearDelveOnDeath(ctx);
@@ -111,6 +113,8 @@ function dispatch(ctx: Ctx, cmd: Command): void {
   switch (cmd.type) {
     case 'status':
       return describeStatus(ctx);
+    case 'companions':
+      return companionsCommand(ctx);
     case 'arts':
       return describeArts(ctx);
     case 'help':
@@ -348,6 +352,10 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       return;
     case 'talk':
       return talk(ctx, cmd.index);
+    case 'recruit':
+      return recruit(ctx, cmd.index, cmd.confirm);
+    case 'dismiss':
+      return dismissCompanion(ctx, cmd.index);
     case 'apprentice':
       return apprentice(ctx, cmd.index);
     case 'master':

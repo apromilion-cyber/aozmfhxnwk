@@ -10,6 +10,7 @@ import { heartOptions } from './heart.js';
 import { creationOptions } from './create.js';
 import { routesFrom } from './travel.js';
 import { attackArts } from './character.js';
+import { npcsHere } from './npc.js';
 
 /**
  * 번호 인자를 받는 명령에서, 번호 대신 쓸 수 있는 이름 목록 (번호 순).
@@ -19,6 +20,12 @@ export function argOptions(s: GameState, raw: Content, type: Command['type']): s
   const c = contentFor(s, raw);
   const p = s.player;
   switch (type) {
+    case 'recruit':
+      return npcsHere(s).map((npc) => npc.name);
+    case 'dismiss':
+      return p.companions.map(
+        ({ npcId }) => s.npcs.find((n) => n.id === npcId && n.alive)?.name ?? '',
+      );
     case 'attack':
       if (!s.combat) return [];
       return s.combat.enemies.length > 1
@@ -79,11 +86,19 @@ export function resolveArgName(s: GameState, c: Content, line: string): string {
   const type = verbType(verb);
   if (!type || type === 'unequip') return line;
   const names = argOptions(s, c, type);
-  let index = names.indexOf(arg);
-  if (type === 'attack' && index >= 0 && names.lastIndexOf(arg) !== index) return line;
+  const recruitConfirm = type === 'recruit' ? /^(.*)\s+(확정|y|yes|confirm)$/i.exec(arg) : null;
+  const name = recruitConfirm?.[1] ?? arg;
+  let index = names.indexOf(name);
+  if (
+    (type === 'attack' || type === 'recruit' || type === 'dismiss') &&
+    index >= 0 &&
+    names.lastIndexOf(name) !== index
+  )
+    return line;
   if (index < 0) {
-    const prefixed = names.flatMap((n, i) => (n.startsWith(arg) ? [i] : []));
+    const prefixed = names.flatMap((n, i) => (n.startsWith(name) ? [i] : []));
     if (prefixed.length === 1) index = prefixed[0] ?? -1;
   }
-  return index >= 0 ? `${verb} ${index + 1}` : line;
+  const confirm = recruitConfirm ? ' 확정' : '';
+  return index >= 0 ? `${verb} ${index + 1}${confirm}` : line;
 }

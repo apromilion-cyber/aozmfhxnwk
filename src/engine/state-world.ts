@@ -58,6 +58,8 @@ export const NpcSchema = z.object({
   exp: z.number().int().min(0),
   artId: z.string(),
   alive: z.boolean(),
+  /** 전사한 동료의 id는 NPC 정리 뒤에도 다시 발급하지 않는다. */
+  fellAsCompanion: z.literal(true).optional(),
   honor: z.number().min(-1).max(1), // 협의(+) / 악랄(-)
   temper: z.number().min(0).max(1), // 호전성
   goalKind: z.enum(['travel', 'train']),

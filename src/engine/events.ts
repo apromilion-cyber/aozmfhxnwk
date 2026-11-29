@@ -1,3 +1,4 @@
+import { isCompanion } from './companions.js';
 import { getFaction } from '../content/lookup.js';
 import type { Ctx } from './context.js';
 import { factionLeaderName } from './npc.js';
@@ -176,7 +177,9 @@ export function fall(ctx: Ctx, f: FactionState): void {
   const b = ctx.c.balance;
   const rng = ctx.rng('world');
   f.power = b.factionMinPower;
-  const members = ctx.s.npcs.filter((n) => n.alive && n.factionId === f.id);
+  const members = ctx.s.npcs.filter(
+    (n) => n.alive && n.factionId === f.id && !isCompanion(ctx, n.id),
+  );
   const dead = Math.floor(members.length * b.fallMemberLoss);
   const pool = [...members];
   for (let k = 0; k < dead && pool.length; k++) {

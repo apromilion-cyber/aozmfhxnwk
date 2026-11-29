@@ -2,6 +2,7 @@
 import { getRegion } from '../content/lookup.js';
 import { siteAt, tileAt } from '../world/generate.js';
 import { maxHp } from './character.js';
+import { companionFalls } from './companions.js';
 import type { Ctx } from './context.js';
 import { gainExp, gainInsight } from './growth.js';
 import { assessThreat, groupWarning } from './threat.js';
@@ -67,6 +68,7 @@ export function endOfRound(ctx: Ctx): boolean {
     if (dmg <= 0) continue;
     ctx.narrate('bleed', { target: fighterLabel(combat, ally), dmg });
     ally.hp = Math.max(0, ally.hp - dmg);
+    if (ally.hp <= 0) companionFalls(ctx, ally);
   }
   const myBleed = bleedDamage(player.status);
   if (myBleed > 0) {

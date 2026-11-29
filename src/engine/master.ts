@@ -1,6 +1,7 @@
 import { Rng } from '../core/rng.js';
 import { getArt, getFaction, realmFor } from '../content/lookup.js';
 import { siteAt } from '../world/generate.js';
+import { isCompanion } from './companions.js';
 import type { Ctx } from './context.js';
 import { gainArtExp, gainInsight } from './growth.js';
 import { learnArt } from './manuals.js';
@@ -72,6 +73,7 @@ function pickEnemy(ctx: Ctx, master: Npc): Npc | undefined {
       (n) =>
         n.alive &&
         n.id !== master.id &&
+        !isCompanion(ctx, n.id) &&
         n.honor * master.honor < 0 &&
         npcRealmIndex(n, ctx.c) >= 1 &&
         n.exp < master.exp,
