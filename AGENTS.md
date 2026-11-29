@@ -55,6 +55,7 @@
 - **명령 추가 절차:** `engine/commands.ts`(파서·별칭) → `engine/step.ts`(디스패치·도움말) → 번호 인자를 받으면 `engine/args.ts`의 `argOptions`에 이름 목록 추가 → `src/sim/bot.ts`의 퍼즈 목록에 추가 → 테스트.
 - 파일이 300줄을 넘으면 분리를 검토한다. 함수는 한 가지 일만 한다.
 - **모듈 분리(M13.4):** 큰 모듈은 하위 모듈로 나뉘었고 원래 경로가 재수출한다 — `combat`(→ `combat-math`·`threat`·`combat-end`), `legacy`(→ `legacy-unlock`·`legacy-setup`·`legacy-view`), `events`(→ `tournament`·`events-util`), `state`(→ `state-player`·`state-combat`·`state-world`), `step`(→ `views`), `sim/report`(→ `aggregate`·`report-format`). 바깥에서는 원래 경로로 import 한다. 스키마 모듈(`state-*`)은 로딩 시점에 서로를 쓰므로 `state.ts`를 거꾸로 import 하지 않는다(순환 금지).
+- **동행·전투 상태(M16.1):** `player.companions`는 NPC id와 충성도를 담는다(최대 2명). 호감은 `npc.relation`을 쓴다. `combat.allies[0]`은 주인공이며 기혈·내력은 `player`에 둔다. 1:1 전투는 `combat.enemies[0]`과 진행한다.
 
 ## 3. 결정론
 
@@ -81,7 +82,7 @@
 ## 5. 세이브 호환
 
 - `GameState` 구조를 바꾸면 반드시 세 가지를 함께 한다.
-  1. `src/engine/state.ts`의 `SAVE_VERSION`을 올린다 (현재 **11**).
+  1. `src/engine/state.ts`의 `SAVE_VERSION`을 올린다 (현재 **12**).
   2. `src/engine/migrations.ts`에 `N → N+1` 변환 함수를 추가한다.
   3. `tests/fixtures/save-vN.json` 픽스처를 추가한다 (살아 있는 캐릭터로 몇 턴 진행한 상태).
 - `tests/compat.test.ts`가 v1부터 현재까지 모든 픽스처를 불러와 이어 플레이한다. 기존 픽스처는 고치지 않는다.

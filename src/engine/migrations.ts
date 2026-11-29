@@ -232,4 +232,27 @@ export const MIGRATIONS: Record<number, (old: Raw, content: Content) => Raw> = {
       },
     };
   },
+  // v11 → v12 (M16): 동행 이력은 빈 채로 시작하고, 진행 중인 1:1 전투는 양쪽 첫 자리에 옮긴다.
+  11: (old) => {
+    const combat = old.combat === null ? null : obj(old.combat);
+    return {
+      ...old,
+      player: { ...obj(old.player), companions: [] },
+      combat: combat && {
+        allies: [{ kind: 'player', stance: combat.playerStance, status: combat.playerStatus }],
+        enemies: [
+          {
+            snapshot: combat.foe,
+            hp: combat.hp,
+            internalEnergy: combat.internalEnergy,
+            stance: combat.foeStance,
+            status: combat.foeStatus,
+          },
+        ],
+        round: combat.round,
+        bout: combat.bout,
+        revenge: combat.revenge,
+      },
+    };
+  },
 };

@@ -56,14 +56,17 @@ export function startCombat(ctx: Ctx, rawFoe: Foe): void {
   const foe = scaleFoe(rawFoe, foeScale(ctx));
   ctx.s.status = 'combat';
   ctx.s.combat = {
-    foe,
-    hp: foe.maxHp,
-    internalEnergy: foe.internalEnergy,
+    allies: [{ kind: 'player', stance: null, status: noStatus() }],
+    enemies: [
+      {
+        snapshot: foe,
+        hp: foe.maxHp,
+        internalEnergy: foe.internalEnergy,
+        stance: null,
+        status: noStatus(),
+      },
+    ],
     round: 1,
-    playerStance: null,
-    foeStance: null,
-    playerStatus: noStatus(),
-    foeStatus: noStatus(),
     bout: null,
     revenge: null,
   };
@@ -78,7 +81,7 @@ export function startCombat(ctx: Ctx, rawFoe: Foe): void {
 const MARK = (m: number) => (m > 1 ? '▲' : m < 1 ? '▼' : '');
 
 export function combatMenu(p: Player, c: Content, combat: CombatState | null = null): string[] {
-  const stance = combat?.foeStance ?? null;
+  const stance = combat?.enemies[0].stance ?? null;
   const arts = attackArts(p, c)
     .map(
       ({ art, stage }, i) =>
@@ -125,13 +128,13 @@ function applyOnHit(
       return false;
     case 'injury': {
       if (!target.isPlayer) {
-        const combat = ctx.s.combat;
-        if (combat) combat.internalEnergy = Math.max(0, combat.internalEnergy - fx.power * 2);
+        const enemy = ctx.s.combat?.enemies[0];
+        if (enemy) enemy.internalEnergy = Math.max(0, enemy.internalEnergy - fx.power * 2);
         ctx.say(`${target.name}의 내력이 흐트러진다.`);
         return false;
       }
       ctx.narrate('injuryInflicted', { dmg: fx.power });
-      return addInjury(ctx, fx.power, ctx.s.combat?.foe.name ?? '내상');
+      return addInjury(ctx, fx.power, ctx.s.combat?.enemies[0].snapshot.name ?? '내상');
     }
   }
 }
@@ -150,7 +153,7 @@ function consumeStun(ctx: Ctx, status: CombatStatus, name: string): boolean {
  */
 export function playerStunned(ctx: Ctx): boolean {
   const combat = ctx.s.combat;
-  if (!combat || !consumeStun(ctx, combat.playerStatus, ctx.s.player.name)) return false;
+  if (!combat || !consumeStun(ctx, combat.allies[0].status, ctx.s.player.name)) return false;
   foeTurn(ctx, false);
   return true;
 }
@@ -159,13 +162,15 @@ export function playerStunned(ctx: Ctx): boolean {
 export function foeTurn(ctx: Ctx, defending: boolean): boolean {
   const combat = ctx.s.combat;
   if (!combat) return false;
-  const foe = combat.foe;
+  const player = combat.allies[0];
+  const enemy = combat.enemies[0];
+  const foe = enemy.snapshot;
   const p = ctx.s.player;
-  if (!consumeStun(ctx, combat.foeStatus, foe.name)) {
-    const art = foeChooseArt(foe, combat.internalEnergy, combat.playerStance, ctx.c);
-    combat.internalEnergy -= art.internalCost;
-    const m = matchup(ctx.c, art.style, combat.playerStance);
-    combat.foeStance = art.style;
+  if (!consumeStun(ctx, enemy.status, foe.name)) {
+    const art = foeChooseArt(foe, enemy.internalEnergy, player.stance, ctx.c);
+    enemy.internalEnergy -= art.internalCost;
+    const m = matchup(ctx.c, art.style, player.stance);
+    enemy.stance = art.style;
     const out = resolveAttack(ctx.c.balance, ctx.rng('combat'), {
       attacker: foe.stats,
       defender: effectiveStats(p, ctx.c),
@@ -191,13 +196,10 @@ export function foeTurn(ctx: Ctx, defending: boolean): boolean {
     };
     if (!out.hit) ctx.narrate('enemyMiss', vars);
     else {
-      narrateMatchup(ctx, m, { art: art.name, target: p.name, stance: combat.playerStance });
+      narrateMatchup(ctx, m, { art: art.name, target: p.name, stance: player.stance });
       ctx.narrate(out.crit ? 'enemyCrit' : 'enemyHit', vars);
       p.hp = Math.max(0, p.hp - out.damage);
-      if (
-        p.hp > 0 &&
-        applyOnHit(ctx, art, { name: p.name, status: combat.playerStatus, isPlayer: true })
-      )
+      if (p.hp > 0 && applyOnHit(ctx, art, { name: p.name, status: player.status, isPlayer: true }))
         return true; // 내상으로 절명
     }
   }
@@ -223,9 +225,11 @@ export function playerAttack(ctx: Ctx, index: number): void {
     return; // 턴 소모 없음
   }
   p.internalEnergy -= art.internalCost;
-  const foe = combat.foe;
-  const m = matchup(ctx.c, art.style, combat.foeStance);
-  combat.playerStance = art.style;
+  const player = combat.allies[0];
+  const enemy = combat.enemies[0];
+  const foe = enemy.snapshot;
+  const m = matchup(ctx.c, art.style, enemy.stance);
+  player.stance = art.style;
   const out = resolveAttack(ctx.c.balance, ctx.rng('combat'), {
     attacker: effectiveStats(p, ctx.c),
     defender: foe.stats,
@@ -237,7 +241,7 @@ export function playerAttack(ctx: Ctx, index: number): void {
     bonus: weaponBonus(p, ctx.c, art),
     armor: foeArmor(foe.gear, ctx.c),
   });
-  const after = combat.hp - out.damage;
+  const after = enemy.hp - out.damage;
   const vars = {
     art: art.name,
     target: foe.name,
@@ -250,15 +254,15 @@ export function playerAttack(ctx: Ctx, index: number): void {
   };
   if (!out.hit) ctx.narrate('playerMiss', vars);
   else {
-    narrateMatchup(ctx, m, { art: art.name, target: foe.name, stance: combat.foeStance });
+    narrateMatchup(ctx, m, { art: art.name, target: foe.name, stance: enemy.stance });
     ctx.narrate(out.crit ? 'playerCrit' : 'playerHit', vars);
-    combat.hp = Math.max(0, combat.hp - out.damage);
-    if (combat.hp > 0)
-      applyOnHit(ctx, art, { name: foe.name, status: combat.foeStatus, isPlayer: false });
+    enemy.hp = Math.max(0, enemy.hp - out.damage);
+    if (enemy.hp > 0)
+      applyOnHit(ctx, art, { name: foe.name, status: enemy.status, isPlayer: false });
   }
   gainArtExp(ctx, art.id, ctx.c.balance.combatArtExp);
   if (heartAffinity(p, ctx.c, art) === 'clash' && clashBackfire(ctx, art.name)) return;
-  if (combat.hp <= 0) return victory(ctx, foe);
+  if (enemy.hp <= 0) return victory(ctx, foe);
   foeTurn(ctx, false);
 }
 
@@ -285,7 +289,8 @@ export function playerFlee(ctx: Ctx): void {
   if (!combat) return;
   if (combat.bout) return boutLost(ctx, combat.bout, true);
   const b = ctx.c.balance;
-  const agiDiff = effectiveStats(ctx.s.player, ctx.c).agi - combat.foe.stats.agi;
+  const foe = combat.enemies[0].snapshot;
+  const agiDiff = effectiveStats(ctx.s.player, ctx.c).agi - foe.stats.agi;
   const chance = Math.max(0.05, Math.min(0.95, b.fleeBaseChance + agiDiff * b.fleePerAgiDiff));
   if (ctx.rng('combat').chance(chance)) {
     const p = ctx.s.player;
@@ -295,7 +300,7 @@ export function playerFlee(ctx: Ctx): void {
     ctx.s.event = null; // 기연에서 벌어진 싸움이었다면 인연도 거기까지
     return;
   }
-  ctx.narrate('fleeFail', { attacker: combat.foe.name });
+  ctx.narrate('fleeFail', { attacker: foe.name });
   foeTurn(ctx, false);
 }
 

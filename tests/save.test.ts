@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { deserialize, SaveError, serialize } from '../src/engine/save.js';
-import { realmFor } from '../src/content/lookup.js';
-import { SAVE_VERSION } from '../src/engine/state.js';
+import { getEnemy, realmFor } from '../src/content/lookup.js';
+import { enemyFoe } from '../src/engine/combat.js';
+import { npcFoe } from '../src/engine/npc.js';
+import { noStatus, SAVE_VERSION } from '../src/engine/state.js';
 import { step } from '../src/engine/step.js';
 import { simulateRun } from '../src/sim/bot.js';
-import { content, game } from './helpers/fixtures.js';
+import { content, game, inCombat } from './helpers/fixtures.js';
 
 const load = (text: string) => deserialize(text, content);
 /** v6(M7) 에서 생긴 장비 칸: 구버전 세이브는 빈손으로 이어진다 */
@@ -103,7 +105,11 @@ describe('세이브 마이그레이션 v2 → v3', () => {
       round: 2,
     };
     const s = load(JSON.stringify(raw));
-    expect(s.combat).toMatchObject({ playerStance: null, foeStance: null, round: 2 });
+    expect(s.combat).toMatchObject({
+      allies: [{ stance: null }],
+      enemies: [{ stance: null }],
+      round: 2,
+    });
     const next = step(s, { type: 'defend' }, content).state;
     expect(load(serialize(next))).toEqual(next);
   });
@@ -116,7 +122,13 @@ describe('세이브 마이그레이션 v3 → v4', () => {
   it('M3 세이브는 그대로 보존되고 계승 필드는 비어 있는 채로 이어진다', () => {
     const s = load(v3Text);
     expect(s.version).toBe(SAVE_VERSION);
-    expect(s.player).toEqual({ ...v3.player, equipment: NO_GEAR, master: null, ...M15 });
+    expect(s.player).toEqual({
+      ...v3.player,
+      equipment: NO_GEAR,
+      master: null,
+      ...M15,
+      companions: [],
+    });
     expect(s.event).toEqual(v3.event);
     expect(withoutGear(s.npcs)).toEqual(v3.npcs);
     expect(s.record.endingId).toBeNull();
@@ -139,10 +151,25 @@ describe('세이브 마이그레이션 v4 → v5', () => {
   it('M4 세이브(전투 중·전설 있음)는 보존되고, 서술 기억은 비고 안내는 꺼진 채 이어진다', () => {
     const s = load(v4Text);
     expect(s.version).toBe(SAVE_VERSION);
-    expect(s.player).toEqual({ ...v4.player, equipment: NO_GEAR, master: null, ...M15 });
+    expect(s.player).toEqual({
+      ...v4.player,
+      equipment: NO_GEAR,
+      master: null,
+      ...M15,
+      companions: [],
+    });
     expect(s.combat).toEqual({
-      ...v4.combat,
-      foe: { ...v4.combat.foe, gear: [] },
+      allies: [{ kind: 'player', stance: v4.combat.playerStance, status: v4.combat.playerStatus }],
+      enemies: [
+        {
+          snapshot: { ...v4.combat.foe, gear: [] },
+          hp: v4.combat.hp,
+          internalEnergy: v4.combat.internalEnergy,
+          stance: v4.combat.foeStance,
+          status: v4.combat.foeStatus,
+        },
+      ],
+      round: v4.combat.round,
       bout: null,
       revenge: null,
     });
@@ -174,7 +201,7 @@ describe('세이브 마이그레이션 v9 → v10 (M14 넓은 강호)', () => {
     ]);
     expect(s.world.tiles).toEqual(v9.world.tiles);
     expect(s.world.sites).toEqual(v9.world.sites.map((x: object) => ({ ...x, refId: null })));
-    expect(s.player).toEqual({ ...v9.player, ...M15 });
+    expect(s.player).toEqual({ ...v9.player, ...M15, companions: [] });
     expect(s.delve).toBeNull();
     expect(s.record).toMatchObject({
       zones: ['jungwon'],
@@ -199,7 +226,7 @@ describe('세이브 마이그레이션 v10 → v11 (M15 경지와 무공의 깊�
 
   it('경지·무공은 그대로, 돌파·심법·자창무공·깨달음 기록은 빈 채로 이어진다', () => {
     const s = load(v10Text);
-    expect(s.player).toEqual({ ...v10.player, ...M15 });
+    expect(s.player).toEqual({ ...v10.player, ...M15, companions: [] });
     expect(s.record).toMatchObject({
       insightGained: {},
       trials: { tried: 0, failed: 0, passed: [] },
@@ -214,5 +241,110 @@ describe('세이브 마이그레이션 v10 → v11 (M15 경지와 무공의 깊�
     const wall = content.realms.find((r) => r.trial)!;
     expect(s.player.exp).toBe(wall.expRequired - 1);
     expect(realmFor(content, s.player.exp).id).toBe('peak');
+  });
+});
+
+describe('세이브 마이그레이션 v11 → v12 (M16 동료와 전투 참가자)', () => {
+  const v11Text = readFileSync(new URL('./fixtures/save-v11.json', import.meta.url), 'utf8');
+
+  it('탐색 중인 생애는 동행 없이 이어진다', () => {
+    const raw = JSON.parse(v11Text);
+    const s = load(v11Text);
+    expect(s).toEqual({ ...raw, version: SAVE_VERSION, player: { ...raw.player, companions: [] } });
+    expect(game().player.companions).toEqual([]);
+  });
+
+  it.each([
+    { bout: { eventId: 7, round: 1 }, revenge: null },
+    { bout: null, revenge: 0 },
+  ])('진행 중인 전투와 메타데이터를 보존한다 (%j)', ({ bout, revenge }) => {
+    const raw = JSON.parse(v11Text);
+    const foe = enemyFoe(getEnemy(content, 'nokrim_thug'));
+    const playerStatus = { bleed: 1, bleedDmg: 2, stunned: false };
+    const foeStatus = { bleed: 2, bleedDmg: 3, stunned: true };
+    raw.status = 'combat';
+    raw.combat = {
+      foe,
+      hp: foe.maxHp - 4,
+      internalEnergy: 2,
+      round: 3,
+      playerStance: '권장',
+      foeStance: '도법',
+      playerStatus,
+      foeStatus,
+      bout,
+      revenge,
+    };
+
+    const s = load(JSON.stringify(raw));
+    expect(s.player).toEqual({ ...raw.player, companions: [] });
+    expect(s.combat).toEqual({
+      allies: [{ kind: 'player', stance: '권장', status: playerStatus }],
+      enemies: [
+        { snapshot: foe, hp: raw.combat.hp, internalEnergy: 2, stance: '도법', status: foeStatus },
+      ],
+      round: 3,
+      bout,
+      revenge,
+    });
+    const cmd = { type: 'defend' } as const;
+    const next = step(s, cmd, content);
+    expect(step(s, cmd, content)).toEqual(next);
+    expect(next.state.player.hp).toBe(s.player.hp - playerStatus.bleedDmg);
+    expect(next.state.combat?.enemies[0]).toMatchObject({
+      hp: raw.combat.hp - foeStatus.bleedDmg,
+      internalEnergy: 2,
+      status: { bleed: 1, stunned: false },
+    });
+    expect(next.state.combat?.round).toBe(4);
+    expect(load(serialize(next.state))).toEqual(next.state);
+  });
+});
+
+describe('v12 동행과 전투 참가자 저장', () => {
+  it('동행 둘과 양쪽 참가자의 상태를 순서대로 왕복한다', () => {
+    const s = inCombat('wild_dog');
+    const combat = s.combat!;
+    for (const [index, npc] of s.npcs.slice(0, 2).entries()) {
+      npc.relation = index === 0 ? -100 : 100;
+      s.player.companions.push({ npcId: npc.id, loyalty: index === 0 ? 0 : 100 });
+      const snapshot = { ...npcFoe(npc, content), npcId: npc.id };
+      combat.allies.push({
+        snapshot,
+        hp: 1,
+        internalEnergy: 0,
+        stance: '권장',
+        status: noStatus(),
+      });
+    }
+    const enemy = combat.enemies[0];
+    combat.enemies.push({
+      ...enemy,
+      hp: 0,
+      stance: '도법',
+      status: { ...noStatus(), stunned: true },
+    });
+    expect(s.player.companions).toHaveLength(2);
+    expect(load(serialize(s))).toEqual(s);
+  });
+
+  it('잘못된 인원수, 중복 동행, 범위 밖 충성도를 거부한다', () => {
+    const s = inCombat('wild_dog');
+    const companions = s.npcs.slice(0, 3).map(({ id }) => ({ npcId: id, loyalty: 50 }));
+    expect(companions).toHaveLength(3);
+    s.player.companions = companions;
+    expect(() => load(serialize(s))).toThrow(SaveError);
+    s.player.companions = [companions[0]!, companions[0]!];
+    expect(() => load(serialize(s))).toThrow(SaveError);
+    s.player.companions = [{ ...companions[0]!, loyalty: 101 }];
+    expect(() => load(serialize(s))).toThrow(SaveError);
+
+    s.player.companions = [];
+    const { allies, enemies } = s.combat!;
+    const player = allies.pop()!;
+    expect(() => load(serialize(s))).toThrow(SaveError);
+    allies.push(player);
+    enemies.pop();
+    expect(() => load(serialize(s))).toThrow(SaveError);
   });
 });

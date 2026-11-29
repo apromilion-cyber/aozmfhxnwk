@@ -24,9 +24,10 @@ export function statusBar(s: GameState, c: Content, mode: DisplayMode): string {
     ...(p.injury > 0 ? [`내상 ${p.injury}`] : []),
     ...(site ? [site.name] : []),
   ];
+  const enemy = s.combat?.enemies[0];
   const tag =
-    s.status === 'combat' && s.combat
-      ? `교전: ${s.combat.foe.name} ${s.combat.hp}/${s.combat.foe.maxHp}`
+    s.status === 'combat' && enemy
+      ? `교전: ${enemy.snapshot.name} ${enemy.hp}/${enemy.snapshot.maxHp}`
       : s.status === 'event'
         ? '기연: 선택 대기'
         : '';

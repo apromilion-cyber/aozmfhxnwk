@@ -53,14 +53,14 @@ describe('상성(자세)', () => {
   it('공격하면 내 자세가 그 계열이 되고, 상대도 자세를 잡는다', () => {
     const r = step(inCombat('nokrim_thug'), { type: 'attack', index: 0 }, content);
     if (r.state.combat) {
-      expect(r.state.combat.playerStance).toBe('권장');
-      expect(r.state.combat.foeStance).toBe('도법');
+      expect(r.state.combat.allies[0].stance).toBe('권장');
+      expect(r.state.combat.enemies[0].stance).toBe('도법');
     }
   });
 
   it('상대 자세가 보이면 초식 목록에 유불리가 표시된다', () => {
     const s = inCombat('nokrim_thug');
-    s.combat!.foeStance = '도법';
+    s.combat!.enemies[0].stance = '도법';
     const r = step(s, { type: 'look' }, content);
     expect(r.messages.join('\n')).toMatch(/태조장권▲/);
   });
@@ -84,33 +84,33 @@ describe('연계(synergy)', () => {
 describe('타격 효과', () => {
   it('출혈은 라운드가 끝날 때마다 피해를 주고 정해진 라운드 뒤 멎는다', () => {
     let s = inCombat('wild_dog');
-    s.combat!.foeStatus = { bleed: b.bleedRounds, bleedDmg: 3, stunned: false };
-    s.combat!.hp = 999;
+    s.combat!.enemies[0].status = { bleed: b.bleedRounds, bleedDmg: 3, stunned: false };
+    s.combat!.enemies[0].hp = 999;
     s.player.hp = 999;
     for (let i = 0; i < b.bleedRounds; i++) {
-      const before = s.combat!.hp;
+      const before = s.combat!.enemies[0].hp;
       s = step(s, { type: 'defend' }, content).state;
-      expect(s.combat!.hp).toBe(before - 3);
+      expect(s.combat!.enemies[0].hp).toBe(before - 3);
     }
-    expect(s.combat!.foeStatus.bleed).toBe(0);
-    const before = s.combat!.hp;
+    expect(s.combat!.enemies[0].status.bleed).toBe(0);
+    const before = s.combat!.enemies[0].hp;
     s = step(s, { type: 'defend' }, content).state;
-    expect(s.combat!.hp).toBe(before);
+    expect(s.combat!.enemies[0].hp).toBe(before);
   });
 
   it('기절한 플레이어는 한 번 행동을 잃는다', () => {
     const s = inCombat('wild_dog');
-    s.combat!.playerStatus.stunned = true;
+    s.combat!.allies[0].status.stunned = true;
     const ctx = ctxOf(s);
     expect(playerStunned(ctx)).toBe(true);
-    expect(ctx.s.combat?.playerStatus.stunned ?? false).toBe(false);
+    expect(ctx.s.combat?.allies[0].status.stunned ?? false).toBe(false);
     expect(playerStunned(ctx)).toBe(false);
   });
 
   it('기절한 상대는 차례를 건너뛴다', () => {
     const s = inCombat('wild_dog');
-    s.combat!.foeStatus.stunned = true;
-    s.combat!.hp = 999;
+    s.combat!.enemies[0].status.stunned = true;
+    s.combat!.enemies[0].hp = 999;
     const hp = s.player.hp;
     const ctx = ctxOf(s);
     playerAttack(ctx, 0);
@@ -121,8 +121,8 @@ describe('타격 효과', () => {
     let s = inCombat('black_assassin');
     s.player.hp = 9999;
     for (let i = 0; i < 40 && s.player.injury === 0 && s.status === 'combat'; i++) {
-      s.combat!.hp = 999;
-      s.combat!.internalEnergy = 999; // 계속 흑살장을 쓰게
+      s.combat!.enemies[0].hp = 999;
+      s.combat!.enemies[0].internalEnergy = 999; // 계속 흑살장을 쓰게
       s = step(s, { type: 'defend' }, content).state;
     }
     expect(s.player.injury).toBeGreaterThan(0);

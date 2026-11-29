@@ -85,6 +85,6 @@ describe('월드 시뮬레이션', () => {
     // 자정에 마을을 떠난 인물은 목록에 없다
     expect(arrived.messages.join('\n')).not.toContain(left.name);
     const challenged = step(arrived.state, { type: 'challenge', index: 0 }, content);
-    expect(challenged.state.combat?.foe.npcId).toBe(first?.id);
+    expect(challenged.state.combat?.enemies[0].snapshot.npcId).toBe(first?.id);
   });
 });

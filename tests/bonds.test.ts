@@ -263,10 +263,10 @@ describe('전생 무덤의 원수', () => {
     checkGrave(ctx);
     const fame = ctx.s.player.fame;
     ctx.s.player.hp = 9999;
-    if (ctx.s.combat) ctx.s.combat.hp = 1;
+    if (ctx.s.combat) ctx.s.combat.enemies[0].hp = 1;
     playerAttack(ctx, 0);
     for (let i = 0; i < 50 && ctx.s.status === 'combat'; i++) {
-      if (ctx.s.combat) ctx.s.combat.hp = 1;
+      if (ctx.s.combat) ctx.s.combat.enemies[0].hp = 1;
       playerAttack(ctx, 0);
     }
     expect(ctx.s.status).toBe('exploring');

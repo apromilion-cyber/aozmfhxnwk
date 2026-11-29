@@ -1,8 +1,9 @@
 /** 상태 스키마 — 전투 (상대 스냅샷·상태 이상·진행 중인 전투). `state.ts`에서 분리. */
 import { z } from 'zod';
 import { MartialStyle, StatsSchema } from '../content/schema.js';
+import { MAX_COMPANIONS } from './state-player.js';
 
-/** 전투 상대 스냅샷. 적(데이터) 이든 NPC 든 같은 형태로 다룬다. */
+/** 전투 참가자 스냅샷. 적(데이터)과 강호의 인물에 같은 형태를 쓴다. */
 export const FoeSchema = z.object({
   name: z.string(),
   description: z.string(),
@@ -29,15 +30,32 @@ export type CombatStatus = z.infer<typeof StatusSchema>;
 
 export const noStatus = (): CombatStatus => ({ bleed: 0, bleedDmg: 0, stunned: false });
 
-export const CombatSchema = z.object({
-  foe: FoeSchema,
+const TurnState = {
+  stance: MartialStyle.nullable(), // 마지막으로 펼친 초식의 계열 = 현재 자세
+  status: StatusSchema,
+};
+
+const PlayerCombatantSchema = z.object({ kind: z.literal('player'), ...TurnState });
+
+const CombatantSchema = z.object({
+  snapshot: FoeSchema,
   hp: z.number().int(),
   internalEnergy: z.number().int(),
+  ...TurnState,
+});
+
+const AllyCombatantSchema = CombatantSchema.extend({
+  snapshot: FoeSchema.extend({ npcId: z.string().min(1) }),
+});
+
+export const CombatSchema = z.object({
+  /** 첫 자리는 주인공이다. 주인공의 기혈과 내력은 player에만 둔다. */
+  allies: z
+    .tuple([PlayerCombatantSchema])
+    .rest(AllyCombatantSchema)
+    .refine((allies) => allies.length <= 1 + MAX_COMPANIONS),
+  enemies: z.tuple([CombatantSchema]).rest(CombatantSchema),
   round: z.number().int().min(1),
-  playerStance: MartialStyle.nullable(), // 마지막으로 펼친 초식의 계열 = 현재 자세
-  foeStance: MartialStyle.nullable(),
-  playerStatus: StatusSchema,
-  foeStatus: StatusSchema,
   /** 무림대회 비무: 지면 죽지 않고 탈락한다 */
   bout: z.object({ eventId: z.number().int(), round: z.number().int().min(0) }).nullable(),
   /** 전생 무덤의 원수와의 싸움: 이기면 그 무덤(legends 인덱스)의 한을 푼다 */

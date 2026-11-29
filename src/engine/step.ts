@@ -213,7 +213,8 @@ function dispatchCombat(ctx: Ctx, cmd: Command): void {
       return;
     case 'look': {
       const combat = ctx.s.combat;
-      if (combat) ctx.say(`【${combat.foe.name}】 기혈 ${combat.hp}/${combat.foe.maxHp}`);
+      const enemy = combat?.enemies[0];
+      if (enemy) ctx.say(`【${enemy.snapshot.name}】 기혈 ${enemy.hp}/${enemy.snapshot.maxHp}`);
       return ctx.say(...combatMenu(ctx.s.player, ctx.c, combat));
     }
     case 'equip':

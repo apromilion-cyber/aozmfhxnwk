@@ -82,6 +82,19 @@ export const MasterSchema = z.object({
 });
 export type Master = z.infer<typeof MasterSchema>;
 
+export const MAX_COMPANIONS = 2;
+
+/** 동행 인물은 강호의 NPC를 가리킨다. 호감은 그 인물의 relation을 쓴다. */
+const CompanionsSchema = z
+  .array(
+    z.object({
+      npcId: z.string().min(1),
+      loyalty: z.number().int().min(0).max(100),
+    }),
+  )
+  .max(MAX_COMPANIONS)
+  .refine((companions) => new Set(companions.map((c) => c.npcId)).size === companions.length);
+
 /**
  * 돌파 시련 (M15.2): 수위가 시련 경지의 문턱에 막혔을 때의 진행. 실패하면 nextDay 까지 다시 시도할 수 없다.
  */
@@ -127,6 +140,7 @@ export const PlayerSchema = z.object({
   sect: SectSchema.nullable(),
   formerSects: z.array(z.string()), // 파문당한 문파 (재입문 불가)
   master: MasterSchema.nullable(), // 문파 밖 사부 (M10)
+  companions: CompanionsSchema,
   heart: z.string().nullable(), // M15.3: 운용하는 주 심법 (익힌 내공 무공 id)
   trial: TrialSchema.nullable(), // M15.2: 진행 중인 돌파 시련
   createdArts: z.array(CreatedArtSchema), // M15.5: 스스로 만든 무공
@@ -181,6 +195,7 @@ export function newPlayer(
     sect: null,
     formerSects: [],
     master: null,
+    companions: [],
     heart: null,
     trial: null,
     createdArts: [],

@@ -7,9 +7,8 @@ import { heartOptions } from '../src/engine/heart.js';
 import type { GameState } from '../src/engine/state.js';
 import { step } from '../src/engine/step.js';
 import { threatNotes } from '../src/engine/threat.js';
-import { enemyFoe } from '../src/engine/combat.js';
-import { getEnemy } from '../src/content/lookup.js';
-import { content, game } from './helpers/fixtures.js';
+import { enemyFoe, startCombat } from '../src/engine/combat.js';
+import { content, ctxOf, game } from './helpers/fixtures.js';
 
 const h = content.balance.heart;
 const art = (id: string) => getArt(content, id);
@@ -101,7 +100,7 @@ describe('심법 (M15.3)', () => {
     s.player.arts = s.player.arts.filter(
       (a) => a.id !== 'ohodan_do' && a.id !== 'samjae_geom' && a.id !== 'nangin_geom',
     );
-    const foe = enemyFoe(getEnemy(content, content.enemies[0]!.id));
+    const foe = enemyFoe(content.enemies[0]!);
     expect(threatNotes(s.player, foe, content).join('\n')).toContain('상극');
   });
 
@@ -114,23 +113,14 @@ describe('심법 (M15.3)', () => {
       );
       s.player.hp = 999;
       s.player.internalEnergy = 999;
-      const r0 = go(s, '보기').state;
-      const ctxState = { ...r0 };
-      ctxState.rngs = { ...r0.rngs, combat: { s: g } };
+      const ctx = ctxOf(go(s, '보기').state);
+      ctx.s.rngs.combat = { s: g };
       const enemy = content.enemies.find((e) => e.id === 'wolf') ?? content.enemies[0]!;
-      ctxState.status = 'combat';
-      ctxState.combat = {
-        foe: enemyFoe(getEnemy(content, enemy.id)),
-        hp: 9999,
-        internalEnergy: 0,
-        round: 1,
-        playerStance: null,
-        foeStance: null,
-        playerStatus: { bleed: 0, stun: 0 },
-        foeStatus: { bleed: 0, stun: 0 },
-        bout: null,
-        revenge: null,
-      } as never;
+      startCombat(ctx, enemyFoe(enemy));
+      const ctxState = ctx.commit();
+      const target = ctxState.combat!.enemies[0];
+      target.hp = 9999;
+      target.internalEnergy = 0;
       const a = step(ctxState, { type: 'attack', index: 0 }, content);
       expect(step(ctxState, { type: 'attack', index: 0 }, content)).toEqual(a);
       if (a.messages.join('\n').includes('기운이 엇갈려')) {

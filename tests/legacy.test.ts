@@ -407,8 +407,8 @@ describe('수정자', () => {
     s.run.modifiers = ['heavenly_tribulation'];
     const ctx = ctxOf(s);
     startCombat(ctx, enemy);
-    expect(ctx.s.combat?.foe.maxHp).toBe(Math.round(enemy.maxHp * 1.3));
-    expect(ctx.s.combat?.foe.stats.str).toBe(Math.round(enemy.stats.str * 1.3));
+    expect(ctx.s.combat?.enemies[0].snapshot.maxHp).toBe(Math.round(enemy.maxHp * 1.3));
+    expect(ctx.s.combat?.enemies[0].snapshot.stats.str).toBe(Math.round(enemy.stats.str * 1.3));
   });
 
   it('계승 없이 시작한 생애는 수정자가 없다', () => {

@@ -55,7 +55,8 @@ export function describeStatus(ctx: Ctx): void {
     endingHint(s, c),
   ].filter(Boolean);
   if (extra.length) ctx.say(...extra);
-  if (s.combat) ctx.say(`상대: 【${s.combat.foe.name}】 기혈 ${s.combat.hp}/${s.combat.foe.maxHp}`);
+  const enemy = s.combat?.enemies[0];
+  if (enemy) ctx.say(`상대: 【${enemy.snapshot.name}】 기혈 ${enemy.hp}/${enemy.snapshot.maxHp}`);
 }
 
 export function describeRep(ctx: Ctx): void {

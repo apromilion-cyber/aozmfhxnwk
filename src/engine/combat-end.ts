@@ -31,7 +31,7 @@ export function playerDies(ctx: Ctx, cause: string): true {
   ctx.s.status = 'dead';
   ctx.s.event = null;
   ctx.s.record.causeOfDeath = cause;
-  const foe = combat?.foe;
+  const foe = combat?.enemies[0].snapshot;
   if (foe) ctx.s.record.killer = { ...foe, npcId: null, factionId: null };
   ctx.s.combat = null;
   return true;
@@ -42,6 +42,9 @@ export function endOfRound(ctx: Ctx): boolean {
   const combat = ctx.s.combat;
   if (!combat) return false;
   const p = ctx.s.player;
+  const player = combat.allies[0];
+  const enemy = combat.enemies[0];
+  const foe = enemy.snapshot;
   const bleed = (status: CombatStatus): number => {
     if (status.bleed <= 0) return 0;
     status.bleed -= 1;
@@ -49,30 +52,30 @@ export function endOfRound(ctx: Ctx): boolean {
     if (status.bleed === 0) status.bleedDmg = 0;
     return dmg;
   };
-  const foeBleed = bleed(combat.foeStatus);
+  const foeBleed = bleed(enemy.status);
   if (foeBleed > 0) {
-    ctx.narrate('bleed', { target: combat.foe.name, dmg: foeBleed });
-    combat.hp = Math.max(0, combat.hp - foeBleed);
-    if (combat.hp <= 0) {
-      victory(ctx, combat.foe);
+    ctx.narrate('bleed', { target: foe.name, dmg: foeBleed });
+    enemy.hp = Math.max(0, enemy.hp - foeBleed);
+    if (enemy.hp <= 0) {
+      victory(ctx, foe);
       return false;
     }
   }
-  const myBleed = bleed(combat.playerStatus);
+  const myBleed = bleed(player.status);
   if (myBleed > 0) {
     ctx.narrate('bleed', { target: p.name, dmg: myBleed });
     p.hp = Math.max(0, p.hp - myBleed);
-    if (p.hp <= 0) return playerDies(ctx, `${combat.foe.name}에게 입은 상처`);
+    if (p.hp <= 0) return playerDies(ctx, `${foe.name}에게 입은 상처`);
   }
   const tags = [
-    combat.foeStance ? `상대 자세 ${combat.foeStance}` : '',
-    combat.foeStatus.bleed > 0 ? '상대 출혈' : '',
-    combat.playerStatus.bleed > 0 ? '나 출혈' : '',
-    combat.foeStatus.stunned ? '상대 기절' : '',
-    combat.playerStatus.stunned ? '나 기절' : '',
+    enemy.stance ? `상대 자세 ${enemy.stance}` : '',
+    enemy.status.bleed > 0 ? '상대 출혈' : '',
+    player.status.bleed > 0 ? '나 출혈' : '',
+    enemy.status.stunned ? '상대 기절' : '',
+    player.status.stunned ? '나 기절' : '',
   ].filter(Boolean);
   ctx.say(
-    `  ─ 【${combat.foe.name}】 기혈 ${combat.hp}/${combat.foe.maxHp} · 나 ${p.hp}${tags.length ? ` · ${tags.join(' · ')}` : ''}`,
+    `  ─ 【${foe.name}】 기혈 ${enemy.hp}/${foe.maxHp} · 나 ${p.hp}${tags.length ? ` · ${tags.join(' · ')}` : ''}`,
   );
   return false;
 }

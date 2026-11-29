@@ -71,7 +71,7 @@ describe('기연', () => {
     s = step(s, { type: 'choose', index: 0 }, content).state; // 정면으로 싸운다
     expect(s.status).toBe('combat');
     expect(s.event?.afterWin).toBe('fruit');
-    s.combat!.hp = 1;
+    s.combat!.enemies[0].hp = 1;
     s.player.baseStats.agi = 99;
     for (let i = 0; i < 10 && s.status === 'combat'; i++)
       s = step(s, { type: 'attack', index: 0 }, content).state;

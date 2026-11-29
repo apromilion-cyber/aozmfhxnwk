@@ -35,7 +35,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **진입점:** `engine/step.ts`의 `step(state, command, content) → { state, messages }`. 입력 상태를 바꾸지 않는다. `engine/context.ts`의 `Ctx`가 상태의 깊은 복사본(`ctx.s`)과 지연 생성 RNG를 들고, 하위 시스템은 `Ctx`를 받아 `ctx.s`를 수정하고 `ctx.say()`/`ctx.narrate()`로 평문을 낸다. 시간이 흐르면 `step()` 끝에서 `advanceWorld()`(`worldsim.ts`)가 일일 틱을 돈다.
 - **난수 스트림:** `ctx.rng('encounter'|'combat'|'growth'|'narration'|'world')`. 용도에 맞는 스트림을 써서 다른 시스템의 난수를 흔들지 않는다. 상태와 무관한 결정적 난수는 ``new Rng(Rng.hashSeed(`${seed}:...`))`` (예: 상점 진열은 시드·마을·주 단위).
 - **상태(`status`):** `exploring` · `combat` · `event`(기연 선택지 대기) · `delve`(비경 안, M14) · `dead` · `ended`(은거·창파 엔딩). 기연 중 전투에 이기면 `step()`의 `resumeAfterCombat()`이 다음 노드로, 비경 안의 싸움이 끝나면 `resumeDelve()`가 비경으로 잇는다.
-- **`GameState`**(`engine/state.ts`, 스키마는 `state-player`·`state-combat`·`state-world`로 나뉘고 `state.ts`가 재수출)는 JSON 왕복 가능한 순수 데이터. 구조를 바꾸면 `SAVE_VERSION`(현재 11)을 올리고 `engine/migrations.ts`에 `N→N+1` 변환 + `tests/fixtures/save-vN.json` 픽스처를 추가한다. `tests/compat.test.ts`가 v1~현재 픽스처를 모두 불러와 이어 플레이한다 (기존 픽스처는 고치지 않는다).
+- **`GameState`**(`engine/state.ts`, 스키마는 `state-player`·`state-combat`·`state-world`로 나뉘고 `state.ts`가 재수출)는 JSON 왕복 가능한 순수 데이터. 구조를 바꾸면 `SAVE_VERSION`(현재 12)을 올리고 `engine/migrations.ts`에 `N→N+1` 변환 + `tests/fixtures/save-vN.json` 픽스처를 추가한다. `tests/compat.test.ts`가 v1~현재 픽스처를 모두 불러와 이어 플레이한다 (기존 픽스처는 고치지 않는다).
 - **`Legacy`**(`engine/legacy.ts`)의 구조를 바꾸면 `LEGACY_VERSION`(현재 3)을 올리고 `LEGACY_MIGRATIONS`에 변환을 추가한다. `tests/fixtures/legacy-vN.json`도 추가해 `tests/compat.test.ts`가 각 버전에서 다음 생애를 이어서 결산하는지 확인한다.
 - **생애 저장:** 터미널 게임은 저장 폴더 잠금을 잡고 실행한다. `ui/storage.ts`의 `persistLifeChange`가 환생·결산 때 두 저장 파일을 갱신하며, 중단되어 남은 `life-change.json`은 게임 시작 시 `recoverLifeChange`가 적용한다.
 - **새 게임:** `engine/newgame.ts`의 `newGame(seed, name, bg, content, setup?)`. `setup`(LifeSetup)은 `buildSetup(legacy, choices)`의 결과이며, 생략하면 계승 없는 첫 생애.
@@ -45,6 +45,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### 시스템별 모듈 (`src/engine/`)
 
 - **전투·성장:** `combat.ts`(진행: 시작·차례, 바깥에서는 이 모듈로 import) · `combat-math.ts`(`resolveAttack`·`matchup`·`enemyFoe`) · `threat.ts`(위협도) · `combat-end.ts`(출혈·사망·승리) · `character.ts`(`effectiveStats`·`weaponBonus`·`armorValue`·`evasion`·`maxInternal`) · `growth.ts` · `injury.ts`(내상·주화입마).
+- **동행·전투 상태(M16.1):** `player.companions`는 NPC id와 충성도를 담는다(최대 2명). 호감은 `npc.relation`을 쓴다. `combat.allies[0]`은 주인공이며 기혈·내력은 `player`에 둔다. 1:1 전투는 `combat.enemies[0]`과 진행한다.
 - **장비:** 아이템 `kind`(consumable·weapon·armor·trinket)·`tier`(1~5)·`shop`·`gear`. 착용은 `player.equipment`, 효과는 `character.ts`가 반영해 `resolveAttack`의 `bonus`/`armor`로 들어간다. 진열·전리품·판매는 `equipment.ts`.
 - **무공서·기연·문파:** `manuals.ts`(비급·노점·감정) · `fortune.ts`(기연, 노드·선택지는 `data/fortunes.json`, 참조는 로더가 검증) · `sect.ts`(입문·전수·과제·파문).
 - **계승·엔딩:** `legacy.ts`(계승 기록 스키마·변환·생애 결산. `legacy-unlock.ts` 해금 · `legacy-setup.ts` 전생 기억·후손·`buildSetup` · `legacy-view.ts` 연대기·계보를 재수출) · `ending.ts`(은거·창파·엔딩 판정) · `legends.ts`(전생 전설·무덤·노마두). 계승 기록(`Legacy`)은 세이브와 별개 파일(`saves/legacy.json`, `ui/storage.ts`)이며 생애 사이에만 바뀐다. 데이터는 `data/legacy.json`.

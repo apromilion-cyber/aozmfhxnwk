@@ -101,12 +101,12 @@ export function heuristicCommand(
     const combat = s.combat;
     if (
       combat?.round === 1 &&
-      assessThreat(p, combat.foe, c) === 'deadly' &&
+      assessThreat(p, combat.enemies[0].snapshot, c) === 'deadly' &&
       rng.chance(style.fleeDeadly)
     )
       return { type: 'flee' };
     const arts = attackArts(p, c);
-    const stance = s.combat?.foeStance ?? null;
+    const stance = combat?.enemies[0].stance ?? null;
     const score = (i: number) => {
       const a = arts[i];
       if (!a || a.art.internalCost > p.internalEnergy) return -1;

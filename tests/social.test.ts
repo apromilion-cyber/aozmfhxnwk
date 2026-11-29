@@ -40,7 +40,7 @@ describe('NPC 상호작용', () => {
     const npc = bringNpc(s, 'cheongun');
     const r = step(s, { type: 'challenge', index: 0 }, content).state;
     expect(r.status).toBe('combat');
-    expect(r.combat?.foe.npcId).toBe(npc.id);
+    expect(r.combat?.enemies[0].snapshot.npcId).toBe(npc.id);
   });
 
   it('원수지간 세력의 문도는 마주치면 덤벼들 수 있다', () => {
@@ -53,7 +53,7 @@ describe('NPC 상호작용', () => {
       const dir = s.player.x > 0 ? 'w' : 'e';
       npc.x = s.player.x + (dir === 'w' ? -1 : 1);
       const r = step(s, { type: 'move', dir }, content).state;
-      if (r.status === 'combat' && r.combat?.foe.npcId === npc.id) attacked++;
+      if (r.status === 'combat' && r.combat?.enemies[0].snapshot.npcId === npc.id) attacked++;
     }
     expect(attacked).toBeGreaterThan(3);
   });
