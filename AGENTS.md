@@ -18,7 +18,8 @@
    - `CLAUDE.md` — 명령·아키텍처·시스템별 모듈 요약
    - 작업 영역에 따라: `docs/lore/style-guide.md`(문체), `docs/RELEASE.md`(배포), `docs/BETA.md`, `docs/ideas.md`
 3. 의존성: `npm ci` (Node 22 이상).
-4. 시작 전에 `npm run check`가 통과하는지 확인한다. 이미 깨져 있으면 먼저 사용자에게 알린다.
+4. 작업 순서: 설계 → 계획(`docs/superpowers/plans/`에 파일로) → 테스트 먼저(TDD) → 구현 → 완료 전 검증·리뷰. Claude Code는 superpowers 플러그인으로 같은 절차를 밟는다.
+5. 시작 전에 `npm run check`가 통과하는지 확인한다. 이미 깨져 있으면 먼저 사용자에게 알린다.
 
 ## 1. 명령어
 

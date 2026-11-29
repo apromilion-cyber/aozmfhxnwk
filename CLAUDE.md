@@ -10,6 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 3기는 "골격 → 표본 → 볼륨" 원칙: 볼륨 단계는 `data/`만 고치고, 세이브 버전은 마일스톤의 첫 단계(상태 설계)에서 한 번만 올린다. 단계를 마치면 로드맵에 체크한다. 판단 지점(◆A·B·C)에서는 사용자 확정 전까지 다음 마일스톤을 시작하지 않는다.
 - 다른 코딩 에이전트(Codex 등)용 가이드는 `AGENTS.md`. 규칙을 바꾸면 `CLAUDE.md`와 `AGENTS.md`를 함께 고친다.
 - 사용자 보고는 한국어. 새 기능 아이디어는 바로 구현하지 말고 `docs/ideas.md`에 적는다.
+- 개발은 superpowers 플러그인 절차를 따른다(설계 → `writing-plans` 계획(`docs/superpowers/plans/`) → TDD 구현 → 완료 전 검증·리뷰). 플러그인이 없는 에이전트도 같은 순서로 일한다.
 
 ## 명령
 
