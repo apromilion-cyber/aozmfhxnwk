@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import { realmIndex } from '../src/content/lookup.js';
+import { Rng } from '../src/core/rng.js';
+import { parseCommand } from '../src/engine/commands.js';
+import { step } from '../src/engine/step.js';
+import type { GameState } from '../src/engine/state.js';
+import { heuristicCommand, leadsSect } from '../src/sim/bot.js';
+import { content, game } from './helpers/fixtures.js';
+
+const bot = (s: GameState) => heuristicCommand(s, content, new Rng(3));
+const run = (s: GameState, input: string) => step(s, parseCommand(input)!, content).state;
+
+/** 창파 조건을 갖추고 시작 마을에 선, 이끌기를 고르는 시드의 생애 */
+function ready(lead: boolean): GameState {
+  let seed = 1;
+  while (leadsSect(game(seed)) !== lead) seed += 1;
+  const s = structuredClone(game(seed));
+  for (const x of s.npcs) if (x.x === s.player.x && x.y === s.player.y) x.x += 1;
+  s.player.exp = content.realms[realmIndex(content, 'first_rate')]!.expRequired;
+  s.player.fame = 60;
+  s.player.silver = 260;
+  return s;
+}
+
+describe('M18.2 봇의 문파 경영', () => {
+  it('시드에 따라 창파 이끌기 또는 창파 확정', () => {
+    expect(bot(ready(true))).toEqual({ type: 'found', confirm: false, lead: true });
+    expect(bot(ready(false))).toEqual({ type: 'found', confirm: true });
+  });
+
+  it('문파를 세우면 모집 → 수련 → 파견, 이미 이끄는 문파로 다시 창파하지 않는다', () => {
+    let s = run(ready(true), '창파 이끌기');
+    expect(bot(s)).toEqual({ type: 'manage', action: 'recruit' });
+    s = run(s, '경영 모집');
+    const herbs = content.missions.findIndex((m) => m.id === 'gather_herbs');
+    // 파견할 수 있는 임무 중 보상이 가장 큰 것 (문도 하나 → 약초 채집)
+    expect(bot(s)).toEqual({ type: 'manage', action: 'dispatch', index: herbs });
+  });
+
+  it('문파를 세운 지 20일이 지나면 어디서든 창파 확정', () => {
+    const s = run(ready(true), '창파 이끌기');
+    s.ownSect!.foundedDay = s.day - 20;
+    s.player.x += 1;
+    expect(bot(s)).toEqual({ type: 'found', confirm: true });
+  });
+});

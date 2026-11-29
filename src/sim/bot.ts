@@ -35,6 +35,11 @@ import type { CombatState, GameState, Npc, Player } from '../engine/state.js';
 import { marryBlock } from '../engine/family-life.js';
 import { discipleBlock } from '../engine/disciples.js';
 import {
+  dispatchable,
+  recruitBlock as sectRecruitBlock,
+  trainBlock,
+} from '../engine/sect-manage.js';
+import {
   artStageCap,
   getArt,
   getEnemy,
@@ -128,8 +133,12 @@ export function heuristicCommand(
     const site = siteAt(s.world, p.x, p.y);
     const topRank = (sect: NonNullable<typeof p.sect>) =>
       sect.rank >= getFaction(c, sect.factionId).ranks.length - 1;
-    if (site?.kind === 'town' && (!p.sect || topRank(p.sect)) && bestEnding(s, c, 'found'))
-      return { type: 'found', confirm: true };
+    if (s.ownSect) {
+      if (s.day - s.ownSect.foundedDay >= BOT_LEAD_DAYS) return { type: 'found', confirm: true };
+    } else if (site?.kind === 'town' && (!p.sect || topRank(p.sect)) && bestEnding(s, c, 'found'))
+      return leadsSect(s)
+        ? { type: 'found', confirm: false, lead: true }
+        : { type: 'found', confirm: true };
     const retire = bestEnding(s, c, 'retire');
     const days = s.tick / c.balance.ticksPerDay;
     if (retire && (retire.priority >= 30 || (days >= 45 && rng.chance(0.01))))
@@ -168,6 +177,9 @@ export function heuristicCommand(
     );
     if (friend >= 0 && rng.chance(0.8)) return talkTo(s, c, people, friend);
   }
+  // 문파 경영(M18.2): 파견 → 모집 → 수련 (시간이 들지 않는 명령)
+  const manage = sectCommand(s, c);
+  if (manage) return manage;
   // 인연(M17.7): 혼인·구애·제자·가르침 — 플레이어와 같은 판정을 쓴다
   const bonds = bondCommand(s, c);
   if (bonds) return bonds;
@@ -386,6 +398,33 @@ function bondCommand(s: GameState, c: Content): Command | null {
   return null;
 }
 
+/** 봇이 문파를 세운 뒤 창파 엔딩으로 맺기까지의 날수 */
+// shortcut: 고정 20일 — M18.7에서 경영 지표·생존 곡선을 보고 정하기
+const BOT_LEAD_DAYS = 20;
+
+/** 창파 조건이 되면 이 시드의 봇은 엔딩 대신 문파를 이끈다 (절반) */
+export function leadsSect(s: GameState): boolean {
+  return Rng.hashSeed(`${s.seed}:lead`) % 2 === 0;
+}
+
+/** 문도 녹봉 두 주치를 남기고 모집, 한 주치를 남기고 수련. 파견은 보상이 가장 큰 임무 */
+function sectCommand(s: GameState, c: Content): Command | null {
+  const o = s.ownSect;
+  if (!o) return null;
+  const ctx = new Ctx(s, c);
+  const b = c.balance.sectManage;
+  const best = dispatchable(ctx).sort(
+    (x, y) => c.missions[y]!.silver - c.missions[x]!.silver || x - y,
+  )[0];
+  if (best !== undefined) return { type: 'manage', action: 'dispatch', index: best };
+  const wage = (n: number) => n * b.wage;
+  if (!sectRecruitBlock(ctx) && o.treasury >= b.recruitCost + 2 * wage(o.members.length + 1))
+    return { type: 'manage', action: 'recruit' };
+  if (!trainBlock(ctx) && o.treasury >= b.trainCost + wage(o.members.length))
+    return { type: 'manage', action: 'train' };
+  return null;
+}
+
 export function isVillain(s: GameState): boolean {
   return Rng.hashSeed(`${s.seed}:villain`) % 5 === 0;
 }
@@ -397,6 +436,14 @@ function travelGoal(s: GameState, c: Content, today: number): { x: number; y: nu
     const site = s.world.sites.find((x) => x.id === tour.siteId);
     // 하루에 대여섯 걸음은 쉬어 가며 걸을 수 있다
     if (site && steps(site, s.player) <= (tour.startDay - today + 1) * 6) return site;
+  }
+  // 문파(M18.2): 모집할 돈이 있으면 가까운 본산으로 돌아간다
+  const o = s.ownSect;
+  const sm = c.balance.sectManage;
+  if (o && o.members.length < sm.maxMembers) {
+    const hq = s.world.sites.find((x) => x.id === o.siteId);
+    const reserve = sm.recruitCost + 2 * (o.members.length + 1) * sm.wage;
+    if (hq && o.treasury >= reserve && steps(hq, s.player) <= 6) return hq;
   }
   // 사부를 찾아가 가르침을 받는다 (가까울 때)
   const m = s.player.master;
@@ -610,6 +657,9 @@ export function randomCommand(rng: Rng): Command {
         { type: 'teach', index: rng.int(-1, 3) },
         { type: 'dismiss', index: rng.int(-1, 2) },
         { type: 'companions' },
+        { type: 'found', confirm: false, lead: true },
+        { type: 'manage', action: rng.pick(['view', 'recruit', 'train'] as const) },
+        { type: 'manage', action: 'dispatch', index: rng.int(-1, 3) },
       ]);
     case 13:
       return { type: 'challenge', index: rng.chance(0.2) ? null : rng.int(0, 3) };

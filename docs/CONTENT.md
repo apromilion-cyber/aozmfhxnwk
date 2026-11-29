@@ -138,6 +138,14 @@ M14부터 권역별 콘텐츠는 폴더로 나눈다: `data/enemies/<권역>.jso
 - `discipleLesson`: 가르칠 때. 변수 `{name}` `{art}`.
 - `discipleLegend`: 다음 생애 첫날의 소문. 변수 `{name}`(제자) `{master}`(전생의 이름).
 
+### 3.2.7 문파 임무 (`missions`, M18.2)
+
+`경영 파견 [임무 번호]`로 보내는 임무. `data/missions.json`(또는 `data/missions/*.json`). 하나 이상 있어야 한다.
+
+- 칸: `id` · `name` · `text`(한 줄 설명) · `members`(보낼 문도 수) · `days`(걸리는 날) · `odds`(기본 성공률 0~1) · `silver`(성공 시 금고) · `influence`(성공 시 본산 영향력, 0~100) · `exp`(성공 시 문도 수위).
+- 성공률은 `odds` + 보낸 문도 평균 수위 × `balance.sectManage.oddsPerExp`(최대 95%). 실패하면 문도 충성이 `failLoyalty`만큼 준다.
+- 화면에 데이터 순서대로 번호가 붙으므로 새 임무는 파일 끝에 더한다. `escort_caravan`은 세이브 v14 픽스처가 가리킨다.
+
 ### 3.3 기연 (`fortunes`)
 
 선택지가 있는 사건. 노드(`nodes`)를 잇는 작은 그래프다.
