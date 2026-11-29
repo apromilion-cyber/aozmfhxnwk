@@ -67,6 +67,20 @@ export interface RunSummary {
   growth: LateGrowth;
   /** M16.7: 동료와 전투 */
   party: PartySummary;
+  /** M17.7: 인연 */
+  bonds: BondsSummary;
+}
+
+export interface BondsSummary {
+  /** 보은·복수 방문 · 소문으로 번진 은원 */
+  visits: number;
+  spread: number;
+  married: boolean;
+  children: number;
+  disciples: number;
+  lessons: number;
+  /** 들은 비밀 수 */
+  secrets: number;
 }
 
 export interface PartySummary {
@@ -251,6 +265,15 @@ export function summarizeRun(i: number, c: Content, opts: RunOptions = {}): RunS
       created: p.flags.filter((f) => f.startsWith('created:')).length,
     },
     party: { ...party, companionDays: withCompanion.size },
+    bonds: {
+      visits: state.record.bonds.repaid + state.record.bonds.avenged,
+      spread: state.record.bonds.spread,
+      married: !!p.spouse,
+      children: p.children.length,
+      disciples: p.disciples.length,
+      lessons: p.disciples.reduce((a, d) => a + d.lessons, 0),
+      secrets: p.flags.filter((f) => f.startsWith('secret:')).length,
+    },
     wide: {
       zones: [...state.record.zones],
       travels: state.record.travels,
@@ -280,6 +303,7 @@ export interface ChainSummary {
   familyLives: number; // 가문의 문파가 강호에 서 있던 생애 수
   familyJoined: number; // 그 문파에 입문한 생애 수
   heirLives: number; // 후손으로 태어난 생애 수
+  childHeirLives: number; // M17.7: 그 가운데 직전 생애가 자녀를 남긴 생애 수
   maxGeneration: number;
   /** M15.7: 사슬에서 닿은 가장 높은 경지 (인덱스) */
   maxRealm: number;
@@ -315,6 +339,7 @@ export function summarizeChain(
     familyLives: 0,
     familyJoined: 0,
     heirLives: 0,
+    childHeirLives: 0,
     maxGeneration: 1,
     maxRealm: 0,
   };
@@ -322,6 +347,7 @@ export function summarizeChain(
   let opened = 0;
   for (let life = 0; life < lives; life++) {
     const bg = rng.pick(unlockedContent(legacy, c).backgrounds);
+    const hadChild = (legacy.lives.at(-1)?.children.length ?? 0) > 0;
     const { setup, cost } = buildSetup(legacy, botChoices(legacy, c, rng), c);
     legacy = spend(legacy, cost);
     const seed = 50000 + k * 100 + life;
@@ -336,6 +362,7 @@ export function summarizeChain(
     if (state.familySect) out.familyLives += 1;
     if (res.record.sects.includes(FAMILY_SECT_ID)) out.familyJoined += 1;
     if (setup.lineage) out.heirLives += 1;
+    if (setup.lineage && hadChild) out.childHeirLives += 1;
     out.maxGeneration = Math.max(out.maxGeneration, setup.lineage?.generation ?? 1);
     out.maxRealm = Math.max(
       out.maxRealm,

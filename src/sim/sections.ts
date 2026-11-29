@@ -402,6 +402,87 @@ export const partySection: Section = {
   },
 };
 
+/** 인연의 수치 (M17.7) */
+export interface BondsStats {
+  /** 30일 이상 산 판 수 · 그 가운데 은원 사건(보은·복수 방문)을 한 번 이상 겪은 비율 */
+  long: number;
+  visitedLong: number;
+  visitsPerRun: number;
+  married: number;
+  children: number;
+  disciples: number;
+  lessonsPerDisciple: number;
+  secrets: number;
+  master: number;
+  /** 사슬 생애 가운데 자녀 후손 생애 비율 · 10생째 / 1생째 계승 포인트 */
+  childHeir: number;
+  pointsRatio: number;
+}
+
+export function bondsStats(
+  runs: readonly RunSummary[],
+  chains: readonly ChainSummary[],
+): BondsStats {
+  const share = (f: (r: RunSummary) => boolean) => ratio(runs.filter(f).length, runs.length);
+  const long = runs.filter((r) => r.days >= 30);
+  const taught = runs.filter((r) => r.bonds.disciples > 0);
+  const lives = chains.reduce((a, ch) => a + ch.days.length, 0);
+  const meanAt = (k: number) => {
+    const xs = chains.map((ch) => ch.points[k]).filter((v): v is number => v !== undefined);
+    return ratio(
+      xs.reduce((a, v) => a + v, 0),
+      xs.length,
+    );
+  };
+  return {
+    long: long.length,
+    visitedLong: ratio(long.filter((r) => r.bonds.visits > 0).length, long.length),
+    visitsPerRun: ratio(
+      runs.reduce((a, r) => a + r.bonds.visits, 0),
+      runs.length,
+    ),
+    married: share((r) => r.bonds.married),
+    children: share((r) => r.bonds.children > 0),
+    disciples: share((r) => r.bonds.disciples > 0),
+    lessonsPerDisciple: ratio(
+      taught.reduce((a, r) => a + r.bonds.lessons, 0),
+      taught.reduce((a, r) => a + r.bonds.disciples, 0),
+    ),
+    secrets: share((r) => r.bonds.secrets > 0),
+    master: share((r) => r.master),
+    childHeir: ratio(
+      chains.reduce((a, ch) => a + ch.childHeirLives, 0),
+      lives,
+    ),
+    pointsRatio: meanAt(9) / Math.max(1e-9, meanAt(0)),
+  };
+}
+
+/** 인연 (M17.7): 은원 사건 빈도, 혼인·자녀·제자·비밀·사사, 사슬의 자녀 후손 생애와 포인트 */
+export const bondsSection: Section = {
+  id: 'bonds',
+  title: '인연',
+  ready: (input) => input.runs.length > 0,
+  console: ({ runs, chains }) => {
+    const b = bondsStats(runs, chains);
+    return [
+      `인연: 30일+ 생애 은원 사건 ${pct(b.visitedLong)}(${b.long}판) · 혼인 ${pct(b.married)} · 자녀 ${pct(b.children)} · 제자 ${pct(b.disciples)} · 비밀 ${pct(b.secrets)} · 사사 ${pct(b.master)} · 자녀 후손 생애 ${pct(b.childHeir)} · 10생/1생 포인트 ${b.pointsRatio.toFixed(2)}배`,
+    ];
+  },
+  markdown: ({ runs, chains }) => {
+    const b = bondsStats(runs, chains);
+    return [
+      `기본 봇 ${runs.length}판의 첫 생애와 계승 사슬 ${chains.length}개. M17 완료 기준: 30일 이상 산 생애의 절반 이상에서 은원 사건 1회 이상 · 자녀 후손 생애가 사슬 생애의 10% 이상 · 10생째 계승 포인트가 첫 생애의 2배 이하.`,
+      '',
+      `- 30일 이상 산 판 ${b.long} · 그 가운데 은원 사건(보은·복수 방문)을 겪은 판 ${pct(b.visitedLong)} · 한 판 평균 ${b.visitsPerRun.toFixed(2)}번`,
+      `- 혼인한 판 ${pct(b.married)} · 자녀를 본 판 ${pct(b.children)}`,
+      `- 제자를 둔 판 ${pct(b.disciples)} · 제자 한 명당 가르침 ${b.lessonsPerDisciple.toFixed(1)}번`,
+      `- 비밀을 들은 판 ${pct(b.secrets)} · 사사한 판 ${pct(b.master)}`,
+      `- 사슬 생애 가운데 자녀 후손 생애 ${pct(b.childHeir)} · 10생째 / 1생째 계승 포인트 ${b.pointsRatio.toFixed(2)}배`,
+    ];
+  },
+};
+
 /** 등록된 섹션 (순서대로 출력) */
 export const SECTIONS: readonly Section[] = [
   lateCurveSection,
@@ -409,6 +490,7 @@ export const SECTIONS: readonly Section[] = [
   insightSection,
   lateGrowthSection,
   partySection,
+  bondsSection,
 ];
 
 export function renderSections(
