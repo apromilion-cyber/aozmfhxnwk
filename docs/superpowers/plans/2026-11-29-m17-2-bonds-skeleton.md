@@ -28,24 +28,28 @@
 ### Task 1: 데이터 종류와 밸런스
 
 **Files:** `src/content/schema.ts`, `data/bonds.json`, `data/balance.json`, `scripts/content-index.ts`, `src/content/load.ts`, `src/engine/growth.ts`(InsightSource `bond`)
-- [ ] `BondEventSchema`, `ContentSchema.bondEvents`, `BalanceSchema.bonds`. 표본 2종. `npm run content:index`.
-- [ ] 테스트: 콘텐츠 로드에 `bondEvents` 2개(repay·revenge).
+
+- [x] `BondEventSchema`, `ContentSchema.bondEvents`, `BalanceSchema.bonds`. 표본 2종. `npm run content:index`.
+- [x] 테스트: 콘텐츠 로드에 `bondEvents` 2개(repay·revenge).
 
 ### Task 2: 관계 배정 `ties.ts`
 
 **Produces:** `assignTies(npcs: Npc[], seed: number, ids: ReadonlySet<string>, rule: {kinChance, maxTies}): void`, `addTie(a, b, bond, maxTies): boolean`
-- [ ] 테스트(`tests/bonds.test.ts`): 결정론, 대칭, 상한 3, 같은 세력 벗. `generateNpcs`·`respawn`·`MIGRATIONS[12]`에 연결, v12 픽스처 변환 뒤 일부 인물에 관계.
+
+- [x] 테스트(`tests/enmity.test.ts`): 결정론, 대칭, 상한 3, 같은 세력 벗. `generateNpcs`·`respawn`·`MIGRATIONS[12]`에 연결, v12 픽스처 변환 뒤 일부 인물에 관계.
 
 ### Task 3: 기억·전파
 
 **Produces:** `remember(ctx, npc, kind, amount, cause)`, `spreadFromSlain(ctx, victim, cause)`, 결투 원수 관계(`worldsim.resolveDuels`)
-- [ ] 테스트: 6번째 기억에 가장 오래된 것 버림, 관계 수치 변화, 혈육 원한·원수 은혜·죽은 인물 건너뜀, `record.bonds.spread`. `victory`·`talk`에 연결.
+
+- [x] 테스트: 6번째 기억에 가장 오래된 것 버림, 관계 수치 변화, 혈육 원한·원수 은혜·죽은 인물 건너뜀, `record.bonds.spread`. `victory`·`talk`에 연결.
 
 ### Task 4: 방문과 일지
 
 **Produces:** `checkBondVisit(ctx): boolean`, `bondJournalLines(ctx): string[]`
-- [ ] 테스트: 보은(은자·기억 삭제·repaid), 복수(전투 시작·avenged), 높은 경지 원수 안 옴, 동료 제외, 후보 없으면 난수 그대로, 결정론, 일지 출처 문장. `step.ts`·`town.journal`에 연결.
+
+- [x] 테스트: 보은(은자·기억 삭제·repaid), 복수(전투 시작·avenged), 높은 경지 원수 안 옴, 동료 제외, 후보 없으면 난수 그대로, 결정론, 일지 출처 문장. `step.ts`·`town.journal`에 연결.
 
 ### Task 5: 검증·문서
 
-- [ ] `npm run check`, 봇 2,000판 전후, `npm run bench`. ROADMAP·HANDOFF·CLAUDE.md·AGENTS.md·`docs/CONTENT.md`.
+- [x] `npm run check`, 봇 2,000판 전후, `npm run bench`. ROADMAP·HANDOFF·CLAUDE.md·AGENTS.md·`docs/CONTENT.md`.

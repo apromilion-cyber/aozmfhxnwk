@@ -1,6 +1,7 @@
 import { getItem } from '../content/lookup.js';
 import { siteAt } from '../world/generate.js';
 import { maxHp, maxInternal } from './character.js';
+import { bondJournalLines } from './bonds.js';
 import type { Ctx } from './context.js';
 import { applyEffects } from './effects.js';
 import { equip, isGear, itemTag, noteGear, sell, sellPrice, shopStock } from './equipment.js';
@@ -156,7 +157,8 @@ export function accept(ctx: Ctx, index: number): void {
 
 export function journal(ctx: Ctx): void {
   const p = ctx.s.player;
-  if (p.quests.length === 0) return ctx.say('맡은 의뢰가 없다.');
+  const bonds = bondJournalLines(ctx);
+  if (p.quests.length === 0) return ctx.say('맡은 의뢰가 없다.', ...bonds);
   ctx.say(
     '맡은 의뢰',
     ...p.quests.map((q) => {
@@ -173,5 +175,6 @@ export function journal(ctx: Ctx): void {
             })();
       return `  · ${q.title}${deadline}${where}`;
     }),
+    ...bonds,
   );
 }

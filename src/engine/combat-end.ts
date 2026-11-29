@@ -15,6 +15,7 @@ import { dropFoeGear } from './equipment.js';
 import { avengeGrave } from './legends.js';
 import { onMasterKill } from './master.js';
 import { dropFragment } from './manuals.js';
+import { spreadFromSlain } from './bonds.js';
 import { addRumor } from './rumor.js';
 import { onSectKill } from './sect.js';
 import type { CombatStatus, FighterState, Foe } from './state.js';
@@ -172,6 +173,7 @@ export function victory(ctx: Ctx, foe: Foe, remaining = false, label = foe.name)
       npc.gear = []; // 장비는 이긴 사람 몫
     }
     onMasterKill(ctx, foe.npcId);
+    if (npc) spreadFromSlain(ctx, npc, `${ctx.s.player.name}이(가) ${foe.name}을(를) 죽였다`);
     addRumor(
       ctx,
       ctx.worldText('playerKill', {

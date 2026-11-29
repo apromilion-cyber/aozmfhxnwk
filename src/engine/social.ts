@@ -3,6 +3,7 @@ import { getFaction } from '../content/lookup.js';
 import { startNpcFight } from './story-group.js';
 import { isCompanion } from './companions.js';
 import { gainInsight } from './growth.js';
+import { remember } from './bonds.js';
 import type { Ctx } from './context.js';
 import { NPC_GRUDGE_THRESHOLD, npcLabel, npcRealmIndex, npcsHere, npcWeapon } from './npc.js';
 import { isHostileFaction, repLabel } from './reputation.js';
@@ -56,6 +57,8 @@ export function talk(ctx: Ctx, index: number): void {
   if (rumor) ctx.say(`  "${rumor.text}"`);
   // 관계가 처음으로 깊어지면, 경지가 높고 협의 있는 이는 한 수 가르쳐 준다
   const mentor = npcRealmIndex(npc, ctx.c) >= 2 && npc.honor > 0;
+  if (before < 30 && npc.relation >= 30)
+    remember(ctx, npc, 'favor', ctx.c.balance.bonds.talkFavor, '말벗이 되어 주었다');
   if (before < 30 && npc.relation >= 30 && mentor) {
     gainInsight(ctx, 4, 'talk');
     ctx.say(`${npc.name}이(가) 무리(武理) 한 자락을 일러 준다. (깨달음 +4)`);

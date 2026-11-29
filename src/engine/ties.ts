@@ -47,3 +47,12 @@ export function assignTies(
     }
   }
 }
+
+/** 인물끼리 죽였을 때: 죽은 이의 혈육·벗이 이긴 이를 원수로 단다 (자리가 남을 때). */
+export function tieEnemies(npcs: readonly Npc[], loser: Npc, winner: Npc, maxTies: number): void {
+  for (const t of loser.ties) {
+    if (t.bond === 'enemy') continue;
+    const other = npcs.find((n) => n.id === t.npcId);
+    if (other?.alive) addTie(other, winner, 'enemy', maxTies);
+  }
+}

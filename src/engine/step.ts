@@ -27,6 +27,7 @@ import {
 import type { Command } from './commands.js';
 import { companionsCommand, dismissCompanion, followPlayer, recruit } from './companions.js';
 import { Ctx } from './context.js';
+import { checkBondVisit } from './bonds.js';
 import { checkNpcAmbush, currentDanger, moveEncounterChance, rollEncounter } from './encounter.js';
 import {
   dangerShiftWarning,
@@ -270,6 +271,7 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       if (site && checkArrival(ctx, site.id)) return;
       if (checkGrave(ctx)) return;
       if (visitLandmark(ctx)) return;
+      if (checkBondVisit(ctx)) return;
       if (!checkNpcAmbush(ctx) && !rollFortune(ctx)) rollEncounter(ctx, moveEncounterChance(ctx));
       return;
     }

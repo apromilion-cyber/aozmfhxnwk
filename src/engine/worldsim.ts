@@ -14,6 +14,7 @@ import {
 import { expireQuests, refreshBoards } from './quests.js';
 import { dailyEvents } from './events.js';
 import { addRumor } from './rumor.js';
+import { assignTies, tieEnemies } from './ties.js';
 import { dailySectCheck } from './sect.js';
 import { landmarkRumor } from './landmark.js';
 import type { Npc } from './state.js';
@@ -162,6 +163,7 @@ function resolveDuels(ctx: Ctx, companions: ReadonlySet<string>): void {
           loser.alive = false;
           inheritGear(winner, loser, ctx.c);
           onNpcSlain(ctx, loser, winner);
+          tieEnemies(ctx.s.npcs, loser, winner, b.bonds.maxTies);
           const lf = ctx.s.factions.find((f) => f.id === loser.factionId);
           if (lf) lf.power = Math.max(b.factionMinPower, lf.power - 2);
           addRumor(ctx, ctx.worldText('npcDeath', vars), npcRealmIndex(loser, ctx.c) >= 3 ? 2 : 1);
@@ -240,6 +242,7 @@ function respawn(ctx: Ctx): void {
   const s = ctx.s;
   const alive = s.npcs.filter((n) => n.alive);
   if (alive.length >= ctx.c.balance.npcCount) return;
+  const fresh = new Set<string>();
   for (const f of ctx.c.factions) {
     // 이 강호가 생길 때 없던 세력(구버전 세이브 이후 추가된 세력)은 본거지가 없으니 건너뛴다
     if (!s.factions.some((x) => x.id === f.id)) continue;
@@ -250,6 +253,7 @@ function respawn(ctx: Ctx): void {
     npc.exp = rng.int(0, 30); // 신입은 하수
     npc.gear = rollNpcGear(s.seed, npc, ctx.c);
     s.npcs.push(npc);
+    fresh.add(npc.id);
   }
   const factionSlots = ctx.c.factions
     .filter((f) => s.factions.some((x) => x.id === f.id))
@@ -261,7 +265,9 @@ function respawn(ctx: Ctx): void {
     npc.exp = rng.int(0, 40);
     npc.gear = rollNpcGear(s.seed, npc, ctx.c);
     s.npcs.push(npc);
+    fresh.add(npc.id);
   }
+  if (fresh.size) assignTies(s.npcs, s.seed, fresh, ctx.c.balance.bonds);
   // 죽은 지 오래된 NPC 는 목록에서 정리 (세이브 크기 관리). 의뢰 대상은 남긴다.
   if (s.npcs.length > ctx.c.balance.npcCount * 2) {
     const keep = new Set([...s.player.quests, ...s.questBoard].map((q) => q.targetNpcId));
