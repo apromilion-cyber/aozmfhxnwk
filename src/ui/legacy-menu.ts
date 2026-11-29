@@ -1,6 +1,6 @@
 import type { Content } from '../content/schema.js';
 import { getArt, getFaction } from '../content/lookup.js';
-import { withFamilySect } from '../engine/family.js';
+import { withStateContent } from '../engine/family.js';
 import {
   choicesCost,
   familySectSeed,
@@ -27,7 +27,7 @@ const flip = (xs: string[], id: string) =>
 
 export function menuEntries(legacy: Legacy, raw: Content, ch: LifeChoices): MenuEntry[] {
   // 옛 사문 후보에 가문의 문파(M11)가 있을 수 있다
-  const c = withFamilySect(raw, familySectSeed(legacy, raw));
+  const c = withStateContent(raw, familySectSeed(legacy, raw), legacy.createdArts);
   const open = unlockedContent(legacy, c);
   const out: MenuEntry[] = [];
   for (const p of open.perks) {

@@ -138,6 +138,7 @@
     "trinket": [0, 0, 0.15, 0.3, 0.5, 0.7, 0.85, 1, 1]
   },
   "npcRealmCap": 4,
+  "create": { "minRealm": 4, "insight": 10, "ticks": 24, "perLife": 2, "keep": 12 },
   "insightGain": { "combatDangerous": 1, "combatDeadly": 3, "manualDone": 2 },
   "heart": {
     "match": 0.15,

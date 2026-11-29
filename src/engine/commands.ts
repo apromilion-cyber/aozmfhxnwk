@@ -53,6 +53,7 @@ export type Command =
   | { type: 'enter'; confirm: boolean }
   | { type: 'breakthrough'; confirm: boolean }
   | { type: 'heart'; index: number | null }
+  | { type: 'create'; index: number | null }
   | { type: 'escape' };
 
 const DIR_ALIASES: Record<string, Direction> = {
@@ -200,6 +201,8 @@ const VERBS: Record<string, Verb> = {
   escape: 'escape',
   breakthrough: 'breakthrough',
   heart: 'heart',
+  create: 'create',
+  창안: 'create',
   심법: 'heart',
   돌파: 'breakthrough',
   폐관: 'breakthrough',
@@ -299,6 +302,7 @@ export function parseCommand(input: string): Command | null {
     case 'sell':
     case 'travel':
     case 'heart':
+    case 'create':
       return { type, index };
     default:
       return { type };

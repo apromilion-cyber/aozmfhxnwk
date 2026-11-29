@@ -12,7 +12,7 @@ import { emptySetup, type LifeSetup } from './legacy.js';
 import { legendNpcs, placeLegends, spreadLegends } from './legends.js';
 import { expCap, getArt, getItem, getRegion } from '../content/lookup.js';
 import { distance, zoneAt } from '../world/generate.js';
-import { FAMILY_SECT_ID, familyFaction, withFamilySect } from './family.js';
+import { FAMILY_SECT_ID, familyFaction, withStateContent } from './family.js';
 import { addRumor } from './rumor.js';
 
 /**
@@ -26,8 +26,8 @@ export function newGame(
   raw: Content,
   setup: LifeSetup = emptySetup(),
 ): GameState {
-  // 가문의 문파(M11)가 있으면 이 강호에서는 그 세력도 콘텐츠의 일부다
-  const content = withFamilySect(raw, setup.familySect);
+  // 가문의 문파(M11)·자창무공(M15.5)이 있으면 이 강호에서는 그것도 콘텐츠의 일부다
+  const content = withStateContent(raw, setup.familySect, setup.createdArts);
   const root = new Rng(seed);
   const world = generateWorld(root.fork('world'), content);
   const legendRng = root.fork('legends');
@@ -147,6 +147,7 @@ function applySetup(state: GameState, c: Content, setup: LifeSetup): void {
     1,
   );
   p.silver = Math.floor(p.silver * silverMult) + setup.silver;
+  p.createdArts = [...setup.createdArts];
   p.insight += setup.insight;
   if (setup.insight > 0) state.record.insightGained.legacy = setup.insight;
   p.fame += setup.fame;

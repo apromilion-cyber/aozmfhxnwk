@@ -1,7 +1,7 @@
 import { Rng } from '../core/rng.js';
 import type { Content, Faction, MartialArt } from '../content/schema.js';
 import { realmFor } from '../content/lookup.js';
-import type { FamilySect, GameState } from './state.js';
+import type { CreatedArt, FamilySect, GameState } from './state.js';
 
 /**
  * 가문의 문파 (M11): 전생이 창파로 연 문파가 다음 생애의 강호에 실제 세력으로 선다.
@@ -98,6 +98,40 @@ export function withFamilySect(c: Content, fs: FamilySect | null | undefined): C
   return out;
 }
 
-/** 상태에 맞는 콘텐츠 (엔진 밖 — 봇·UI — 에서 세력을 찾을 때) */
-export const contentFor = (s: Pick<GameState, 'familySect'>, c: Content): Content =>
-  withFamilySect(c, s.familySect);
+const artCache = new WeakMap<Content, Map<string, Content>>();
+
+/**
+ * 자창무공(M15.5)을 덧붙인 콘텐츠 (같은 입력 → 같은 객체). 자창무공의 정의는 한 번 만들어지면
+ * 바뀌지 않으므로 id 목록이 열쇠다.
+ */
+export function withCreatedArts(c: Content, arts: readonly CreatedArt[] | undefined): Content {
+  const fresh = (arts ?? []).filter((a) => !c.martialArts.some((x) => x.id === a.id));
+  if (!fresh.length) return c;
+  let byKey = artCache.get(c);
+  if (!byKey) {
+    byKey = new Map();
+    artCache.set(c, byKey);
+  }
+  const key = fresh.map((a) => a.id).join(',');
+  let out = byKey.get(key);
+  if (!out) {
+    out = { ...c, martialArts: [...c.martialArts, ...fresh] };
+    byKey.set(key, out);
+  }
+  return out;
+}
+
+/** 상태에서 만들어지는 콘텐츠를 모두 덧붙인다: 자창무공 → 가문의 문파 (문파가 자창무공을 가르칠 수 있게) */
+export function withStateContent(
+  c: Content,
+  fs: FamilySect | null | undefined,
+  arts: readonly CreatedArt[] | undefined,
+): Content {
+  return withFamilySect(withCreatedArts(c, arts), fs);
+}
+
+/** 상태에 맞는 콘텐츠 (엔진 밖 — 봇·UI — 에서 세력·무공을 찾을 때) */
+export const contentFor = (
+  s: Pick<GameState, 'familySect'> & { player: Pick<GameState['player'], 'createdArts'> },
+  c: Content,
+): Content => withStateContent(c, s.familySect, s.player.createdArts);

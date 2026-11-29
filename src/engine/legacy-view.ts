@@ -4,10 +4,12 @@ import { isUnlocked, legacyProgress, unlockText } from './legacy-unlock.js';
 import { familySectSeed } from './legacy-setup.js';
 import { type Content, type Unlock } from '../content/schema.js';
 import { getArt } from '../content/lookup.js';
+import { withCreatedArts } from './family.js';
 
 // ───────────────────────── 연대기 ─────────────────────────
 
-export function chronicleLines(legacy: Legacy, c: Content, limit = 10): string[] {
+export function chronicleLines(legacy: Legacy, raw: Content, limit = 10): string[] {
+  const c = withCreatedArts(raw, legacy.createdArts); // 자창무공(M15.5)도 이름으로
   if (legacy.lives.length === 0) return ['아직 기록된 전생이 없다.'];
   const total = legacy.lives.length;
   return legacy.lives.slice(-limit).map((l, i) => {

@@ -261,6 +261,10 @@ export const NamesSchema = z.object({
   townKind: z.array(z.string().min(1)).min(1),
   sectPrefix: z.array(z.string().min(1)).min(5), // M11: 창파한 문파 이름
   sectSuffix: z.array(z.string().min(1)).min(3),
+  /** M15.5 자창무공 이름: 머리 + 몸 + 계열별 꼬리 */
+  artPrefix: z.array(z.string().min(1)).min(8),
+  artCore: z.array(z.string().min(1)).min(8),
+  artSuffix: z.record(z.string(), z.array(z.string().min(1)).min(2)), // 키: 무공 계열
 });
 export type Names = z.infer<typeof NamesSchema>;
 
@@ -618,6 +622,14 @@ export const BalanceSchema = z.object({
     weapon: z.array(z.number().min(0).max(1)),
     armor: z.array(z.number().min(0).max(1)),
     trinket: z.array(z.number().min(0).max(1)),
+  }),
+  /** M15.5 자창무공: 필요한 경지(인덱스) · 깨달음 · 시간(시진) · 한 생애에 만들 수 있는 수 · 계승 기록에 남기는 수 */
+  create: z.object({
+    minRealm: z.number().int().min(0),
+    insight: z.number().int().min(0),
+    ticks: z.number().int().min(1),
+    perLife: z.number().int().min(1),
+    keep: z.number().int().min(1),
   }),
   /** M15.4 깨달음 출처: 위태로운·감당할 수 없는 상대를 이김 · 비급 해독을 마침 */
   insightGain: z.object({

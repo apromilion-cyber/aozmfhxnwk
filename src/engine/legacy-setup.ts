@@ -3,7 +3,8 @@ import { LegacyError, type Legacy } from './legacy.js';
 import { unlockedContent } from './legacy-unlock.js';
 import { type Content, type Stats, type Start } from '../content/schema.js';
 import { getEnding } from '../content/lookup.js';
-import { type FamilySect, type Foe } from './state.js';
+import { withCreatedArts } from './family.js';
+import { type CreatedArt, type FamilySect, type Foe } from './state.js';
 
 // ───────────────────────── 전생 기억 · 후손 ─────────────────────────
 
@@ -17,16 +18,20 @@ export interface Memory {
  * 전생에 가장 깊이 익혔던 무공들 (최근 생애부터, 중복 제외).
  * heir 면 가전무공으로 물려받는 것은 뺀다.
  */
-export function rememberedArts(legacy: Legacy, c: Content, heir = false): Memory[] {
+export function rememberedArts(legacy: Legacy, raw: Content, heir = false): Memory[] {
+  const c = withCreatedArts(raw, legacy.createdArts);
   const inherited = heir ? (heirOption(legacy, c)?.arts ?? []) : [];
   const out: Memory[] = [];
   for (const life of [...legacy.lives].reverse()) {
-    const id = life.bestArt?.id;
-    if (!id || inherited.includes(id) || out.some((m) => m.artId === id)) continue;
-    const art = c.martialArts.find((a) => a.id === id);
-    if (!art) continue; // 콘텐츠에서 사라진 무공
-    out.push({ artId: id, cost: art.tier * c.balance.rememberCostPerTier, from: life.name });
-    if (out.length >= c.balance.rememberMaxArts) break;
+    // 가장 깊이 익힌 무공, 그리고 그 생애가 세운 자창무공(M15.5)
+    const ids = [life.bestArt?.id, ...life.arts.filter((x) => x.startsWith('created_'))];
+    for (const id of ids) {
+      if (!id || inherited.includes(id) || out.some((m) => m.artId === id)) continue;
+      const art = c.martialArts.find((a) => a.id === id);
+      if (!art) continue; // 콘텐츠에서 사라진 무공
+      out.push({ artId: id, cost: art.tier * c.balance.rememberCostPerTier, from: life.name });
+      if (out.length >= c.balance.rememberMaxArts) return out;
+    }
   }
   return out;
 }
@@ -40,7 +45,8 @@ export interface Heir {
 }
 
 /** 직전 생애가 살아서 끝났다면(은거·창파·군림) 그 후손으로 태어날 수 있다 */
-export function heirOption(legacy: Legacy, c: Content): Heir | null {
+export function heirOption(legacy: Legacy, raw: Content): Heir | null {
+  const c = withCreatedArts(raw, legacy.createdArts);
   const last = legacy.lives.at(-1);
   if (!last || getEnding(c, last.endingId).trigger === 'death') return null;
   const b = c.balance;
@@ -96,6 +102,8 @@ export interface LifeSetup {
   legends: LegendSeed[];
   /** M11: 전생이 세운 문파 (이번 강호에 실제 세력으로 선다) */
   familySect: FamilySect | null;
+  /** M15.5: 가문이 세운 자창무공의 정의 (기억·가전·가문 문파가 가리킬 수 있다) */
+  createdArts: CreatedArt[];
   /** 첫 생애 안내(튜토리얼)를 띄울지. UI 가 정한다. */
   tutorial: boolean;
 }
@@ -127,18 +135,24 @@ export function emptySetup(): LifeSetup {
     lineage: null,
     legends: [],
     familySect: null,
+    createdArts: [],
     tutorial: false,
   };
 }
 
 /** 가장 최근에 창파한 생애의 문파 (가문의 문파). 다시 창파하면 새 문파가 대신한다. */
-export function familySectSeed(legacy: Legacy, c: Content): FamilySect | null {
+export function familySectSeed(legacy: Legacy, raw: Content): FamilySect | null {
+  const c = withCreatedArts(raw, legacy.createdArts);
   for (let i = legacy.lives.length - 1; i >= 0; i--) {
     const l = legacy.lives[i];
     if (!l?.founded) continue;
     const arts = l.arts.filter((id) => c.martialArts.some((a) => a.id === id));
     const best = l.bestArt?.id;
-    const ordered = best && arts.includes(best) ? [best, ...arts.filter((a) => a !== best)] : arts;
+    // 개파조사가 세운 자창무공이 맨 앞, 다음은 가장 깊이 익힌 무공 (가문 문파가 가르친다, M15.5)
+    const created = arts.filter((a) => a.startsWith('created_'));
+    const rest = arts.filter((a) => !created.includes(a));
+    const head = [...created, ...(best && rest.includes(best) ? [best] : [])];
+    const ordered = [...head, ...rest.filter((a) => !head.includes(a))];
     return {
       name: l.founded.name,
       founder: l.name,
@@ -235,6 +249,7 @@ export function buildSetup(
   }
   setup.legends = legendSeeds(legacy, c);
   setup.familySect = familySectSeed(legacy, c);
+  setup.createdArts = [...legacy.createdArts];
 
   const cost = choicesCost(ch, legacy, c);
   if (cost > legacy.points) fail(`계승 포인트가 모자란다 (${cost}/${legacy.points})`);

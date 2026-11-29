@@ -7,6 +7,7 @@ import { shopStock } from './equipment.js';
 import { contentFor } from './family.js';
 import type { GameState } from './state.js';
 import { heartOptions } from './heart.js';
+import { creationOptions } from './create.js';
 import { routesFrom } from './travel.js';
 
 /**
@@ -40,6 +41,8 @@ export function argOptions(s: GameState, raw: Content, type: Command['type']): s
       return routesFrom(s, c).map((r) => r.site.name);
     case 'heart':
       return heartOptions(p, c).map((a) => a.name);
+    case 'create':
+      return creationOptions(new Ctx(s, raw)).map(({ art }) => art.name);
     default:
       return [];
   }

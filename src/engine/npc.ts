@@ -156,7 +156,9 @@ export function createNpc(
   const pool = factionId
     ? getFaction(c, factionId).arts
     : c.martialArts
-        .filter((a) => a.power > 0 && a.tier <= 2 && a.id !== 'bare_hand')
+        .filter(
+          (a) => a.power > 0 && a.tier <= 2 && a.id !== 'bare_hand' && !a.id.startsWith('created_'),
+        )
         .map((a) => a.id);
   const attackPool = pool.filter((id) => getArt(c, id).power > 0);
   const align = factionId ? getFaction(c, factionId).alignment : '중립';

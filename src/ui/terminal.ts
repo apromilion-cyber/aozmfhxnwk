@@ -3,6 +3,7 @@ import type { Content } from '../content/schema.js';
 import { completeArg, resolveArgName } from '../engine/args.js';
 import { COMMAND_WORDS, parseCommand, type Command } from '../engine/commands.js';
 import { SaveError, SaveVersionError } from '../engine/save.js';
+import { withCreatedArts } from '../engine/family.js';
 import { newGame } from '../engine/newgame.js';
 import { rollStats, type GameState } from '../engine/state.js';
 import { runSummary, step } from '../engine/step.js';
@@ -164,7 +165,8 @@ async function createCharacter(
   let choices = defaultChoices(content);
   const heir = heirOption(legacy, content);
   if (heir) {
-    const arts = heir.arts.map((id) => content.martialArts.find((a) => a.id === id)?.name ?? id);
+    const known = withCreatedArts(content, legacy.createdArts); // 자창무공(M15.5)도 이름으로
+    const arts = heir.arts.map((id) => known.martialArts.find((a) => a.id === id)?.name ?? id);
     print([
       '',
       `${heir.family}가(家)의 ${heir.generation}대손으로 태어날 수 있다.`,

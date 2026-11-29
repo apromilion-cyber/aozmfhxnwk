@@ -17,6 +17,7 @@ import {
   isUnlocked,
   legacyGoalLines,
   legacyProgress,
+  LEGACY_VERSION,
   LegacyError,
   parseLegacy,
   recordLife,
@@ -89,7 +90,8 @@ describe('계승 기록 v2 (M11)', () => {
   it('v1 기록을 불러오면 생애마다 founded: null 이 채워진다', () => {
     const v1 = { version: 1, points: 12, lives: [{ ...life(), founded: undefined }] };
     const parsed = parseLegacy(JSON.stringify(v1));
-    expect(parsed.version).toBe(2);
+    expect(parsed.version).toBe(LEGACY_VERSION);
+    expect(parsed.createdArts).toEqual([]);
     expect(parsed.points).toBe(12);
     expect(parsed.lives[0]?.founded).toBeNull();
   });
@@ -103,7 +105,9 @@ describe('계승 기록 v2 (M11)', () => {
   });
 
   it('더 새 버전의 기록은 거부한다', () => {
-    expect(() => parseLegacy('{"version":3,"points":0,"lives":[]}')).toThrow(/더 새 버전/);
+    expect(() => parseLegacy(`{"version":${LEGACY_VERSION + 1},"points":0,"lives":[]}`)).toThrow(
+      /더 새 버전/,
+    );
     expect(() => parseLegacy('{"version":0,"points":0,"lives":[]}')).toThrow(LegacyError);
   });
 });

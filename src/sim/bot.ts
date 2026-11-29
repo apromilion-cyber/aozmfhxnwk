@@ -41,6 +41,7 @@ import { siteAt, steps, tileAt } from '../world/generate.js';
 import { routesFrom } from '../engine/travel.js';
 import { trialOdds } from '../engine/breakthrough.js';
 import { heartOptions } from '../engine/heart.js';
+import { createdThisLife, creationOptions } from '../engine/create.js';
 
 const DIRS: Direction[] = ['n', 's', 'e', 'w'];
 /** 바꿀 만한 심법의 번호 (지금이 가장 낫거나 고를 것이 없으면 null) */
@@ -257,6 +258,19 @@ export function heuristicCommand(
   if (inTown && p.silver >= 30 && salve < 0) return { type: 'buy', index: 0 };
   if (inTown && p.silver >= 60 && rng.chance(0.5)) return { type: 'buybook', index: rng.int(0, 1) };
   if (hpRatio < 0.5) return { type: 'rest' };
+  // 자창무공 (M15.5): 마을·본산에서 만들 수 있으면 가장 센 짝으로 세운다
+  if ((town?.kind === 'town' || town?.kind === 'hq') && p.insight >= c.balance.create.insight) {
+    const made = createdThisLife(p) < c.balance.create.perLife;
+    const ready = c.realms.indexOf(realmFor(c, p.exp)) >= c.balance.create.minRealm;
+    const options = made && ready ? creationOptions(ctx) : [];
+    if (options.length) {
+      let best = 0;
+      options.forEach((o, i) => {
+        if (o.art.power > (options[best]?.art.power ?? 0)) best = i;
+      });
+      return { type: 'create', index: best };
+    }
+  }
   // 돌파 (M15.2): 벽에 막혔으면 깨달음을 아껴 두었다가, 마을·본산에서 해볼 만할 때 폐관한다
   const walled = realmWall(c, p.exp);
   if (walled) {
@@ -496,6 +510,7 @@ export function randomCommand(rng: Rng): Command {
         { type: 'escape' },
         { type: 'breakthrough', confirm: rng.chance(0.5) },
         { type: 'heart', index: rng.chance(0.3) ? null : rng.int(0, 2) },
+        { type: 'create', index: rng.chance(0.3) ? null : rng.int(0, 2) },
       ]);
     case 11:
       return rng.pick<Command>([
