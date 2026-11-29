@@ -106,10 +106,19 @@ M14부터 권역별 콘텐츠는 폴더로 나눈다: `data/enemies/<권역>.jso
 
 기억이 깊어진 인물이 찾아오는 사건. `data/bonds.json`(또는 `data/bonds/*.json`). 이동할 때 같은 권역에서 은혜 또는 원한 기억의 합이 가장 큰 인물이 `balance.bonds.visitChance` 확률로 온다.
 
-- `kind`: `repay`(보은: `silver` 범위의 은자, `insight` 깨달음) 또는 `revenge`(복수: 그 인물과 싸움. 적대 세력이면 기존 규칙대로 무리).
+- `kind`: `repay`(보은: `silver` 범위의 은자, `insight` 깨달음) 또는 `revenge`(복수: 그 인물과 1:1 싸움).
 - `minAmount`(1~100): 그 종류 기억의 합이 이 값 이상일 때만 고른다. `honor`(선택): 인물 협의 범위 `[최소, 최대]`.
 - `text`: 변주 3개 이상. 변수 `{name}`(찾아온 인물) `{player}` `{cause}`(가장 최근 기억의 출처 문장). 보상 줄은 엔진이 붙인다.
 - 원수는 플레이어보다 경지가 낮고 플레이어 기혈이 70% 이상일 때만 와서 1:1로 싸운다(엔진). 맞는 사건이 여럿이면 고르게 하나.
+
+### 3.2.4 대화 화제 (`topics`, M17.3)
+
+`대화 [번호] [화제]`의 응답. `data/topics.json`(또는 `data/topics/*.json`). 화제 종류마다 하나 이상 있어야 한다.
+
+- `kind`: `rumor`(소문: 서술 뒤 엔진이 최근 소문 한 줄을 붙인다) · `request`(부탁: `request`에 `delivery` 배달 또는 `bounty` 현상수배, 엔진이 의뢰를 만든다) · `secret`(비밀: `silver` 범위 은자·`insight` 깨달음, 인물마다 한 번).
+- `honor`(선택): 인물 협의 범위 `[최소, 최대]`. 맞는 화제가 없으면 그 종류 전체에서 고른다.
+- `text`: 변주 3개 이상. 변수 `{name}`(인물) `{player}`. 의뢰·보상 줄은 엔진이 붙인다.
+- 부탁·비밀에 필요한 관계와 부탁 완수 은혜는 `balance.talk`. 로더가 `request`는 부탁에만, `silver`·`insight`는 비밀에만 있는지 검사한다.
 
 ### 3.3 기연 (`fortunes`)
 

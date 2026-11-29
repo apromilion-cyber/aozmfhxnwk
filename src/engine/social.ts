@@ -54,7 +54,9 @@ export function talk(ctx: Ctx, index: number, topic?: TalkTopic): void {
   npc.relation = clamp(npc.relation + (npc.relation < 30 ? 6 : 2));
   if (topic === 'request' || topic === 'secret') askTopic(ctx, npc, index, topic);
   else {
-    if (topic === 'rumor') ctx.say(topicLine(ctx, npc, pickTopic(ctx, npc, 'rumor')));
+    if (topic === 'rumor' && ctx.s.rumors.length === 0)
+      ctx.say(`${npc.name}도 아직 들은 소문이 없다고 한다.`);
+    else if (topic === 'rumor') ctx.say(topicLine(ctx, npc, pickTopic(ctx, npc, 'rumor')));
     // 소문 하나
     const rumor = ctx.s.rumors.at(
       -1 - ctx.rng('narration').int(0, Math.min(4, ctx.s.rumors.length - 1)),

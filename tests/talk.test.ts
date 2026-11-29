@@ -48,6 +48,7 @@ describe('M17.3 화제 응답', () => {
   it('성향에 따라 소문 화제가 다르다', () => {
     const lines = (honor: number) => {
       const { s } = alone(0, honor);
+      s.rumors = [{ id: 1, day: 0, text: '흑풍채가 길을 막았다 한다.', weight: 1 }];
       const ctx = ctxOf(s);
       talk(ctx, 0, 'rumor');
       return ctx.out.join('\n');
@@ -56,6 +57,15 @@ describe('M17.3 화제 응답', () => {
     const kind = ['의로운 이라면', '억울한 이들이', '알아 두는 편이'];
     expect(shady.some((k) => lines(-0.8).includes(k))).toBe(true);
     expect(kind.some((k) => lines(0.8).includes(k))).toBe(true);
+  });
+
+  it('들은 소문이 없으면 소문 화제는 그렇다고만 말한다', () => {
+    const { s } = alone(0, -0.8);
+    s.rumors = [];
+    const ctx = ctxOf(s);
+    talk(ctx, 0, 'rumor');
+    expect(ctx.out.join('\n')).toContain('아직 들은 소문이 없다');
+    expect(ctx.out.join('\n')).not.toContain('뒷골목에선');
   });
 
   it('관계가 얕으면 부탁을 거절한다', () => {
