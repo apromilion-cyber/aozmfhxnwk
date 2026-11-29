@@ -53,6 +53,11 @@ export function orphanFormations(c: Content): string[] {
     .map((f) => f.id);
 }
 
+/** 어느 적도 쓰지 않는 고수 패턴 id (M16.5) */
+export function orphanPatterns(c: Content): string[] {
+  return c.patterns.filter((p) => !c.enemies.some((e) => e.pattern === p.id)).map((p) => p.id);
+}
+
 /** 이어진 기연도 인카운터도 없는 명승 id (M14.5) */
 export function lonelyLandmarks(c: Content): string[] {
   return c.landmarks

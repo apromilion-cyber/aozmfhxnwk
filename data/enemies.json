@@ -47,6 +47,7 @@
     "hp": 90,
     "internalEnergy": 15,
     "arts": ["nokrim_do", "ohodan_do"],
+    "pattern": "nokrim_chief_rage",
     "artStage": 4,
     "exp": 35,
     "silver": [15, 40],

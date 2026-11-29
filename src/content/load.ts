@@ -19,6 +19,7 @@ export function parseContent(raw: unknown): Content {
   assertUniqueIds('fortunes', c.fortunes);
   assertUniqueIds('tutorial', c.tutorial);
   assertUniqueIds('formations', c.formations);
+  assertUniqueIds('patterns', c.patterns);
 
   const artIds = new Set(c.martialArts.map((a) => a.id));
   const enemyIds = new Set(c.enemies.map((e) => e.id));
@@ -45,6 +46,25 @@ export function parseContent(raw: unknown): Content {
       ref(members >= 2, `encounters.${e.id} 진법은 reinforcements 가 필요합니다`);
       ref((formation?.eye ?? 0) < members, `encounters.${e.id} 진안 자리가 무리 밖입니다`);
     }
+  }
+  for (const e of c.enemies) {
+    if (!e.pattern) continue;
+    const p = c.patterns.find((x) => x.id === e.pattern);
+    ref(!!p, `enemies.${e.id}.pattern → ${e.pattern}`);
+    if (!p) continue;
+    const own = (a: string) => e.arts.includes(a);
+    ref(own(p.big.art), `pattern ${p.id}.big.art ${p.big.art} 은(는) ${e.id} 의 무공이 아닙니다`);
+    ref(p.big.minPhase <= p.phases.length, `pattern ${p.id}.big.minPhase 가 단계 수보다 큽니다`);
+    p.phases.forEach((ph, i) => {
+      ref(
+        (ph.arts ?? []).every(own),
+        `pattern ${p.id}.phases[${i}].arts 가 ${e.id} 의 무공이 아닙니다`,
+      );
+      ref(
+        i === 0 || ph.below < (p.phases[i - 1]?.below ?? 1),
+        `pattern ${p.id}.phases below 는 내림차순`,
+      );
+    });
   }
   for (const e of c.enemies)
     for (const g of e.gear) {

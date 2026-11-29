@@ -188,6 +188,8 @@ export const EnemySchema = z.object({
   factionId: Id.optional(),
   /** 차고 있는 장비 (M10): 실제로 그 장비를 들고 싸우고, 쓰러지면 남긴다 */
   gear: z.array(Id).default([]),
+  /** 고수 패턴 (M16.5, `data/patterns.json`) */
+  pattern: Id.optional(),
 });
 export type Enemy = z.infer<typeof EnemySchema>;
 
@@ -252,6 +254,39 @@ export const FormationSchema = z.object({
   broken: Texts,
 });
 export type Formation = z.infer<typeof FormationSchema>;
+
+/**
+ * M16.5 고수 패턴. 기혈이 `below` 비율 이하로 떨어지면 다음 단계로 넘어가 쓰는 초식과 위력이 바뀐다.
+ * 큰 초식(`big`)은 한 차례 기를 모으며 예고한 뒤에야 펼친다.
+ */
+export const PatternSchema = z.object({
+  id: Id,
+  phases: z
+    .array(
+      z.object({
+        below: z.number().gt(0).lt(1),
+        /** 이 단계에서 쓰는 초식 (적 arts의 부분집합, 없으면 전부) */
+        arts: z.array(Id).min(1).optional(),
+        power: z.number().min(1).max(3).default(1),
+        /** 단계에 들어설 때: {name} */
+        enter: Texts,
+      }),
+    )
+    .min(1)
+    .max(3),
+  big: z.object({
+    art: Id,
+    power: z.number().min(1).max(3),
+    /** 펼친 뒤 다시 모으기까지 그 적의 차례 수 */
+    cooldown: z.number().int().min(2).max(6),
+    minPhase: z.number().int().min(0).default(0),
+    /** 기를 모을 때: {name} {art} */
+    telegraph: Texts,
+    /** 펼칠 때: {name} {art} {target} */
+    release: Texts,
+  }),
+});
+export type Pattern = z.infer<typeof PatternSchema>;
 
 export const FactionSchema = z.object({
   id: Id,
@@ -890,6 +925,7 @@ export const ContentSchema = z.object({
   delves: z.array(DelveSchema),
   landmarks: z.array(LandmarkSchema),
   formations: z.array(FormationSchema),
+  patterns: z.array(PatternSchema),
   legacy: LegacyContentSchema,
   tutorial: z.array(TutorialTipSchema),
 });

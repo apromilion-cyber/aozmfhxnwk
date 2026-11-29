@@ -5,6 +5,7 @@ import {
   lonelyLandmarks,
   orphanArts,
   orphanFormations,
+  orphanPatterns,
   orphanManuals,
   unreachableNodes,
   unseenEnemies,
@@ -59,6 +60,11 @@ describe('도달 가능성 (판정은 src/content/coverage.ts)', () => {
   it('모든 진법은 그 진법을 펼치는 무리 인카운터가 있다 (M16.4)', () => {
     expect(content.formations.length).toBeGreaterThanOrEqual(1);
     expect(orphanFormations(content)).toEqual([]);
+  });
+
+  it('모든 고수 패턴은 그 패턴을 쓰는 적이 있다 (M16.5)', () => {
+    expect(content.patterns.length).toBeGreaterThanOrEqual(1);
+    expect(orphanPatterns(content)).toEqual([]);
   });
 
   it('위험도 1~10 모든 구간·모든 지형에 전투와 이벤트 인카운터가 있다', () => {

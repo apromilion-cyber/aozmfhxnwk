@@ -5,3 +5,4 @@ package-lock.json
 tests/fixtures/
 build
 src/content/sources.gen.ts
+.superpowers
