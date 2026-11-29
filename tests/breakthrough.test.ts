@@ -32,6 +32,15 @@ function find(outcome: 'pass' | 'fail'): GameState {
 }
 
 describe('경지 돌파 (M15.2)', () => {
+  it('시련 경지마다 돌파 시련이 있고, 높은 벽일수록 어렵다 (M15.6)', () => {
+    const trials = content.realms.filter((r) => r.trial);
+    expect(trials.every((r) => r.breakthrough)).toBe(true);
+    for (let i = 1; i < trials.length; i++)
+      expect(trials[i]!.breakthrough!.baseChance).toBeLessThan(
+        trials[i - 1]!.breakthrough!.baseChance,
+      );
+  });
+
   it('명령: 돌파 / 돌파 확정 / 폐관', () => {
     expect(parseCommand('돌파')).toEqual({ type: 'breakthrough', confirm: false });
     expect(parseCommand('돌파 확정')).toEqual({ type: 'breakthrough', confirm: true });
@@ -105,9 +114,17 @@ describe('경지 돌파 (M15.2)', () => {
     expect(n.record.trials).toEqual({ tried: 1, failed: 0, passed: ['super_peak'] });
     expect(n.player.trial).toBeNull();
     expect(r.messages.join('\n')).toContain('【초절정】');
-    // 다음 벽(화경)은 아직 넘을 길이 알려지지 않았다
+    // 다음 벽은 화경의 벽 (M15.6)
     n.player.exp = content.realms.find((x) => x.id === 'harmony')!.expRequired - 1;
-    expect(go(n, '돌파').messages.join('\n')).toContain('알려지지 않았다');
+    expect(go(n, '돌파').messages.join('\n')).toContain('화경의 벽');
+    // 시련 정의가 없는 벽은 넘을 길이 알려지지 않았다고 알린다
+    const bare = {
+      ...content,
+      realms: content.realms.map((r) =>
+        r.id === 'harmony' ? { ...r, breakthrough: undefined } : r,
+      ),
+    };
+    expect(step(n, parseCommand('돌파')!, bare).messages.join('\n')).toContain('알려지지 않았다');
   });
 
   it('실패하면 내상을 입고, 정한 날까지 다시 시도할 수 없다', () => {

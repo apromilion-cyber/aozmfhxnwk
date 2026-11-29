@@ -1,0 +1,387 @@
+[
+  {
+    "id": "enc_altar_keeper",
+    "kind": "combat",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "enemyId": "altar_keeper",
+    "terrains": ["사막"],
+    "text": [
+      "그을린 제단 뒤에서 붉은 옷의 노인이 일어선다. \"불이 아직 배고프구나.\"",
+      "제단의 불꽃이 갑자기 솟구친다. 그 속에서 사람 그림자가 걸어 나온다.",
+      "\"교의 성지를 밟은 발은 태워야지.\" 노사제의 손바닥이 붉게 달아오른다."
+    ],
+    "faction": "jeogyeom"
+  },
+  {
+    "id": "enc_aurora_swordsman",
+    "kind": "combat",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "enemyId": "aurora_swordsman",
+    "terrains": ["산악", "설원"],
+    "text": [
+      "절벽 끝에서 검을 거두던 사내가 돌아본다. 하늘의 빛이 검날을 타고 흐른다.",
+      "\"이 빛 아래에서는 거짓 검이 통하지 않는다.\" 검객이 천천히 검을 든다.",
+      "오색 빛 속에서 검영이 비처럼 쏟아진다."
+    ]
+  },
+  {
+    "id": "enc_drowned_monk",
+    "kind": "combat",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "enemyId": "drowned_monk",
+    "terrains": ["강호"],
+    "text": [
+      "물 위로 솟은 탑 끝에 노승 하나가 앉아 있다. 젖지도 않았다.",
+      "\"아미타불. 시주는 이곳에 오지 말았어야 했소.\" 염주알이 하나씩 끊어진다.",
+      "목탁 소리가 물속에서 들리더니, 수면을 밟고 노승이 걸어온다."
+    ]
+  },
+  {
+    "id": "enc_canyon_spearman",
+    "kind": "combat",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "enemyId": "canyon_spearman",
+    "terrains": ["산악", "사막"],
+    "text": [
+      "협곡 위에서 창 한 자루가 떨어져 발 앞에 꽂힌다. \"뽑아 보아라.\"",
+      "\"백 번째 상대다.\" 창귀가 웃으며 창을 고쳐 잡는다.",
+      "바위 위의 사내가 창을 하늘로 치켜든다. 구름이 갈라진다."
+    ]
+  },
+  {
+    "id": "enc_venom_matriarch",
+    "kind": "combat",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "enemyId": "venom_matriarch",
+    "terrains": ["밀림"],
+    "text": [
+      "독안개 속에서 지팡이 짚는 소리가 다가온다. \"얘야, 길을 잃었니?\"",
+      "나무 위에서 귀신 울음 같은 소리가 들린다. 독침이다!",
+      "\"내 정원에 함부로 들어온 대가를 치러야지.\" 노파의 소매가 펄럭인다."
+    ],
+    "faction": "mandok"
+  },
+  {
+    "id": "enc_mirage_wanderer",
+    "kind": "combat",
+    "minDanger": 10,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "enemyId": "mirage_wanderer",
+    "terrains": ["사막"],
+    "text": [
+      "신기루 속에서 사람이 셋으로, 다섯으로 갈라진다. 어느 것이 진짜인가.",
+      "모래바람이 멎자 바로 앞에 삿갓 쓴 자가 서 있다.",
+      "\"황야는 길을 묻는 자를 삼킨다.\" 비도가 사방에서 날아든다."
+    ]
+  },
+  {
+    "id": "enc_skybone_hermit",
+    "kind": "combat",
+    "minDanger": 10,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "enemyId": "skybone_hermit",
+    "terrains": ["산악"],
+    "text": [
+      "봉우리 끝에서 백발의 은자가 내려다본다. \"여기까지 올라온 자는 십 년 만이군.\"",
+      "바람이 멎는다. 은자가 손바닥을 천천히 내민다.",
+      "\"무엇을 얻으러 왔느냐.\" 은자의 눈빛에 산이 비친다."
+    ]
+  },
+  {
+    "id": "enc_abyss_ice_wraith",
+    "kind": "combat",
+    "minDanger": 10,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "enemyId": "abyss_ice_wraith",
+    "terrains": ["설원"],
+    "text": [
+      "얼음 속에 갇힌 사람의 눈이 번쩍 뜨인다.",
+      "골짜기 바닥에서 얼음 깨지는 소리가 올라온다. 무언가 기어오른다.",
+      "입김이 얼어붙는다. 하얀 형체가 검을 끌며 다가온다."
+    ]
+  },
+  {
+    "id": "enc_marsh_dragon",
+    "kind": "combat",
+    "minDanger": 10,
+    "maxDanger": 10,
+    "weight": 0.8,
+    "enemyId": "marsh_dragon",
+    "terrains": ["평야", "강호"],
+    "text": [
+      "늪의 수면이 부풀어 오른다. 비늘 덮인 머리가 솟구친다!",
+      "물풀 아래로 지나가던 그림자가 방향을 바꾼다. 이쪽이다.",
+      "쿠르릉, 늪 전체가 울린다. 교룡이 깨어났다."
+    ]
+  },
+  {
+    "id": "enc_miasma_beast",
+    "kind": "combat",
+    "minDanger": 10,
+    "maxDanger": 10,
+    "weight": 0.8,
+    "enemyId": "miasma_beast",
+    "terrains": ["밀림"],
+    "text": [
+      "독안개가 짙어지더니 그 속에서 붉은 눈 두 개가 떠오른다.",
+      "나무들이 쓰러지는 소리. 거대한 것이 숲을 헤치고 온다.",
+      "숨을 들이켜는 순간 목이 탄다. 괴수의 숨결이다."
+    ]
+  },
+  {
+    "id": "enc_blood_heaven_envoy",
+    "kind": "combat",
+    "minDanger": 10,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "enemyId": "blood_heaven_envoy",
+    "terrains": ["사막", "평야"],
+    "text": [
+      "붉은 비단옷의 사자가 말 위에서 내려선다. \"혈마께서 너를 부르신다.\"",
+      "검집에서 뽑힌 검이 피처럼 붉다. 공기가 비릿해진다.",
+      "\"백 년의 원한을 오늘 갚는다.\" 혈천사자의 눈이 붉게 탄다."
+    ],
+    "faction": "jeogyeom"
+  },
+  {
+    "id": "enc_frost_palace_elder",
+    "kind": "combat",
+    "minDanger": 10,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "enemyId": "frost_palace_elder",
+    "terrains": ["설원", "산악"],
+    "text": [
+      "눈보라 속에서 흰 장포의 노인이 나타난다. \"빙궁의 것을 훔친 자를 찾고 있다.\"",
+      "\"북해의 얼음은 거짓을 기억한다.\" 장로의 검에 서리가 맺힌다.",
+      "발밑의 눈이 순식간에 얼음으로 굳는다. 장로가 다가온다."
+    ],
+    "faction": "bukhae"
+  },
+  {
+    "id": "enc_temple_guardian_statue",
+    "kind": "combat",
+    "minDanger": 10,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "enemyId": "temple_guardian_statue",
+    "terrains": ["강호", "평야"],
+    "text": [
+      "물속의 석상이 고개를 돌린다. 눈에서 금빛이 흐른다.",
+      "쿵. 쿵. 물 위를 걸어오는 발소리가 무겁다.",
+      "\"불법을 어지럽히는 자, 지나갈 수 없다.\" 석상의 입이 열린다."
+    ]
+  },
+  {
+    "id": "enc_desert_lancer_king",
+    "kind": "combat",
+    "minDanger": 10,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "enemyId": "desert_lancer_king",
+    "terrains": ["사막", "평야"],
+    "text": [
+      "지평선 끝에서 흙먼지 한 줄기가 곧장 다가온다. 창끝이 해를 가른다.",
+      "\"서역에서 나를 피한 자는 없다.\" 창왕이 말에서 내린다.",
+      "말발굽 소리가 멎는다. 창 하나가 하늘을 찌르고 서 있다."
+    ]
+  },
+  {
+    "id": "enc_master_sword_saint",
+    "kind": "combat",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 0.3,
+    "enemyId": "master_sword_saint",
+    "terrains": ["산악", "평야"],
+    "text": [
+      "길가 바위에 앉은 노인이 나뭇가지로 땅에 검로를 그리고 있다. 그 선 하나하나에 검기가 서려 있다.",
+      "\"검을 드는 법은 아는가.\" 노인이 나뭇가지를 들자 바람이 갈라진다.",
+      "아무 기척도 없었다. 그런데 목덜미에 차가운 것이 닿아 있다."
+    ]
+  },
+  {
+    "id": "enc_master_saber_tyrant",
+    "kind": "combat",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 0.3,
+    "enemyId": "master_saber_tyrant",
+    "terrains": ["사막", "산악"],
+    "text": [
+      "거대한 도를 등에 멘 사내가 길 한가운데 서 있다. \"칼을 뽑아라. 아니면 목을 내놓든지.\"",
+      "땅에 꽂힌 도 하나에서 살기가 피어오른다. 주인이 그 옆에 앉아 있다.",
+      "\"요즘 강호엔 칼잡이가 없군.\" 도패가 천천히 일어선다."
+    ]
+  },
+  {
+    "id": "enc_master_iron_palm",
+    "kind": "combat",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 0.3,
+    "enemyId": "master_iron_palm",
+    "terrains": ["평야", "밀림"],
+    "text": [
+      "밭을 갈던 노인이 쟁기를 손바닥으로 펴고 있다. 쇠가 엿가락처럼 휜다.",
+      "\"젊은이, 손 한번 맞대 보겠나.\" 노인의 손바닥이 거북 등처럼 갈라져 있다.",
+      "노인이 장을 한 번 내지르자 열 걸음 밖의 나무가 부러진다."
+    ]
+  },
+  {
+    "id": "enc_master_spear_ghost",
+    "kind": "combat",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 0.3,
+    "enemyId": "master_spear_ghost",
+    "terrains": ["평야", "강호"],
+    "text": [
+      "안개 속에서 녹슨 갑옷의 장수가 창을 끌고 나온다. 발소리가 없다.",
+      "\"전쟁은 아직 끝나지 않았다.\" 창귀신의 목소리가 쇳소리처럼 울린다.",
+      "창끝이 땅을 긁는 소리가 사방에서 들린다. 어디서 오는지 알 수 없다."
+    ]
+  },
+  {
+    "id": "enc_master_hidden_needle",
+    "kind": "combat",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 0.3,
+    "enemyId": "master_hidden_needle",
+    "terrains": ["밀림", "강호"],
+    "text": [
+      "연못 위 정자에서 여인이 웃는다. 그 소매 속에서 은빛이 반짝인다.",
+      "\"하나만 피하면 살려 주지.\" 하늘이 암기로 하얗게 덮인다.",
+      "바람결에 꽃향기가 실려 온다. 그 향기 뒤로 침 소리가 난다."
+    ]
+  },
+  {
+    "id": "enc_master_blood_demon_heir",
+    "kind": "combat",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 0.3,
+    "enemyId": "master_blood_demon_heir",
+    "terrains": ["사막", "산악"],
+    "text": [
+      "피처럼 붉은 달 아래 젊은이 하나가 서 있다. 눈동자도 붉다.",
+      "\"할아버지의 원수를 갚으러 왔다. 강호 전체가 내 원수다.\"",
+      "검이 뽑히는 순간 주위의 풀이 시들어 말라 버린다."
+    ],
+    "faction": "jeogyeom"
+  },
+  {
+    "id": "enc_old_battlefield",
+    "kind": "event",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "effects": {
+      "insight": 3
+    },
+    "terrains": ["평야", "사막"],
+    "text": [
+      "백 년 전의 싸움터. 땅에 박힌 검들이 아직 녹슬지 않았다. 그 배치에서 진법 하나가 읽힌다.",
+      "해골 둘이 서로의 가슴에 칼을 꽂은 채 쓰러져 있다. 마지막 초식이 그대로 남아 있다.",
+      "부러진 창과 깃발 사이를 걷는다. 고수들의 싸움이 남긴 흔적이 땅에 새겨져 있다."
+    ]
+  },
+  {
+    "id": "enc_frozen_master",
+    "kind": "event",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "effects": {
+      "insight": 4,
+      "hp": -15
+    },
+    "terrains": ["설원", "산악"],
+    "text": [
+      "얼음 속에 가부좌를 튼 고수가 갇혀 있다. 그 손가락이 가리키는 벽에 구결이 새겨져 있다.",
+      "얼어붙은 시신의 자세가 이상하다. 죽는 순간까지 운기를 하고 있었다.",
+      "얼음벽에 검으로 새긴 글귀가 있다. 읽어 내려가다 손끝이 얼어 온다."
+    ]
+  },
+  {
+    "id": "enc_poison_bloom",
+    "kind": "event",
+    "minDanger": 10,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "effects": {
+      "injury": 8,
+      "insight": 2
+    },
+    "terrains": ["밀림"],
+    "text": [
+      "백 년에 한 번 핀다는 독화가 피어 있다. 향을 맡자 머리가 맑아지면서도 가슴이 탄다.",
+      "붉은 꽃잎이 바람에 날린다. 숨을 참았지만 늦었다.",
+      "독초 사이에 사람 크기의 꽃이 피어 있다. 그 꽃가루가 경맥을 저리게 한다."
+    ]
+  },
+  {
+    "id": "enc_mirage_vision",
+    "kind": "event",
+    "minDanger": 10,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "effects": {
+      "insight": 5,
+      "hp": -20
+    },
+    "terrains": ["사막"],
+    "text": [
+      "신기루 속에서 젊은 날의 자신과 싸운다. 깨고 나니 한 초식이 손에 남았다.",
+      "모래 위에 서 있는 사부의 환영이 마지막 가르침을 남기고 사라진다.",
+      "목이 타 쓰러진 순간, 하늘에 거대한 검이 걸려 있는 것을 보았다."
+    ]
+  },
+  {
+    "id": "enc_thunder_peak",
+    "kind": "event",
+    "minDanger": 10,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "effects": {
+      "insight": 3,
+      "internalEnergy": 20
+    },
+    "terrains": ["산악"],
+    "text": [
+      "봉우리에 벼락이 떨어진다. 그 기운이 바위를 타고 몸으로 흘러든다.",
+      "구름 위에서 천둥이 울릴 때마다 단전이 같이 울린다.",
+      "벼락 맞은 소나무 아래 앉는다. 탄 냄새 속에 기운이 차오른다."
+    ]
+  },
+  {
+    "id": "enc_sunken_scripture",
+    "kind": "event",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 1.0,
+    "effects": {
+      "insight": 4
+    },
+    "terrains": ["강호"],
+    "text": [
+      "물속에서 건져 올린 돌판에 경문이 새겨져 있다. 반쯤 닳았지만 뜻은 읽힌다.",
+      "호수 바닥의 불상이 손가락으로 수면을 가리킨다. 물결이 구결이 된다.",
+      "젖은 경전 한 장이 물가에 떠밀려 와 있다. 마지막 줄에 무리(武理)가 적혀 있다."
+    ]
+  }
+]

@@ -68,6 +68,21 @@
         "artId": "baekun_geom",
         "rank": 2,
         "merit": 45
+      },
+      {
+        "artId": "cheongnoe_geom",
+        "rank": 2,
+        "merit": 80
+      },
+      {
+        "artId": "taeeul_geom",
+        "rank": 2,
+        "merit": 95
+      },
+      {
+        "artId": "heogong_dapbo",
+        "rank": 2,
+        "merit": 110
       }
     ]
   },
@@ -134,6 +149,21 @@
         "artId": "geumgang_gong",
         "rank": 2,
         "merit": 70
+      },
+      {
+        "artId": "baekbo_singwon",
+        "rank": 2,
+        "merit": 95
+      },
+      {
+        "artId": "cheongheo_simbeop",
+        "rank": 2,
+        "merit": 65
+      },
+      {
+        "artId": "yuun_jang",
+        "rank": 2,
+        "merit": 80
       }
     ]
   },
@@ -199,6 +229,16 @@
         "artId": "chilsal_do",
         "rank": 2,
         "merit": 40
+      },
+      {
+        "artId": "paewang_do",
+        "rank": 2,
+        "merit": 95
+      },
+      {
+        "artId": "chuhon_geom",
+        "rank": 2,
+        "merit": 80
       }
     ]
   },
@@ -273,6 +313,21 @@
         "artId": "hyeolsa_do",
         "rank": 2,
         "merit": 60
+      },
+      {
+        "artId": "hyeolcheon_geom",
+        "rank": 2,
+        "merit": 110
+      },
+      {
+        "artId": "danhon_do",
+        "rank": 2,
+        "merit": 110
+      },
+      {
+        "artId": "gwigok_chim",
+        "rank": 2,
+        "merit": 110
       }
     ],
     "zone": "seoyeok"
@@ -363,6 +418,16 @@
         "artId": "haeryong_geom",
         "rank": 2,
         "merit": 32
+      },
+      {
+        "artId": "yusu_chang",
+        "rank": 2,
+        "merit": 80
+      },
+      {
+        "artId": "wolha_do",
+        "rank": 2,
+        "merit": 80
       }
     ]
   },
@@ -416,6 +481,21 @@
         "artId": "hanbing_geom",
         "rank": 2,
         "merit": 40
+      },
+      {
+        "artId": "hanseol_geom",
+        "rank": 2,
+        "merit": 95
+      },
+      {
+        "artId": "bingbaek_chim",
+        "rank": 2,
+        "merit": 95
+      },
+      {
+        "artId": "wolhwa_simgyeong",
+        "rank": 2,
+        "merit": 80
       }
     ],
     "zone": "bukhae"
@@ -467,6 +547,16 @@
         "artId": "dokdan_sul",
         "rank": 2,
         "merit": 40
+      },
+      {
+        "artId": "cheongmang_chim",
+        "rank": 2,
+        "merit": 80
+      },
+      {
+        "artId": "gwiyeong_do",
+        "rank": 2,
+        "merit": 95
       }
     ],
     "zone": "namgang"

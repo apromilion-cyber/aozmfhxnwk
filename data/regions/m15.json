@@ -1,0 +1,74 @@
+[
+  {
+    "id": "scorched_altar",
+    "name": "불타는 제단",
+    "danger": 9,
+    "terrain": "사막",
+    "weight": 1,
+    "zone": "seoyeok",
+    "description": "모래 위에 검게 그을린 제단이 늘어서 있다. 적염교가 옛날 무엇을 바쳤는지 아무도 말하지 않는다."
+  },
+  {
+    "id": "mirage_wastes",
+    "name": "신기루 황야",
+    "danger": 10,
+    "terrain": "사막",
+    "weight": 1,
+    "zone": "seoyeok",
+    "description": "보이는 것이 다 거짓인 황야. 길을 잃은 고수들의 해골이 모래에 반쯤 묻혀 있다."
+  },
+  {
+    "id": "skybone_peaks",
+    "name": "천골봉",
+    "danger": 10,
+    "terrain": "산악",
+    "weight": 1,
+    "zone": "seoyeok",
+    "description": "하늘의 뼈처럼 하얗게 솟은 봉우리들. 숨이 가쁘고, 발밑의 바위가 언제 무너질지 모른다."
+  },
+  {
+    "id": "aurora_cliffs",
+    "name": "극광 절벽",
+    "danger": 9,
+    "terrain": "산악",
+    "weight": 1,
+    "zone": "bukhae",
+    "description": "밤하늘에 오색 빛이 흐르는 절벽. 그 빛 아래에서 수련하던 자들이 아직 남아 있다는 소문이 있다."
+  },
+  {
+    "id": "frost_abyss",
+    "name": "빙연(氷淵)",
+    "danger": 10,
+    "terrain": "설원",
+    "weight": 1,
+    "zone": "bukhae",
+    "description": "끝이 보이지 않는 얼음 골짜기. 내력이 약한 자는 반나절도 버티지 못하고 얼어붙는다."
+  },
+  {
+    "id": "drowned_temple",
+    "name": "물에 잠긴 고찰",
+    "danger": 9,
+    "terrain": "강호",
+    "weight": 1,
+    "zone": "namgang",
+    "description": "호수에 반쯤 잠긴 옛 절. 물 위로 탑 끝만 보이고, 그 아래에서 목탁 소리가 들린다고 한다."
+  },
+  {
+    "id": "miasma_depths",
+    "name": "장독(瘴毒) 심림",
+    "danger": 10,
+    "terrain": "밀림",
+    "weight": 1,
+    "zone": "namgang",
+    "description": "독한 안개가 낮에도 걷히지 않는 숲의 가장 깊은 곳. 만독곡 사람들도 들어가기를 꺼린다."
+  },
+  {
+    "id": "dragon_marsh",
+    "name": "용소(龍沼)",
+    "danger": 10,
+    "terrain": "평야",
+    "weight": 1,
+    "zone": "namgang",
+    "description": "용이 잠들어 있다는 늪. 물풀 아래로 거대한 그림자가 지나간다."
+  }
+]

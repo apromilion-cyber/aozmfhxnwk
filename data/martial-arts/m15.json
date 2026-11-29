@@ -1,0 +1,708 @@
+[
+  {
+    "id": "gwangnoe_gwon",
+    "name": "광뢰권",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "주먹 끝에 우레를 싣는다. 맞은 자는 귀가 먹먹해진다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.2,
+      "power": 1
+    },
+    "nature": "양강"
+  },
+  {
+    "id": "yuun_jang",
+    "name": "유운장",
+    "style": "권장",
+    "alignment": "정파",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "구름이 흐르듯 부드러운 장력으로 상대의 힘을 흘려보낸다.",
+    "synergy": {
+      "style": "내공",
+      "perStage": 0.02
+    },
+    "nature": "음유"
+  },
+  {
+    "id": "baekbo_singwon",
+    "name": "백보신권",
+    "style": "권장",
+    "alignment": "정파",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 23,
+    "description": "백 걸음 밖까지 권풍이 닿는다는 신권.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.2,
+      "power": 1
+    },
+    "nature": "양강"
+  },
+  {
+    "id": "hyeonmu_jang",
+    "name": "현무장",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 22,
+    "description": "거북의 등껍질처럼 단단한 기운이 손바닥에서 뻗어 나와 내장을 울린다.",
+    "onHit": {
+      "status": "injury",
+      "chance": 0.25,
+      "power": 4
+    },
+    "nature": "음유"
+  },
+  {
+    "id": "cheonsan_gwon",
+    "name": "천산권",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 22,
+    "description": "천산의 눈보라처럼 끊임없이 몰아치는 연환권.",
+    "synergy": {
+      "style": "신법",
+      "perStage": 0.03
+    },
+    "nature": "중정"
+  },
+  {
+    "id": "byeongnyeok_jang",
+    "name": "벽력장",
+    "style": "권장",
+    "alignment": "사파",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 22,
+    "description": "벼락이 떨어지듯 내리치는 장력. 소리보다 충격이 먼저 온다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.25,
+      "power": 1
+    },
+    "nature": "양강"
+  },
+  {
+    "id": "mugeuk_jang",
+    "name": "무극장",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 6,
+    "maxStage": 12,
+    "internalCost": 10,
+    "power": 27,
+    "description": "형(形)도 극(極)도 없는 장법. 손바닥이 어디서 올지 알 수 없다.",
+    "synergy": {
+      "style": "내공",
+      "perStage": 0.03
+    },
+    "nature": "중정"
+  },
+  {
+    "id": "songpung_geom",
+    "name": "송풍검",
+    "style": "검법",
+    "alignment": "정파",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 14,
+    "description": "솔바람처럼 가볍고 맑은 검. 초식 사이에 숨 돌릴 틈이 없다.",
+    "nature": "음유"
+  },
+  {
+    "id": "cheongnoe_geom",
+    "name": "청뢰검",
+    "style": "검법",
+    "alignment": "정파",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "푸른 번개처럼 꽂히는 쾌검. 청운검문 장로들의 검.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.15,
+      "power": 1
+    },
+    "nature": "양강"
+  },
+  {
+    "id": "yeonu_geom",
+    "name": "연우검",
+    "style": "검법",
+    "alignment": "중립",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "안개비처럼 흩뿌려지는 검영. 어느 것이 진짜인지 알 수 없다.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.25,
+      "power": 3
+    },
+    "nature": "음유"
+  },
+  {
+    "id": "chuhon_geom",
+    "name": "추혼검",
+    "style": "검법",
+    "alignment": "사파",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "혼을 쫓는다는 검. 등을 보인 상대를 끝까지 따라간다.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.3,
+      "power": 3
+    }
+  },
+  {
+    "id": "taeeul_geom",
+    "name": "태을검",
+    "style": "검법",
+    "alignment": "정파",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 22,
+    "description": "태을(太乙)의 이치를 담아 막기와 베기가 둘이 아니다.",
+    "synergy": {
+      "style": "내공",
+      "perStage": 0.03
+    },
+    "nature": "중정"
+  },
+  {
+    "id": "hanseol_geom",
+    "name": "한설검",
+    "style": "검법",
+    "alignment": "중립",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 22,
+    "description": "북해빙궁의 검. 검기가 지나간 자리에 서리가 앉는다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.2,
+      "power": 1
+    },
+    "nature": "음유"
+  },
+  {
+    "id": "manryu_geom",
+    "name": "만류귀종검",
+    "style": "검법",
+    "alignment": "중립",
+    "tier": 6,
+    "maxStage": 12,
+    "internalCost": 10,
+    "power": 27,
+    "description": "만 갈래 물이 바다로 돌아가듯, 모든 검로가 한 점으로 모인다.",
+    "synergy": {
+      "style": "신법",
+      "perStage": 0.04
+    },
+    "nature": "중정"
+  },
+  {
+    "id": "hyeolcheon_geom",
+    "name": "혈천검",
+    "style": "검법",
+    "alignment": "마교",
+    "tier": 6,
+    "maxStage": 12,
+    "internalCost": 10,
+    "power": 26,
+    "description": "하늘을 피로 물들인다는 마교의 검. 베인 상처가 닫히지 않는다.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.4,
+      "power": 6
+    },
+    "nature": "양강"
+  },
+  {
+    "id": "sanpung_do",
+    "name": "산풍도",
+    "style": "도법",
+    "alignment": "중립",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 14,
+    "description": "산바람처럼 위아래로 몰아치는 칼질.",
+    "nature": "중정"
+  },
+  {
+    "id": "yeolyang_do",
+    "name": "열양도",
+    "style": "도법",
+    "alignment": "중립",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "칼날에 뜨거운 내력을 실어 살을 지진다.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.3,
+      "power": 3
+    },
+    "nature": "양강"
+  },
+  {
+    "id": "wolha_do",
+    "name": "월하도",
+    "style": "도법",
+    "alignment": "사파",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "달빛 아래 물결처럼 휘는 칼. 장강 수적들의 비전.",
+    "nature": "음유"
+  },
+  {
+    "id": "nagyeop_do",
+    "name": "낙엽도",
+    "style": "도법",
+    "alignment": "중립",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "떨어지는 잎을 따라 칼이 흩날린다. 가볍지만 끊이지 않는다.",
+    "synergy": {
+      "style": "신법",
+      "perStage": 0.02
+    },
+    "nature": "음유"
+  },
+  {
+    "id": "paewang_do",
+    "name": "패왕도",
+    "style": "도법",
+    "alignment": "사파",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 23,
+    "description": "한 칼에 모든 것을 건다. 막는 자의 팔이 먼저 꺾인다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.25,
+      "power": 1
+    },
+    "nature": "양강"
+  },
+  {
+    "id": "gwiyeong_do",
+    "name": "귀영도",
+    "style": "도법",
+    "alignment": "사파",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 22,
+    "description": "귀신 그림자처럼 스며드는 칼. 독기가 칼날을 타고 번진다.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.35,
+      "power": 4
+    },
+    "nature": "음유"
+  },
+  {
+    "id": "danhon_do",
+    "name": "단혼도",
+    "style": "도법",
+    "alignment": "마교",
+    "tier": 6,
+    "maxStage": 12,
+    "internalCost": 10,
+    "power": 26,
+    "description": "혼을 끊는다는 마도(魔刀). 맞은 자의 경맥이 뒤틀린다.",
+    "onHit": {
+      "status": "injury",
+      "chance": 0.3,
+      "power": 6
+    },
+    "nature": "양강"
+  },
+  {
+    "id": "hoepung_chang",
+    "name": "회풍창",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 14,
+    "description": "창대를 돌려 바람을 일으키며 찌른다.",
+    "nature": "중정"
+  },
+  {
+    "id": "hwaryong_chang",
+    "name": "화룡창",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "불 뿜는 용처럼 연달아 내지르는 창.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.25,
+      "power": 3
+    },
+    "nature": "양강"
+  },
+  {
+    "id": "yusu_chang",
+    "name": "유수창",
+    "style": "창법",
+    "alignment": "사파",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "물처럼 휘어 들어오는 창끝. 막았다 싶으면 이미 옆구리에 있다.",
+    "nature": "음유"
+  },
+  {
+    "id": "cheolbyeok_chang",
+    "name": "철벽창",
+    "style": "창법",
+    "alignment": "정파",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 22,
+    "description": "창 하나로 성문을 지킨다는 수비의 창법.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.2,
+      "power": 1
+    },
+    "nature": "중정"
+  },
+  {
+    "id": "seomgwang_chang",
+    "name": "섬광창",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 22,
+    "description": "빛이 번쩍하는 사이 창끝이 세 번 찌른다.",
+    "synergy": {
+      "style": "신법",
+      "perStage": 0.03
+    },
+    "nature": "양강"
+  },
+  {
+    "id": "cheonbung_chang",
+    "name": "천붕창",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 6,
+    "maxStage": 12,
+    "internalCost": 10,
+    "power": 27,
+    "description": "하늘이 무너지듯 내리꽂는 창. 땅이 갈라진다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.25,
+      "power": 1
+    },
+    "nature": "양강"
+  },
+  {
+    "id": "muyeong_chang",
+    "name": "무영창",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 6,
+    "maxStage": 12,
+    "internalCost": 10,
+    "power": 26,
+    "description": "그림자도 남기지 않는 창. 찌른 뒤에야 창이 움직인 줄 안다.",
+    "synergy": {
+      "style": "신법",
+      "perStage": 0.04
+    },
+    "nature": "음유"
+  },
+  {
+    "id": "yeonhwan_bido",
+    "name": "연환비도",
+    "style": "암기",
+    "alignment": "중립",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 14,
+    "description": "비도 세 자루를 잇달아 던지는 수법.",
+    "nature": "중정"
+  },
+  {
+    "id": "cheoljilryeo",
+    "name": "철질려",
+    "style": "암기",
+    "alignment": "중립",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 4,
+    "power": 14,
+    "description": "마름쇠를 흩뿌려 발을 묶고 살을 찢는다.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.25,
+      "power": 2
+    }
+  },
+  {
+    "id": "cheongmang_chim",
+    "name": "청망침",
+    "style": "암기",
+    "alignment": "사파",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "푸른 독을 먹인 침. 맞으면 눈앞이 아득해진다.",
+    "onHit": {
+      "status": "injury",
+      "chance": 0.3,
+      "power": 4
+    },
+    "nature": "음유"
+  },
+  {
+    "id": "noehwa_tan",
+    "name": "뇌화탄",
+    "style": "암기",
+    "alignment": "중립",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 6,
+    "power": 18,
+    "description": "화약을 채운 쇠구슬. 터지는 소리에 넋이 나간다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.2,
+      "power": 1
+    },
+    "nature": "양강"
+  },
+  {
+    "id": "yuseong_chu",
+    "name": "유성추",
+    "style": "암기",
+    "alignment": "중립",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 22,
+    "description": "쇠사슬 끝의 추를 별똥별처럼 날린다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.2,
+      "power": 1
+    },
+    "nature": "양강"
+  },
+  {
+    "id": "bingbaek_chim",
+    "name": "빙백침",
+    "style": "암기",
+    "alignment": "중립",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 8,
+    "power": 22,
+    "description": "얼음처럼 차가운 은침. 맞은 자리가 얼어붙는다.",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.25,
+      "power": 1
+    },
+    "nature": "음유"
+  },
+  {
+    "id": "manryu_biyeong",
+    "name": "만류비영",
+    "style": "암기",
+    "alignment": "중립",
+    "tier": 6,
+    "maxStage": 12,
+    "internalCost": 10,
+    "power": 25,
+    "description": "하늘을 덮는 비도의 비. 피할 곳이 없다.",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.4,
+      "power": 5
+    },
+    "nature": "중정"
+  },
+  {
+    "id": "gwigok_chim",
+    "name": "귀곡침",
+    "style": "암기",
+    "alignment": "마교",
+    "tier": 6,
+    "maxStage": 12,
+    "internalCost": 10,
+    "power": 24,
+    "description": "귀신 울음 같은 소리를 내며 날아드는 독침. 경맥을 갉아먹는다.",
+    "onHit": {
+      "status": "injury",
+      "chance": 0.4,
+      "power": 6
+    },
+    "nature": "음유"
+  },
+  {
+    "id": "chosang_bi",
+    "name": "초상비",
+    "style": "신법",
+    "alignment": "중립",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 0,
+    "power": 0,
+    "description": "풀잎 위를 밟고 달린다는 경공."
+  },
+  {
+    "id": "neungun_bo",
+    "name": "능운보",
+    "style": "신법",
+    "alignment": "정파",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 0,
+    "power": 0,
+    "description": "구름을 딛고 오르는 보법. 한 번 뛰면 지붕을 넘는다."
+  },
+  {
+    "id": "buun_bo",
+    "name": "부운보",
+    "style": "신법",
+    "alignment": "중립",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 0,
+    "power": 0,
+    "description": "뜬구름처럼 종잡을 수 없는 걸음."
+  },
+  {
+    "id": "yuryeong_bo",
+    "name": "유령보",
+    "style": "신법",
+    "alignment": "사파",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "유령처럼 소리 없이 미끄러지는 보법."
+  },
+  {
+    "id": "heogong_dapbo",
+    "name": "허공답보",
+    "style": "신법",
+    "alignment": "정파",
+    "tier": 6,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "허공을 계단 삼아 걷는다는 전설의 경공."
+  },
+  {
+    "id": "muhyeong_sinbeop",
+    "name": "무형신법",
+    "style": "신법",
+    "alignment": "중립",
+    "tier": 6,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "형체가 없는 몸놀림. 눈에 보여도 손에 잡히지 않는다."
+  },
+  {
+    "id": "cheongheo_simbeop",
+    "name": "청허심법",
+    "style": "내공",
+    "alignment": "정파",
+    "tier": 3,
+    "maxStage": 10,
+    "internalCost": 0,
+    "power": 0,
+    "description": "마음을 맑고 비게 하여 기를 고르게 돌리는 심법.",
+    "nature": "중정"
+  },
+  {
+    "id": "wolhwa_simgyeong",
+    "name": "월화심경",
+    "style": "내공",
+    "alignment": "중립",
+    "tier": 4,
+    "maxStage": 10,
+    "internalCost": 0,
+    "power": 0,
+    "description": "달빛을 머금듯 차고 고요하게 기를 모은다.",
+    "deviationRisk": 0.01,
+    "nature": "음유"
+  },
+  {
+    "id": "yeolyang_jingi",
+    "name": "열양진기",
+    "style": "내공",
+    "alignment": "중립",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "태양처럼 뜨거운 진기를 단전에 쌓는다. 서두르면 몸이 탄다.",
+    "deviationRisk": 0.03,
+    "nature": "양강"
+  },
+  {
+    "id": "hyeoneum_jingyeong",
+    "name": "현음진경",
+    "style": "내공",
+    "alignment": "사파",
+    "tier": 5,
+    "maxStage": 12,
+    "internalCost": 0,
+    "power": 0,
+    "description": "깊은 음기를 끌어올리는 진경. 차가운 내력이 끊이지 않는다.",
+    "deviationRisk": 0.03,
+    "nature": "음유"
+  }
+]

@@ -121,7 +121,8 @@
     "synergy": {
       "style": "신법",
       "perStage": 0.03
-    }
+    },
+    "nature": "음유"
   },
   {
     "id": "nakhwa_geom",
@@ -153,7 +154,8 @@
     "synergy": {
       "style": "내공",
       "perStage": 0.02
-    }
+    },
+    "nature": "음유"
   },
   {
     "id": "hyeolyeong_geom",
@@ -169,7 +171,8 @@
       "status": "bleed",
       "chance": 0.35,
       "power": 4
-    }
+    },
+    "nature": "양강"
   },
   {
     "id": "muyeong_geom",
@@ -184,7 +187,8 @@
     "synergy": {
       "style": "신법",
       "perStage": 0.04
-    }
+    },
+    "nature": "음유"
   },
   {
     "id": "gwangpung_do",
@@ -195,7 +199,8 @@
     "maxStage": 10,
     "internalCost": 3,
     "power": 12,
-    "description": "미친 바람처럼 휘몰아치는 흑랑채의 도법."
+    "description": "미친 바람처럼 휘몰아치는 흑랑채의 도법.",
+    "nature": "양강"
   },
   {
     "id": "pasan_do",
@@ -260,7 +265,8 @@
     "synergy": {
       "style": "내공",
       "perStage": 0.02
-    }
+    },
+    "nature": "중정"
   },
   {
     "id": "cheolsa_jang",
@@ -288,7 +294,8 @@
       "status": "stun",
       "chance": 0.2,
       "power": 1
-    }
+    },
+    "nature": "양강"
   },
   {
     "id": "jikdo_chang",
@@ -457,7 +464,8 @@
     "maxStage": 12,
     "internalCost": 0,
     "power": 0,
-    "description": "마음을 비워 기를 채운다는 백련사의 심경."
+    "description": "마음을 비워 기를 채운다는 백련사의 심경.",
+    "nature": "중정"
   },
   {
     "id": "heukrang_simbeop",
@@ -481,7 +489,8 @@
     "internalCost": 0,
     "power": 0,
     "description": "피를 끓여 내력을 쥐어짜는 마공. 빠르지만 위태롭다.",
-    "deviationRisk": 0.08
+    "deviationRisk": 0.08,
+    "nature": "양강"
   },
   {
     "id": "taeheo_singong",
@@ -493,7 +502,8 @@
     "internalCost": 0,
     "power": 0,
     "description": "태허(太虛)의 이치를 담았다는 전설의 신공.",
-    "deviationRisk": 0.02
+    "deviationRisk": 0.02,
+    "nature": "중정"
   },
   {
     "id": "nangin_geom",
@@ -557,7 +567,8 @@
     "maxStage": 10,
     "internalCost": 4,
     "power": 14,
-    "description": "흰 구름이 산허리를 감싸듯 막기와 베기가 하나로 이어진다."
+    "description": "흰 구름이 산허리를 감싸듯 막기와 베기가 하나로 이어진다.",
+    "nature": "중정"
   },
   {
     "id": "songhak_geom",
@@ -572,7 +583,8 @@
     "synergy": {
       "style": "내공",
       "perStage": 0.02
-    }
+    },
+    "nature": "음유"
   },
   {
     "id": "haeryong_geom",
@@ -600,7 +612,8 @@
       "status": "stun",
       "chance": 0.15,
       "power": 1
-    }
+    },
+    "nature": "음유"
   },
   {
     "id": "yeomhwa_geom",
@@ -616,7 +629,8 @@
       "status": "bleed",
       "chance": 0.3,
       "power": 4
-    }
+    },
+    "nature": "양강"
   },
   {
     "id": "ilseom_geom",
@@ -662,7 +676,8 @@
     "synergy": {
       "style": "내공",
       "perStage": 0.03
-    }
+    },
+    "nature": "중정"
   },
   {
     "id": "sangdo_sul",
@@ -706,7 +721,8 @@
     "maxStage": 10,
     "internalCost": 3,
     "power": 12,
-    "description": "반달을 그리는 큰 베기. 한 번 휘두르면 거둘 때까지 멈추지 않는다."
+    "description": "반달을 그리는 큰 베기. 한 번 휘두르면 거둘 때까지 멈추지 않는다.",
+    "nature": "음유"
   },
   {
     "id": "gyeongpung_do",
@@ -749,7 +765,8 @@
       "status": "stun",
       "chance": 0.15,
       "power": 1
-    }
+    },
+    "nature": "양강"
   },
   {
     "id": "baekho_do",
@@ -781,7 +798,8 @@
       "status": "bleed",
       "chance": 0.3,
       "power": 3
-    }
+    },
+    "nature": "양강"
   },
   {
     "id": "hyeolsa_do",
@@ -797,7 +815,8 @@
       "status": "bleed",
       "chance": 0.35,
       "power": 5
-    }
+    },
+    "nature": "양강"
   },
   {
     "id": "pacheon_do",
@@ -813,7 +832,8 @@
       "status": "stun",
       "chance": 0.2,
       "power": 1
-    }
+    },
+    "nature": "양강"
   },
   {
     "id": "bungwon_gwon",
@@ -894,7 +914,8 @@
       "status": "injury",
       "chance": 0.3,
       "power": 4
-    }
+    },
+    "nature": "음유"
   },
   {
     "id": "heukryong_jo",
@@ -925,7 +946,8 @@
     "synergy": {
       "style": "내공",
       "perStage": 0.02
-    }
+    },
+    "nature": "양강"
   },
   {
     "id": "hanbing_jang",
@@ -941,7 +963,8 @@
       "status": "stun",
       "chance": 0.2,
       "power": 1
-    }
+    },
+    "nature": "음유"
   },
   {
     "id": "cheonnoe_jang",
@@ -957,7 +980,8 @@
       "status": "stun",
       "chance": 0.25,
       "power": 1
-    }
+    },
+    "nature": "양강"
   },
   {
     "id": "poison_fang",
@@ -1097,7 +1121,8 @@
       "status": "stun",
       "chance": 0.2,
       "power": 1
-    }
+    },
+    "nature": "양강"
   },
   {
     "id": "sanghon_chang",
@@ -1128,7 +1153,8 @@
     "synergy": {
       "style": "신법",
       "perStage": 0.03
-    }
+    },
+    "nature": "음유"
   },
   {
     "id": "tujeon_sul",
@@ -1258,7 +1284,8 @@
       "status": "bleed",
       "chance": 0.35,
       "power": 4
-    }
+    },
+    "nature": "중정"
   },
   {
     "id": "sunpung_bo",
@@ -1395,6 +1422,7 @@
     "internalCost": 0,
     "power": 0,
     "description": "몸을 금강처럼 만든다는 호신기공.",
-    "deviationRisk": 0.03
+    "deviationRisk": 0.03,
+    "nature": "양강"
   }
 ]
