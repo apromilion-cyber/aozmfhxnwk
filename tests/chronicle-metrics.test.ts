@@ -24,6 +24,19 @@ describe('M19.7 연대기 사슬 요약', () => {
     expect(chron.factionCounts[0]).toBeGreaterThan(0);
     expect(chron.npcCounts[0]).toBeGreaterThan(0);
   });
+
+  it('M20.1: 생애마다 사망 여부 — 죽은 생애는 사망 엔딩, 스텝 상한 생애는 사망 아님', () => {
+    for (const x of [chron, plain]) {
+      expect(x.died).toHaveLength(3);
+      x.died.forEach((d, i) => {
+        if (d) expect(['death', 'martyr']).toContain(x.endings[i]);
+      });
+    }
+    // 스텝 5개로는 아무도 죽지 않는다 (상한에 걸려 객사로 결산되지만 사망이 아님)
+    const capped = summarizeChain(0, content, 2, 5);
+    expect(capped.died).toEqual([false, false]);
+    expect(capped.endings).toEqual(['death', 'death']);
+  });
 });
 
 const fake = (o: Partial<ChainSummary>): ChainSummary => ({
@@ -57,8 +70,22 @@ describe('M19.7 연대기 집계', () => {
     expect(s.timeline).toBe(8);
   });
 
+  it('M20.1 기준 1: 2생 이후 사망 비율·사망한 생애의 생존 중앙값을 짝 비교', () => {
+    const chains = [fake({ days: [5, 10, 20, 30], died: [true, true, false, true] })];
+    const chronicles = [fake({ days: [5, 12, 24, 36], died: [true, false, true, false] })];
+    const s = chronicleStats(chains, chronicles);
+    expect(s.plainDeathRate).toBeCloseTo(2 / 3);
+    expect(s.chronicleDeathRate).toBeCloseTo(1 / 3);
+    expect(s.deathRateRatio).toBeCloseTo(0.5);
+    expect(s.plainDeathMedian).toBe(20);
+    expect(s.chronicleDeathMedian).toBe(24);
+    expect(s.deathMedianRatio).toBeCloseTo(1.2);
+  });
+
   it('빈 입력은 0', () => {
     const s = chronicleStats([], []);
+    expect(s.deathRateRatio).toBe(0);
+    expect(s.deathMedianRatio).toBe(0);
     expect(s.medianRatio).toBe(0);
     expect(s.topChanged).toBe(0);
     expect(s.endingKinds).toBe(0);
@@ -72,6 +99,7 @@ describe('M19.7 연대기 집계', () => {
       (x) => x.id === 'chronicle',
     )!;
     expect(r.markdown.join('\n')).toContain('M19 완료 기준');
+    expect(r.markdown.join('\n')).toContain('사망한 생애');
     expect(r.console[0]).toContain('연대기');
   });
 });

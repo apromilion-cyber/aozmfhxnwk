@@ -364,6 +364,8 @@ export interface ChainSummary {
   /** 마지막 생애 시작의 연표 줄 수 · 이어 온 강호로 시작한 생애 수 */
   timeline: number;
   chronicled: number;
+  /** M20.1: 생애별 사망 여부 (스텝 상한에 걸린 생애는 사망 아님) */
+  died: boolean[];
 }
 
 /** 해금 조건이 있는 콘텐츠의 수 (출신·계승 특성·수정자·시작 지점) */
@@ -406,6 +408,7 @@ export function summarizeChain(
     npcCounts: [],
     timeline: 0,
     chronicled: 0,
+    died: [],
   };
   const total = unlockableCount(c);
   let opened = 0;
@@ -432,6 +435,7 @@ export function summarizeChain(
     out.days.push(d);
     out.points.push(res.record.points);
     out.endings.push(res.record.endingId);
+    out.died.push(state.status === 'dead');
     if (state.familySect) out.familyLives += 1;
     if (res.record.sects.includes(FAMILY_SECT_ID)) out.familyJoined += 1;
     if (setup.lineage) out.heirLives += 1;

@@ -582,6 +582,13 @@ export interface ChronicleStats {
   plainMedian: number;
   chronicleMedian: number;
   medianRatio: number;
+  /** M20.1 기준 1: 2생 이후 사망한 생애 비율 · 사망한 생애의 생존 중앙값 (새 강호 · 연대기 · 비, ±20%) */
+  plainDeathRate: number;
+  chronicleDeathRate: number;
+  deathRateRatio: number;
+  plainDeathMedian: number;
+  chronicleDeathMedian: number;
+  deathMedianRatio: number;
   /** 연대기 2생 이후, 시작할 때 가장 강한 세력이 직전 생애와 다른 비율 (기준 30%) */
   topChanged: number;
   /** 마지막 생애 시작의 세력 수·인물 수 / 2생째 (기준 80%) */
@@ -595,6 +602,14 @@ export interface ChronicleStats {
 }
 
 const later = (xs: readonly ChainSummary[]) => xs.flatMap((x) => x.days.slice(1));
+const laterDied = (xs: readonly ChainSummary[]) => xs.flatMap((x) => x.died.slice(1));
+const deadDays = (xs: readonly ChainSummary[]) =>
+  xs.flatMap((x) => x.days.slice(1).filter((_, i) => x.died[i + 1]));
+const deathRate = (xs: readonly ChainSummary[]) => {
+  const d = laterDied(xs);
+  return ratio(d.filter(Boolean).length, d.length);
+};
+const div = (a: number, b: number) => (b > 0 ? a / b : 0);
 const avg = (xs: number[]) =>
   ratio(
     xs.reduce((a, b) => a + b, 0),
@@ -608,6 +623,10 @@ export function chronicleStats(
 ): ChronicleStats {
   const plainMedian = median(later(chains));
   const chronicleMedian = median(later(chronicles));
+  const plainDeathRate = deathRate(chains);
+  const chronicleDeathRate = deathRate(chronicles);
+  const plainDeathMedian = median(deadDays(chains));
+  const chronicleDeathMedian = median(deadDays(chronicles));
   const pairs = chronicles.flatMap((x) => x.tops.slice(1).map((t, i) => t !== x.tops[i]));
   const second = (xs: (x: ChainSummary) => number[]) =>
     avg(chronicles.filter((x) => xs(x).length > 1).map((x) => xs(x)[1]!));
@@ -621,7 +640,13 @@ export function chronicleStats(
     chains: chronicles.length,
     plainMedian,
     chronicleMedian,
-    medianRatio: plainMedian > 0 ? chronicleMedian / plainMedian : 0,
+    medianRatio: div(chronicleMedian, plainMedian),
+    plainDeathRate,
+    chronicleDeathRate,
+    deathRateRatio: div(chronicleDeathRate, plainDeathRate),
+    plainDeathMedian,
+    chronicleDeathMedian,
+    deathMedianRatio: div(chronicleDeathMedian, plainDeathMedian),
     topChanged: ratio(pairs.filter(Boolean).length, pairs.length),
     factionsRatio: ratio(
       last((x) => x.factionCounts),
@@ -647,15 +672,16 @@ export const chronicleSection: Section = {
   console: ({ chains, chronicles = [], c }) => {
     const s = chronicleStats(chains, chronicles, c);
     return [
-      `연대기: 2생+ 생존 중앙값 새 강호 ${s.plainMedian.toFixed(1)}일 · 연대기 ${s.chronicleMedian.toFixed(1)}일(×${s.medianRatio.toFixed(2)}) · 판도 교체 ${pct(s.topChanged)} · 세력 ${pct(s.factionsRatio)} · 인물 ${pct(s.npcsRatio)} · 사슬 엔딩 ${s.endingKinds}종`,
+      `연대기: 2생+ 사망 ${pct(s.plainDeathRate)} · ${pct(s.chronicleDeathRate)}(×${s.deathRateRatio.toFixed(2)}) · 사망 생애 중앙값 ${s.plainDeathMedian.toFixed(1)}일 · ${s.chronicleDeathMedian.toFixed(1)}일(×${s.deathMedianRatio.toFixed(2)}) · 판도 교체 ${pct(s.topChanged)} · 세력 ${pct(s.factionsRatio)} · 인물 ${pct(s.npcsRatio)} · 사슬 엔딩 ${s.endingKinds}종`,
     ];
   },
   markdown: ({ chains, chronicles = [], c }) => {
     const s = chronicleStats(chains, chronicles, c);
     return [
-      'M19 완료 기준(M19.7에서 정함): 연대기 사슬 2생 이후 생존 중앙값이 같은 시드의 새 강호 사슬과 ±20% 안 · 시작 판도가 직전 생애와 다른 생애 30% 이상 · 마지막 생애 시작의 세력·인물 수가 2생째의 80% 이상 · 사슬 생애 엔딩 7종 이상.',
+      'M19 완료 기준(M19.7에서 정함, 기준 1은 M20.1에서 고침): 연대기 사슬 2생 이후 사망한 생애 비율과 사망한 생애의 생존 중앙값이 같은 시드의 새 강호 사슬과 각각 ±20% 안 · 시작 판도가 직전 생애와 다른 생애 30% 이상 · 마지막 생애 시작의 세력·인물 수가 2생째의 80% 이상 · 사슬 생애 엔딩 7종 이상.',
       '',
-      `- 연대기 사슬 ${s.chains}개(같은 k의 새 강호 사슬과 짝): 2생 이후 생존 중앙값 새 강호 ${s.plainMedian.toFixed(1)}일 · 연대기 ${s.chronicleMedian.toFixed(1)}일 · 비 ×${s.medianRatio.toFixed(2)}`,
+      `- 연대기 사슬 ${s.chains}개(같은 k의 새 강호 사슬과 짝), 2생 이후 — 사망한 생애 새 강호 ${pct(s.plainDeathRate)} · 연대기 ${pct(s.chronicleDeathRate)} · 비 ×${s.deathRateRatio.toFixed(2)} / 사망한 생애의 생존 중앙값 ${s.plainDeathMedian.toFixed(1)}일 · ${s.chronicleDeathMedian.toFixed(1)}일 · 비 ×${s.deathMedianRatio.toFixed(2)}`,
+      `- 참고(옛 기준 1): 전체 생존 중앙값 ${s.plainMedian.toFixed(1)}일 · ${s.chronicleMedian.toFixed(1)}일 · 비 ×${s.medianRatio.toFixed(2)} — 사망(약 20일)과 엔딩(약 50일) 두 무더기가 반반이라 엔딩 구성에 크게 흔들림`,
       `- 세계 변화: 시작할 때 가장 강한 세력이 직전 생애와 다른 생애 ${pct(s.topChanged)} · 마지막 생애 연표 평균 ${s.timeline.toFixed(1)}줄`,
       `- 손상: 마지막 생애 시작 / 2생째 — 세력 수 ${pct(s.factionsRatio)} · 살아 있는 인물 ${pct(s.npcsRatio)}`,
       `- 사슬 생애 엔딩(두 모드) ${s.endingKinds}종: ${s.endings.map(([k, v]) => `${k} ${pct(v)}`).join(' · ') || '-'}`,
