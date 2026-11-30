@@ -8,7 +8,7 @@ export type Command =
   | { type: 'train'; index: number | null }
   | { type: 'status' }
   | { type: 'arts' }
-  | { type: 'help' }
+  | { type: 'help'; topic?: string }
   | { type: 'map'; list: boolean; zones?: boolean }
   | { type: 'rep' }
   | { type: 'attack'; index: number; target?: number; targetOrArt?: true }
@@ -119,6 +119,7 @@ const VERBS: Record<string, Verb> = {
   help: 'help',
   '?': 'help',
   도움: 'help',
+  도움말: 'help',
   map: 'map',
   지도: 'map',
   rep: 'rep',
@@ -373,6 +374,8 @@ export function parseCommand(input: string): Command | null {
     case 'companions':
     case 'escape':
       return { type }; // (기본 분기의 유니온이 TS 판별 한도 25개를 넘지 않도록 따로)
+    case 'help':
+      return arg ? { type, topic: arg } : { type };
     case 'unequip':
       return { type, slot: arg };
     case 'tutorial':

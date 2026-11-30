@@ -8,6 +8,7 @@ import { contentFor } from './family.js';
 import type { GameState } from './state.js';
 import { heartOptions } from './heart.js';
 import { creationOptions } from './create.js';
+import { helpTopicNames } from './views.js';
 import { routesFrom } from './travel.js';
 import { attackArts } from './character.js';
 import { npcsHere } from './npc.js';
@@ -55,6 +56,8 @@ export function argOptions(s: GameState, raw: Content, type: Command['type']): s
     }
     case 'unequip':
       return ['무기', '호신구', '장신구'];
+    case 'help':
+      return helpTopicNames();
     case 'travel':
       return routesFrom(s, c).map((r) => r.site.name);
     case 'heart':

@@ -130,7 +130,7 @@ function dispatch(ctx: Ctx, cmd: Command): void {
     case 'arts':
       return describeArts(ctx);
     case 'help':
-      return describeHelp(ctx);
+      return describeHelp(ctx, cmd.topic);
     case 'map':
       if (cmd.zones) return ctx.say(...zoneMapLines(ctx));
       return ctx.say(...(cmd.list ? siteListLines(ctx) : mapLines(ctx)));

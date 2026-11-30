@@ -30,7 +30,7 @@ describe('표시 모드', () => {
     expect(forReader('+-----+')).toBeNull();
     expect(forReader('')).toBe('');
     expect(forReader('1.삼재검▲(검법)')).toBe('1.삼재검(상극 유리)(검법)');
-    expect(forReader('  ◆ 「은거」 — 출도 15일')).toBe('[가능] 은거 — 출도 15일');
+    expect(forReader('  ◆ 「은거」 — 출도 15일')).toBe('[가능] 은거, 출도 15일');
     expect(forReader('═══ 엔딩 「은거」 ═══')).toBe('엔딩 은거');
     const out = forReader('  ─ 【산적】 기혈 3/20 · 나 15');
     expect(out).toBe('산적 기혈 3/20, 나 15');
@@ -50,7 +50,7 @@ describe('표시 모드', () => {
 
   it('reader 는 계승 메뉴에서 고른 항목을 말로 표시한다', () => {
     expect(forReader('  ✔ 2. 묻어 둔 전낭 (8)')).toBe('선택됨: 2. 묻어 둔 전낭 (8)');
-    expect(forReader('  ✔ 의뢰 완수: 서신 전달')).toBe('✔ 의뢰 완수: 서신 전달');
+    expect(forReader('  ✔ 의뢰 완수: 서신 전달')).toBe('의뢰 완수: 서신 전달');
   });
 
   it('pickMode: 인자 > NO_COLOR > TTY 여부', () => {
@@ -78,6 +78,18 @@ describe('상태바', () => {
     expect(bar).toContain(`기혈 ${s.player.hp}/`);
     expect(bar).toContain(`은자 ${s.player.silver}`);
     expect(bar).not.toMatch(ANSI);
+  });
+
+  it('동료가 있으면 동료 수, 비경 안이면 비경 꼬리표 (M20.4)', () => {
+    const s = game(1);
+    expect(statusBar(s, content, 'reader')).not.toMatch(/동료|비경 안/);
+    s.player.companions = [{ npcId: s.npcs[0]!.id, loyalty: 60 }];
+    s.status = 'delve';
+    s.delve = { id: 'x', siteId: 'x', room: 'x', from: null, visited: [] };
+    for (const mode of ['plain', 'reader'] as const) {
+      expect(statusBar(s, content, mode)).toContain('동료 1');
+      expect(statusBar(s, content, mode)).toContain('비경 안');
+    }
   });
 
   it('위급하면 색 없이도 "위급"이라고 적는다', () => {

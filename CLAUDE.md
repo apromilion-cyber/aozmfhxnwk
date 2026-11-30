@@ -42,7 +42,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **생애 저장:** 터미널 게임은 저장 폴더 잠금을 잡고 실행한다. `ui/storage.ts`의 `persistLifeChange`가 환생·결산 때 두 저장 파일을 갱신하며, 중단되어 남은 `life-change.json`은 게임 시작 시 `recoverLifeChange`가 적용한다. 세이브 칸 3개(M20.3): 칸 = 폴더(`paths.ts`의 `slotDir`, 1칸은 저장 폴더 그대로·2칸부터 `slot{n}/`), 칸마다 세이브·계승 기록·`life-change`가 따로(`savePath`·`legacyPath`). `--slot N` 없으면 시작할 때 고른다. 잠금·설정·크래시 기록은 저장 폴더 하나.
 - **새 게임:** `engine/newgame.ts`의 `newGame(seed, name, bg, content, setup?)`. `setup`(LifeSetup)은 `buildSetup(legacy, choices)`의 결과이며, 생략하면 계승 없는 첫 생애.
 - **명령 추가:** `engine/commands.ts`(파서·별칭) → `engine/step.ts`(디스패치·도움말) → 번호 인자를 받으면 `engine/args.ts`의 `argOptions` → `src/sim/bot.ts` 퍼즈 목록 → 테스트. `args.ts`는 이름 목록·Tab 완성·"이름 → 번호" 변환을 제공하고, UI가 입력을 엔진에 넘기기 전에 변환한다.
-- **UI:** `ui/terminal.ts`가 루프를 돌며, 엔진 예외를 잡아 직전 상태를 저장하고 `ui/crash.ts`로 재현 기록을 남긴다. 색·낭독 변환은 `ui/display.ts`(`formatLine`), 상태바는 `ui/statusbar.ts`. 색에만 의미를 싣지 않는다 (같은 정보를 글자로도). 저장 폴더는 `ui/paths.ts`(`MURIM_HOME` > 설치본 `~/.murim-rogue` > 개발 `./saves`).
+- **UI:** `ui/terminal.ts`가 루프를 돌며, 엔진 예외를 잡아 직전 상태를 저장하고 `ui/crash.ts`로 재현 기록을 남긴다. 색·낭독 변환은 `ui/display.ts`(`formatLine`), 상태바는 `ui/statusbar.ts`(동료 수·비경 꼬리표, M20.4). 색에만 의미를 싣지 않는다 (같은 정보를 글자로도). 낭독 모드는 `READER_WORDS`가 기호를 말로 바꾸며, 새 기호를 엔진 출력에 넣으면 여기에 더한다(`tests/reader-screens.test.ts`가 봇 출력·정보 화면에서 읽을 수 없는 글자를 잡는다). 도움말은 `views.ts`의 `HELP_TOPICS` 분류(`도움 [분류|번호|전체]`), 명령을 더하면 그 분류에 한 줄. 저장 폴더는 `ui/paths.ts`(`MURIM_HOME` > 설치본 `~/.murim-rogue` > 개발 `./saves`).
 
 ### 시스템별 모듈 (`src/engine/`)
 

@@ -22,6 +22,7 @@ export function statusBar(s: GameState, c: Content, mode: DisplayMode): string {
     `내력 ${p.internalEnergy}/${maxInternal(p, c)}`,
     `은자 ${p.silver}`,
     ...(p.injury > 0 ? [`내상 ${p.injury}`] : []),
+    ...(p.companions.length > 0 ? [`동료 ${p.companions.length}`] : []),
     ...(site ? [site.name] : []),
   ];
   const combat = s.status === 'combat' ? s.combat : null;
@@ -33,10 +34,12 @@ export function statusBar(s: GameState, c: Content, mode: DisplayMode): string {
         : `교전: ${enemy.snapshot.name} ${enemy.hp}/${enemy.snapshot.maxHp}`
       : s.status === 'event'
         ? '기연: 선택 대기'
-        : '';
+        : s.delve
+          ? '비경 안'
+          : '';
   if (mode === 'reader') return `${[...parts, tag].filter(Boolean).join(', ')}. 명령> `;
   const hp = paint(mode, low ? ['bold', 'red'] : 'green', parts[1] ?? '');
   const body = [parts[0], hp, ...parts.slice(2)].join(' · ');
-  const combatTag = tag ? ' ' + paint(mode, ['bold', 'red'], `⚔ ${tag}`) : '';
+  const combatTag = tag ? ' ' + paint(mode, ['bold', 'red'], `${combat ? '⚔ ' : ''}${tag}`) : '';
   return `${paint(mode, 'cyan', '[')}${body}${paint(mode, 'cyan', ']')}${combatTag}> `;
 }

@@ -49,6 +49,7 @@
 - **진입점:** `src/engine/step.ts`의 `step(state, command, content) → { state, messages }`.
   - 입력 `state`를 변경하지 않는다. 하위 시스템은 `Ctx`를 받아 `ctx.s`(복사본)를 수정하고 `ctx.say()`/`ctx.narrate()`로 출력한다.
   - 엔진에서 `console.log` 금지. 색·상태바·낭독 변환은 `src/ui/display.ts`, `src/ui/statusbar.ts`가 맡는다. 엔진은 평문만 낸다.
+  - 낭독 모드는 `display.ts`의 `READER_WORDS`가 기호를 말로 바꾼다. 엔진 출력에 새 기호를 넣으면 여기에 더한다(`tests/reader-screens.test.ts`가 잡는다). 도움말은 `views.ts`의 `HELP_TOPICS` 분류(`도움 [분류|번호|전체]`)이고, 명령을 더하면 그 분류에 한 줄 넣는다. 상태바는 동료 수·비경 꼬리표를 글자로 보인다(M20.4).
 - **`GameState`는 순수 데이터:** 클래스·함수·`Map`/`Set`·순환 참조 금지. `JSON.stringify` 왕복이 성립해야 한다.
 - **새 게임:** `engine/newgame.ts`의 `newGame(seed, name, bg, content, setup?)`. 시간이 흐르면 `step()` 끝에서 `advanceWorld()`가 일일 틱을 돈다.
 - **상태(`status`):** `exploring` · `combat` · `event`(기연 선택지) · `delve`(비경 안, M14) · `dead` · `ended`.
