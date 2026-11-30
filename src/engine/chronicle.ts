@@ -4,7 +4,7 @@ import type { Content } from '../content/schema.js';
 import type { Chronicle } from './legacy.js';
 import { FAMILY_SECT_ID } from './family.js';
 import { createNpc, factionHome, factionLeaderName, npcRealmIndex, rollNpcGear } from './npc.js';
-import type { FactionState, Npc } from './state.js';
+import type { FactionState, GameState, Npc } from './state.js';
 
 type Snapshot = Chronicle['snapshot'];
 const TOP_EVERY = 5;
@@ -112,4 +112,29 @@ function label(n: Npc, c: Content): string {
 
 function factionName(c: Content, id: string): string {
   return c.factions.find((f) => f.id === id)?.name ?? id;
+}
+
+/**
+ * M19.3 이번 생애의 큰일을 그 해(`s.era.year`)의 연표 줄로: 끝난 전쟁의 승패·멸문·아크 결말·창파.
+ * 수장 교체·동맹·무림대회는 잦아 넣지 않는다. c 는 contentFor 된 것(가문 문파 이름).
+ * shortcut: s.events 는 최근 eventKeep 개라 오래된 큰일은 빠진다, 모자라면 생애 연표 칸.
+ */
+export function lifeHistory(s: GameState, c: Content): HistoryLine[] {
+  const year = s.era.year;
+  const out: string[] = [];
+  const n = (id: string | null | undefined) => (id ? factionName(c, id) : '?');
+  for (const e of s.events) {
+    if (!e.done) continue;
+    if (e.kind === 'war' && e.winner)
+      out.push(
+        `${n(e.factions[0])}과(와) ${n(e.factions[1])}의 전쟁에서 ${n(e.winner)}이(가) 이겼다`,
+      );
+    else if (e.kind === 'fall') out.push(`${n(e.factions[0])}이(가) 멸문했다`);
+  }
+  for (const arc of s.arcs ?? []) {
+    const def = c.arcs.find((d) => d.id === arc.id);
+    if (arc.done && arc.winner && def) out.push(`${def.name} — ${arc.winner}이(가) 이겼다`);
+  }
+  if (s.record.sectName) out.push(`${s.player.name}이(가) ${s.record.sectName}을(를) 세웠다`);
+  return out.map((text) => ({ year, text: applyJosa(text) }));
 }

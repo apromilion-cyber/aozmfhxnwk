@@ -120,7 +120,7 @@ export function newGame(
     familySect: setup.familySect,
     ownSect: null,
     era: past
-      ? { year: past.year, chronicle: true, history: aged!.history }
+      ? { year: past.year, chronicle: true, history: [...past.timeline, ...aged!.history] }
       : { year: content.balance.chronicle.startYear, chronicle: false },
   };
   if (past) seatNewFactions(state, content); // 스냅샷 뒤에 생긴 세력 (새 가문 문파 등)

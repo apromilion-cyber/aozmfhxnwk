@@ -117,7 +117,12 @@ export interface LifeSetup {
   /** 첫 생애 안내(튜토리얼)를 띄울지. UI 가 정한다. */
   tutorial: boolean;
   /** M19.1: 이어 가는 강호 (null = 새 강호). year 는 이번 생애의 해 */
-  chronicle: { year: number; snapshot: Chronicle['snapshot'] } | null;
+  /** timeline: 지난 생애까지의 연표 (M19.3) */
+  chronicle: {
+    year: number;
+    snapshot: Chronicle['snapshot'];
+    timeline: Chronicle['timeline'];
+  } | null;
 }
 
 /** 지난 생애 중 이번 강호에 전해지는 것 */
@@ -300,6 +305,7 @@ export function buildSetup(
     setup.chronicle = {
       year: past.year + c.balance.chronicle.gapYears,
       snapshot: structuredClone(past.snapshot),
+      timeline: structuredClone(past.timeline),
     };
   }
   // 이어 가는 강호에서는 살아남은 제자가 이미 그 강호의 인물이다

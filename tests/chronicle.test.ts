@@ -81,10 +81,11 @@ describe('M19.1 계승 기록 v5 chronicle', () => {
     expect(fresh.timeline.map((t) => t.text.split(' ')[0])).toEqual(['병']);
   });
 
-  it('M19.2 생애 사이의 세월(era.history)이 이번 생애 줄 앞에 들어간다', () => {
+  it('M19.2 생애 사이의 세월(era.history, M19.3부터 이 생애 앞의 연표 전부)이 이번 생애 줄 앞에 들어간다', () => {
     const first = recordLife(emptyLegacy(), ended(1, '갑'), content).legacy;
     const cont = ended(2, '을');
-    cont.era = { year: 57, chronicle: true, history: [{ year: 50, text: '무당파가 쇠락했다' }] };
+    const history = [...first.chronicle!.timeline, { year: 50, text: '무당파가 쇠락했다' }];
+    cont.era = { year: 57, chronicle: true, history };
     const t = recordLife(first, cont, content).legacy.chronicle!.timeline;
     expect(t.map((x) => x.year)).toEqual([37, 50, 57]);
     expect(t[1]!.text).toBe('무당파가 쇠락했다');
@@ -128,7 +129,7 @@ describe('M19.1 같은 강호의 N년 뒤로 이어 가기', () => {
     const kept = s.npcs.filter((n) => alive.has(n.id)).length;
     expect(kept).toBeGreaterThan(0);
     expect(kept).toBeLessThan(alive.size);
-    expect(s.era.history?.every((h) => h.year > 37 && h.year <= 57)).toBe(true);
+    expect(s.era.history?.every((h) => h.year >= 37 && h.year <= 57)).toBe(true);
     expect(s.npcs.filter((n) => !alive.has(n.id)).every((n) => n.relation === 0)).toBe(true);
     expect(s.npcs.every((n) => n.relation === 0 && n.memory.length === 0)).toBe(true);
     expect(s.player.name).toBe('후대');

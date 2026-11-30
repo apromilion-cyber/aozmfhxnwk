@@ -2,7 +2,8 @@ import { z } from 'zod';
 import { Alignment, type Content } from '../content/schema.js';
 import { getEnding, realmFor } from '../content/lookup.js';
 import { resolveEnding } from './ending.js';
-import { foundedSect } from './family.js';
+import { contentFor, foundedSect } from './family.js';
+import { lifeHistory } from './chronicle.js';
 import { npcRealmIndex } from './npc.js';
 import { unlockedContent, type Unlocked } from './legacy-unlock.js';
 import {
@@ -236,7 +237,8 @@ export function lifeRecord(s: GameState, c: Content): LifeRecord {
 
 /** 끝난 생애의 강호: 지도·세력·살아 있는 인물을 복사하고 연표에 한 줄 (이어 온 강호면 이어 붙임) */
 function chronicleOf(legacy: Legacy, s: GameState, c: Content, record: LifeRecord): Chronicle {
-  const prev = s.era.chronicle ? (legacy.chronicle?.timeline ?? []) : [];
+  // M19.3: era.history 는 이 생애 앞의 연표 전부. 없으면(구 v15 생애) 계승 기록의 연표
+  const prev = s.era.chronicle ? (s.era.history ?? legacy.chronicle?.timeline ?? []) : [];
   const line = { year: s.era.year, text: `${record.name} — ${getEnding(c, record.endingId).name}` };
   return {
     year: s.era.year,
@@ -245,7 +247,7 @@ function chronicleOf(legacy: Legacy, s: GameState, c: Content, record: LifeRecor
       factions: s.factions,
       npcs: s.npcs.filter((n) => n.alive),
     }),
-    timeline: [...prev, ...(s.era.history ?? []), line],
+    timeline: [...prev, ...lifeHistory(s, contentFor(s, c)), line],
   };
 }
 
