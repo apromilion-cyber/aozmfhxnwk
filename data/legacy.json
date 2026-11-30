@@ -93,7 +93,7 @@
       "id": "murim_lord",
       "name": "무림맹주",
       "trigger": "retire",
-      "priority": 45,
+      "priority": 38,
       "require": {
         "minRealm": "peak",
         "minFame": 100,
@@ -120,7 +120,7 @@
       "id": "cult_master",
       "name": "교주",
       "trigger": "retire",
-      "priority": 35,
+      "priority": 28,
       "require": {
         "minRealm": "first_rate",
         "minInfamy": 40,

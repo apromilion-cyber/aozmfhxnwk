@@ -119,6 +119,16 @@ describe('M19.5 새 엔딩 다섯', () => {
     expect(bestEnding(hidden, content, 'retire')?.id).not.toBe('hidden_master');
   });
 
+  it('더 어려운 기존 엔딩이 앞선다 (천하제일인 > 무림맹주, 마두로 군림 > 교주)', () => {
+    const peak = ready.murim_lord!();
+    peak.player.fame = 120;
+    expect(bestEnding(peak, content, 'retire')?.id).toBe('heaven_peak');
+    const demon = ready.cult_master!();
+    demon.player.infamy = 80;
+    demon.player.virtue = -40;
+    expect(bestEnding(demon, content, 'retire')?.id).toBe('demon_lord');
+  });
+
   it('순의: 이름 높은 협객이 죽으면 객사 대신', () => {
     const s = game();
     s.status = 'dead';
