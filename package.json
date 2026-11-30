@@ -23,6 +23,7 @@
     "replay:crash": "tsx scripts/replay-crash.ts",
     "beta:stats": "tsx scripts/beta-stats.ts",
     "build:sea": "npm run build && node scripts/build-sea.mjs",
+    "build:web": "node scripts/build-web.mjs",
     "prepack": "npm run build"
   },
   "repository": {

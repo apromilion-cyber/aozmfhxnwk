@@ -80,6 +80,7 @@ Tab 으로 명령어를 자동완성하고 ↑/↓ 로 이전 명령을 불러�
 | `npm run simulate -- 2000 --report` | 봇 2000판 → `docs/balance-report.md` (워커 병렬) |
 | `npm run replay:crash -- <파일>`    | 크래시 기록 재현                                 |
 | `npm run build:sea`                 | 단일 실행 파일 (`build/sea/`)                    |
+| `npm run build:web`                 | 웹 터미널 (`build/web/`, 정적 파일)              |
 | `npm pack`                          | npm 패키지 (tgz)                                 |
 
 ## 구조

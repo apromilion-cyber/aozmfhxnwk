@@ -72,13 +72,4 @@ export class Prompter {
   }
 }
 
-/**
- * 첫 단어 자동완성. 인자 단계(공백 뒤)는 완성하지 않는다.
- * 후보가 하나면 공백까지 붙여 바로 인자를 칠 수 있게 한다.
- */
-export function completeCommand(words: readonly string[], line: string): string[] {
-  if (/\s/.test(line.trimStart())) return [];
-  const head = line.trimStart();
-  const hits = words.filter((w) => w.startsWith(head));
-  return hits.length === 1 ? [`${hits[0]} `] : hits;
-}
+export { completeCommand } from './flow.js';

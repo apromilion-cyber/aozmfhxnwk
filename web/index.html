@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>무림 로그</title>
+    <style>
+      :root {
+        --bg: #111;
+        --fg: #ddd;
+        --dim: #888;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          15px/1.5 ui-monospace,
+          'D2Coding',
+          'Nanum Gothic Coding',
+          monospace;
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 12px 16px 48px;
+      }
+      #out div {
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+      form {
+        display: flex;
+        gap: 0;
+        white-space: pre-wrap;
+      }
+      #in {
+        flex: 1;
+        min-width: 4em;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        border: 0;
+        outline: 0;
+        padding: 0;
+      }
+      .a1 {
+        font-weight: bold;
+      }
+      .a2 {
+        color: var(--dim);
+      }
+      .a31 {
+        color: #f66;
+      }
+      .a32 {
+        color: #6d6;
+      }
+      .a33 {
+        color: #ec5;
+      }
+      .a35 {
+        color: #d8f;
+      }
+      .a36 {
+        color: #5cd;
+      }
+      .a37 {
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div id="out" role="log" aria-live="polite"></div>
+      <form onsubmit="return false;">
+        <span id="prompt"></span
+        ><input
+          id="in"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-label="명령"
+          autofocus
+        />
+      </form>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

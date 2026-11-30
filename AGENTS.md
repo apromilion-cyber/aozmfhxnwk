@@ -38,6 +38,7 @@
 | `… --long N` / `… --compare 키=값`    | 오래 버티는 봇(후반 곡선) / balance 값 하나를 바꾼 비교  |
 | `npm run bench`                       | 현재·확장 크기 합성 강호의 틱·`step()` 시간              |
 | `npm run build` / `npm run build:sea` | 배포 빌드 / 단일 실행 파일                               |
+| `npm run build:web`                   | 웹 터미널 정적 파일 (`build/web/`, M20.5)                |
 | `npm run replay:crash`                | 크래시 기록 재현                                         |
 | `npm run beta:stats -- <폴더>`        | 베타 제보 묶음 집계·봇 비교                              |
 
@@ -99,6 +100,7 @@
 - `tests/compat.test.ts`가 v1부터 현재까지 모든 픽스처를 불러와 이어 플레이한다. 기존 픽스처는 고치지 않는다.
 - 계승 기록(`Legacy`, `saves/legacy.json`)은 생애 사이에만 바뀐다. 구조를 바꾸면 `src/engine/legacy.ts`의 `LEGACY_VERSION`(현재 **4**)을 올리고 `LEGACY_MIGRATIONS`에 `N → N+1` 변환을 넣는다. `tests/fixtures/legacy-vN.json`도 추가해 `tests/compat.test.ts`가 각 버전에서 다음 생애를 이어서 결산하는지 확인한다.
 - 터미널 게임은 저장 폴더 잠금을 잡고 실행한다. 환생·결산의 세이브와 계승 갱신은 `ui/storage.ts`의 `persistLifeChange`에 맡긴다. `life-change.json`에 남은 갱신은 게임 시작 시 `recoverLifeChange`가 완료한다. 세이브 칸은 3개(M20.3)이고 칸 = 폴더(`slotDir`: 1칸은 저장 폴더, 2칸부터 `slot{n}/`)다. 세이브·계승 기록·`life-change`는 칸마다 따로다.
+- 웹 터미널(M20.5): 게임 흐름은 node 없는 `ui/flow.ts`의 `runGame(content, host, opts)`이고 입출력·칸 저장(`SlotStore`)·설정·크래시 기록을 `Host`로 받는다. 터미널(`ui/terminal.ts`)과 웹(`src/web/`: DOM `main.ts`, localStorage 칸 `store.ts`, ANSI → span `ansi.ts`)이 같은 흐름을 쓴다. `src/web/`·`ui/flow.ts`·`ui/display.ts`는 node를 import하지 않는다. 빌드는 `npm run build:web`.
 
 ## 6. 밸런스
 

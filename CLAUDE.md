@@ -27,6 +27,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `… --long N` / `… --compare 키=값`                  | 오래 버티는 봇(100일, 후반 곡선) / balance 값 하나를 바꾼 비교           |
 | `npm run bench`                                     | 현재·확장 크기 합성 강호의 틱·`step()` 시간                              |
 | `npm run build` / `npm run build:sea`               | 배포 빌드 / 단일 실행 파일 (`docs/RELEASE.md`)                           |
+| `npm run build:web`                                 | 웹 터미널 정적 파일 (`build/web/`, M20.5)                                |
 | `npm run replay:crash`                              | 크래시 기록(상태+명령) 재현                                              |
 | `npm run beta:stats -- <폴더> [--bot N]`            | 베타 제보 묶음·계승 기록 집계, 봇과 비교 (`docs/BETA.md`)                |
 
@@ -42,7 +43,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **생애 저장:** 터미널 게임은 저장 폴더 잠금을 잡고 실행한다. `ui/storage.ts`의 `persistLifeChange`가 환생·결산 때 두 저장 파일을 갱신하며, 중단되어 남은 `life-change.json`은 게임 시작 시 `recoverLifeChange`가 적용한다. 세이브 칸 3개(M20.3): 칸 = 폴더(`paths.ts`의 `slotDir`, 1칸은 저장 폴더 그대로·2칸부터 `slot{n}/`), 칸마다 세이브·계승 기록·`life-change`가 따로(`savePath`·`legacyPath`). `--slot N` 없으면 시작할 때 고른다. 잠금·설정·크래시 기록은 저장 폴더 하나.
 - **새 게임:** `engine/newgame.ts`의 `newGame(seed, name, bg, content, setup?)`. `setup`(LifeSetup)은 `buildSetup(legacy, choices)`의 결과이며, 생략하면 계승 없는 첫 생애.
 - **명령 추가:** `engine/commands.ts`(파서·별칭) → `engine/step.ts`(디스패치·도움말) → 번호 인자를 받으면 `engine/args.ts`의 `argOptions` → `src/sim/bot.ts` 퍼즈 목록 → 테스트. `args.ts`는 이름 목록·Tab 완성·"이름 → 번호" 변환을 제공하고, UI가 입력을 엔진에 넘기기 전에 변환한다.
-- **UI:** `ui/terminal.ts`가 루프를 돌며, 엔진 예외를 잡아 직전 상태를 저장하고 `ui/crash.ts`로 재현 기록을 남긴다. 색·낭독 변환은 `ui/display.ts`(`formatLine`), 상태바는 `ui/statusbar.ts`(동료 수·비경 꼬리표, M20.4). 색에만 의미를 싣지 않는다 (같은 정보를 글자로도). 낭독 모드는 `READER_WORDS`가 기호를 말로 바꾸며, 새 기호를 엔진 출력에 넣으면 여기에 더한다(`tests/reader-screens.test.ts`가 봇 출력·정보 화면에서 읽을 수 없는 글자를 잡는다). 도움말은 `views.ts`의 `HELP_TOPICS` 분류(`도움 [분류|번호|전체]`), 명령을 더하면 그 분류에 한 줄. 저장 폴더는 `ui/paths.ts`(`MURIM_HOME` > 설치본 `~/.murim-rogue` > 개발 `./saves`).
+- **UI:** 흐름(칸 고르기·환생·계승·한 생애·결산·메타 명령·엔진 예외 시 직전 상태 저장)은 node 없는 `ui/flow.ts`의 `runGame(content, host, opts)`이고, 입출력·칸 저장(`SlotStore`)·설정·크래시 기록은 `Host`로 주입한다(M20.5). 터미널은 `ui/terminal.ts`(표준 입출력·칸 폴더 파일·`ui/crash.ts` 재현 기록), 웹은 `src/web/`(`main.ts` DOM, `store.ts` 칸 = localStorage 키 하나라 생애 저장이 원자적, `ansi.ts` 색 → span, `npm run build:web`). 흐름을 바꾸면 두 쪽이 함께 바뀐다. `src/web/`·`ui/flow.ts`·`display.ts`는 node를 import하지 않는다. 색·낭독 변환은 `ui/display.ts`(`formatLine`), 상태바는 `ui/statusbar.ts`(동료 수·비경 꼬리표, M20.4). 색에만 의미를 싣지 않는다 (같은 정보를 글자로도). 낭독 모드는 `READER_WORDS`가 기호를 말로 바꾸며, 새 기호를 엔진 출력에 넣으면 여기에 더한다(`tests/reader-screens.test.ts`가 봇 출력·정보 화면에서 읽을 수 없는 글자를 잡는다). 도움말은 `views.ts`의 `HELP_TOPICS` 분류(`도움 [분류|번호|전체]`), 명령을 더하면 그 분류에 한 줄. 저장 폴더는 `ui/paths.ts`(`MURIM_HOME` > 설치본 `~/.murim-rogue` > 개발 `./saves`).
 
 ### 시스템별 모듈 (`src/engine/`)
 

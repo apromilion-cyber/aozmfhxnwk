@@ -1,15 +1,12 @@
-import { Rng } from '../core/rng.js';
 import type { Content } from '../content/schema.js';
-import { completeArg, resolveArgName } from '../engine/args.js';
-import { COMMAND_WORDS, parseCommand, type Command } from '../engine/commands.js';
-import { SaveError, SaveVersionError } from '../engine/save.js';
-import { withCreatedArts } from '../engine/family.js';
-import { newGame } from '../engine/newgame.js';
-import { rollStats, type GameState } from '../engine/state.js';
-import { runSummary, step } from '../engine/step.js';
-import { completeCommand, Prompter } from './prompter.js';
+import { writeCrashReport } from './crash.js';
+import type { DisplayMode } from './display.js';
+import { completeLine, runGame, type Host, type SlotStore } from './flow.js';
+import { slotDir } from './paths.js';
+import { Prompter } from './prompter.js';
 import {
   hasSave,
+  legacyPath,
   persistLifeChange,
   readHistory,
   readLegacy,
@@ -17,38 +14,15 @@ import {
   readSettings,
   recoverLifeChange,
   savePath,
-  legacyPath,
   slotSummary,
   writeHistory,
   writeSave,
   writeSettings,
 } from './storage.js';
-import { formatLine, paint, parseMode, type DisplayMode } from './display.js';
-import { statusBar } from './statusbar.js';
-import { SLOT_COUNT, slotDir } from './paths.js';
-import { writeCrashReport } from './crash.js';
-import {
-  buildSetup,
-  chronicleLines,
-  familyLines,
-  familySectSeed,
-  familyTreeLines,
-  legacyGoalLines,
-  defaultChoices,
-  heirOption,
-  LegacyError,
-  recordLife,
-  spend,
-  unlockedContent,
-  unlockText,
-  type Legacy,
-  type LifeChoices,
-} from '../engine/legacy.js';
-import { menuEntries, menuLines } from './legacy-menu.js';
 
 /**
- * 터미널 UI: 입력을 받아 엔진에 전달하고 결과를 출력만 한다. 게임 규칙을 두지 않는다.
- * 저장/종료 같은 메타 명령과 런 사이의 흐름(환생)만 담당한다.
+ * 터미널 UI: 흐름(`flow.ts`)에 표준 입출력·칸 폴더의 파일·크래시 기록을 꽂는다.
+ * 게임 규칙도 흐름도 두지 않는다.
  */
 export interface TerminalOptions {
   seed?: string | undefined;
@@ -60,350 +34,38 @@ export interface TerminalOptions {
   slot: number | null;
 }
 
-/** 진행 중인 생애의 상태 (인자 자동완성용). 생애 밖에서는 null. */
-let current: GameState | null = null;
-
-/** 현재 표시 방식. 게임 중 '모드' 명령으로 바뀐다. */
-let mode: DisplayMode = 'color';
-const tint = (color: Parameters<typeof paint>[1], text: string) => paint(mode, color, text);
+/** 칸 폴더의 파일 (M20.3) */
+function fileSlot(n: number): SlotStore {
+  const dir = slotDir(n);
+  return {
+    hasSave: () => hasSave(savePath(dir)),
+    readSave: (content) => readSave(content, savePath(dir)),
+    writeSave: (state) => writeSave(state, savePath(dir)),
+    readLegacy: () => readLegacy(legacyPath(dir)),
+    persistLifeChange: (legacy, save) => persistLifeChange(legacy, save, dir),
+    recover: (content) => recoverLifeChange(content, dir),
+    summary: (content) => slotSummary(dir, content),
+  };
+}
 
 export async function runTerminal(content: Content, opts: TerminalOptions): Promise<void> {
-  const saved = readSettings().mode;
-  mode = opts.modeForced || !saved ? opts.mode : saved;
   const io = new Prompter({
-    complete: (line) => {
-      // 인자 단계: 지금 상태의 무공·소지품·진열 이름으로 완성한다
-      if (current && /\S\s/.test(line)) {
-        try {
-          return completeArg(current, content, line);
-        } catch {
-          return [];
-        }
-      }
-      return completeCommand([...COMMAND_WORDS, ...UI_WORDS], line);
-    },
+    complete: (line) => completeLine(content, line),
     history: readHistory(),
   });
-  const seedArg = opts.seed;
+  const host: Host = {
+    io: { ask: (prompt) => io.ask(prompt), print: (line) => console.log(line) },
+    slot: fileSlot,
+    readMode: () => readSettings().mode,
+    writeMode: (mode) => writeSettings({ mode }),
+    crash: ({ error, state, command }) =>
+      writeCrashReport({ kind: 'step', error, state, command, recentInput: io.history() }),
+  };
   try {
-    let fixedSeed = seedArg ? Rng.hashSeed(seedArg) : null;
-    const slot = opts.slot ?? (await chooseSlot(io, content));
-    if (slot === null) return;
-    const dir = slotDir(slot);
-    if (recoverLifeChange(content, dir)) print(['중단된 생애 기록을 복구했다.']);
-    const loaded = readLegacy(legacyPath(dir));
-    if (loaded.warning) print([tint('red', loaded.warning)]);
-    let legacy = loaded.legacy;
-    for (;;) {
-      let state = await tryContinue(io, content, dir);
-      if (!state) {
-        const created = await createCharacter(io, content, legacy, fixedSeed);
-        if (!created) return;
-        ({ state, legacy } = created);
-        persistLifeChange(legacy, state, dir);
-      }
-      fixedSeed = null; // 고정 시드는 첫 판에만 적용
-      const ended = await play(io, state, content, dir);
-      if (!ended) return;
-      legacy = settleLife(legacy, ended, content, dir);
-      const again = await io.ask(tint('yellow', '\n다시 환생하겠는가? (y/n) '));
-      if (again?.trim().toLowerCase() !== 'y') return;
-    }
+    await runGame(content, host, opts);
   } finally {
     const h = io.history();
     if (h.length) writeHistory(h);
     io.close();
-  }
-}
-
-/** 끝난 생애를 계승 기록에 남기고 결과를 보여 준다 */
-function settleLife(
-  legacy: Legacy,
-  { state, messages }: ReturnType<typeof step>,
-  content: Content,
-  dir: string,
-): Legacy {
-  const { legacy: next, record, newlyUnlocked } = recordLife(legacy, state, content);
-  persistLifeChange(next, null, dir);
-  const fresh = [
-    ...newlyUnlocked.backgrounds.map((x) => `출신 「${x.name}」`),
-    ...newlyUnlocked.perks.map((x) => `계승 특성 「${x.name}」`),
-    ...newlyUnlocked.modifiers.map((x) => `수정자 「${x.name}」`),
-    ...newlyUnlocked.starts.map((x) => `시작 지점 「${x.name}」`),
-  ];
-  print([
-    ...messages,
-    '',
-    ...runSummary(state, content).map((l) => tint('yellow', l)),
-    '',
-    tint('magenta', `계승 포인트 +${record.points} (보유 ${next.points})`),
-    ...fresh.map((f) => tint('magenta', `🔓 새로 열림: ${f}`)),
-  ]);
-  return next;
-}
-
-/** 칸 고르기 (M20.3): 칸마다 세이브·계승 기록이 따로다. Enter는 1칸 */
-async function chooseSlot(io: Prompter, content: Content): Promise<number | null> {
-  print(['', '어느 칸에서 하겠는가? (칸마다 가문과 강호가 따로다)']);
-  for (let n = 1; n <= SLOT_COUNT; n++) print([`  ${n}. ${slotSummary(slotDir(n), content)}`]);
-  for (;;) {
-    const ans = await io.ask('칸 번호 (Enter: 1) > ');
-    if (ans === null) return null;
-    const n = ans.trim() === '' ? 1 : Number(ans.trim());
-    if (Number.isInteger(n) && n >= 1 && n <= SLOT_COUNT) return n;
-  }
-}
-
-async function tryContinue(io: Prompter, content: Content, dir: string): Promise<GameState | null> {
-  if (!hasSave(savePath(dir))) return null;
-  try {
-    const state = readSave(content, savePath(dir));
-    const ans = await io.ask('저장된 생애가 있다. 이어서 하겠는가? (y/n) ');
-    return ans?.trim().toLowerCase() === 'y' ? state : null;
-  } catch (err) {
-    if (!(err instanceof SaveError) || err instanceof SaveVersionError) throw err;
-    print([tint('red', err.message)]);
-    return null;
-  }
-}
-
-const randomSeed = () => (Math.random() * 2 ** 32) >>> 0;
-
-async function createCharacter(
-  io: Prompter,
-  content: Content,
-  legacy: Legacy,
-  fixedSeed: number | null,
-): Promise<{ state: GameState; legacy: Legacy } | null> {
-  print(['', tint('bold', '═══ 환생 ═══')]);
-  if (legacy.lives.length > 0) {
-    print(['전생의 기록', ...chronicleLines(legacy, content, 5), `계승 포인트 ${legacy.points}`]);
-    // 가문 계보 (M11): 대를 이은 가문이나 가문의 문파가 있을 때만
-    if (familyLines(legacy).length || familySectSeed(legacy, content))
-      print(['', '가문 계보', ...familyTreeLines(legacy, content)]);
-    const goals = legacyGoalLines(legacy, content);
-    if (goals.length) print(['', '아직 열리지 않은 것', ...goals]);
-  }
-  let choices = defaultChoices(content);
-  // M19.1 연대기: 마지막 생애의 강호를 이어 갈 수 있다
-  if (legacy.chronicle) {
-    const { year } = legacy.chronicle;
-    const gap = content.balance.chronicle.gapYears;
-    print([
-      '',
-      `영화 ${year}년, 전생이 떠난 강호가 남아 있다. ${gap}년 뒤(영화 ${year + gap}년)의 그 강호로 태어날 수 있다.`,
-      `  세력의 판도와 살아남은 인물이 그대로다. 아니면 새 강호(영화 ${content.balance.chronicle.startYear}년)가 열린다.`,
-    ]);
-    const ans = await io.ask('같은 강호를 이어 가겠는가? (y/n) ');
-    if (ans === null) return null;
-    choices = { ...choices, chronicle: ans.trim().toLowerCase() === 'y' };
-  }
-  const heir = heirOption(legacy, content);
-  if (heir) {
-    const known = withCreatedArts(content, legacy.createdArts); // 자창무공(M15.5)도 이름으로
-    const arts = heir.arts.map((id) => known.martialArts.find((a) => a.id === id)?.name ?? id);
-    print([
-      '',
-      `${heir.family}가(家)의 ${heir.generation}대손으로 태어날 수 있다.`,
-      ...(heir.child ? [`  전생의 맏이 ${heir.child}(으)로 태어난다.`] : []),
-      `  가전무공 ${arts.join('·') || '없음'} · 물려받은 은자 ${heir.silver}냥 · 가문의 명성 ${heir.fame}`,
-    ]);
-    const ans = await io.ask('가문을 잇겠는가? (y/n) ');
-    if (ans === null) return null;
-    choices = { ...choices, heir: ans.trim().toLowerCase() === 'y' };
-  }
-  // shortcut: 자녀가 여럿이어도 기본 이름은 맏이, 다른 자녀는 이름을 직접 쳐서 고른다 — 고르는 메뉴가 필요하면 그때
-  const fallback = (choices.heir && heir?.child) || '무명소졸';
-  const name = (await io.ask(`이름을 정하라 (기본: ${fallback}) > `))?.trim();
-  if (name === undefined) return null;
-
-  const open = unlockedContent(legacy, content);
-  print(['', '어떤 출신으로 태어나겠는가?']);
-  content.backgrounds.forEach((b, i) => {
-    const locked = !open.backgrounds.includes(b);
-    print([
-      locked
-        ? tint('dim', `  ${i + 1}. 🔒 ${b.name} — ${unlockText(b.unlock, content)}`)
-        : `  ${i + 1}. ${b.name} — ${b.description}`,
-    ]);
-  });
-  let background = undefined as (typeof content.backgrounds)[number] | undefined;
-  while (!background) {
-    const ans = await io.ask('번호 > ');
-    if (ans === null) return null;
-    const pick = content.backgrounds[Number(ans.trim()) - 1];
-    if (pick && open.backgrounds.includes(pick)) background = pick;
-  }
-
-  let seed = fixedSeed ?? randomSeed();
-  for (;;) {
-    const st = rollStats(seed, background.id, content);
-    print([`타고난 자질 — 근력 ${st.str} · 민첩 ${st.agi} · 체질 ${st.con} · 오성 ${st.wis}`]);
-    const ans = await io.ask('이대로 태어나겠는가? (y: 시작 / r: 다시 굴리기) ');
-    if (ans === null) return null;
-    if (ans.trim().toLowerCase() === 'r') {
-      seed = randomSeed();
-      continue;
-    }
-    break;
-  }
-  const chosen = await chooseLegacy(io, content, legacy, choices);
-  if (!chosen) return null;
-  const { setup, cost } = buildSetup(legacy, chosen, content);
-  // 첫 생애에는 안내(튜토리얼)를 켠다. 게임 중 '안내 끄기'로 끌 수 있다.
-  const tutorial = legacy.lives.length === 0;
-  const state = newGame(seed, name || fallback, background.id, content, { ...setup, tutorial });
-  print(['', tint('dim', `시드 ${seed} · 도움말: h · 전설(연대기)`)]);
-  return { state, legacy: spend(legacy, cost) };
-}
-
-/** 계승 메뉴: 번호로 토글, Enter 로 확정. 첫 생애에는 고를 것이 없어 건너뛴다. */
-async function chooseLegacy(
-  io: Prompter,
-  content: Content,
-  legacy: Legacy,
-  initial: LifeChoices,
-): Promise<LifeChoices | null> {
-  let ch = initial;
-  if (legacy.lives.length === 0) return ch;
-  print([
-    '',
-    tint('bold', '═══ 계승 ═══'),
-    '전생에서 무엇을 가져가겠는가? (번호: 선택/해제 · Enter: 확정)',
-  ]);
-  for (;;) {
-    print(menuLines(legacy, content, ch));
-    const ans = await io.ask('> ');
-    if (ans === null) return null;
-    if (ans.trim() === '') {
-      try {
-        buildSetup(legacy, ch, content);
-        return ch;
-      } catch (err) {
-        print([tint('red', err instanceof LegacyError ? err.message : String(err))]);
-        continue;
-      }
-    }
-    const entry = menuEntries(legacy, content, ch)[Number(ans.trim()) - 1];
-    if (entry) ch = entry.toggle(ch);
-  }
-}
-
-const META_SAVE = new Set(['save', '저장']);
-const META_QUIT = new Set(['q', 'quit', '종료', 'ㅂ']);
-const META_MODE = new Set(['mode', '모드', '화면']);
-const META_REPEAT = new Set(['.', '다시']);
-/** 엔진이 아니라 UI 가 처리하는 명령 (자동완성 후보) */
-const UI_WORDS = ['save', '저장', 'quit', '종료', 'mode', '모드', '화면', '다시'];
-
-/** 화면 모드 명령: 인자가 없으면 현재 모드와 사용법 */
-function switchMode(arg: string): void {
-  const next = parseMode(arg);
-  if (!next) {
-    print([
-      `지금 화면: ${MODE_NAME[mode]}`,
-      '모드 색 · 모드 흑백 · 모드 낭독(화면낭독기: 기호를 말로, 장식 줄 생략)',
-    ]);
-    return;
-  }
-  mode = next;
-  writeSettings({ mode });
-  print([`화면을 ${MODE_NAME[mode]}(으)로 바꿨다.`]);
-}
-
-const MODE_NAME: Record<DisplayMode, string> = {
-  color: '색',
-  plain: '흑백',
-  reader: '낭독',
-};
-
-/** 한 생애를 진행한다. 끝나면(사망·엔딩) 마지막 상태, 중단하면 null. */
-async function play(
-  io: Prompter,
-  initial: GameState,
-  content: Content,
-  dir: string,
-): Promise<ReturnType<typeof step> | null> {
-  let state = initial;
-  let last: Command | null = null;
-  /**
-   * 엔진 한 걸음. 엔진 버그로 예외가 나면 명령 직전 상태(멀쩡하다)를 저장하고
-   * 재현용 크래시 기록을 남긴 뒤 null 을 돌려준다. 게임은 계속된다.
-   */
-  const safeStep = (cmd: Command) => {
-    try {
-      return step(state, cmd, content);
-    } catch (err) {
-      const path = writeCrashReport({
-        kind: 'step',
-        error: err,
-        state,
-        command: cmd,
-        recentInput: io.history(),
-      });
-      writeSave(state, savePath(dir));
-      print([
-        tint('red', '⚠ 예기치 못한 오류로 이 명령을 처리하지 못했다. 직전 상태로 되돌려 저장했다.'),
-        tint('red', path ? `  오류 기록: ${path}` : '  오류 기록을 남기지 못했다.'),
-        '  (기록은 이 컴퓨터에만 남는다. 버그 제보 때 파일을 첨부해 주면 그대로 재현할 수 있다.)',
-      ]);
-      return null;
-    }
-  };
-  /** 상태바가 실패해도 입력은 받을 수 있어야 한다 */
-  const prompt = () => {
-    try {
-      return statusBar(state, content, mode);
-    } catch {
-      return '> ';
-    }
-  };
-  const first = safeStep({ type: 'look' }); // 첫 안내도 여기서 기록된다
-  if (first) {
-    state = first.state;
-    print(first.messages);
-  }
-  for (;;) {
-    current = state;
-    const raw = await io.ask('\n' + prompt());
-    let line = raw;
-    try {
-      if (raw !== null) line = resolveArgName(state, content, raw); // "착용 청강검" → "착용 3"
-    } catch {
-      line = raw;
-    }
-    const [word = '', arg = ''] = (line ?? '').trim().toLowerCase().split(/\s+/);
-    if (line === null || META_QUIT.has(word)) {
-      writeSave(state, savePath(dir));
-      print(['생애를 기록해 두고 강호를 떠난다... (다음 실행 시 이어하기)']);
-      return null;
-    }
-    if (META_SAVE.has(word)) {
-      writeSave(state, savePath(dir));
-      print(['생애를 기록했다.']);
-      continue;
-    }
-    if (META_MODE.has(word)) {
-      switchMode(arg);
-      continue;
-    }
-    const cmd: Command | null = META_REPEAT.has(word) ? last : parseCommand(line);
-    if (!cmd) {
-      print([META_REPEAT.has(word) ? '되풀이할 명령이 없다.' : '알 수 없는 명령이다. (도움말: h)']);
-      continue;
-    }
-    last = cmd;
-    const result = safeStep(mode === 'reader' && cmd.type === 'map' ? { ...cmd, list: true } : cmd);
-    if (!result) continue;
-    state = result.state;
-    if (state.status === 'dead' || state.status === 'ended') return result;
-    print(result.messages);
-  }
-}
-
-function print(lines: string[]): void {
-  for (const line of lines) {
-    const out = formatLine(line, mode);
-    if (out !== null) console.log(out);
   }
 }

@@ -1,5 +1,6 @@
 import { homedir } from 'node:os';
 import { isAbsolute, join, resolve } from 'node:path';
+import { SLOT_COUNT } from './flow.js';
 
 /**
  * 세이브·계승 기록·설정·크래시 로그를 두는 폴더.
@@ -28,7 +29,7 @@ function isSingleExecutable(): boolean {
 export const DATA_DIR = resolveDataDir();
 
 /** 세이브 칸 수 (M20.3). 칸마다 세이브·계승 기록·생애 저장 복구가 따로다. */
-export const SLOT_COUNT = 3;
+export { SLOT_COUNT };
 
 /** 칸의 폴더: 1칸은 저장 폴더 그대로(옛 세이브가 1칸), 2칸부터 `slot{n}/` */
 export function slotDir(n: number, dataDir: string = DATA_DIR): string {

@@ -1,7 +1,26 @@
-import { styleText as rawStyle } from 'node:util';
+/** ANSI 여닫는 코드 (node 의 styleText 와 같은 바이트, 브라우저에서도 돈다 — M20.5) */
+const ANSI: Record<ColorName, [number, number]> = {
+  bold: [1, 22],
+  dim: [2, 22],
+  red: [31, 39],
+  green: [32, 39],
+  yellow: [33, 39],
+  magenta: [35, 39],
+  cyan: [36, 39],
+  white: [37, 39],
+};
 
 /** 스트림 검사 없이 항상 색을 입힌다 (모드 판단은 pickMode 가 한다) */
-const styleText = (color: Color, text: string) => rawStyle(color, text, { validateStream: false });
+function styleText(color: Color, text: string): string {
+  const names = typeof color === 'string' ? [color] : color;
+  const esc = (n: number) => `\x1b[${n}m`;
+  const open = names.map((n) => esc(ANSI[n][0])).join('');
+  const close = [...names]
+    .reverse()
+    .map((n) => esc(ANSI[n][1]))
+    .join('');
+  return open + text + close;
+}
 
 /**
  * 화면 표시 방식. 엔진은 평문만 내보내고, 꾸밈은 전부 여기서 한다.
@@ -13,7 +32,8 @@ const styleText = (color: Color, text: string) => rawStyle(color, text, { valida
 export type DisplayMode = 'color' | 'plain' | 'reader';
 export const DISPLAY_MODES: readonly DisplayMode[] = ['color', 'plain', 'reader'];
 
-type Color = Parameters<typeof rawStyle>[0];
+type ColorName = 'bold' | 'dim' | 'red' | 'green' | 'yellow' | 'magenta' | 'cyan' | 'white';
+type Color = ColorName | readonly ColorName[];
 
 /** 줄 전체에 적용하는 규칙: 먼저 맞는 것 하나 */
 const LINE_RULES: readonly { test: RegExp; color: Color }[] = [
@@ -114,7 +134,7 @@ export function paint(mode: DisplayMode, color: Color, text: string): string {
 /** 실행 인자·환경으로 기본 모드를 정한다 */
 export function pickMode(
   args: readonly string[],
-  env: NodeJS.ProcessEnv,
+  env: Readonly<Record<string, string | undefined>>,
   tty: boolean,
 ): DisplayMode {
   if (args.includes('--reader') || args.includes('--screen-reader')) return 'reader';

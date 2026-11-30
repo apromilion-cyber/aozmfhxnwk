@@ -16,7 +16,7 @@
 - `npm run check` 결과는 아래 현재 상태에서 확인한다.
 - 세이브·계승 기록은 개발 중 `./saves/`에 쌓인다 (`MURIM_HOME`으로 바꿀 수 있음, git 무시).
 
-## 현재 상태 (2026-11-30 기준, M16 완료 · ◆B 결정 · M17 완료 · M18 완료 · ◆C 결정 · M19 완료 · M20.1 완료 · M20.2 완료 · M20.3 완료 · M20.4 완료)
+## 현재 상태 (2026-11-30 기준, M16 완료 · ◆B 결정 · M17 완료 · M18 완료 · ◆C 결정 · M19 완료 · M20.1 완료 · M20.2 완료 · M20.3 완료 · M20.4 완료 · M20.5 완료)
 
 - **1.0은 출시하지 않는다.** 개발은 3기 2.0 확장 로드맵(`docs/ROADMAP.md`, M13~M20)을 단계 단위로 진행한다. 2기 기록은 `docs/history/ROADMAP-M8-M12.md`.
 - **M13 확장 기반 완료.** 세계관(`docs/lore/`), 콘텐츠 폴더 분할·분포 리포트·안내서(`docs/CONTENT.md`), 모듈 분리, 시뮬 섹션·오래 버티는 봇·비교, 벤치.
@@ -66,6 +66,7 @@
 - **M20.2 첫 판 안내 갱신 완료.** 새 안내 6개(`data/tutorial.json`, 트리거 `road`·`group`·`companion`·`wall`·`sect`·`chronicle`, `tutorial.ts`), `day5`에 `창파 이끌기` 한 줄. 이어 온 강호는 `newGame`이 안내를 켜고 연대기 안내만 남김(계승 기록에 본 안내가 없어 연대기 생애마다 다시 뜸, shortcut). 안내 켠 첫 생애 봇 기본 300판·오래 버티는 봇 100판 모두 중복 0, 기본 봇 노출 먼 길 82% · 동료 35% · 무리 23% · 돌파 3% · 경영 0%(오래 버티는 봇 돌파 27% · 경영 10%). 엔진 결과 무변경(안내 켬·끔 최종 상태 같음). 설계 `docs/superpowers/specs/2026-11-30-m20-2-tutorial-design.md`, 계획 `docs/superpowers/plans/2026-11-30-m20-2-tutorial.md`. 테스트 814개.
 - **M20.3 여러 세이브 칸 완료.** 칸 3개, 칸 = 폴더(`ui/paths.ts` `slotDir`: 1칸은 저장 폴더 그대로, 2·3칸은 `slot2/`·`slot3/`에 같은 파일 이름). 계승 기록은 칸마다 따로(연대기 스냅샷·가문·해금). `life-change` 복구는 고른 칸만. `--slot N`(`parseSlot`), 없으면 시작할 때 칸 요약(`slotSummary`)을 보고 고름(Enter = 1칸). `--family`·`--bundle`·`--where`도 칸을 따름. 잠금·설정·입력 기록·크래시 기록은 저장 폴더 하나. 엔진·세이브·계승 기록 버전 무변경. 설계 `docs/superpowers/specs/2026-11-30-m20-3-save-slots-design.md`, 계획 `docs/superpowers/plans/2026-11-30-m20-3-save-slots.md`. 테스트 819개.
 - **M20.4 화면 정리 완료.** 도움말 8분류(`views.ts` `HELP_TOPICS`): `도움`(= `도움말`·`h`)은 분류 목록, `도움 [분류|번호|전체]`(이름은 Tab 완성·앞글자로도), 전투 중 `도움`은 전투 분류부터. 낭독 치환표(`display.ts` `READER_WORDS`)에 새 기호 20여 개: 뜻이 기호에만 있으면 말로(★ 성취·☆ 경지·‼ 예고·⚡ 큰 초식·▷ 선택·×N 개수·± ·| 또는), 뜻이 글에 있으면 지움(✔✘✖⚑▶✦📜🏆〔〕, 궁합 ◎○✕), 대시는 쉼표. `tests/reader-screens.test.ts`: 봇 8판 출력 + 정보 화면 27개가 낭독 후 한글·한자·영숫자·기본 문장부호만. 상태바에 `동료 N`·`비경 안`, ⚔는 전투에만. 엔진 문장·세이브 버전 무변경. 설계 `docs/superpowers/specs/2026-11-30-m20-4-screen-tidy-design.md`, 계획 `docs/superpowers/plans/2026-11-30-m20-4-screen-tidy.md`. 테스트 830개.
+- **M20.5 웹 터미널 완료.** 흐름을 `ui/flow.ts`(node 없음, `runGame(content, host, opts)`, `Host` = 입출력·칸 저장 `SlotStore`·모드 설정·크래시)로 떼고 터미널은 `Host`만 만든다. `display.ts`의 색은 `node:util` 대신 ANSI 표(같은 바이트). 웹 `src/web/`(`main.ts` DOM·`store.ts` localStorage 칸·`ansi.ts`), `npm run build:web` → `build/web/`(index.html + app.js 1.4MB, 정적). 칸 = 키 하나(`murim-rogue:slot{n}`, 세이브·계승 기록을 한 번에 써서 복구 불필요), 창을 닫거나 숨기면 `saveNow`. `?reader`·`?slot=N`·`?seed=`. 크래시 기록·묶음은 웹에 없음, 내보내기 없음, 탭 두 개 잠금 없음(shortcut). 설계 `docs/superpowers/specs/2026-11-30-m20-5-web-terminal-design.md`, 계획 `docs/superpowers/plans/2026-11-30-m20-5-web-terminal.md`. 테스트 840개.
 - 개발 절차: superpowers(설계 → `docs/superpowers/plans/` 계획 → TDD → 최종 리뷰)와 ponytail 원칙(가장 작은 완전한 변경)을 `CLAUDE.md`·`AGENTS.md`에 규칙으로 넣었다. M16.5 계획은 `docs/superpowers/plans/2026-11-29-m16-5-master-patterns.md`.
 - M16.4~M16.7은 세션 브랜치 `ccr-3f780899-bpzxn5`에 push했다(공용 브랜치 `claude/wuxia-roguelike-rpg-setup-i21ug7` 위). 공용 브랜치로 합칠지는 사용자가 정한다.
 - 버전: `package.json` `0.3.0-beta.0`.
@@ -74,7 +75,7 @@
 
 ## 다음 할 일
 
-1. **M20.4 완료.** 다음은 M20.5(웹 터미널: 엔진 그대로, `ui/`의 입출력·저장을 브라우저용으로).
+1. **M20.5 완료.** 다음은 M20.6(호환과 문서: 세이브·계승 기록 전 버전 회귀, PLAYING·README·변경 기록 정리).
 2. 밸런스를 바꾸면 2.0 기준선(`CLAUDE.md` 밸런스 절)과 비교한다. 생사경·「백전의 기억」은 아래 판단 대기 그대로.
 
 ## Codex로 넘길 때
