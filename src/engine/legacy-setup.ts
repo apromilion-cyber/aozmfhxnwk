@@ -3,7 +3,7 @@ import { LegacyError, type Chronicle, type Legacy } from './legacy.js';
 import { unlockedContent } from './legacy-unlock.js';
 import { type Content, type Stats, type Start } from '../content/schema.js';
 import { getEnding } from '../content/lookup.js';
-import { withCreatedArts } from './family.js';
+import { FAMILY_SECT_ID, withCreatedArts } from './family.js';
 import { type CreatedArt, type FamilySect, type Foe } from './state.js';
 
 // ───────────────────────── 전생 기억 · 후손 ─────────────────────────
@@ -300,22 +300,36 @@ export function buildSetup(
     for (const id of heir.arts) if (!setup.arts.includes(id)) setup.arts.push(id);
   }
   setup.legends = legendSeeds(legacy, c);
+  setup.familySect = familySectSeed(legacy, c);
   if (ch.chronicle) {
     const past = legacy.chronicle ?? fail('이어 갈 강호가 없다');
+    const snapshot = structuredClone(past.snapshot);
+    // M20.6: 계승 기록이 비었는데(손상 → 새 기록) 스냅샷에 가문 문파가 남았으면 그 문파는 강호에서 지운다
+    if (!setup.familySect) dropFamilySect(snapshot);
     setup.chronicle = {
       year: past.year + c.balance.chronicle.gapYears,
-      snapshot: structuredClone(past.snapshot),
+      snapshot,
       timeline: structuredClone(past.timeline),
     };
   }
   // 이어 가는 강호에서는 살아남은 제자가 이미 그 강호의 인물이다
   setup.disciples = ch.chronicle ? [] : discipleSeeds(legacy, c);
-  setup.familySect = familySectSeed(legacy, c);
   setup.createdArts = [...legacy.createdArts];
 
   const cost = choicesCost(ch, legacy, c);
   if (cost > legacy.points) fail(`계승 포인트가 모자란다 (${cost}/${legacy.points})`);
   return { setup, cost };
+}
+
+/** 정의를 만들 가문 문파가 없을 때 스냅샷에서 그 세력을 걷어 낸다 (본산은 없애고 문도는 낭인으로) */
+function dropFamilySect(snap: Chronicle['snapshot']): void {
+  snap.factions = snap.factions.filter((f) => f.id !== FAMILY_SECT_ID);
+  for (const f of snap.factions) delete f.relations[FAMILY_SECT_ID];
+  snap.world.sites = snap.world.sites.filter(
+    (x) => !(x.factionId === FAMILY_SECT_ID && x.kind === 'hq'),
+  );
+  for (const x of snap.world.sites) if (x.factionId === FAMILY_SECT_ID) x.factionId = null;
+  for (const n of snap.npcs) if (n.factionId === FAMILY_SECT_ID) n.factionId = null;
 }
 
 /** 전생에 몸담았던 문파들 (산문 시작점 후보, 최근 순) */
