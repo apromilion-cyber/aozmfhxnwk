@@ -32,9 +32,11 @@ describe('M18.2 봇의 문파 경영', () => {
     let s = run(ready(true), '창파 이끌기');
     expect(bot(s)).toEqual({ type: 'manage', action: 'recruit' });
     s = run(s, '경영 모집');
-    const herbs = content.missions.findIndex((m) => m.id === 'gather_herbs');
-    // 파견할 수 있는 임무 중 보상이 가장 큰 것 (문도 하나 → 약초 채집)
-    expect(bot(s)).toEqual({ type: 'manage', action: 'dispatch', index: herbs });
+    // 파견할 수 있는 임무(문도 하나) 중 보상이 가장 큰 것
+    const solo = content.missions.filter((m) => m.members === 1);
+    const top = Math.max(...solo.map((m) => m.silver));
+    const best = content.missions.findIndex((m) => m.members === 1 && m.silver === top);
+    expect(bot(s)).toEqual({ type: 'manage', action: 'dispatch', index: best });
   });
 
   it('문파를 세운 지 20일이 지나면 어디서든 창파 확정', () => {

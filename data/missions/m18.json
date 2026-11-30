@@ -1,0 +1,134 @@
+[
+  {
+    "id": "deliver_letter",
+    "name": "서신 전달",
+    "text": "이웃 고을 객잔 주인에게 봉한 서신을 전한다.",
+    "members": 1,
+    "days": 2,
+    "odds": 0.85,
+    "silver": 15,
+    "influence": 0,
+    "exp": 10
+  },
+  {
+    "id": "patrol_village",
+    "name": "마을 순찰",
+    "text": "밤마다 마을 둘레를 돌며 좀도둑을 쫓는다.",
+    "members": 1,
+    "days": 3,
+    "odds": 0.8,
+    "silver": 20,
+    "influence": 2,
+    "exp": 12
+  },
+  {
+    "id": "teach_villagers",
+    "name": "향민 무술 지도",
+    "text": "마을 장정들에게 몽둥이 쓰는 법을 가르친다.",
+    "members": 1,
+    "days": 4,
+    "odds": 0.75,
+    "silver": 15,
+    "influence": 4,
+    "exp": 15
+  },
+  {
+    "id": "collect_debt",
+    "name": "외상값 받기",
+    "text": "상점 주인을 대신해 떼인 외상값을 받아 온다.",
+    "members": 1,
+    "days": 3,
+    "odds": 0.65,
+    "silver": 40,
+    "influence": 0,
+    "exp": 15
+  },
+  {
+    "id": "guard_ferry",
+    "name": "나루 지키기",
+    "text": "강도가 꼬이는 나루터를 며칠 지킨다.",
+    "members": 2,
+    "days": 3,
+    "odds": 0.7,
+    "silver": 45,
+    "influence": 2,
+    "exp": 20
+  },
+  {
+    "id": "hunt_tiger",
+    "name": "호랑이 사냥",
+    "text": "산마을을 괴롭히는 호랑이를 잡는다.",
+    "members": 2,
+    "days": 4,
+    "odds": 0.55,
+    "silver": 70,
+    "influence": 3,
+    "exp": 35
+  },
+  {
+    "id": "escort_official",
+    "name": "관리 호송",
+    "text": "부임하는 현령의 가마를 다음 고을까지 지킨다.",
+    "members": 2,
+    "days": 5,
+    "odds": 0.6,
+    "silver": 80,
+    "influence": 3,
+    "exp": 30
+  },
+  {
+    "id": "find_missing",
+    "name": "실종자 찾기",
+    "text": "산에서 길을 잃은 약초꾼을 찾아 데려온다.",
+    "members": 2,
+    "days": 4,
+    "odds": 0.6,
+    "silver": 35,
+    "influence": 5,
+    "exp": 25
+  },
+  {
+    "id": "salt_road_escort",
+    "name": "소금 수레 호위",
+    "text": "소금 수레를 마적이 들끓는 길로 지킨다.",
+    "members": 3,
+    "days": 6,
+    "odds": 0.5,
+    "silver": 120,
+    "influence": 3,
+    "exp": 45
+  },
+  {
+    "id": "spy_rival",
+    "name": "이웃 문파 정탐",
+    "text": "이웃 문파의 움직임을 몰래 살피고 온다.",
+    "members": 1,
+    "days": 5,
+    "odds": 0.45,
+    "silver": 50,
+    "influence": 0,
+    "exp": 40
+  },
+  {
+    "id": "raid_hideout",
+    "name": "도적 소굴 소탕",
+    "text": "고을을 노리는 도적 떼의 소굴을 친다.",
+    "members": 3,
+    "days": 6,
+    "odds": 0.4,
+    "silver": 130,
+    "influence": 8,
+    "exp": 60
+  },
+  {
+    "id": "recover_relic",
+    "name": "보물 되찾기",
+    "text": "도둑맞은 고을 사당의 보물을 쫓아가 되찾는다.",
+    "members": 3,
+    "days": 7,
+    "odds": 0.3,
+    "silver": 150,
+    "influence": 6,
+    "exp": 70
+  }
+]

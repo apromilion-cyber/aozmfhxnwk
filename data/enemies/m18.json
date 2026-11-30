@@ -1,0 +1,54 @@
+[
+  {
+    "id": "alliance_patrol",
+    "name": "무림맹 순찰 무사",
+    "description": "무림맹 깃발을 단 순찰 무사. 수상한 자를 그냥 보내지 않는다.",
+    "stats": { "str": 6, "agi": 6, "con": 6, "wis": 5 },
+    "hp": 70,
+    "internalEnergy": 28,
+    "arts": ["samjae_geom", "songpung_geom"],
+    "artStage": 3,
+    "exp": 30,
+    "silver": [8, 24],
+    "factionId": "murimmaeng"
+  },
+  {
+    "id": "imperial_spearman",
+    "name": "어림군 창수",
+    "description": "황실 직속 어림위의 창수. 군령 한마디에 길을 막는다.",
+    "stats": { "str": 8, "agi": 5, "con": 7, "wis": 3 },
+    "hp": 85,
+    "internalEnergy": 25,
+    "arts": ["gwangun_changsul", "hoeseon_chang"],
+    "artStage": 4,
+    "exp": 40,
+    "silver": [10, 30],
+    "factionId": "eorimwi"
+  },
+  {
+    "id": "escort_guard",
+    "name": "사해표국 표사",
+    "description": "표물을 지키는 사해표국의 표사. 표물 근처에 오는 자는 모두 도적으로 본다.",
+    "stats": { "str": 6, "agi": 6, "con": 6, "wis": 3 },
+    "hp": 64,
+    "internalEnergy": 20,
+    "arts": ["ohodan_do", "yeongsa_pyo"],
+    "artStage": 3,
+    "exp": 22,
+    "silver": [10, 28],
+    "factionId": "sahae"
+  },
+  {
+    "id": "blood_shadow_assassin",
+    "name": "혈영문 살수",
+    "description": "돈을 받고 사람을 죽이는 혈영문의 그림자. 소리 없이 다가와 침을 날린다.",
+    "stats": { "str": 5, "agi": 11, "con": 5, "wis": 6 },
+    "hp": 78,
+    "internalEnergy": 36,
+    "arts": ["hyeolyeong_chim", "chuhon_geom"],
+    "artStage": 4,
+    "exp": 52,
+    "silver": [15, 40],
+    "factionId": "hyeolyeong"
+  }
+]

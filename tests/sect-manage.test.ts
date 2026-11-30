@@ -22,12 +22,10 @@ describe('M18.2 경영 명령 파싱', () => {
     expect(parseCommand('경영 춤')).toBeNull();
   });
 
-  it('임무 데이터 표본 3종', () => {
-    expect(content.missions.map((m) => m.id).sort()).toEqual([
-      'clear_bandits',
-      'escort_caravan',
-      'gather_herbs',
-    ]);
+  it('임무 데이터 표본 3종이 들어 있다', () => {
+    expect(content.missions.map((m) => m.id)).toEqual(
+      expect.arrayContaining(['clear_bandits', 'escort_caravan', 'gather_herbs']),
+    );
   });
 });
 

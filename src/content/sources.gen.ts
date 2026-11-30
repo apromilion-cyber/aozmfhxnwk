@@ -12,16 +12,18 @@ import enemies0 from '../../data/enemies.json' with { type: 'json' };
 import enemies1 from '../../data/enemies/bukhae.json' with { type: 'json' };
 import enemies2 from '../../data/enemies/jungwon.json' with { type: 'json' };
 import enemies3 from '../../data/enemies/m15.json' with { type: 'json' };
-import enemies4 from '../../data/enemies/namgang.json' with { type: 'json' };
-import enemies5 from '../../data/enemies/seoyeok.json' with { type: 'json' };
+import enemies4 from '../../data/enemies/m18.json' with { type: 'json' };
+import enemies5 from '../../data/enemies/namgang.json' with { type: 'json' };
+import enemies6 from '../../data/enemies/seoyeok.json' with { type: 'json' };
 import encounters0 from '../../data/encounters/bukhae.json' with { type: 'json' };
 import encounters1 from '../../data/encounters/core.json' with { type: 'json' };
 import encounters2 from '../../data/encounters/jungwon.json' with { type: 'json' };
 import encounters3 from '../../data/encounters/landmarks.json' with { type: 'json' };
 import encounters4 from '../../data/encounters/m15.json' with { type: 'json' };
 import encounters5 from '../../data/encounters/m16.json' with { type: 'json' };
-import encounters6 from '../../data/encounters/namgang.json' with { type: 'json' };
-import encounters7 from '../../data/encounters/seoyeok.json' with { type: 'json' };
+import encounters6 from '../../data/encounters/m18.json' with { type: 'json' };
+import encounters7 from '../../data/encounters/namgang.json' with { type: 'json' };
+import encounters8 from '../../data/encounters/seoyeok.json' with { type: 'json' };
 import balance0 from '../../data/balance.json' with { type: 'json' };
 import narration0 from '../../data/narration.json' with { type: 'json' };
 import factions0 from '../../data/factions.json' with { type: 'json' };
@@ -45,7 +47,9 @@ import bondEvents1 from '../../data/bonds/m17.json' with { type: 'json' };
 import topics0 from '../../data/topics.json' with { type: 'json' };
 import topics1 from '../../data/topics/m17.json' with { type: 'json' };
 import missions0 from '../../data/missions.json' with { type: 'json' };
+import missions1 from '../../data/missions/m18.json' with { type: 'json' };
 import arcs0 from '../../data/arcs.json' with { type: 'json' };
+import arcs1 from '../../data/arcs/m18.json' with { type: 'json' };
 import legacy0 from '../../data/legacy.json' with { type: 'json' };
 import tutorial0 from '../../data/tutorial.json' with { type: 'json' };
 
@@ -55,8 +59,8 @@ export const rawContent: Record<string, unknown> = {
   zones: zones0,
   backgrounds: backgrounds0,
   realms: realms0,
-  enemies: [...enemies0, ...enemies1, ...enemies2, ...enemies3, ...enemies4, ...enemies5],
-  encounters: [...encounters0, ...encounters1, ...encounters2, ...encounters3, ...encounters4, ...encounters5, ...encounters6, ...encounters7],
+  enemies: [...enemies0, ...enemies1, ...enemies2, ...enemies3, ...enemies4, ...enemies5, ...enemies6],
+  encounters: [...encounters0, ...encounters1, ...encounters2, ...encounters3, ...encounters4, ...encounters5, ...encounters6, ...encounters7, ...encounters8],
   balance: balance0,
   narration: narration0,
   factions: [...factions0, ...factions1],
@@ -72,8 +76,8 @@ export const rawContent: Record<string, unknown> = {
   patterns: patterns0,
   bondEvents: [...bondEvents0, ...bondEvents1],
   topics: [...topics0, ...topics1],
-  missions: missions0,
-  arcs: arcs0,
+  missions: [...missions0, ...missions1],
+  arcs: [...arcs0, ...arcs1],
   legacy: legacy0,
   tutorial: tutorial0,
 };

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "enc_alliance_patrol",
+    "kind": "combat",
+    "minDanger": 3,
+    "maxDanger": 6,
+    "weight": 1,
+    "enemyId": "alliance_patrol",
+    "terrains": ["평야", "산악"],
+    "faction": "murimmaeng",
+    "text": [
+      "무림맹 깃발을 단 무사가 앞을 막는다. \"요즘 사파 놈들이 이 길로 숨어든다. 정체를 밝혀라.\"",
+      "\"맹의 순찰이다. 검을 내려놓아라.\" 무사가 대답도 듣기 전에 칼집을 푼다.",
+      "길가 바위에 앉아 있던 사내가 일어선다. 가슴에 맹(盟) 자가 수놓여 있다."
+    ]
+  },
+  {
+    "id": "enc_imperial_spearman",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 7,
+    "weight": 1,
+    "enemyId": "imperial_spearman",
+    "terrains": ["평야"],
+    "faction": "eorimwi",
+    "text": [
+      "붉은 술을 단 창이 길을 가로막는다. \"어림위 군령이다. 이 길은 지금 막혔다.\"",
+      "\"황명을 받든 몸이다. 비켜서지 않으면 베고 지나간다.\" 창끝이 번뜩인다.",
+      "말발굽 소리가 멎는다. 어림군 창수가 창을 고쳐 쥔다."
+    ]
+  },
+  {
+    "id": "enc_escort_guard",
+    "kind": "combat",
+    "minDanger": 2,
+    "maxDanger": 5,
+    "weight": 1,
+    "enemyId": "escort_guard",
+    "terrains": ["평야", "사막"],
+    "faction": "sahae",
+    "text": [
+      "짐수레 곁의 표사가 도를 뽑는다. \"표물에 손대려는 놈이냐!\"",
+      "\"사해표국의 깃발이 보이지 않느냐.\" 표사가 길을 막고 선다.",
+      "모래바람 속에서 표국 깃발이 펄럭인다. 표사 하나가 수상하다는 눈으로 다가온다."
+    ]
+  },
+  {
+    "id": "enc_blood_shadow_assassin",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 0.8,
+    "enemyId": "blood_shadow_assassin",
+    "terrains": ["밀림", "산악"],
+    "faction": "hyeolyeong",
+    "text": [
+      "나뭇잎이 흔들리지도 않았는데 목덜미가 서늘하다. 붉은 침 하나가 귓가를 스친다.",
+      "\"네 목에 값이 붙었다.\" 그림자 속에서 낮은 목소리가 들린다.",
+      "검은 옷의 사내가 길 한가운데 서 있다. 언제부터 거기 있었는지 모른다."
+    ]
+  }
+]

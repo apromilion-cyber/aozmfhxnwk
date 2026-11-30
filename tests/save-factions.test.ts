@@ -33,3 +33,11 @@ describe('M18.6 구 세이브에 새 세력', () => {
     expect(deserialize(serialize(s), content)).toEqual(s);
   });
 });
+
+describe('M18.6 볼륨', () => {
+  it('세력 13 · 장기 아크 3 · 임무 15', () => {
+    expect(content.factions).toHaveLength(13);
+    expect(content.arcs).toHaveLength(3);
+    expect(content.missions).toHaveLength(15);
+  });
+});
