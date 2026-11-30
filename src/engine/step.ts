@@ -38,7 +38,14 @@ import {
 } from './explore.js';
 import { equip, equipmentLines, parseSlot, unequip } from './equipment.js';
 import { newsLines, tournament } from './events.js';
-import { choose, fortuneLogLines, resumeAfterCombat, rollFortune, showNode } from './fortune.js';
+import {
+  choose,
+  fortuneLogLines,
+  resumeAfterCombat,
+  rollFortune,
+  sagaFortune,
+  showNode,
+} from './fortune.js';
 import { foundSect, retire } from './ending.js';
 import { checkGrave, graveLine, legendLines } from './legends.js';
 import { chronicleScreen } from './chronicle.js';
@@ -278,6 +285,7 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       if (checkGrave(ctx)) return;
       if (visitLandmark(ctx)) return;
       if (checkBondVisit(ctx)) return;
+      if (sagaFortune(ctx)) return;
       if (!checkNpcAmbush(ctx) && !rollFortune(ctx)) rollEncounter(ctx, moveEncounterChance(ctx));
       return;
     }

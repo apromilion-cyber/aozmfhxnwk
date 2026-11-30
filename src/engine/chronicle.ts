@@ -133,7 +133,10 @@ export function lifeHistory(s: GameState, c: Content): HistoryLine[] {
   }
   for (const arc of s.arcs ?? []) {
     const def = c.arcs.find((d) => d.id === arc.id);
-    if (arc.done && arc.winner && def) out.push(`${def.name} — ${arc.winner}이(가) 이겼다`);
+    const end = def?.endings?.find((e) => e.id === arc.ending);
+    if (def && end)
+      out.push(`${def.name} — ${end.chronicle.replaceAll('{player}', s.player.name)}`);
+    else if (arc.done && arc.winner && def) out.push(`${def.name} — ${arc.winner}이(가) 이겼다`);
   }
   if (s.record.sectName) out.push(`${s.player.name}이(가) ${s.record.sectName}을(를) 세웠다`);
   return out.map((text) => ({ year, text: applyJosa(text) }));

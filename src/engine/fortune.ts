@@ -22,6 +22,7 @@ export function eligibleFortunes(ctx: Ctx): Fortune[] {
   return ctx.c.fortunes.filter(
     (f) =>
       !f.landmark &&
+      !f.saga &&
       f.terrains.includes(region.terrain) &&
       region.danger >= f.minDanger &&
       !(f.once && p.flags.includes(onceFlag(f.id))) &&
@@ -37,6 +38,24 @@ export function rollFortune(ctx: Ctx): boolean {
   const list = eligibleFortunes(ctx);
   if (list.length === 0) return false;
   startFortune(ctx, rng.weighted(list.map((f) => ({ item: f, weight: f.weight }))));
+  return true;
+}
+
+/**
+ * M19.4 사가 기연: 진행 중 아크의 지금 단계에 붙은, 아직 안 겪은 기연을 연다 (난수 없음). 열면 true.
+ * shortcut: 그 단계 동안 이동하지 않으면 놓친다, 아쉬우면 대기열.
+ */
+export function sagaFortune(ctx: Ctx): boolean {
+  const arc = (ctx.s.arcs ?? []).find((a) => !a.done);
+  if (!arc) return false;
+  const f = ctx.c.fortunes.find(
+    (x) =>
+      x.saga?.arc === arc.id &&
+      x.saga.stage === arc.stage &&
+      !ctx.s.player.flags.includes(onceFlag(x.id)),
+  );
+  if (!f) return false;
+  startFortune(ctx, f);
   return true;
 }
 
@@ -80,7 +99,9 @@ export function showNode(ctx: Ctx): void {
   if (!node) return endEvent(ctx);
   ctx.say(
     node.text,
-    ...availableChoices(ctx).map((ch, i) => `  ${i + 1}. ${ch.label}${checkHint(ctx, ch)}`),
+    ...availableChoices(ctx).map(
+      (ch, i) => `  ${i + 1}. ${ch.label}${checkHint(ctx, ch)}${ch.hint ? ` → ${ch.hint}` : ''}`,
+    ),
   );
   ctx.say('(번호를 골라 선택 — 예: 1)');
 }

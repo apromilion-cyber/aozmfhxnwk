@@ -36,6 +36,7 @@ import manuals0 from '../../data/manuals.json' with { type: 'json' };
 import manuals1 from '../../data/manuals/m15.json' with { type: 'json' };
 import fortunes0 from '../../data/fortunes/core.json' with { type: 'json' };
 import fortunes1 from '../../data/fortunes/landmarks.json' with { type: 'json' };
+import fortunes2 from '../../data/fortunes/saga.json' with { type: 'json' };
 import delves0 from '../../data/delves.json' with { type: 'json' };
 import delves1 from '../../data/delves/m14.json' with { type: 'json' };
 import landmarks0 from '../../data/landmarks.json' with { type: 'json' };
@@ -50,6 +51,7 @@ import missions0 from '../../data/missions.json' with { type: 'json' };
 import missions1 from '../../data/missions/m18.json' with { type: 'json' };
 import arcs0 from '../../data/arcs.json' with { type: 'json' };
 import arcs1 from '../../data/arcs/m18.json' with { type: 'json' };
+import arcs2 from '../../data/arcs/m19.json' with { type: 'json' };
 import legacy0 from '../../data/legacy.json' with { type: 'json' };
 import tutorial0 from '../../data/tutorial.json' with { type: 'json' };
 
@@ -69,7 +71,7 @@ export const rawContent: Record<string, unknown> = {
   worldText: worldText0,
   styleMatchups: styleMatchups0,
   manuals: [...manuals0, ...manuals1],
-  fortunes: [...fortunes0, ...fortunes1],
+  fortunes: [...fortunes0, ...fortunes1, ...fortunes2],
   delves: [...delves0, ...delves1],
   landmarks: [...landmarks0, ...landmarks1],
   formations: formations0,
@@ -77,7 +79,7 @@ export const rawContent: Record<string, unknown> = {
   bondEvents: [...bondEvents0, ...bondEvents1],
   topics: [...topics0, ...topics1],
   missions: [...missions0, ...missions1],
-  arcs: [...arcs0, ...arcs1],
+  arcs: [...arcs0, ...arcs1, ...arcs2],
   legacy: legacy0,
   tutorial: tutorial0,
 };

@@ -64,7 +64,25 @@ function applyStage(ctx: Ctx, def: Arc, arc: ArcState): void {
       for (const f of fs)
         f.power = Math.max(b.factionMinPower, Math.min(b.factionMaxPower, f.power + d));
   }
-  if (st.resolve !== undefined) {
+  const ending =
+    st.resolve !== undefined
+      ? def.endings?.find((e) => ctx.s.player.flags.includes(e.flag))
+      : undefined;
+  if (ending) {
+    // M19.4: 플레이어가 고른 길의 결말 — 전쟁 승패·세력값 합 대신
+    const [win, lose] = ending.winner === 0 ? [as, bs] : [bs, as];
+    for (const [fs, d] of [
+      [as, ending.power[0]],
+      [bs, ending.power[1]],
+    ] as const)
+      for (const f of fs)
+        f.power = Math.max(b.factionMinPower, Math.min(b.factionMaxPower, f.power + d));
+    arc.winner = def.sides[ending.winner];
+    arc.ending = ending.id;
+    vars.winner = names(ctx, win);
+    vars.loser = names(ctx, lose);
+    vars.player = ctx.s.player.name;
+  } else if (st.resolve !== undefined) {
     // 아크 동안 두 진영이 싸운 전쟁이 있으면 마지막 전쟁의 승자, 없으면 세력값 합
     const w = sideWars(ctx, def, arc).at(-1)?.winner;
     const aWins = w ? as.some((f) => f.id === w) : total(as) >= total(bs);
@@ -75,7 +93,7 @@ function applyStage(ctx: Ctx, def: Arc, arc: ArcState): void {
     vars.winner = names(ctx, win);
     vars.loser = names(ctx, lose);
   }
-  announce(ctx, `【${def.name} · ${st.name}】 ${ctx.compose([st.text], vars)}`);
+  announce(ctx, `【${def.name} · ${st.name}】 ${ctx.compose([ending?.text ?? st.text], vars)}`);
   // 알림 뒤에 전쟁을 열어 "전쟁 발발" 소식이 단계 소식 다음에 온다
   const att = strongest(as);
   const dfn = strongest(bs);
@@ -128,7 +146,9 @@ export function arcNewsLines(ctx: Ctx): string[] {
     const def = ctx.c.arcs.find((d) => d.id === arc.id);
     if (!def) continue;
     if (arc.done) {
-      lines.push(`  📜 지난 아크: ${def.name} — ${arc.winner ? `${arc.winner} 승리` : '흐지부지'}`);
+      const end = def.endings?.find((e) => e.id === arc.ending);
+      const result = arc.winner ? `${arc.winner} 승리` : '흐지부지';
+      lines.push(`  📜 지난 아크: ${def.name} — ${end ? `${end.name} (${result})` : result}`);
       continue;
     }
     const st = def.stages[arc.stage];

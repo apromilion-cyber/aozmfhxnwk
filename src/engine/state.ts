@@ -200,6 +200,7 @@ export const GameStateSchema = z.object({
         stageDay: z.number().int().min(0),
         done: z.boolean(),
         winner: z.string().nullable(),
+        ending: z.string().optional(), // M19.4: 플레이어 깃발로 고른 결말 id
       }),
     )
     .optional(),

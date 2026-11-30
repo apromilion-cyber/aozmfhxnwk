@@ -112,7 +112,13 @@ export function parseContent(raw: unknown): Content {
           if (o.item) ref(itemIds.has(o.item), `${at} item → ${o.item}`);
         }
         if (ch.check) ref(!!ch.failure, `fortunes.${fo.id}.${nodeId} 판정 선택지는 failure 필요`);
+        if (fo.saga) ref(!!ch.hint, `fortunes.${fo.id}.${nodeId} 사가 선택지는 hint 필요`);
       }
+    }
+    if (fo.saga) {
+      const arc = c.arcs.find((a) => a.id === fo.saga!.arc);
+      ref(!!arc && fo.saga.stage < arc.stages.length, `fortunes.${fo.id}.saga → ${fo.saga.arc}`);
+      ref(fo.once, `fortunes.${fo.id} 사가 기연은 once`);
     }
   }
   // M14.4: 비경

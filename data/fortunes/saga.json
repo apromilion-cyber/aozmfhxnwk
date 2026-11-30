@@ -1,0 +1,106 @@
+[
+  {
+    "id": "saga_blood_omen",
+    "name": "검붉은 사당",
+    "terrains": ["산악"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": true,
+    "saga": { "arc": "blood_revival", "stage": 0 },
+    "intro": [
+      "길가 덤불 속에 무너진 사당이 있다. 문틈으로 핏빛 연기가 새어 나온다.",
+      "바람에 비린내가 실려 온다. 고개를 돌리니 이끼 낀 사당 하나가 서 있다.",
+      "어디선가 낮은 북소리가 들린다. 소리를 따라가니 버려진 사당이 나온다."
+    ],
+    "start": "shrine",
+    "nodes": {
+      "shrine": {
+        "text": "제단 위에 피로 쓴 서찰과 붉은 초가 놓여 있다. 서찰에는 혈마를 깨울 날짜와 장소가 적혀 있다.",
+        "choices": [
+          {
+            "label": "서찰을 들고 가까운 정파 문파에 알린다",
+            "hint": "정파가 미리 대비한다",
+            "success": {
+              "text": "서찰을 품에 넣고 길을 서두른다. 정파의 장로가 얼굴을 굳히며 고개를 끄덕인다.",
+              "effects": { "virtue": 5, "fame": 3 },
+              "flag": "saga:blood_revival:warn"
+            }
+          },
+          {
+            "label": "제단의 혈서를 챙겨 몰래 읽는다",
+            "hint": "마교가 기운을 얻고, 너도 무언가 얻는다",
+            "success": {
+              "text": "핏빛 글자가 눈에 박힌다. 머릿속에 낯선 구결이 맴돈다. 사당 밖에서 누군가 웃는 소리가 들린 듯하다.",
+              "effects": { "insight": 3, "virtue": -5 },
+              "flag": "saga:blood_revival:rise"
+            }
+          },
+          {
+            "label": "못 본 척 지나간다",
+            "hint": "결판은 강호에 맡긴다",
+            "success": { "text": "남의 일이다. 사당을 등지고 걸음을 옮긴다." }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "saga_blood_rite",
+    "name": "혈마의 제단",
+    "terrains": ["산악"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": true,
+    "saga": { "arc": "blood_revival", "stage": 1 },
+    "intro": [
+      "하늘이 붉다. 산등성이 너머에서 수십 명이 한목소리로 주문을 외운다.",
+      "길이 끝나는 곳에 피로 칠한 제단이 서 있다. 의식이 한창이다.",
+      "북소리가 땅을 울린다. 제단 둘레로 붉은 띠를 두른 신도들이 엎드려 있다."
+    ],
+    "start": "altar",
+    "nodes": {
+      "altar": {
+        "text": "제단지기가 핏빛 그릇을 높이 든다. 마지막 주문이 끝나면 혈마가 깨어난다고 한다.",
+        "choices": [
+          {
+            "label": "뛰어들어 제단을 부순다",
+            "hint": "제단지기를 이기면 혈마가 깨어나지 못한다",
+            "success": {
+              "text": "검을 뽑아 제단으로 달려든다. 제단지기가 그릇을 내려놓고 붉은 손바닥을 편다.",
+              "combat": "altar_keeper",
+              "winGoto": "sealed"
+            }
+          },
+          {
+            "label": "신도들 틈에 서서 의식을 지킨다",
+            "hint": "혈마가 깨어나 마교가 강호를 휩쓴다",
+            "success": {
+              "text": "다가오는 정파 척후를 막아선다. 제단지기가 고개를 숙여 예를 표한다.",
+              "effects": { "virtue": -10, "silver": 80 },
+              "flag": "saga:blood_revival:rise"
+            }
+          },
+          {
+            "label": "멀리서 지켜보다 물러난다",
+            "hint": "결판은 전쟁에 맡긴다",
+            "success": { "text": "이 싸움에 낄 까닭이 없다. 붉은 하늘을 뒤로하고 산을 내려온다." }
+          }
+        ]
+      },
+      "sealed": {
+        "text": "제단지기가 쓰러졌다. 핏빛 그릇이 바닥에 구른다.",
+        "choices": [
+          {
+            "label": "그릇을 깨뜨리고 제단을 무너뜨린다",
+            "hint": "혈마는 다시 잠든다",
+            "success": {
+              "text": "그릇이 산산이 부서지고 붉은 연기가 흩어진다. 신도들이 비명을 지르며 흩어진다.",
+              "effects": { "virtue": 10, "fame": 10 },
+              "flag": "saga:blood_revival:seal"
+            }
+          }
+        ]
+      }
+    }
+  }
+]

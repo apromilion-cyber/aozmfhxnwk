@@ -366,6 +366,20 @@ export const ArcSchema = z.object({
   minDay: z.number().int().min(0),
   chance: z.number().min(0).max(1), // 하루 시작 확률 (시드·날짜 해시)
   stages: z.array(ArcStageSchema).min(1),
+  /** M19.4: resolve 단계에서 플레이어 깃발로 고르는 결말 (목록 순서, 처음 맞는 것). 없으면 기본 resolve */
+  endings: z
+    .array(
+      z.object({
+        id: Id,
+        name: z.string().min(1),
+        flag: z.string().min(1),
+        winner: z.union([z.literal(0), z.literal(1)]),
+        power: z.tuple([z.number().int(), z.number().int()]),
+        text: z.string().min(1), // 알림. {a} {b} {player}
+        chronicle: z.string().min(1), // 연표 줄. {player}
+      }),
+    )
+    .optional(),
 });
 export type Arc = z.infer<typeof ArcSchema>;
 export type ArcStage = z.infer<typeof ArcStageSchema>;
@@ -493,6 +507,8 @@ export const ChoiceSchema = z.object({
   check: z.object({ stat: StatKey, difficulty: z.number().int() }).optional(),
   success: OutcomeSchema,
   failure: OutcomeSchema.optional(),
+  /** M19.4: 고르기 전에 보이는 결과 암시 (사가 기연은 필수) */
+  hint: z.string().min(1).optional(),
 });
 export type Choice = z.infer<typeof ChoiceSchema>;
 
@@ -512,6 +528,8 @@ export const FortuneSchema = z.object({
   forbidsFlag: z.string().optional(),
   /** M14.5: 이 명승에 닿았을 때만 일어난다 (지형·위험도 조건은 보지 않는다) */
   landmark: Id.optional(),
+  /** M19.4: 이 아크의 이 단계 동안 이동하면 한 번 일어난다 (무작위 후보에서 빠진다) */
+  saga: z.object({ arc: Id, stage: z.number().int().min(0) }).optional(),
   intro: Texts,
   start: z.string(),
   nodes: z.record(z.string(), FortuneNodeSchema),
