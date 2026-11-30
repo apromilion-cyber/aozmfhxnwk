@@ -129,7 +129,7 @@
   "territoryEncounterBoost": 3,
   "innPrice": 5,
   "rumorPrice": 1,
-  "npcCount": 136,
+  "npcCount": 166,
   "maxRumors": 40,
   "questBoardSize": 3,
   "maxActiveQuests": 3,

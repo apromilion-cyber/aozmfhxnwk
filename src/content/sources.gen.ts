@@ -25,6 +25,7 @@ import encounters7 from '../../data/encounters/seoyeok.json' with { type: 'json'
 import balance0 from '../../data/balance.json' with { type: 'json' };
 import narration0 from '../../data/narration.json' with { type: 'json' };
 import factions0 from '../../data/factions.json' with { type: 'json' };
+import factions1 from '../../data/factions/m18.json' with { type: 'json' };
 import names0 from '../../data/names.json' with { type: 'json' };
 import items0 from '../../data/items.json' with { type: 'json' };
 import worldText0 from '../../data/world-text.json' with { type: 'json' };
@@ -58,7 +59,7 @@ export const rawContent: Record<string, unknown> = {
   encounters: [...encounters0, ...encounters1, ...encounters2, ...encounters3, ...encounters4, ...encounters5, ...encounters6, ...encounters7],
   balance: balance0,
   narration: narration0,
-  factions: factions0,
+  factions: [...factions0, ...factions1],
   names: names0,
   items: items0,
   worldText: worldText0,

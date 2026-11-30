@@ -1,0 +1,90 @@
+[
+  {
+    "id": "murimmaeng",
+    "name": "무림맹",
+    "alignment": "정파",
+    "kind": "sect",
+    "hqName": "무림맹 총단",
+    "hqTerrain": ["평야", "산악"],
+    "power": 55,
+    "aggression": 0.25,
+    "memberTitle": "맹 무사",
+    "arts": ["samjae_geom", "nahan_gwon", "songpung_geom", "biryong_chang"],
+    "members": 8,
+    "relations": {
+      "cheongun": 60,
+      "baengnyeon": 60,
+      "heukrang": -60,
+      "jeogyeom": -80,
+      "jangang": -50,
+      "mandok": -50,
+      "hyeolyeong": -70,
+      "eorimwi": -10
+    },
+    "ranks": [],
+    "teachings": []
+  },
+  {
+    "id": "eorimwi",
+    "name": "어림위",
+    "alignment": "중립",
+    "kind": "government",
+    "hqName": "어림위 군영",
+    "hqTerrain": ["평야"],
+    "power": 70,
+    "aggression": 0.15,
+    "memberTitle": "어림군",
+    "arts": ["gwangun_changsul", "hoeseon_chang", "cheongpung_geom", "baegeun_chang"],
+    "members": 8,
+    "relations": {
+      "gwanbu": 50,
+      "heukrang": -50,
+      "jangang": -40,
+      "jeogyeom": -60,
+      "cheongun": -10,
+      "baengnyeon": -10,
+      "murimmaeng": -10
+    },
+    "ranks": [],
+    "teachings": []
+  },
+  {
+    "id": "sahae",
+    "name": "사해표국",
+    "alignment": "중립",
+    "kind": "merchant",
+    "hqName": "사해표국 총국",
+    "hqTerrain": ["평야", "사막"],
+    "zone": "seoyeok",
+    "power": 50,
+    "aggression": 0.1,
+    "memberTitle": "표사",
+    "arts": ["ohodan_do", "jikdo_chang", "yeongsa_pyo", "gyeongpung_do"],
+    "members": 8,
+    "relations": { "mangeum": -10, "heukrang": -50, "jangang": -50 },
+    "ranks": [],
+    "teachings": []
+  },
+  {
+    "id": "hyeolyeong",
+    "name": "혈영문",
+    "alignment": "사파",
+    "kind": "sect",
+    "hqName": "혈영문 은신처",
+    "hqTerrain": ["밀림", "산악"],
+    "power": 45,
+    "aggression": 0.4,
+    "memberTitle": "살수",
+    "arts": ["hyeolyeong_chim", "gwiyeong_bo", "chuhon_geom", "yeonhwan_bido"],
+    "members": 6,
+    "relations": {
+      "jeogyeom": 20,
+      "cheongun": -40,
+      "baengnyeon": -40,
+      "gwanbu": -50,
+      "murimmaeng": -70
+    },
+    "ranks": [],
+    "teachings": []
+  }
+]

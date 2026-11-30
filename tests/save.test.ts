@@ -10,6 +10,10 @@ import { simulateRun } from '../src/sim/bot.js';
 import { content, game, inCombat } from './helpers/fixtures.js';
 
 const load = (text: string) => deserialize(text, content);
+/** 변환만 보는 테스트: M18.6 에 더한 세력은 빼고 불러온다 (새 세력 세우기는 save-factions.test) */
+const M18_6 = ['murimmaeng', 'eorimwi', 'sahae', 'hyeolyeong'];
+const before186 = { ...content, factions: content.factions.filter((f) => !M18_6.includes(f.id)) };
+const loadOld = (text: string) => deserialize(text, before186);
 /** v6(M7) 에서 생긴 장비 칸: 구버전 세이브는 빈손으로 이어진다 */
 const NO_GEAR = { weapon: null, armor: null, trinket: null };
 /** v11(M15)에서 생긴 주인공 칸 */
@@ -214,7 +218,7 @@ describe('세이브 마이그레이션 v9 → v10 (M14 넓은 강호)', () => {
   const v9 = JSON.parse(v9Text);
 
   it('옛 강호는 통째로 시작 권역 하나가 되고, 장소·성장은 그대로 남는다', () => {
-    const s = load(v9Text);
+    const s = loadOld(v9Text);
     expect(s.world.zones).toEqual([
       { id: 'jungwon', x: 0, y: 0, width: v9.world.width, height: v9.world.height },
     ]);
@@ -268,7 +272,7 @@ describe('세이브 마이그레이션 v11 → v12 (M16 동료와 전투 참가�
 
   it('탐색 중인 생애는 동행 없이 이어진다', () => {
     const raw = JSON.parse(v11Text);
-    const s = load(v11Text);
+    const s = loadOld(v11Text);
     expect(s).toEqual({
       ...raw,
       version: SAVE_VERSION,

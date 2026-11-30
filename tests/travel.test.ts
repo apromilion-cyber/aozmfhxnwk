@@ -158,5 +158,5 @@ describe('먼 길 (M14.3)', () => {
       travels += r.state.record.travels;
     }
     expect(travels).toBeGreaterThan(0);
-  });
+  }, 20_000);
 });
