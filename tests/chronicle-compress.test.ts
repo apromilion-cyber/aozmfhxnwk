@@ -19,7 +19,7 @@ const b = content.balance;
 describe('M19.2 세월 압축 시뮬', () => {
   it('수치', () => {
     expect(b.chronicle).toMatchObject({
-      powerSwing: 15,
+      powerSwing: 10,
       leaderChance: 0.15,
       deathChance: 0.04,
       expPerYear: 25,
@@ -88,14 +88,18 @@ describe('M19.2 세월 압축 시뮬', () => {
     expect(
       history.some((h) => h.text.includes('절정 고수') && h.text.includes('세상을 떠났다')),
     ).toBe(true);
-    expect(history.some((h) => h.text.includes('쇠락했다'))).toBe(true);
+    const fallen = history.filter((h) => h.text.includes('쇠락했다')).map((h) => h.text);
+    expect(fallen.length).toBeGreaterThan(0);
+    expect(new Set(fallen).size).toBe(fallen.length);
+    const tops = history.filter((h) => h.text.includes('제일의 세력'));
+    expect(tops.every((h) => (h.year - 37) % 5 === 0)).toBe(true);
     const years = history.map((h) => h.year);
     expect(years).toEqual([...years].sort((x, y) => x - y));
     expect(years.every((y) => y > 37 && y <= 57)).toBe(true);
   });
 
   it('보통 강호에서 20년 연표는 수십 줄로 넘치지 않는다', () => {
-    for (const seed of [1, 2, 3]) expect(run(snap(seed), seed).history.length).toBeLessThan(40);
+    for (const seed of [1, 2, 3]) expect(run(snap(seed), seed).history.length).toBeLessThan(25);
   });
 
   it('가문 문파가 살아 있으면 명맥을 이었다고 남는다', () => {
@@ -112,6 +116,19 @@ describe('M19.2 세월 압축 시뮬', () => {
     sn.factions.push({ ...sn.factions[0]!, id: FAMILY_SECT_ID, power: b.factionMaxPower });
     const { history } = run(sn, 7, 20, c);
     expect(history.at(-1)).toEqual({ year: 57, text: '청운문은 명맥을 이었다' });
+  });
+
+  it('콘텐츠에 없는 세력(끊긴 가문 문파)의 고수가 죽어도 예외 없이 이름만 남는다', () => {
+    const sn = snap();
+    const peak = content.realms[realmIndex(content, 'peak')]!.expRequired;
+    for (const n of sn.npcs) {
+      n.factionId = FAMILY_SECT_ID;
+      n.exp = peak;
+    }
+    const { history } = run(sn);
+    expect(
+      history.some((h) => h.text.startsWith('절정 고수 ') && !h.text.includes('undefined')),
+    ).toBe(true);
   });
 
   it('20년 압축은 1초 안에 끝난다', () => {

@@ -36,7 +36,7 @@
   "chronicle": {
     "startYear": 37,
     "gapYears": 20,
-    "powerSwing": 15,
+    "powerSwing": 10,
     "leaderChance": 0.15,
     "deathChance": 0.04,
     "expPerYear": 25

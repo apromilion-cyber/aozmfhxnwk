@@ -3,17 +3,11 @@ import { applyJosa } from '../core/korean.js';
 import type { Content } from '../content/schema.js';
 import type { Chronicle } from './legacy.js';
 import { FAMILY_SECT_ID } from './family.js';
-import {
-  createNpc,
-  factionHome,
-  factionLeaderName,
-  npcLabel,
-  npcRealmIndex,
-  rollNpcGear,
-} from './npc.js';
-import type { FactionState } from './state.js';
+import { createNpc, factionHome, factionLeaderName, npcRealmIndex, rollNpcGear } from './npc.js';
+import type { FactionState, Npc } from './state.js';
 
 type Snapshot = Chronicle['snapshot'];
+const TOP_EVERY = 5;
 export type HistoryLine = { year: number; text: string };
 
 /**
@@ -37,6 +31,7 @@ export function compressYears(
   const capExp = (c.realms[b.npcRealmCap + 1]?.expRequired ?? Infinity) - 1;
   let seq = nextSeq(snap.npcs.map((n) => n.id));
   let top = topFaction(snap.factions);
+  const declined = new Set<string>(); // 쇠락은 세력마다 한 번만 적는다 (바닥에서 튀어 오르며 되풀이)
   for (let year = from + 1; year <= from + years; year++) {
     for (const f of snap.factions) {
       const before = f.power;
@@ -44,17 +39,22 @@ export function compressYears(
         b.factionMinPower,
         Math.min(b.factionMaxPower, f.power + rng.int(-ch.powerSwing, ch.powerSwing)),
       );
-      if (before > b.factionMinPower && f.power === b.factionMinPower)
+      if (before > b.factionMinPower && f.power === b.factionMinPower && !declined.has(f.id)) {
+        declined.add(f.id);
         say(year, `${factionName(c, f.id)}이(가) 쇠락했다`);
+      }
       if (rng.chance(ch.leaderChance)) f.leader = factionLeaderName(seed, f.id, year, c);
     }
-    const now = topFaction(snap.factions);
-    if (now && now !== top) say(year, `${factionName(c, now)}이(가) 강호 제일의 세력이 되었다`);
-    top = now;
+    // 판도는 TOP_EVERY 해마다만 본다: 해마다 보면 1위가 뒤집히는 줄로 연표가 넘친다
+    if ((year - from) % TOP_EVERY === 0 || year === from + years) {
+      const now = topFaction(snap.factions);
+      if (now && now !== top) say(year, `${factionName(c, now)}이(가) 강호 제일의 세력이 되었다`);
+      top = now;
+    }
     snap.npcs = snap.npcs.filter((n) => {
       if (rng.chance(ch.deathChance)) {
         if (npcRealmIndex(n, c) >= b.npcRealmCap)
-          say(year, `절정 고수 ${npcLabel(n, c)}이(가) 세상을 떠났다`);
+          say(year, `절정 고수 ${label(n, c)}이(가) 세상을 떠났다`);
         return false;
       }
       if (n.exp < capExp) n.exp = Math.min(capExp, n.exp + rng.int(0, ch.expPerYear));
@@ -101,6 +101,13 @@ function topFaction(fs: FactionState[]): string | null {
   let best: FactionState | null = null;
   for (const f of fs) if (!best || f.power > best.power) best = f;
   return best?.id ?? null;
+}
+
+/** npcLabel 과 같되, 콘텐츠에 없는 세력(대가 끊긴 가문 문파)의 인물은 이름만 */
+function label(n: Npc, c: Content): string {
+  const f = n.factionId ? c.factions.find((x) => x.id === n.factionId) : undefined;
+  if (f) return `${f.name} ${f.memberTitle} ${n.name}`;
+  return n.factionId ? n.name : `낭인 ${n.name}`;
 }
 
 function factionName(c: Content, id: string): string {

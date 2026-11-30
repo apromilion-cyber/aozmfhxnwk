@@ -30,7 +30,7 @@ M19.1은 같은 강호를 20년 뒤로 이어 가지만 해만 더한다. 지도
 
 순수 함수. 입력 스냅샷을 바꾸지 않고 `{ snapshot, history }`를 돌려준다. 해 `y = from+1 … from+years`마다:
 
-1. **세력:** 세력값 `± rng.int(-powerSwing, powerSwing)`, `factionMinPower`~`factionMaxPower`로 자름. 바닥에 처음 닿으면 연표 `X이(가) 쇠락했다`. `leaderChance`로 수장 교체(`factionLeaderName(seed, id, y, c)`, 연표 줄 없음 — 너무 많아진다). 그 해 세력값 최대 세력이 바뀌면 `X이(가) 강호 제일의 세력이 되었다`.
+1. **세력:** 세력값 `± rng.int(-powerSwing, powerSwing)`, `factionMinPower`~`factionMaxPower`로 자름. 바닥에 처음 닿으면 연표 `X이(가) 쇠락했다`(세력마다 한 번 — 바닥에서 튀어 오르며 되풀이된다). `leaderChance`로 수장 교체(`factionLeaderName(seed, id, y, c)`, 연표 줄 없음 — 너무 많아진다). 5년마다(와 마지막 해) 세력값 최대 세력이 바뀌었으면 `X이(가) 강호 제일의 세력이 되었다`(해마다 보면 1위가 뒤집히는 줄로 넘친다).
 2. **인물:** 살아 있는 인물마다 `deathChance`로 세상을 뜬다(목록에서 뺌). 아니면 수위 `+ rng.int(0, expPerYear)`, 인물 경지 상한(`npcRealmCap`) 문턱 아래에서 멈춤. 상한 경지(절정)의 인물이 죽으면 연표 `절정 고수 X이(가) 세상을 떠났다`(전설화). shortcut: 나이 칸 없이 해마다 같은 사망 확률로 늙음을 대신한다, 세대감이 모자라면 나이 칸.
 3. **빈자리:** 해 끝에 세력마다 문도가 정원(`members`)보다 적으면, 낭인이 낭인 자리보다 적으면 `createNpc`로 채운다(본거지 없는 세력 건너뜀, id는 가장 큰 번호 + 1, 장비 `rollNpcGear`). 일일 틱의 `respawn`과 같은 규칙을 해마다 한꺼번에.
 
@@ -46,7 +46,7 @@ M19.1은 같은 강호를 20년 뒤로 이어 가지만 해만 더한다. 지도
 
 ### 수치 `balance.chronicle`
 
-`powerSwing 15 · leaderChance 0.15 · deathChance 0.04 · expPerYear 25`. 20년이면 인물의 약 56%가 바뀐다.
+`powerSwing 10 · leaderChance 0.15 · deathChance 0.04 · expPerYear 25`. 20년이면 인물의 약 56%가 바뀐다.
 
 ### 테스트
 
@@ -55,3 +55,7 @@ M19.1은 같은 강호를 20년 뒤로 이어 가지만 해만 더한다. 지도
 ## 빌더에게 남긴 것
 
 연표 문구.
+
+## 구현 중 바꾼 것
+
+표본 강호(시드 3)의 20년 연표가 29줄이었고 같은 세력의 쇠락이 세 번, 1위 교체가 해마다 나왔다. 쇠락은 세력마다 한 번, 판도는 5년마다, `powerSwing` 15 → 10으로 줄여 15줄이 됐다(절정 고수의 죽음이 대부분).

@@ -245,7 +245,7 @@ function chronicleOf(legacy: Legacy, s: GameState, c: Content, record: LifeRecor
       factions: s.factions,
       npcs: s.npcs.filter((n) => n.alive),
     }),
-    timeline: [...prev, line],
+    timeline: [...prev, ...(s.era.history ?? []), line],
   };
 }
 

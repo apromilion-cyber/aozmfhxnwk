@@ -80,6 +80,15 @@ describe('M19.1 계승 기록 v5 chronicle', () => {
     const fresh = recordLife(first, ended(3, '병'), content).legacy.chronicle!;
     expect(fresh.timeline.map((t) => t.text.split(' ')[0])).toEqual(['병']);
   });
+
+  it('M19.2 생애 사이의 세월(era.history)이 이번 생애 줄 앞에 들어간다', () => {
+    const first = recordLife(emptyLegacy(), ended(1, '갑'), content).legacy;
+    const cont = ended(2, '을');
+    cont.era = { year: 57, chronicle: true, history: [{ year: 50, text: '무당파가 쇠락했다' }] };
+    const t = recordLife(first, cont, content).legacy.chronicle!.timeline;
+    expect(t.map((x) => x.year)).toEqual([37, 50, 57]);
+    expect(t[1]!.text).toBe('무당파가 쇠락했다');
+  });
 });
 
 const chronicleChoices = () => ({ ...defaultChoices(content), chronicle: true });
@@ -99,7 +108,7 @@ describe('M19.1 같은 강호의 N년 뒤로 이어 가기', () => {
     expect(() => buildSetup(emptyLegacy(), chronicleChoices(), content)).toThrow(LegacyError);
   });
 
-  it('지도·세력값·인물을 잇고, 인물은 새 주인공을 모른다, 20년 뒤', () => {
+  it('지도를 잇고 세월을 압축해 돌린 세력·인물로 20년 뒤, 인물은 새 주인공을 모른다', () => {
     const last = ended();
     last.npcs[1]!.relation = 60;
     last.npcs[1]!.memory.push({ kind: 'favor', amount: 30, cause: '은혜', day: 1 });
@@ -110,12 +119,17 @@ describe('M19.1 같은 강호의 N년 뒤로 이어 가기', () => {
     expect(setup.chronicle?.year).toBe(57);
     expect(setup.disciples).toEqual([]);
     const s = heirOf(legacy);
-    expect(s.era).toEqual({ year: 57, chronicle: true });
+    expect(s.era).toMatchObject({ year: 57, chronicle: true });
     expect(s.world.start).toEqual(last.world.start);
     expect(s.world.sites).toEqual(last.world.sites);
-    expect(s.factions[0]).toMatchObject({ id: last.factions[0]!.id, power: 77, playerRep: 0 });
-    const alive = last.npcs.filter((n) => n.alive).map((n) => n.id);
-    expect(s.npcs.map((n) => n.id)).toEqual(alive);
+    expect(s.factions[0]).toMatchObject({ id: last.factions[0]!.id, playerRep: 0 });
+    expect(s.factions.map((f) => f.power)).not.toEqual(last.factions.map((f) => f.power));
+    const alive = new Set(last.npcs.filter((n) => n.alive).map((n) => n.id));
+    const kept = s.npcs.filter((n) => alive.has(n.id)).length;
+    expect(kept).toBeGreaterThan(0);
+    expect(kept).toBeLessThan(alive.size);
+    expect(s.era.history?.every((h) => h.year > 37 && h.year <= 57)).toBe(true);
+    expect(s.npcs.filter((n) => !alive.has(n.id)).every((n) => n.relation === 0)).toBe(true);
     expect(s.npcs.every((n) => n.relation === 0 && n.memory.length === 0)).toBe(true);
     expect(s.player.name).toBe('후대');
     expect(heirOf(legacy)).toEqual(s);
@@ -129,9 +143,10 @@ describe('M19.1 같은 강호의 N년 뒤로 이어 가기', () => {
       { npcId: last.npcs[2]!.id, bond: 'friend' },
     ];
     const s = heirOf(recordLife(emptyLegacy(), last, content).legacy);
-    expect(s.npcs.find((n) => n.id === last.npcs[1]!.id)!.ties).toEqual([
-      { npcId: last.npcs[2]!.id, bond: 'friend' },
-    ]);
+    // 세월 압축(M19.2) 동안 죽은 이도 있다: 남은 인물의 관계는 모두 남은 인물을 가리킨다
+    const ids = new Set(s.npcs.map((n) => n.id));
+    expect(ids.has(dead)).toBe(false);
+    expect(s.npcs.every((n) => n.ties.every((t) => ids.has(t.npcId)))).toBe(true);
   });
 
   it('스냅샷에 없던 가문 문파는 이어 간 강호에 본거지를 세운다', () => {

@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - 엔진 순수·결정론. 세이브 v15 그대로(`era.history` 선택 필드). 기존 픽스처 수정 금지.
-- `balance.chronicle` += `{ powerSwing: 15, leaderChance: 0.15, deathChance: 0.04, expPerYear: 25 }`.
+- `balance.chronicle` += `{ powerSwing: 10, leaderChance: 0.15, deathChance: 0.04, expPerYear: 25 }`.
 - 새 강호 모드의 난수·결과 그대로(시뮬 2000판 전후 같음).
 
 ## Review Focus

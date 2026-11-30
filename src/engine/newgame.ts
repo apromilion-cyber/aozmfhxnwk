@@ -17,6 +17,7 @@ import { distance, zoneAt } from '../world/generate.js';
 import { FAMILY_SECT_ID, familyFaction, withStateContent } from './family.js';
 import { addRumor } from './rumor.js';
 import { seatNewFactions } from './seat.js';
+import { compressYears } from './chronicle.js';
 import type { FactionState, Npc } from './state.js';
 
 /**
@@ -34,9 +35,12 @@ export function newGame(
   const content = withStateContent(raw, setup.familySect, setup.createdArts);
   const root = new Rng(seed);
   const past = setup.chronicle; // M19.1: 이어 가는 강호 (없으면 새로 만든다)
-  const world = past
-    ? structuredClone(past.snapshot.world)
-    : generateWorld(root.fork('world'), content);
+  // M19.2: 생애 사이의 세월을 압축해 돌린다 (fork 는 순수라 다른 스트림은 그대로)
+  const gap = content.balance.chronicle.gapYears;
+  const aged = past
+    ? compressYears(past.snapshot, past.year - gap, gap, seed, root.fork('chronicle'), content)
+    : null;
+  const world = aged ? aged.snapshot.world : generateWorld(root.fork('world'), content);
   const legendRng = root.fork('legends');
   // shortcut: 무덤 자리를 고른 뒤 새 가문 문파 본거지를 세워 드물게 겹칠 수 있다, 문제가 되면 seat 를 먼저
   const legends = placeLegends(legendRng, world, content, setup.legends);
@@ -48,7 +52,13 @@ export function newGame(
         ...discipleNpcs(legendRng, world, content, setup.disciples, setup.lineage !== null),
       ];
   const freshIds = new Set(fresh.map((n) => n.id));
-  const kept = past ? inheritedNpcs(past.snapshot.npcs).filter((n) => !freshIds.has(n.id)) : [];
+  const kept = aged ? inheritedNpcs(aged.snapshot.npcs).filter((n) => !freshIds.has(n.id)) : [];
+  // 세월 동안 새로 난 인물도 강호의 관계(혈육·벗)를 새로 맺는다
+  const tied = new Set(freshIds);
+  if (past) {
+    const before = new Set(past.snapshot.npcs.map((n) => n.id));
+    for (const n of kept) if (!before.has(n.id)) tied.add(n.id);
+  }
   const state: GameState = {
     version: SAVE_VERSION,
     seed,
@@ -65,8 +75,8 @@ export function newGame(
     world,
     explored: world.tiles.map(() => false),
     territory: [],
-    factions: past
-      ? inheritedFactions(past.snapshot.factions)
+    factions: aged
+      ? inheritedFactions(aged.snapshot.factions)
       : content.factions.map((f) => ({
           id: f.id,
           power: f.power,
@@ -110,12 +120,12 @@ export function newGame(
     familySect: setup.familySect,
     ownSect: null,
     era: past
-      ? { year: past.year, chronicle: true }
+      ? { year: past.year, chronicle: true, history: aged!.history }
       : { year: content.balance.chronicle.startYear, chronicle: false },
   };
   if (past) seatNewFactions(state, content); // 스냅샷 뒤에 생긴 세력 (새 가문 문파 등)
   applySetup(state, content, setup);
-  assignTies(state.npcs, seed, freshIds, content.balance.bonds);
+  assignTies(state.npcs, seed, tied, content.balance.bonds);
   noteZone(state);
   state.territory = computeTerritory(state, content);
   const ctx = new Ctx(state, raw);
