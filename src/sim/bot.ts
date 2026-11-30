@@ -129,16 +129,20 @@ export function heuristicCommand(
     return combatAttack(s, c, rng);
   }
   // 엔딩: 큰 엔딩은 조건이 되면 바로, 은거는 오래 산 뒤 가끔
-  if (s.status === 'exploring' && style.voluntaryEnds) {
+  // 엔딩을 고르지 않는 봇(LONG_BOT)도 문파는 이끈다 — 맺지 않고 끝까지 (M18.7)
+  if (s.status === 'exploring') {
     const site = siteAt(s.world, p.x, p.y);
     const topRank = (sect: NonNullable<typeof p.sect>) =>
       sect.rank >= getFaction(c, sect.factionId).ranks.length - 1;
     if (s.ownSect) {
-      if (s.day - s.ownSect.foundedDay >= BOT_LEAD_DAYS) return { type: 'found', confirm: true };
+      if (style.voluntaryEnds && s.day - s.ownSect.foundedDay >= BOT_LEAD_DAYS)
+        return { type: 'found', confirm: true };
     } else if (site?.kind === 'town' && (!p.sect || topRank(p.sect)) && bestEnding(s, c, 'found'))
-      return leadsSect(s)
+      return !style.voluntaryEnds || leadsSect(s)
         ? { type: 'found', confirm: false, lead: true }
         : { type: 'found', confirm: true };
+  }
+  if (s.status === 'exploring' && style.voluntaryEnds) {
     const retire = bestEnding(s, c, 'retire');
     const days = s.tick / c.balance.ticksPerDay;
     if (retire && (retire.priority >= 30 || (days >= 45 && rng.chance(0.01))))
@@ -401,7 +405,7 @@ function bondCommand(s: GameState, c: Content): Command | null {
 }
 
 /** 봇이 문파를 세운 뒤 창파 엔딩으로 맺기까지의 날수 */
-// shortcut: 고정 20일 — M18.7에서 경영 지표·생존 곡선을 보고 정하기
+// M18.7: 기본 봇은 기준선(생존 중앙값·창파 엔딩 비율)을 지키려 20일 그대로. 경영 지표는 끝까지 이끄는 LONG_BOT으로 본다
 const BOT_LEAD_DAYS = 20;
 
 /** 창파 조건이 되면 이 시드의 봇은 엔딩 대신 문파를 이끈다 (절반) */

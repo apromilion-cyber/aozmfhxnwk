@@ -69,6 +69,28 @@ export interface RunSummary {
   party: PartySummary;
   /** M17.7: 인연 */
   bonds: BondsSummary;
+  /** M18.7: 문파와 세력 */
+  factions: FactionSummary;
+}
+
+export interface FactionSummary {
+  /** 창파했는가(엔딩이든 이끌기든) · 문파를 이끌었는가 · 이끈 날 수 */
+  founded: boolean;
+  led: boolean;
+  ledDays: number;
+  /** 문도 수 최댓값 · 끝난 지휘 전쟁 수 · 그중 이긴 수 */
+  peakMembers: number;
+  wars: number;
+  warsWon: number;
+  /** 가장 강한 세력이 바뀐 횟수 (날마다 본다) */
+  topChanges: number;
+}
+
+/** 세력값이 가장 큰 세력 (같으면 목록 앞) */
+export function topFactionId(s: GameState): string | null {
+  let best: GameState['factions'][number] | undefined;
+  for (const f of s.factions) if (!best || f.power > best.power) best = f;
+  return best?.id ?? null;
 }
 
 export interface BondsSummary {
@@ -169,7 +191,26 @@ export function summarizeRun(i: number, c: Content, opts: RunOptions = {}): RunS
   };
   const withCompanion = new Set<number>();
   let lastGroup = false;
+  const factions = { peakMembers: 0, wars: 0, warsWon: 0, topChanges: 0 };
+  let top: string | null | undefined;
+  let topDay = -1;
+  let warOpen = false;
   const observe = (s: GameState) => {
+    if (s.day !== topDay) {
+      topDay = s.day;
+      const now = topFactionId(s);
+      if (top !== undefined && now !== top) factions.topChanges++;
+      top = now;
+    }
+    const o = s.ownSect;
+    if (o) {
+      factions.peakMembers = Math.max(factions.peakMembers, o.members.length);
+      if (o.war?.done && warOpen) {
+        factions.wars++;
+        if (o.war.won) factions.warsWon++;
+      }
+      warOpen = !!o.war && !o.war.done;
+    }
     if (s.status === 'event' && prevStatus !== 'event') fortunes++;
     // 직전 상태가 전투였으면 이번 명령은 전투 중에 낸 것이다
     if (prevStatus === 'combat') party.combatCommands++;
@@ -273,6 +314,14 @@ export function summarizeRun(i: number, c: Content, opts: RunOptions = {}): RunS
       disciples: p.disciples.length,
       lessons: p.disciples.reduce((a, d) => a + d.lessons, 0),
       secrets: p.flags.filter((f) => f.startsWith('secret:')).length,
+    },
+    factions: {
+      ...factions,
+      founded: !!state.record.sectName,
+      led: !!state.ownSect,
+      ledDays: state.ownSect
+        ? Math.max(0, Math.floor(dayOf(state, c)) - state.ownSect.foundedDay)
+        : 0,
     },
     wide: {
       zones: [...state.record.zones],

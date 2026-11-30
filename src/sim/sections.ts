@@ -483,6 +483,96 @@ export const bondsSection: Section = {
   },
 };
 
+/** 문파와 세력의 수치 (M18.7) */
+export interface FactionStats {
+  runs: number;
+  /** 창파한 판 수 · 그중 문파를 이끈 비율 */
+  founded: number;
+  ledShare: number;
+  /** 이끈 판: 존속 일수 중앙값 · 문도 최대 평균 · 판당 끝난 전쟁 · 전쟁 승률 */
+  ledDays: number;
+  peakMembers: number;
+  warsPerLed: number;
+  warWinRate: number;
+  /** 가장 강한 세력이 1회 이상 바뀐 판 비율(`minDays` 이상 산 판에서) · 판당 교체 횟수 */
+  changedShare: number;
+  changesPerRun: number;
+}
+
+const median = (xs: number[]) => {
+  const s = [...xs].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length === 0 ? 0 : s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
+};
+
+export function factionStats(runs: readonly RunSummary[], minDays = 0): FactionStats {
+  const founded = runs.filter((r) => r.factions.founded);
+  const led = runs.filter((r) => r.factions.led);
+  const sum = (xs: readonly RunSummary[], f: (r: RunSummary) => number) =>
+    xs.reduce((a, r) => a + f(r), 0);
+  const wars = sum(led, (r) => r.factions.wars);
+  const lived = runs.filter((r) => r.days >= minDays);
+  return {
+    runs: runs.length,
+    founded: founded.length,
+    ledShare: ratio(led.length, founded.length),
+    ledDays: median(led.map((r) => r.factions.ledDays)),
+    peakMembers: ratio(
+      sum(led, (r) => r.factions.peakMembers),
+      led.length,
+    ),
+    warsPerLed: ratio(wars, led.length),
+    warWinRate: ratio(
+      sum(led, (r) => r.factions.warsWon),
+      wars,
+    ),
+    changedShare: ratio(lived.filter((r) => r.factions.topChanges > 0).length, lived.length),
+    changesPerRun: ratio(
+      sum(runs, (r) => r.factions.topChanges),
+      runs.length,
+    ),
+  };
+}
+
+const factionLines = (label: string, f: FactionStats, lived: string): string[] => [
+  `- ${label} ${f.runs}판: 창파한 판 ${f.founded} · 그중 경영을 고른 비율 ${pct(f.ledShare)}`,
+  `- 이끈 판: 문파 존속 일수 중앙값 ${f.ledDays.toFixed(1)}일 · 문도 최대 평균 ${f.peakMembers.toFixed(1)}명 · 판당 지휘 전쟁 ${f.warsPerLed.toFixed(2)}번 · 승률 ${pct(f.warWinRate)}`,
+  `- 가장 강한 세력이 1회 이상 바뀐 판 ${pct(f.changedShare)}(${lived}) · 판당 교체 ${f.changesPerRun.toFixed(2)}번`,
+];
+
+/** 문파와 세력 (M18.7): 경영을 고른 비율, 문파 존속 일수, 세력 판도 다양성 */
+export const factionsSection: Section = {
+  id: 'factions',
+  title: '문파와 세력',
+  ready: (input) => input.runs.length > 0,
+  console: ({ runs, long }) => {
+    const b = factionStats(runs);
+    const l = factionStats(long, LONG_RUN_DAYS);
+    const tail = long.length
+      ? ` · 오래 버티는 봇: 창파 ${l.founded}판 · 존속 중앙값 ${l.ledDays.toFixed(0)}일 · 판당 전쟁 ${l.warsPerLed.toFixed(2)} · ${LONG_RUN_DAYS}일 판 판도 교체 ${pct(l.changedShare)}`
+      : '';
+    return [
+      `문파와 세력: 창파 ${b.founded}판 중 경영 ${pct(b.ledShare)} · 판도 교체 ${pct(b.changedShare)}${tail}`,
+    ];
+  },
+  markdown: ({ runs, long }) => {
+    const out = [
+      `M18 완료 기준: 창파한 생애 중 30% 이상이 경영을 고름 · ${LONG_RUN_DAYS}일 판에서 가장 강한 세력이 1회 이상 바뀌는 비율 30% 이상 · 확장 크기에서 틱 < 16ms(틱은 \`npm run bench\`로 잰다, 시뮬은 시간을 보지 않음).`,
+      '',
+      ...factionLines('기본 봇', factionStats(runs), '모든 판'),
+    ];
+    if (long.length)
+      out.push(
+        ...factionLines(
+          '오래 버티는 봇',
+          factionStats(long, LONG_RUN_DAYS),
+          `${LONG_RUN_DAYS}일까지 산 판`,
+        ),
+      );
+    return out;
+  },
+};
+
 /** 등록된 섹션 (순서대로 출력) */
 export const SECTIONS: readonly Section[] = [
   lateCurveSection,
@@ -491,6 +581,7 @@ export const SECTIONS: readonly Section[] = [
   lateGrowthSection,
   partySection,
   bondsSection,
+  factionsSection,
 ];
 
 export function renderSections(
