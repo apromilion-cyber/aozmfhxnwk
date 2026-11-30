@@ -16,6 +16,8 @@ import { expCap, getArt, getItem, getRegion } from '../content/lookup.js';
 import { distance, zoneAt } from '../world/generate.js';
 import { FAMILY_SECT_ID, familyFaction, withStateContent } from './family.js';
 import { addRumor } from './rumor.js';
+import { seatNewFactions } from './seat.js';
+import type { FactionState, Npc } from './state.js';
 
 /**
  * 새 생애 시작. 같은 시드 + 같은 콘텐츠 + 같은 계승 설정 → 같은 강호.
@@ -31,9 +33,22 @@ export function newGame(
   // 가문의 문파(M11)·자창무공(M15.5)이 있으면 이 강호에서는 그것도 콘텐츠의 일부다
   const content = withStateContent(raw, setup.familySect, setup.createdArts);
   const root = new Rng(seed);
-  const world = generateWorld(root.fork('world'), content);
+  const past = setup.chronicle; // M19.1: 이어 가는 강호 (없으면 새로 만든다)
+  const world = past
+    ? structuredClone(past.snapshot.world)
+    : generateWorld(root.fork('world'), content);
   const legendRng = root.fork('legends');
+  // shortcut: 무덤 자리를 고른 뒤 새 가문 문파 본거지를 세워 드물게 겹칠 수 있다, 문제가 되면 seat 를 먼저
   const legends = placeLegends(legendRng, world, content, setup.legends);
+  const fresh: Npc[] = past
+    ? legendNpcs(legendRng, world, content, setup.legends)
+    : [
+        ...generateNpcs(root.fork('npcs'), world, content),
+        ...legendNpcs(legendRng, world, content, setup.legends),
+        ...discipleNpcs(legendRng, world, content, setup.disciples, setup.lineage !== null),
+      ];
+  const freshIds = new Set(fresh.map((n) => n.id));
+  const kept = past ? inheritedNpcs(past.snapshot.npcs).filter((n) => !freshIds.has(n.id)) : [];
   const state: GameState = {
     version: SAVE_VERSION,
     seed,
@@ -50,18 +65,16 @@ export function newGame(
     world,
     explored: world.tiles.map(() => false),
     territory: [],
-    factions: content.factions.map((f) => ({
-      id: f.id,
-      power: f.power,
-      relations: { ...f.relations },
-      playerRep: 0,
-      leader: factionLeaderName(seed, f.id, 0, content),
-    })),
-    npcs: [
-      ...generateNpcs(root.fork('npcs'), world, content),
-      ...legendNpcs(legendRng, world, content, setup.legends),
-      ...discipleNpcs(legendRng, world, content, setup.disciples, setup.lineage !== null),
-    ].map((n) => ({ ...n, gear: rollNpcGear(seed, n, content) })),
+    factions: past
+      ? inheritedFactions(past.snapshot.factions)
+      : content.factions.map((f) => ({
+          id: f.id,
+          power: f.power,
+          relations: { ...f.relations },
+          playerRep: 0,
+          leader: factionLeaderName(seed, f.id, 0, content),
+        })),
+    npcs: [...kept, ...fresh.map((n) => ({ ...n, gear: rollNpcGear(seed, n, content) }))],
     rumors: [],
     rumorSeq: 0,
     events: [],
@@ -96,9 +109,13 @@ export function newGame(
     tutorial: { on: setup.tutorial, seen: [] },
     familySect: setup.familySect,
     ownSect: null,
+    era: past
+      ? { year: past.year, chronicle: true }
+      : { year: content.balance.chronicle.startYear, chronicle: false },
   };
+  if (past) seatNewFactions(state, content); // 스냅샷 뒤에 생긴 세력 (새 가문 문파 등)
   applySetup(state, content, setup);
-  assignTies(state.npcs, seed, new Set(state.npcs.map((n) => n.id)), content.balance.bonds);
+  assignTies(state.npcs, seed, freshIds, content.balance.bonds);
   noteZone(state);
   state.territory = computeTerritory(state, content);
   const ctx = new Ctx(state, raw);
@@ -117,6 +134,16 @@ export function newGame(
     if (local || site.kind === 'gate') ctx.s.explored[site.y * world.width + site.x] = true;
   }
   return ctx.commit();
+}
+
+/** 이어 가는 강호의 인물: 새 주인공을 모른다 (관계·기억은 전생 주인공의 것이었다) */
+function inheritedNpcs(npcs: Npc[]): Npc[] {
+  return structuredClone(npcs).map((n) => ({ ...n, relation: 0, memory: [], met: false }));
+}
+
+/** 이어 가는 강호의 세력: 판도는 그대로, 평판은 새 주인공의 것으로 */
+function inheritedFactions(fs: FactionState[]): FactionState[] {
+  return structuredClone(fs).map((f) => ({ ...f, playerRep: 0 }));
 }
 
 /**

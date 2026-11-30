@@ -266,6 +266,11 @@ export const MIGRATIONS: Record<number, (old: Raw, content: Content) => Raw> = {
   }),
   // v13 → v14 (M18.1): 이 생애에 이끄는 문파 (옛 생애에는 없다)
   13: (old) => ({ ...old, ownSect: null }),
+  // v14 → v15 (M19.1): 연대기 모드. 옛 생애는 모두 영화 37년의 새 강호였다.
+  14: (old, content) => ({
+    ...old,
+    era: { year: content.balance.chronicle.startYear, chronicle: false },
+  }),
 };
 
 /** v12→v13: 인물에 빈 기억과 관계를 붙이고 M17.2 규칙으로 관계를 채운다. */

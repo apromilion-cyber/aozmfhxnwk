@@ -1,5 +1,5 @@
 /** 새 생애 준비: 전생 기억·후손·선택 비용·`buildSetup`. `legacy.ts`에서 분리. */
-import { LegacyError, type Legacy } from './legacy.js';
+import { LegacyError, type Chronicle, type Legacy } from './legacy.js';
 import { unlockedContent } from './legacy-unlock.js';
 import { type Content, type Stats, type Start } from '../content/schema.js';
 import { getEnding } from '../content/lookup.js';
@@ -81,6 +81,8 @@ export interface LifeChoices {
   startFactionId?: string | null;
   memories: string[]; // 전생 기억으로 되살릴 무공 id
   heir: boolean;
+  /** M19.1: 마지막 생애의 강호를 gapYears 뒤로 이어 간다 (false = 새 강호) */
+  chronicle: boolean;
 }
 
 export const defaultChoices = (c: Content): LifeChoices => ({
@@ -90,6 +92,7 @@ export const defaultChoices = (c: Content): LifeChoices => ({
   startFactionId: null,
   memories: [],
   heir: false,
+  chronicle: false,
 });
 
 /** newGame 에 넘기는 생애 설정. 계승 기록 없이도(=기본값) 게임을 시작할 수 있다. */
@@ -113,6 +116,8 @@ export interface LifeSetup {
   createdArts: CreatedArt[];
   /** 첫 생애 안내(튜토리얼)를 띄울지. UI 가 정한다. */
   tutorial: boolean;
+  /** M19.1: 이어 가는 강호 (null = 새 강호). year 는 이번 생애의 해 */
+  chronicle: { year: number; snapshot: Chronicle['snapshot'] } | null;
 }
 
 /** 지난 생애 중 이번 강호에 전해지는 것 */
@@ -156,6 +161,7 @@ export function emptySetup(): LifeSetup {
     familySect: null,
     createdArts: [],
     tutorial: false,
+    chronicle: null,
   };
 }
 
@@ -289,7 +295,15 @@ export function buildSetup(
     for (const id of heir.arts) if (!setup.arts.includes(id)) setup.arts.push(id);
   }
   setup.legends = legendSeeds(legacy, c);
-  setup.disciples = discipleSeeds(legacy, c);
+  if (ch.chronicle) {
+    const past = legacy.chronicle ?? fail('이어 갈 강호가 없다');
+    setup.chronicle = {
+      year: past.year + c.balance.chronicle.gapYears,
+      snapshot: structuredClone(past.snapshot),
+    };
+  }
+  // 이어 가는 강호에서는 살아남은 제자가 이미 그 강호의 인물이다
+  setup.disciples = ch.chronicle ? [] : discipleSeeds(legacy, c);
   setup.familySect = familySectSeed(legacy, c);
   setup.createdArts = [...legacy.createdArts];
 

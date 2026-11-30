@@ -280,6 +280,7 @@ describe('세이브 마이그레이션 v11 → v12 (M16 동료와 전투 참가�
       player: { ...raw.player, companions: [], ...M17 },
       record: { ...raw.record, bonds: { repaid: 0, avenged: 0, spread: 0 } },
       ownSect: null,
+      era: { year: 37, chronicle: false },
     });
     expect(game().player.companions).toEqual([]);
   });

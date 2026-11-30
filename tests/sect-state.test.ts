@@ -13,8 +13,8 @@ const fixture = (v: number) =>
   readFileSync(new URL(`./fixtures/save-v${v}.json`, import.meta.url), 'utf8');
 
 describe('M18.1 문파 상태', () => {
-  it('세이브 v14, 새 게임과 v13 변환은 문파가 없다', () => {
-    expect(SAVE_VERSION).toBe(14);
+  it('세이브 v14+, 새 게임과 v13 변환은 문파가 없다', () => {
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(14);
     expect(game(1).ownSect).toBeNull();
     expect(deserialize(fixture(13), content).ownSect).toBeNull();
   });

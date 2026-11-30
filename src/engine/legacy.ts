@@ -5,14 +5,21 @@ import { resolveEnding } from './ending.js';
 import { foundedSect } from './family.js';
 import { npcRealmIndex } from './npc.js';
 import { unlockedContent, type Unlocked } from './legacy-unlock.js';
-import { CreatedArtSchema, FoeSchema, type GameState } from './state.js';
+import {
+  CreatedArtSchema,
+  FactionStateSchema,
+  FoeSchema,
+  NpcSchema,
+  WorldSchema,
+  type GameState,
+} from './state.js';
 
 /**
  * 계승(繼承): 생애와 생애 사이에 남는 것.
  * 세이브(한 생애)와 달리 영구 죽음으로 지워지지 않으며, 별도 파일에 저장된다.
  * 이 모듈은 순수 함수만 담는다. 파일 IO 는 ui/storage.ts 가 맡는다.
  */
-export const LEGACY_VERSION = 4;
+export const LEGACY_VERSION = 5;
 
 export const LifeRecordSchema = z.object({
   name: z.string(),
@@ -53,12 +60,26 @@ export const LifeRecordSchema = z.object({
 });
 export type LifeRecord = z.infer<typeof LifeRecordSchema>;
 
+/** M19.1 (v5): 마지막 생애가 끝난 강호 (연대기 모드로 이어 갈 수 있다) */
+export const ChronicleSchema = z.object({
+  year: z.number().int(), // 그 생애가 끝난 해 (연호 영화)
+  snapshot: z.object({
+    world: WorldSchema,
+    factions: z.array(FactionStateSchema),
+    npcs: z.array(NpcSchema), // 살아 있던 인물만
+  }),
+  /** 강호 연표 (오래된 것부터). M19.3에서 사건을 더한다 */
+  timeline: z.array(z.object({ year: z.number().int(), text: z.string() })),
+});
+export type Chronicle = z.infer<typeof ChronicleSchema>;
+
 export const LegacySchema = z.object({
   version: z.literal(LEGACY_VERSION),
   points: z.number().int().min(0), // 쓰지 않고 남은 계승 포인트
   lives: z.array(LifeRecordSchema), // 오래된 생애부터
   /** M15.5 (v3): 가문이 세운 자창무공의 정의 (오래된 것부터, balance.create.keep 개까지) */
   createdArts: z.array(CreatedArtSchema),
+  chronicle: ChronicleSchema.nullable(),
 });
 export type Legacy = z.infer<typeof LegacySchema>;
 
@@ -70,6 +91,7 @@ export const emptyLegacy = (): Legacy => ({
   points: 0,
   lives: [],
   createdArts: [],
+  chronicle: null,
 });
 
 type Raw = Record<string, unknown>;
@@ -100,6 +122,8 @@ export const LEGACY_MIGRATIONS: Record<number, (old: Raw) => Raw> = {
       disciples: [],
     })),
   }),
+  // v4 → v5 (M19.1): 연대기. 옛 기록에는 강호가 남아 있지 않다 (다음 생애가 끝나야 이을 수 있다).
+  4: (old) => ({ ...old, version: 5, chronicle: null }),
 };
 
 export function migrateLegacy(raw: unknown): unknown {
@@ -210,6 +234,21 @@ export function lifeRecord(s: GameState, c: Content): LifeRecord {
   };
 }
 
+/** 끝난 생애의 강호: 지도·세력·살아 있는 인물을 복사하고 연표에 한 줄 (이어 온 강호면 이어 붙임) */
+function chronicleOf(legacy: Legacy, s: GameState, c: Content, record: LifeRecord): Chronicle {
+  const prev = s.era.chronicle ? (legacy.chronicle?.timeline ?? []) : [];
+  const line = { year: s.era.year, text: `${record.name} — ${getEnding(c, record.endingId).name}` };
+  return {
+    year: s.era.year,
+    snapshot: structuredClone({
+      world: s.world,
+      factions: s.factions,
+      npcs: s.npcs.filter((n) => n.alive),
+    }),
+    timeline: [...prev, line],
+  };
+}
+
 /** 생애를 계승 기록에 더한다. 새로 열린 것들을 함께 돌려준다. */
 export function recordLife(
   legacy: Legacy,
@@ -227,6 +266,7 @@ export function recordLife(
     points: legacy.points + record.points,
     lives: [...legacy.lives, record],
     createdArts: created,
+    chronicle: chronicleOf(legacy, s, c, record),
   };
   const before = unlockedContent(legacy, c);
   const after = unlockedContent(next, c);

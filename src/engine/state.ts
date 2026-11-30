@@ -12,7 +12,7 @@ import {
 } from './state-world.js';
 
 /** 세이브 포맷 버전. 구조 변경 시 반드시 올리고 migrations.ts 에 마이그레이션을 추가한다. */
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 
 /** 용도별 RNG 스트림. 한 시스템의 변경이 다른 시스템의 난수열을 흔들지 않게 분리한다. */
 export const RNG_STREAMS = ['encounter', 'combat', 'growth', 'narration', 'world'] as const;
@@ -180,6 +180,8 @@ export const GameStateSchema = z.object({
     .nullable(),
   /** M18: 이 생애에 세워 이끄는 문파 (창파 이끌기). 문도는 강호 인물이 아닌 가벼운 기록 */
   ownSect: OwnSectSchema.nullable(),
+  /** M19.1: 이 생애의 해(연호 영화)와 전생의 강호를 이어 왔는지 (연대기 모드) */
+  era: z.object({ year: z.number().int(), chronicle: z.boolean() }),
   /** M18.3: 끊긴 상단 길 (길 목록은 지도에서 정해진다, trade.ts). 선택 필드라 세이브 버전 그대로 */
   tradeCuts: z
     .array(z.object({ routeId: z.string(), untilDay: z.number().int(), byPlayer: z.boolean() }))
