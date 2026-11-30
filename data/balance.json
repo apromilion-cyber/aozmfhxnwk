@@ -33,7 +33,14 @@
     "maxChildren": 3
   },
   "sectLead": { "startInfluence": 20 },
-  "chronicle": { "startYear": 37, "gapYears": 20 },
+  "chronicle": {
+    "startYear": 37,
+    "gapYears": 20,
+    "powerSwing": 15,
+    "leaderChance": 0.15,
+    "deathChance": 0.04,
+    "expPerYear": 25
+  },
   "sectManage": {
     "recruitCost": 30,
     "maxMembers": 6,

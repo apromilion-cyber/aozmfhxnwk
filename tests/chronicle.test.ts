@@ -26,7 +26,7 @@ describe('M19.1 세이브 v15 era', () => {
   it('새 강호는 영화 37년, 이어 온 강호가 아님', () => {
     expect(SAVE_VERSION).toBe(15);
     expect(game(1).era).toEqual({ year: content.balance.chronicle.startYear, chronicle: false });
-    expect(content.balance.chronicle).toEqual({ startYear: 37, gapYears: 20 });
+    expect(content.balance.chronicle).toMatchObject({ startYear: 37, gapYears: 20 });
   });
 
   it('v14 세이브는 영화 37년 새 강호로 변환', () => {

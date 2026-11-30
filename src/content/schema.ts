@@ -691,7 +691,14 @@ export const BalanceSchema = z.object({
   /** M18.1: 창파 이끌기 — 본산 마을의 첫 영향력 */
   sectLead: z.object({ startInfluence: z.number().int().min(0).max(100) }),
   /** M19.1 연대기: 새 강호의 해, 이어 가는 강호가 건너뛰는 해 */
-  chronicle: z.object({ startYear: z.number().int(), gapYears: z.number().int().min(1) }),
+  chronicle: z.object({
+    startYear: z.number().int(),
+    gapYears: z.number().int().min(1),
+    powerSwing: z.number().int().min(0),
+    leaderChance: z.number().min(0).max(1),
+    deathChance: z.number().min(0).max(1),
+    expPerYear: z.number().int().min(0),
+  }),
   /** M18.2: 문파 경영 — 모집·수련·임무·주 정산 */
   sectManage: z.object({
     recruitCost: z.number().int().min(0),
