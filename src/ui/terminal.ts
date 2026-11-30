@@ -16,12 +16,16 @@ import {
   readSave,
   readSettings,
   recoverLifeChange,
+  savePath,
+  legacyPath,
+  slotSummary,
   writeHistory,
   writeSave,
   writeSettings,
 } from './storage.js';
 import { formatLine, paint, parseMode, type DisplayMode } from './display.js';
 import { statusBar } from './statusbar.js';
+import { SLOT_COUNT, slotDir } from './paths.js';
 import { writeCrashReport } from './crash.js';
 import {
   buildSetup,
@@ -52,6 +56,8 @@ export interface TerminalOptions {
   mode: DisplayMode;
   /** 실행 인자로 모드를 명시했으면 저장된 설정보다 우선한다 */
   modeForced: boolean;
+  /** 세이브 칸 (`--slot N`). null이면 시작할 때 고른다 */
+  slot: number | null;
 }
 
 /** 진행 중인 생애의 상태 (인자 자동완성용). 생애 밖에서는 null. */
@@ -81,22 +87,25 @@ export async function runTerminal(content: Content, opts: TerminalOptions): Prom
   const seedArg = opts.seed;
   try {
     let fixedSeed = seedArg ? Rng.hashSeed(seedArg) : null;
-    if (recoverLifeChange(content)) print(['중단된 생애 기록을 복구했다.']);
-    const loaded = readLegacy();
+    const slot = opts.slot ?? (await chooseSlot(io, content));
+    if (slot === null) return;
+    const dir = slotDir(slot);
+    if (recoverLifeChange(content, dir)) print(['중단된 생애 기록을 복구했다.']);
+    const loaded = readLegacy(legacyPath(dir));
     if (loaded.warning) print([tint('red', loaded.warning)]);
     let legacy = loaded.legacy;
     for (;;) {
-      let state = await tryContinue(io, content);
+      let state = await tryContinue(io, content, dir);
       if (!state) {
         const created = await createCharacter(io, content, legacy, fixedSeed);
         if (!created) return;
         ({ state, legacy } = created);
-        persistLifeChange(legacy, state);
+        persistLifeChange(legacy, state, dir);
       }
       fixedSeed = null; // 고정 시드는 첫 판에만 적용
-      const ended = await play(io, state, content);
+      const ended = await play(io, state, content, dir);
       if (!ended) return;
-      legacy = settleLife(legacy, ended, content);
+      legacy = settleLife(legacy, ended, content, dir);
       const again = await io.ask(tint('yellow', '\n다시 환생하겠는가? (y/n) '));
       if (again?.trim().toLowerCase() !== 'y') return;
     }
@@ -112,9 +121,10 @@ function settleLife(
   legacy: Legacy,
   { state, messages }: ReturnType<typeof step>,
   content: Content,
+  dir: string,
 ): Legacy {
   const { legacy: next, record, newlyUnlocked } = recordLife(legacy, state, content);
-  persistLifeChange(next, null);
+  persistLifeChange(next, null, dir);
   const fresh = [
     ...newlyUnlocked.backgrounds.map((x) => `출신 「${x.name}」`),
     ...newlyUnlocked.perks.map((x) => `계승 특성 「${x.name}」`),
@@ -132,10 +142,22 @@ function settleLife(
   return next;
 }
 
-async function tryContinue(io: Prompter, content: Content): Promise<GameState | null> {
-  if (!hasSave()) return null;
+/** 칸 고르기 (M20.3): 칸마다 세이브·계승 기록이 따로다. Enter는 1칸 */
+async function chooseSlot(io: Prompter, content: Content): Promise<number | null> {
+  print(['', '어느 칸에서 하겠는가? (칸마다 가문과 강호가 따로다)']);
+  for (let n = 1; n <= SLOT_COUNT; n++) print([`  ${n}. ${slotSummary(slotDir(n), content)}`]);
+  for (;;) {
+    const ans = await io.ask('칸 번호 (Enter: 1) > ');
+    if (ans === null) return null;
+    const n = ans.trim() === '' ? 1 : Number(ans.trim());
+    if (Number.isInteger(n) && n >= 1 && n <= SLOT_COUNT) return n;
+  }
+}
+
+async function tryContinue(io: Prompter, content: Content, dir: string): Promise<GameState | null> {
+  if (!hasSave(savePath(dir))) return null;
   try {
-    const state = readSave(content);
+    const state = readSave(content, savePath(dir));
     const ans = await io.ask('저장된 생애가 있다. 이어서 하겠는가? (y/n) ');
     return ans?.trim().toLowerCase() === 'y' ? state : null;
   } catch (err) {
@@ -300,6 +322,7 @@ async function play(
   io: Prompter,
   initial: GameState,
   content: Content,
+  dir: string,
 ): Promise<ReturnType<typeof step> | null> {
   let state = initial;
   let last: Command | null = null;
@@ -318,7 +341,7 @@ async function play(
         command: cmd,
         recentInput: io.history(),
       });
-      writeSave(state);
+      writeSave(state, savePath(dir));
       print([
         tint('red', '⚠ 예기치 못한 오류로 이 명령을 처리하지 못했다. 직전 상태로 되돌려 저장했다.'),
         tint('red', path ? `  오류 기록: ${path}` : '  오류 기록을 남기지 못했다.'),
@@ -351,12 +374,12 @@ async function play(
     }
     const [word = '', arg = ''] = (line ?? '').trim().toLowerCase().split(/\s+/);
     if (line === null || META_QUIT.has(word)) {
-      writeSave(state);
+      writeSave(state, savePath(dir));
       print(['생애를 기록해 두고 강호를 떠난다... (다음 실행 시 이어하기)']);
       return null;
     }
     if (META_SAVE.has(word)) {
-      writeSave(state);
+      writeSave(state, savePath(dir));
       print(['생애를 기록했다.']);
       continue;
     }

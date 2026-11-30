@@ -26,3 +26,18 @@ function isSingleExecutable(): boolean {
 }
 
 export const DATA_DIR = resolveDataDir();
+
+/** 세이브 칸 수 (M20.3). 칸마다 세이브·계승 기록·생애 저장 복구가 따로다. */
+export const SLOT_COUNT = 3;
+
+/** 칸의 폴더: 1칸은 저장 폴더 그대로(옛 세이브가 1칸), 2칸부터 `slot{n}/` */
+export function slotDir(n: number, dataDir: string = DATA_DIR): string {
+  return n === 1 ? dataDir : join(dataDir, `slot${n}`);
+}
+
+/** 실행 인자 `--slot N` (1~SLOT_COUNT). 없거나 틀리면 null */
+export function parseSlot(args: readonly string[]): number | null {
+  const i = args.indexOf('--slot');
+  const n = i < 0 ? NaN : Number(args[i + 1]);
+  return Number.isInteger(n) && n >= 1 && n <= SLOT_COUNT ? n : null;
+}

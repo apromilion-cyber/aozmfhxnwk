@@ -64,9 +64,13 @@ const readIf = (path: string): string | null =>
   existsSync(path) ? readFileSync(path, 'utf8') : null;
 
 /** 저장 폴더의 계승·크래시 기록을 묶어 `beta-report-<시각>.json` 으로 쓰고 경로를 돌려준다 */
-export function writeBundle(dir: string = DATA_DIR, now: Date = new Date()): string {
+export function writeBundle(
+  dir: string = DATA_DIR,
+  now: Date = new Date(),
+  slotFolder: string = dir,
+): string {
   const crashDir = join(dir, 'crash'); // CRASH_DIR 과 같은 배치
-  const legacyPath = join(dir, 'legacy.json'); // LEGACY_PATH 와 같은 배치
+  const legacyPath = join(slotFolder, 'legacy.json'); // 그 칸의 계승 기록 (storage 의 legacyPath)
   const crashTexts = existsSync(crashDir)
     ? readdirSync(crashDir)
         .filter((f) => f.endsWith('.json'))

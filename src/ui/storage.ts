@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { DATA_DIR } from './paths.js';
 import { deserialize, SaveError, SaveVersionError, serialize } from '../engine/save.js';
 import type { GameState } from '../engine/state.js';
+import { dayOf } from '../engine/clock.js';
 import type { Content } from '../content/schema.js';
 import { parseMode, type DisplayMode } from './display.js';
 import {
@@ -16,11 +17,15 @@ import {
   type Legacy,
 } from '../engine/legacy.js';
 
-/** 단일 슬롯 세이브. 로그라이트 규칙: 사망 시 삭제(영구 죽음). */
+/** 칸의 세이브. 로그라이트 규칙: 사망 시 삭제(영구 죽음). 2칸부터는 칸 폴더(`slotDir`) 안의 같은 이름. */
 const SAVE_FILE = 'slot1.json';
 const LEGACY_FILE = 'legacy.json';
 const LIFE_CHANGE_FILE = 'life-change.json';
 export const SAVE_PATH = join(DATA_DIR, SAVE_FILE);
+
+/** 칸 폴더(`slotDir`)의 세이브·계승 기록 경로 */
+export const savePath = (dir: string) => join(dir, SAVE_FILE);
+export const legacyPath = (dir: string) => join(dir, LEGACY_FILE);
 
 export function hasSave(path = SAVE_PATH): boolean {
   return existsSync(path);
@@ -119,6 +124,22 @@ function applyLifeChange(
   if (save) writeSave(save, path);
   else deleteSave(path);
   rmSync(pending);
+}
+
+/** 칸 고르기 화면의 한 줄: 비었음 / 생애 N번 · 진행 중 이름 N일째 */
+export function slotSummary(dir: string, content: Content): string {
+  const parts: string[] = [];
+  try {
+    const { legacy } = readLegacy(legacyPath(dir), { backupCorrupt: false });
+    if (legacy.lives.length) parts.push(`생애 ${legacy.lives.length}번`);
+    if (hasSave(savePath(dir))) {
+      const s = readSave(content, savePath(dir));
+      parts.push(`진행 중 ${s.player.name} ${dayOf(s.tick, content)}일째`);
+    }
+  } catch {
+    parts.push('읽을 수 없음'); // 고른 뒤 평소 경로가 사유를 알린다
+  }
+  return parts.join(' · ') || '비었음';
 }
 
 export class SaveInUseError extends Error {}
