@@ -13,6 +13,8 @@ import {
 } from '../src/engine/legacy.js';
 import { FAMILY_SECT_ID } from '../src/engine/family.js';
 import { newGame } from '../src/engine/newgame.js';
+import { parseCommand } from '../src/engine/commands.js';
+import { step } from '../src/engine/step.js';
 import { deserialize } from '../src/engine/save.js';
 import { SAVE_VERSION, type GameState } from '../src/engine/state.js';
 import { content, game } from './helpers/fixtures.js';
@@ -119,6 +121,19 @@ describe('M19.1 같은 강호의 N년 뒤로 이어 가기', () => {
     expect(heirOf(legacy)).toEqual(s);
   });
 
+  it('이어 받은 인물의 관계는 강호에 남은 인물만 가리킨다 (죽은 이의 id는 리스폰이 다시 쓴다)', () => {
+    const last = ended();
+    const dead = last.npcs[0]!.id;
+    last.npcs[1]!.ties = [
+      { npcId: dead, bond: 'kin' },
+      { npcId: last.npcs[2]!.id, bond: 'friend' },
+    ];
+    const s = heirOf(recordLife(emptyLegacy(), last, content).legacy);
+    expect(s.npcs.find((n) => n.id === last.npcs[1]!.id)!.ties).toEqual([
+      { npcId: last.npcs[2]!.id, bond: 'friend' },
+    ]);
+  });
+
   it('스냅샷에 없던 가문 문파는 이어 간 강호에 본거지를 세운다', () => {
     const last = ended();
     last.record.sectName = '청운문';
@@ -144,5 +159,15 @@ describe('M19.1 같은 강호의 N년 뒤로 이어 가기', () => {
     const legacy = recordLife(emptyLegacy(), ended(), content).legacy;
     const { setup } = buildSetup(legacy, defaultChoices(content), content);
     expect(newGame(9, '후대', 'farmer_son', content, setup).era.chronicle).toBe(false);
+  });
+});
+
+describe('M19.1 상태 화면의 해', () => {
+  const status = (st: GameState) => step(st, parseCommand('상태')!, content).messages.join('\n');
+  it('새 강호는 영화 37년, 이어 온 강호는 그 해와 표시', () => {
+    expect(status(game(1))).toContain('영화 37년 · 강호 출도 1일째');
+    expect(status(game(1))).not.toContain('이어 온 강호');
+    const s = heirOf(recordLife(emptyLegacy(), ended(), content).legacy);
+    expect(status(s)).toContain('영화 57년 (이어 온 강호) · 강호 출도 1일째');
   });
 });

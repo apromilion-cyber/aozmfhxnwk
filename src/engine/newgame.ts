@@ -136,9 +136,19 @@ export function newGame(
   return ctx.commit();
 }
 
-/** 이어 가는 강호의 인물: 새 주인공을 모른다 (관계·기억은 전생 주인공의 것이었다) */
+/**
+ * 이어 가는 강호의 인물: 새 주인공을 모른다 (관계·기억은 전생 주인공의 것이었다).
+ * 인물끼리의 관계는 남은 인물만 가리킨다 — 죽은 이의 id 는 리스폰이 다시 쓴다.
+ */
 function inheritedNpcs(npcs: Npc[]): Npc[] {
-  return structuredClone(npcs).map((n) => ({ ...n, relation: 0, memory: [], met: false }));
+  const ids = new Set(npcs.map((n) => n.id));
+  return structuredClone(npcs).map((n) => ({
+    ...n,
+    relation: 0,
+    memory: [],
+    met: false,
+    ties: n.ties.filter((t) => ids.has(t.npcId)),
+  }));
 }
 
 /** 이어 가는 강호의 세력: 판도는 그대로, 평판은 새 주인공의 것으로 */

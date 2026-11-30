@@ -46,7 +46,7 @@ export function describeStatus(ctx: Ctx): void {
       ? `사문: ${getFaction(c, p.sect.factionId).name} ${getFaction(c, p.sect.factionId).ranks[p.sect.rank] ?? ''} · 공적 ${p.sect.merit}`
       : '사문: 없음',
     `장비: ${(['weapon', 'armor', 'trinket'] as const).map((k) => (p.equipment[k] ? getItem(c, p.equipment[k]).name : '-')).join(' · ')}`,
-    `강호 출도 ${day}일째 · 처치 ${s.record.kills} · 완수한 의뢰 ${s.record.questsDone}`,
+    `영화 ${s.era.year}년${s.era.chronicle ? ' (이어 온 강호)' : ''} · 강호 출도 ${day}일째 · 처치 ${s.record.kills} · 완수한 의뢰 ${s.record.questsDone}`,
   );
   const extra = [
     s.ownSect ? ownSectLine(s) : '',

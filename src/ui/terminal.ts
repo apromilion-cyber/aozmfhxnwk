@@ -163,6 +163,19 @@ async function createCharacter(
     if (goals.length) print(['', '아직 열리지 않은 것', ...goals]);
   }
   let choices = defaultChoices(content);
+  // M19.1 연대기: 마지막 생애의 강호를 이어 갈 수 있다
+  if (legacy.chronicle) {
+    const { year } = legacy.chronicle;
+    const gap = content.balance.chronicle.gapYears;
+    print([
+      '',
+      `영화 ${year}년, 전생이 떠난 강호가 남아 있다. ${gap}년 뒤(영화 ${year + gap}년)의 그 강호로 태어날 수 있다.`,
+      `  세력의 판도와 살아남은 인물이 그대로다. 아니면 새 강호(영화 ${content.balance.chronicle.startYear}년)가 열린다.`,
+    ]);
+    const ans = await io.ask('같은 강호를 이어 가겠는가? (y/n) ');
+    if (ans === null) return null;
+    choices = { ...choices, chronicle: ans.trim().toLowerCase() === 'y' };
+  }
   const heir = heirOption(legacy, content);
   if (heir) {
     const known = withCreatedArts(content, legacy.createdArts); // 자창무공(M15.5)도 이름으로
