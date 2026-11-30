@@ -42,32 +42,39 @@ describe('M19.4 대사건 표본 데이터', () => {
   });
 });
 
-/** 혈마 부활이 stage 단계에 있는 상태 */
-function withArc(stage: number, seed = 1): GameState {
+/** 혈마 부활이 stage 단계에 있는 상태 (주인공은 시작 마을 안) */
+function inTown(stage: number, seed = 1): GameState {
   const s = game(seed);
   s.arcs = [{ id: 'blood_revival', stage, stageDay: s.day, done: false, winner: null }];
   return s;
 }
 
-/** 걸을 수 있는 방향으로 한 걸음 (막히면 다음 방향) */
+/** 같은 상태, 주인공은 마을 밖 산악 들판 */
+function withArc(stage: number, seed = 1): GameState {
+  const s = inTown(stage, seed);
+  const w = s.world;
+  const i = w.tiles.findIndex(
+    (t) => !t.siteId && content.regions.find((r) => r.id === t.regionId)?.terrain === '산악',
+  );
+  s.player.x = i % w.width;
+  s.player.y = Math.floor(i / w.width);
+  return s;
+}
+
+/** 시작 마을에서 장소가 아닌 칸으로 한 걸음 */
 function walk(s: GameState) {
   for (const dir of ['n', 'e', 's', 'w'] as const) {
     const r = step(s, { type: 'move', dir }, content);
-    if (r.state.player.x !== s.player.x || r.state.player.y !== s.player.y) return r;
+    const { x, y } = r.state.player;
+    const moved = x !== s.player.x || y !== s.player.y;
+    if (moved && !r.state.world.tiles[y * r.state.world.width + x]!.siteId) return r;
   }
   throw new Error('막힘');
 }
 
 describe('M19.4 사가 기연 열기', () => {
   it('사가 기연은 무작위 기연 후보에 없다 (지형이 맞는 산악 들판에서도)', () => {
-    const s = withArc(0);
-    const w = s.world;
-    const i = w.tiles.findIndex(
-      (t) => !t.siteId && content.regions.find((r) => r.id === t.regionId)?.terrain === '산악',
-    );
-    s.player.x = i % w.width;
-    s.player.y = Math.floor(i / w.width);
-    const list = eligibleFortunes(ctxOf(s));
+    const list = eligibleFortunes(ctxOf(withArc(0)));
     expect(list.length).toBeGreaterThan(0);
     expect(list.some((f) => f.saga)).toBe(false);
   });
@@ -85,15 +92,18 @@ describe('M19.4 사가 기연 열기', () => {
     expect(one.s.event?.fortuneId).toBe('saga_blood_rite');
   });
 
-  it('아크가 없거나 끝났으면 열리지 않는다', () => {
-    expect(sagaFortune(ctxOf(game(1)))).toBe(false);
+  it('아크가 없거나 끝났거나 마을 안이면 열리지 않는다', () => {
+    expect(sagaFortune(ctxOf(inTown(0)))).toBe(false);
+    const none = withArc(0);
+    none.arcs = [];
+    expect(sagaFortune(ctxOf(none))).toBe(false);
     const s = withArc(1);
     s.arcs![0]!.done = true;
     expect(sagaFortune(ctxOf(s))).toBe(false);
   });
 
   it('이동하면 사가 기연이 열리고, 선택지마다 결과 암시가 붙는다', () => {
-    const r = walk(withArc(0));
+    const r = walk(inTown(0));
     expect(r.state.event?.fortuneId).toBe('saga_blood_omen');
     const text = r.messages.join('\n');
     expect(text).toContain('검붉은 사당');

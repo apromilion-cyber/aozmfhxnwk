@@ -47,12 +47,11 @@ export function rollFortune(ctx: Ctx): boolean {
  */
 export function sagaFortune(ctx: Ctx): boolean {
   const arc = (ctx.s.arcs ?? []).find((a) => !a.done);
-  if (!arc) return false;
+  const p = ctx.s.player;
+  if (!arc || tileAt(ctx.s.world, p.x, p.y)?.siteId) return false; // 길 위에서만 (마을·역참 안은 아님)
   const f = ctx.c.fortunes.find(
     (x) =>
-      x.saga?.arc === arc.id &&
-      x.saga.stage === arc.stage &&
-      !ctx.s.player.flags.includes(onceFlag(x.id)),
+      x.saga?.arc === arc.id && x.saga.stage === arc.stage && !p.flags.includes(onceFlag(x.id)),
   );
   if (!f) return false;
   startFortune(ctx, f);
