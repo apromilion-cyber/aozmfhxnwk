@@ -25,7 +25,10 @@ export function meetsEnding(s: GameState, c: Content, e: Ending, ignoreSilver = 
     (r.minVirtue === undefined || p.virtue >= r.minVirtue) &&
     (r.maxVirtue === undefined || p.virtue <= r.maxVirtue) &&
     (ignoreSilver || r.minSilver === undefined || p.silver >= r.minSilver) &&
-    (r.minDays === undefined || days >= r.minDays)
+    (r.minDays === undefined || days >= r.minDays) &&
+    (r.maxFame === undefined || p.fame <= r.maxFame) &&
+    (r.rep === undefined ||
+      (s.factions.find((f) => f.id === r.rep!.faction)?.playerRep ?? 0) >= r.rep.min)
   );
 }
 
@@ -57,6 +60,9 @@ export function requirementText(e: Ending, c: Content): string {
   if (r.maxVirtue !== undefined) parts.push(`성향 ${r.maxVirtue} 이하`);
   if (r.minSilver !== undefined) parts.push(`은자 ${r.minSilver}냥`);
   if (r.minDays !== undefined) parts.push(`출도 ${r.minDays}일`);
+  if (r.maxFame !== undefined) parts.push(`명성 ${r.maxFame} 이하`);
+  if (r.rep)
+    parts.push(`${c.factions.find((f) => f.id === r.rep!.faction)?.name} 평판 ${r.rep.min}`);
   return parts.join(' · ') || '조건 없음';
 }
 

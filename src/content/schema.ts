@@ -1039,6 +1039,8 @@ export const EndingSchema = z.object({
     maxVirtue: z.number().int().optional(),
     minSilver: z.number().int().optional(),
     minDays: z.number().int().optional(),
+    maxFame: z.number().int().optional(), // M19.5: 이름 없이 (세외고인)
+    rep: z.object({ faction: Id, min: z.number().int() }).optional(), // M19.5: 세력 평판
   }),
   bonus: z.number().int().min(0), // 계승 포인트 가산
   multiplier: z.number().positive(),

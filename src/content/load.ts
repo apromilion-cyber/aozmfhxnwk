@@ -201,8 +201,10 @@ export function parseContent(raw: unknown): Content {
     c.backgrounds.some((b) => !b.unlock),
     'backgrounds 에 처음부터 열린 출신이 하나 이상 필요합니다',
   );
-  for (const e of L.endings)
+  for (const e of L.endings) {
     if (e.require.minRealm) ref(realmIds.has(e.require.minRealm), `endings.${e.id} → realm`);
+    if (e.require.rep) ref(factionIds.has(e.require.rep.faction), `endings.${e.id} → rep`);
+  }
   ref(
     L.endings.some((e) => e.trigger === 'death'),
     'legacy.endings 에 death 엔딩이 필요합니다',
