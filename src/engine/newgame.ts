@@ -116,7 +116,15 @@ export function newGame(
     run: { modifiers: [...setup.modifiers], startId: setup.start.id, lineage: setup.lineage },
     legends,
     textMemory: {},
-    tutorial: { on: setup.tutorial, seen: [] },
+    // M20.2: 이어 온 강호는 첫 생애가 아니라 안내가 꺼져 있지만, 연대기 안내 하나만은 띄운다
+    // shortcut: 본 안내는 생애마다 비므로 연대기 생애마다 다시 뜬다, 계승 기록에 본 안내를 둘 때 바꾼다
+    tutorial:
+      past && !setup.tutorial
+        ? {
+            on: true,
+            seen: content.tutorial.filter((t) => t.trigger !== 'chronicle').map((t) => t.id),
+          }
+        : { on: setup.tutorial, seen: [] },
     familySect: setup.familySect,
     ownSect: null,
     era: past

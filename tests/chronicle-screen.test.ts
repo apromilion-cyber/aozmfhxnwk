@@ -8,7 +8,11 @@ import type { GameState, WorldEvent } from '../src/engine/state.js';
 import { forReader } from '../src/ui/display.js';
 import { content, ctxOf, game } from './helpers/fixtures.js';
 
-const screen = (s: GameState) => step(s, parseCommand('연대기')!, content).messages;
+// M20.2: 이어 온 강호는 연대기 안내가 뒤에 붙으므로 화면만 본다
+const screen = (s: GameState) =>
+  step(s, parseCommand('연대기')!, content).messages.filter(
+    (m) => !m.startsWith('[안내]') && m !== '',
+  );
 
 function ended(seed = 1, name = '갑'): GameState {
   const s = structuredClone(game(seed));

@@ -1,4 +1,5 @@
 import type { TutorialTrigger } from '../content/schema.js';
+import { realmWall } from '../content/lookup.js';
 import { siteAt } from '../world/generate.js';
 import { maxHp } from './character.js';
 import { dayOf } from './clock.js';
@@ -28,6 +29,16 @@ const CHECKS: Record<TutorialTrigger, Check> = {
   injury: (ctx) => ctx.s.player.injury > 0,
   manual: (ctx) => ctx.s.player.manuals.length > 0,
   day5: (ctx) => dayOf(ctx.s.tick, ctx.c) > 5,
+  road: (ctx) => {
+    const k = siteAt(ctx.s.world, ctx.s.player.x, ctx.s.player.y)?.kind;
+    return k === 'gate' || k === 'station' || k === 'ferry';
+  },
+  group: (ctx) =>
+    ctx.s.status === 'combat' && (ctx.s.combat?.enemies.filter((e) => e.hp > 0).length ?? 0) > 1,
+  companion: (ctx) => ctx.s.player.companions.length > 0,
+  wall: (ctx) => !!realmWall(ctx.c, ctx.s.player.exp),
+  sect: (ctx) => !!ctx.s.ownSect,
+  chronicle: (ctx) => ctx.s.era.chronicle,
 };
 
 export const TUTORIAL_PREFIX = '[안내]';

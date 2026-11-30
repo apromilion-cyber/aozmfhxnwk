@@ -1108,6 +1108,13 @@ export const TutorialTrigger = z.enum([
   'injury',
   'manual',
   'day5',
+  // M20.2: 3기 시스템을 처음 마주칠 때
+  'road',
+  'group',
+  'companion',
+  'wall',
+  'sect',
+  'chronicle',
 ]);
 export type TutorialTrigger = z.infer<typeof TutorialTrigger>;
 
