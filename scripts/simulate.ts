@@ -34,7 +34,7 @@ import {
 } from '../src/sim/report.js';
 
 interface Job {
-  kind: 'run' | 'chain' | 'long';
+  kind: 'run' | 'chain' | 'chronicle' | 'long';
   ids: number[];
   override: Override | null;
 }
@@ -43,7 +43,9 @@ if (!isMainThread) {
   const job = workerData as Job;
   const c = applyOverride(loadContent(), job.override);
   const out = job.ids.map((i) =>
-    job.kind === 'chain' ? summarizeChain(i, c) : summarizeRun(i, c, { long: job.kind === 'long' }),
+    job.kind === 'chain' || job.kind === 'chronicle'
+      ? summarizeChain(i, c, undefined, undefined, job.kind === 'chronicle')
+      : summarizeRun(i, c, { long: job.kind === 'long' }),
   );
   parentPort?.postMessage(out);
 } else {
@@ -78,11 +80,18 @@ async function main() {
   const runAll = async (o: Override | null) => {
     const runResults = await fanOut<RunSummary>('run', runs, workers, o);
     const chainResults = await fanOut<ChainSummary>('chain', chains, workers, o);
+    const chronicleResults = await fanOut<ChainSummary>('chronicle', chains, workers, o);
     const longResults = await fanOut<RunSummary>('long', longRuns, workers, o);
     const cc = applyOverride(c, o);
     return {
-      report: aggregate(runResults, chainResults, cc, longResults),
-      input: { runs: runResults, chains: chainResults, long: longResults, c: cc },
+      report: aggregate(runResults, chainResults, cc, longResults, chronicleResults),
+      input: {
+        runs: runResults,
+        chains: chainResults,
+        long: longResults,
+        chronicles: chronicleResults,
+        c: cc,
+      },
     };
   };
   const base = await runAll(null);

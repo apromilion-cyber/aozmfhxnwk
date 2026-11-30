@@ -13,6 +13,8 @@ export interface SectionInput {
   chains: readonly ChainSummary[];
   /** 오래 버티는 봇(LONG_BOT)의 첫 생애 — 없으면 빈 배열 */
   long: readonly RunSummary[];
+  /** M19.7: 연대기 모드로 잇는 사슬 (chains 와 같은 k) — 없으면 연대기 섹션을 그리지 않는다 */
+  chronicles?: readonly ChainSummary[];
   c: Content;
 }
 
@@ -573,6 +575,94 @@ export const factionsSection: Section = {
   },
 };
 
+/** 연대기의 수치 (M19.7): 새 강호 사슬과 같은 k의 연대기 사슬을 견준다 */
+export interface ChronicleStats {
+  chains: number;
+  /** 2생 이후 생존 중앙값: 새 강호 · 연대기 · 비 (완료 기준 ±20%) */
+  plainMedian: number;
+  chronicleMedian: number;
+  medianRatio: number;
+  /** 연대기 2생 이후, 시작할 때 가장 강한 세력이 직전 생애와 다른 비율 (기준 30%) */
+  topChanged: number;
+  /** 마지막 생애 시작의 세력 수·인물 수 / 2생째 (기준 80%) */
+  factionsRatio: number;
+  npcsRatio: number;
+  /** 두 모드 사슬 생애의 엔딩 [이름, 비율] · 종 수 (기준 7) */
+  endings: [string, number][];
+  endingKinds: number;
+  /** 마지막 생애 시작의 연표 줄 수 평균 */
+  timeline: number;
+}
+
+const later = (xs: readonly ChainSummary[]) => xs.flatMap((x) => x.days.slice(1));
+const avg = (xs: number[]) =>
+  ratio(
+    xs.reduce((a, b) => a + b, 0),
+    xs.length,
+  );
+
+export function chronicleStats(
+  chains: readonly ChainSummary[],
+  chronicles: readonly ChainSummary[],
+  c?: Content,
+): ChronicleStats {
+  const plainMedian = median(later(chains));
+  const chronicleMedian = median(later(chronicles));
+  const pairs = chronicles.flatMap((x) => x.tops.slice(1).map((t, i) => t !== x.tops[i]));
+  const second = (xs: (x: ChainSummary) => number[]) =>
+    avg(chronicles.filter((x) => xs(x).length > 1).map((x) => xs(x)[1]!));
+  const last = (xs: (x: ChainSummary) => number[]) =>
+    avg(chronicles.filter((x) => xs(x).length > 1).map((x) => xs(x).at(-1)!));
+  const all = [...chains, ...chronicles].flatMap((x) => x.endings);
+  const counts = new Map<string, number>();
+  for (const e of all) counts.set(e, (counts.get(e) ?? 0) + 1);
+  const name = (id: string) => c?.legacy.endings.find((e) => e.id === id)?.name ?? id;
+  return {
+    chains: chronicles.length,
+    plainMedian,
+    chronicleMedian,
+    medianRatio: plainMedian > 0 ? chronicleMedian / plainMedian : 0,
+    topChanged: ratio(pairs.filter(Boolean).length, pairs.length),
+    factionsRatio: ratio(
+      last((x) => x.factionCounts),
+      second((x) => x.factionCounts),
+    ),
+    npcsRatio: ratio(
+      last((x) => x.npcCounts),
+      second((x) => x.npcCounts),
+    ),
+    endings: [...counts]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([id, n]): [string, number] => [name(id), n / all.length]),
+    endingKinds: counts.size,
+    timeline: avg(chronicles.map((x) => x.timeline)),
+  };
+}
+
+/** 연대기 (M19.7): 연대기 모드 사슬의 세계 변화·후대 강호의 난이도·사슬 엔딩 분포 */
+export const chronicleSection: Section = {
+  id: 'chronicle',
+  title: '연대기',
+  ready: (input) => (input.chronicles?.length ?? 0) > 0,
+  console: ({ chains, chronicles = [], c }) => {
+    const s = chronicleStats(chains, chronicles, c);
+    return [
+      `연대기: 2생+ 생존 중앙값 새 강호 ${s.plainMedian.toFixed(1)}일 · 연대기 ${s.chronicleMedian.toFixed(1)}일(×${s.medianRatio.toFixed(2)}) · 판도 교체 ${pct(s.topChanged)} · 세력 ${pct(s.factionsRatio)} · 인물 ${pct(s.npcsRatio)} · 사슬 엔딩 ${s.endingKinds}종`,
+    ];
+  },
+  markdown: ({ chains, chronicles = [], c }) => {
+    const s = chronicleStats(chains, chronicles, c);
+    return [
+      'M19 완료 기준(M19.7에서 정함): 연대기 사슬 2생 이후 생존 중앙값이 같은 시드의 새 강호 사슬과 ±20% 안 · 시작 판도가 직전 생애와 다른 생애 30% 이상 · 마지막 생애 시작의 세력·인물 수가 2생째의 80% 이상 · 사슬 생애 엔딩 7종 이상.',
+      '',
+      `- 연대기 사슬 ${s.chains}개(같은 k의 새 강호 사슬과 짝): 2생 이후 생존 중앙값 새 강호 ${s.plainMedian.toFixed(1)}일 · 연대기 ${s.chronicleMedian.toFixed(1)}일 · 비 ×${s.medianRatio.toFixed(2)}`,
+      `- 세계 변화: 시작할 때 가장 강한 세력이 직전 생애와 다른 생애 ${pct(s.topChanged)} · 마지막 생애 연표 평균 ${s.timeline.toFixed(1)}줄`,
+      `- 손상: 마지막 생애 시작 / 2생째 — 세력 수 ${pct(s.factionsRatio)} · 살아 있는 인물 ${pct(s.npcsRatio)}`,
+      `- 사슬 생애 엔딩(두 모드) ${s.endingKinds}종: ${s.endings.map(([k, v]) => `${k} ${pct(v)}`).join(' · ') || '-'}`,
+    ];
+  },
+};
+
 /** 등록된 섹션 (순서대로 출력) */
 export const SECTIONS: readonly Section[] = [
   lateCurveSection,
@@ -582,6 +672,7 @@ export const SECTIONS: readonly Section[] = [
   partySection,
   bondsSection,
   factionsSection,
+  chronicleSection,
 ];
 
 export function renderSections(

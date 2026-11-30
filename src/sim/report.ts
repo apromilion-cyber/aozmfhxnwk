@@ -356,6 +356,14 @@ export interface ChainSummary {
   maxGeneration: number;
   /** M15.7: 사슬에서 닿은 가장 높은 경지 (인덱스) */
   maxRealm: number;
+  /** M19.7: 생애별 엔딩 id · 시작할 때 가장 강한 세력 · 세력 수 · 살아 있는 인물 수 */
+  endings: string[];
+  tops: (string | null)[];
+  factionCounts: number[];
+  npcCounts: number[];
+  /** 마지막 생애 시작의 연표 줄 수 · 이어 온 강호로 시작한 생애 수 */
+  timeline: number;
+  chronicled: number;
 }
 
 /** 해금 조건이 있는 콘텐츠의 수 (출신·계승 특성·수정자·시작 지점) */
@@ -368,12 +376,13 @@ export function unlockableCount(c: Content): number {
 /** 계승 사슬의 기본 생애 수 (M11 완료 기준: 10생째까지 본다) */
 export const CHAIN_LIVES = 15;
 
-/** 같은 계승 기록으로 lives 번의 생애를 잇는다 */
+/** 같은 계승 기록으로 lives 번의 생애를 잇는다 (chronicle: 이어 갈 강호가 있으면 늘 잇는다, M19.7) */
 export function summarizeChain(
   k: number,
   c: Content,
   lives = CHAIN_LIVES,
   maxSteps = 3000,
+  chronicle = false,
 ): ChainSummary {
   let legacy: Legacy = emptyLegacy();
   const rng = new Rng(9000 + k);
@@ -391,16 +400,30 @@ export function summarizeChain(
     childHeirLives: 0,
     maxGeneration: 1,
     maxRealm: 0,
+    endings: [],
+    tops: [],
+    factionCounts: [],
+    npcCounts: [],
+    timeline: 0,
+    chronicled: 0,
   };
   const total = unlockableCount(c);
   let opened = 0;
   for (let life = 0; life < lives; life++) {
     const bg = rng.pick(unlockedContent(legacy, c).backgrounds);
     const hadChild = (legacy.lives.at(-1)?.children.length ?? 0) > 0;
-    const { setup, cost } = buildSetup(legacy, botChoices(legacy, c, rng), c);
+    const choices = botChoices(legacy, c, rng);
+    if (chronicle && legacy.chronicle) choices.chronicle = true;
+    const { setup, cost } = buildSetup(legacy, choices, c);
     legacy = spend(legacy, cost);
     const seed = 50000 + k * 100 + life;
-    const { state } = simulateRun(newGame(seed, `봇${life}`, bg.id, c, setup), c, seed, maxSteps);
+    const start = newGame(seed, `봇${life}`, bg.id, c, setup);
+    out.tops.push(topFactionId(start));
+    out.factionCounts.push(start.factions.length);
+    out.npcCounts.push(start.npcs.filter((n) => n.alive).length);
+    out.timeline = start.era.history?.length ?? 0;
+    if (start.era.chronicle) out.chronicled += 1;
+    const { state } = simulateRun(start, c, seed, maxSteps);
     if (state.legends.some((l) => l.killer && l.x !== null)) out.graveFoes += 1;
     if (state.legends.some((l) => l.avenged)) out.revenges += 1;
     const res = recordLife(legacy, finished(state), c);
@@ -408,6 +431,7 @@ export function summarizeChain(
     const d = dayOf(state, c);
     out.days.push(d);
     out.points.push(res.record.points);
+    out.endings.push(res.record.endingId);
     if (state.familySect) out.familyLives += 1;
     if (res.record.sects.includes(FAMILY_SECT_ID)) out.familyJoined += 1;
     if (setup.lineage) out.heirLives += 1;

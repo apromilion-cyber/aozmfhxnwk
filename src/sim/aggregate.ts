@@ -107,6 +107,7 @@ export function aggregate(
   chains: readonly ChainSummary[],
   c: Content,
   long: readonly RunSummary[] = [],
+  chronicles: readonly ChainSummary[] = [],
 ) {
   const n = runs.length;
   const days = runs.map((r) => r.days);
@@ -129,7 +130,7 @@ export function aggregate(
 
   const report: Report = {
     runs: n,
-    sections: renderSections({ runs, chains, long, c }),
+    sections: renderSections({ runs, chains, long, chronicles, c }),
     days: {
       mean: mean(days),
       p10: quantile(days, 0.1),
