@@ -98,5 +98,79 @@
     "unlock": {
       "totalDays": 200
     }
+  },
+  {
+    "id": "herb_gatherer",
+    "name": "약초꾼",
+    "description": "산을 타며 약초를 캐던 몸. 지팡이 하나로 짐승을 쫓고 벼랑을 오르내렸다.",
+    "statBonus": {
+      "str": 0,
+      "agi": 1,
+      "con": 2,
+      "wis": 1
+    },
+    "startingArts": ["jikdo_chang", "gyeongun_bo"],
+    "silver": 10
+  },
+  {
+    "id": "smith_apprentice",
+    "name": "대장간 도제",
+    "description": "대장간에서 망치를 휘두르며 컸다. 무공은 모르나 팔뚝과 맷집은 누구에게도 지지 않는다.",
+    "statBonus": {
+      "str": 2,
+      "agi": 0,
+      "con": 2,
+      "wis": 0
+    },
+    "startingArts": ["bungwon_gwon"],
+    "silver": 20
+  },
+  {
+    "id": "returned_monk",
+    "name": "환속한 승려",
+    "description": "절에서 자라 계를 받았으나 속세의 은원에 끌려 산문을 나섰다. 몸에 밴 장권과 호흡법이 남았다.",
+    "statBonus": {
+      "str": 1,
+      "agi": 0,
+      "con": 2,
+      "wis": 1
+    },
+    "startingArts": ["taejo_jangkwon", "toenap_simbeop"],
+    "silver": 0,
+    "unlock": {
+      "sect": true
+    }
+  },
+  {
+    "id": "failed_assassin",
+    "name": "버려진 살수",
+    "description": "살수 조직에서 길러졌으나 첫 임무에 실패해 버려졌다. 소리 없는 발걸음과 비도만 남았다.",
+    "statBonus": {
+      "str": 1,
+      "agi": 3,
+      "con": 0,
+      "wis": 0
+    },
+    "startingArts": ["bido_sul", "sunpung_bo"],
+    "silver": 5,
+    "unlock": {
+      "realm": "first_rate"
+    }
+  },
+  {
+    "id": "frontier_rider",
+    "name": "변방 기병",
+    "description": "북쪽 변방에서 창을 들고 말을 달리던 병졸. 전생의 무관이 남긴 연줄로 강호에 발을 들였다.",
+    "statBonus": {
+      "str": 2,
+      "agi": 1,
+      "con": 1,
+      "wis": 0
+    },
+    "startingArts": ["bangeo_chang"],
+    "silver": 15,
+    "unlock": {
+      "ending": "imperial_officer"
+    }
   }
 ]

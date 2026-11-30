@@ -7,6 +7,7 @@ import { dailyEvents, relation } from '../src/engine/events.js';
 import { activeWars } from '../src/engine/quests.js';
 import { parseContent } from '../src/content/load.js';
 import { rawContent } from '../src/content/sources.gen.js';
+import { Ctx } from '../src/engine/context.js';
 import { content, ctxOf, game } from './helpers/fixtures.js';
 
 const def = content.arcs.find((a) => a.id === 'orthodox_war')!;
@@ -70,7 +71,7 @@ describe('M18.4 아크 시작', () => {
 
   it('한쪽 진영이 강호에 없으면 시작하지 않는다', () => {
     const s = game(1);
-    const ctx = ctxOf(s);
+    const ctx = new Ctx(s, { ...content, arcs: [def] }); // 이 아크만 (M19.6: 정파 없는 대사건이 생김)
     const [as] = arcSides(ctx, def);
     const gone = new Set(as.map((f) => f.id));
     ctx.s.factions = ctx.s.factions.filter((f) => !gone.has(f.id));

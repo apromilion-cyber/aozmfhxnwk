@@ -6,7 +6,10 @@
     "minDanger": 0,
     "weight": 1,
     "once": true,
-    "saga": { "arc": "blood_revival", "stage": 0 },
+    "saga": {
+      "arc": "blood_revival",
+      "stage": 0
+    },
     "intro": [
       "길가 덤불 속에 무너진 사당이 있다. 문틈으로 핏빛 연기가 새어 나온다.",
       "바람에 비린내가 실려 온다. 고개를 돌리니 이끼 낀 사당 하나가 서 있다.",
@@ -22,7 +25,10 @@
             "hint": "정파가 미리 대비한다",
             "success": {
               "text": "서찰을 품에 넣고 길을 서두른다. 정파의 장로가 얼굴을 굳히며 고개를 끄덕인다.",
-              "effects": { "virtue": 5, "fame": 3 },
+              "effects": {
+                "virtue": 5,
+                "fame": 3
+              },
               "flag": "saga:blood_revival:warn"
             }
           },
@@ -31,14 +37,19 @@
             "hint": "마교가 기운을 얻고, 너도 무언가 얻는다",
             "success": {
               "text": "핏빛 글자가 눈에 박힌다. 머릿속에 낯선 구결이 맴돈다. 사당 밖에서 누군가 웃는 소리가 들린 듯하다.",
-              "effects": { "insight": 3, "virtue": -5 },
+              "effects": {
+                "insight": 3,
+                "virtue": -5
+              },
               "flag": "saga:blood_revival:rise"
             }
           },
           {
             "label": "못 본 척 지나간다",
             "hint": "결판은 강호에 맡긴다",
-            "success": { "text": "남의 일이다. 사당을 등지고 걸음을 옮긴다." }
+            "success": {
+              "text": "남의 일이다. 사당을 등지고 걸음을 옮긴다."
+            }
           }
         ]
       }
@@ -51,7 +62,10 @@
     "minDanger": 0,
     "weight": 1,
     "once": true,
-    "saga": { "arc": "blood_revival", "stage": 1 },
+    "saga": {
+      "arc": "blood_revival",
+      "stage": 1
+    },
     "intro": [
       "하늘이 붉다. 산등성이 너머에서 수십 명이 한목소리로 주문을 외운다.",
       "길이 끝나는 곳에 피로 칠한 제단이 서 있다. 의식이 한창이다.",
@@ -76,14 +90,19 @@
             "hint": "혈마가 깨어나 마교가 강호를 휩쓴다",
             "success": {
               "text": "다가오는 정파 척후를 막아선다. 제단지기가 고개를 숙여 예를 표한다.",
-              "effects": { "virtue": -10, "silver": 80 },
+              "effects": {
+                "virtue": -10,
+                "silver": 80
+              },
               "flag": "saga:blood_revival:rise"
             }
           },
           {
             "label": "멀리서 지켜보다 물러난다",
             "hint": "결판은 전쟁에 맡긴다",
-            "success": { "text": "이 싸움에 낄 까닭이 없다. 붉은 하늘을 뒤로하고 산을 내려온다." }
+            "success": {
+              "text": "이 싸움에 낄 까닭이 없다. 붉은 하늘을 뒤로하고 산을 내려온다."
+            }
           }
         ]
       },
@@ -95,8 +114,400 @@
             "hint": "혈마는 다시 잠든다",
             "success": {
               "text": "그릇이 산산이 부서지고 붉은 연기가 흩어진다. 신도들이 비명을 지르며 흩어진다.",
-              "effects": { "virtue": 10, "fame": 10 },
+              "effects": {
+                "virtue": 10,
+                "fame": 10
+              },
               "flag": "saga:blood_revival:seal"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "saga_manual_monk",
+    "name": "노승의 유언",
+    "terrains": ["산악"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": true,
+    "saga": {
+      "arc": "manual_scramble",
+      "stage": 0
+    },
+    "intro": [
+      "길가 바위 밑에 늙은 승려가 쓰러져 있다. 숨이 가늘다.",
+      "피 묻은 가사 자락이 풀숲에 걸려 있다. 따라가 보니 노승 하나가 기대 앉아 있다.",
+      "누군가 쉰 목소리로 부른다. 돌아보니 나무 그늘에 상처 입은 노승이 있다."
+    ],
+    "start": "monk",
+    "nodes": {
+      "monk": {
+        "text": "노승이 품에서 낡은 지도를 꺼낸다. \"비급이 묻힌 곳이오… 흑도 놈들에게만은…\" 말끝이 흐려진다.",
+        "choices": [
+          {
+            "label": "지도를 들고 가까운 정파 문파에 맡긴다",
+            "hint": "정파가 비급을 지킨다",
+            "success": {
+              "text": "지도를 받은 장로가 두 손으로 합장한다. \"노승의 뜻을 저버리지 않겠소.\"",
+              "effects": {
+                "virtue": 5,
+                "fame": 3
+              },
+              "flag": "saga:manual_scramble:guard"
+            }
+          },
+          {
+            "label": "지도를 흑도 장터에 내다 판다",
+            "hint": "사파가 비급을 차지하고, 너는 은자를 얻는다",
+            "success": {
+              "text": "흥정은 짧았다. 묵직한 전낭이 손에 떨어진다. 등 뒤에서 노승의 마지막 숨이 끊긴다.",
+              "effects": {
+                "silver": 60,
+                "virtue": -5
+              },
+              "flag": "saga:manual_scramble:sold"
+            }
+          },
+          {
+            "label": "노승의 눈을 감겨 주고 지도는 그대로 둔다",
+            "hint": "결판은 강호에 맡긴다",
+            "success": {
+              "text": "노승을 바위 곁에 묻어 준다. 지도는 함께 흙 속에 들어간다."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "saga_manual_vault",
+    "name": "비급 쟁탈전",
+    "terrains": ["산악"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": true,
+    "saga": {
+      "arc": "manual_scramble",
+      "stage": 1
+    },
+    "intro": [
+      "골짜기 아래에서 칼 부딪는 소리가 울린다. 무너진 석굴 앞에 사람들이 몰려 있다.",
+      "산비탈에 파헤친 흙더미가 이어진다. 그 끝에 철함 하나를 두고 무인들이 대치하고 있다.",
+      "피 냄새가 짙다. 석굴 입구에 쓰러진 자들 너머로 철함이 보인다."
+    ],
+    "start": "vault",
+    "nodes": {
+      "vault": {
+        "text": "흑랑채 돌격대 하나가 철함을 끌어안고 동료를 부른다. 정파 무인들은 멀리 쓰러져 있다.",
+        "choices": [
+          {
+            "label": "돌격대를 막아 철함을 빼앗는다",
+            "hint": "돌격대를 이기면 비급을 손에 쥔다",
+            "success": {
+              "text": "검을 뽑아 막아선다. 돌격대가 철함을 내려놓고 칼을 고쳐 쥔다.",
+              "combat": "heukrang_raider",
+              "winGoto": "chest"
+            }
+          },
+          {
+            "label": "돌격대가 철함을 들고 빠지도록 길을 터 준다",
+            "hint": "사파가 비급을 차지하고, 너는 사례를 받는다",
+            "success": {
+              "text": "돌격대가 씩 웃으며 은자 주머니를 던진다. \"의리 있는 친구로군.\"",
+              "effects": {
+                "silver": 80,
+                "virtue": -10
+              },
+              "flag": "saga:manual_scramble:sold"
+            }
+          },
+          {
+            "label": "싸움이 끝나기 전에 물러난다",
+            "hint": "결판은 전쟁에 맡긴다",
+            "success": {
+              "text": "남의 보물에 목숨을 걸 까닭이 없다. 골짜기를 등진다."
+            }
+          }
+        ]
+      },
+      "chest": {
+        "text": "돌격대가 쓰러졌다. 철함 안에 누렇게 바랜 비급 한 권이 들어 있다.",
+        "choices": [
+          {
+            "label": "비급을 정파 무인들에게 넘긴다",
+            "hint": "정파가 비급을 지킨다",
+            "success": {
+              "text": "정파 무인이 떨리는 손으로 비급을 받는다. \"이 은혜는 잊지 않겠소.\"",
+              "effects": {
+                "virtue": 5,
+                "fame": 8
+              },
+              "flag": "saga:manual_scramble:guard"
+            }
+          },
+          {
+            "label": "비급을 불태운다",
+            "hint": "다툴 것이 사라진다, 누구도 이기지 못한다",
+            "success": {
+              "text": "책장이 불길 속에서 말려 든다. 사람들이 탄식한다. 피를 부를 책은 이제 없다.",
+              "effects": {
+                "virtue": 5,
+                "insight": 2
+              },
+              "flag": "saga:manual_scramble:burn"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "saga_pact_envoy",
+    "name": "혈맹의 밀사",
+    "terrains": ["산악"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": true,
+    "saga": {
+      "arc": "blood_pact",
+      "stage": 0
+    },
+    "intro": [
+      "붉은 띠를 두른 사내가 말을 몰아 지나가다 말발굽이 빠져 멈춰 선다.",
+      "길섶에서 적염교 밀사 하나가 다리를 절며 쉬고 있다. 품이 불룩하다.",
+      "숲길에 피로 봉한 서찰이 떨어져 있다. 저만치서 주인이 허둥지둥 찾고 있다."
+    ],
+    "start": "envoy",
+    "nodes": {
+      "envoy": {
+        "text": "밀사가 품은 서찰은 흑도 두목들에게 혈맹을 권하는 글이다. \"길을 좀 지켜 주면 섭섭지 않게 해 주겠소.\"",
+        "choices": [
+          {
+            "label": "서찰을 빼앗아 흑도 두목들에게 속셈을 알린다",
+            "hint": "사파가 굴복하지 않는다",
+            "success": {
+              "text": "서찰을 받아 든 두목이 얼굴을 붉힌다. \"우리를 개로 보는군.\" 산채에 불이 켜진다.",
+              "effects": {
+                "fame": 3
+              },
+              "flag": "saga:blood_pact:defy"
+            }
+          },
+          {
+            "label": "밀사를 다음 산채까지 호위한다",
+            "hint": "혈맹이 맺어지고 마교가 강해진다",
+            "success": {
+              "text": "밀사는 산채 앞에서 은자를 건네며 웃는다. \"교에서 그대의 이름을 기억할 거요.\"",
+              "effects": {
+                "silver": 50,
+                "virtue": -5
+              },
+              "flag": "saga:blood_pact:bow"
+            }
+          },
+          {
+            "label": "상관하지 않고 갈 길을 간다",
+            "hint": "결판은 강호에 맡긴다",
+            "success": {
+              "text": "마교와 흑도가 무엇을 하든 내 일이 아니다."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "saga_pact_rite",
+    "name": "혈맹의 맹약식",
+    "terrains": ["산악"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": true,
+    "saga": {
+      "arc": "blood_pact",
+      "stage": 1
+    },
+    "intro": [
+      "산채 마당에 횃불이 늘어서 있다. 흑도 두목들이 피를 담은 잔 앞에 둘러섰다.",
+      "북소리가 산을 울린다. 적염교의 붉은 깃발 아래 흑도의 깃발들이 꽂혀 있다.",
+      "고갯마루 너머에서 함성이 들린다. 맹약식이 막 시작된 참이다."
+    ],
+    "start": "rite",
+    "nodes": {
+      "rite": {
+        "text": "흑의 자객 하나가 맹약의 잔을 지키고 서 있다. 잔이 한 바퀴 돌면 흑도는 마교의 것이 된다.",
+        "choices": [
+          {
+            "label": "뛰어들어 맹약의 잔을 엎는다",
+            "hint": "자객을 이기면 혈맹이 깨진다",
+            "success": {
+              "text": "마당으로 뛰어든다. 흑의 자객이 소리 없이 단검을 뽑는다.",
+              "combat": "black_assassin",
+              "winGoto": "spilled"
+            }
+          },
+          {
+            "label": "맹약의 증인으로 선다",
+            "hint": "혈맹이 맺어지고 마교가 강호를 넓힌다",
+            "success": {
+              "text": "증인의 자리에서 잔을 받는다. 피 맛이 혀에 남는다. 두목들이 차례로 고개를 숙인다.",
+              "effects": {
+                "silver": 80,
+                "virtue": -10
+              },
+              "flag": "saga:blood_pact:bow"
+            }
+          },
+          {
+            "label": "횃불을 등지고 물러난다",
+            "hint": "결판은 전쟁에 맡긴다",
+            "success": {
+              "text": "흑도와 마교의 일이다. 산채를 뒤로하고 내려온다."
+            }
+          }
+        ]
+      },
+      "spilled": {
+        "text": "자객이 쓰러졌다. 피의 잔이 발치에 놓여 있다.",
+        "choices": [
+          {
+            "label": "잔을 걷어차 엎는다",
+            "hint": "맹약은 깨진다",
+            "success": {
+              "text": "붉은 피가 마당에 쏟아진다. 두목들이 서로를 쳐다보다 하나둘 등을 돌린다.",
+              "effects": {
+                "fame": 10,
+                "virtue": 5
+              },
+              "flag": "saga:blood_pact:defy"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "saga_plague_well",
+    "name": "검푸른 우물",
+    "terrains": ["산악"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": true,
+    "saga": {
+      "arc": "poison_plague",
+      "stage": 0
+    },
+    "intro": [
+      "길가 마을 어귀가 고요하다. 문마다 흰 천이 걸려 있다.",
+      "우물가에 쓰러진 아이를 어미가 안고 운다. 아이 팔에 검푸른 반점이 돋았다.",
+      "바람에 쓴 냄새가 실려 온다. 마을 우물 둘레에 죽은 새들이 널려 있다."
+    ],
+    "start": "well",
+    "nodes": {
+      "well": {
+        "text": "우물 바닥에서 독초 꾸러미가 건져 올려진다. 누군가 일부러 넣은 것이다. 꾸러미엔 만독곡의 표식이 있다.",
+        "choices": [
+          {
+            "label": "독초 꾸러미를 정파 의원에게 가져간다",
+            "hint": "정파가 역병의 근원을 찾는다",
+            "success": {
+              "text": "의원이 꾸러미를 살피더니 낯빛이 변한다. \"이것이면 해독약을 지을 수 있소.\"",
+              "effects": {
+                "virtue": 5,
+                "fame": 3
+              },
+              "flag": "saga:poison_plague:cure"
+            }
+          },
+          {
+            "label": "꾸러미를 사파 약상에게 넘긴다",
+            "hint": "사파가 해독약을 쥐고, 너는 은자를 얻는다",
+            "success": {
+              "text": "약상이 눈을 빛내며 은자를 센다. \"입은 무거운 게 좋소.\"",
+              "effects": {
+                "silver": 60,
+                "virtue": -5
+              },
+              "flag": "saga:poison_plague:hoard"
+            }
+          },
+          {
+            "label": "마을을 서둘러 지나친다",
+            "hint": "결판은 강호에 맡긴다",
+            "success": {
+              "text": "역병이 옮을까 소매로 입을 막고 걸음을 재촉한다."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "saga_plague_altar",
+    "name": "독무의 골짜기",
+    "terrains": ["산악"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": true,
+    "saga": {
+      "arc": "poison_plague",
+      "stage": 1
+    },
+    "intro": [
+      "골짜기 아래로 검푸른 안개가 고여 있다. 풀이 모두 말라 죽었다.",
+      "숨을 들이켜자 목이 따끔하다. 안개 너머에 돌로 쌓은 단이 보인다.",
+      "안개 속에서 방울 소리가 들린다. 누군가 독단 앞에서 주문을 외고 있다."
+    ],
+    "start": "altar",
+    "nodes": {
+      "altar": {
+        "text": "독곡 은자가 독단 위의 화로에 독초를 던져 넣는다. 화로가 꺼지지 않는 한 역병은 멈추지 않는다.",
+        "choices": [
+          {
+            "label": "은자를 쓰러뜨리고 화로를 엎는다",
+            "hint": "은자를 이기면 역병이 멈춘다",
+            "success": {
+              "text": "숨을 참고 독단으로 뛰어오른다. 은자가 소매에서 독침을 꺼낸다.",
+              "combat": "venom_hermit",
+              "winGoto": "brazier"
+            }
+          },
+          {
+            "label": "은자를 도와 독단을 지킨다",
+            "hint": "사파가 해독약을 쥐고 정파가 무너진다",
+            "success": {
+              "text": "독단으로 오르는 정파 의원들을 막아선다. 은자가 해독환 한 알과 은자를 내민다.",
+              "effects": {
+                "silver": 80,
+                "virtue": -10
+              },
+              "flag": "saga:poison_plague:hoard"
+            }
+          },
+          {
+            "label": "안개를 피해 물러난다",
+            "hint": "결판은 전쟁에 맡긴다",
+            "success": {
+              "text": "독무 속에서 오래 버틸 수 없다. 골짜기를 벗어난다."
+            }
+          }
+        ]
+      },
+      "brazier": {
+        "text": "은자가 쓰러졌다. 화로에서 검푸른 연기가 피어오른다.",
+        "choices": [
+          {
+            "label": "화로를 엎고 독단을 불태운다",
+            "hint": "역병이 잦아든다",
+            "success": {
+              "text": "불길이 독초를 삼키자 안개가 걷히기 시작한다. 멀리 마을 쪽에서 닭이 운다.",
+              "effects": {
+                "virtue": 10,
+                "fame": 10
+              },
+              "flag": "saga:poison_plague:cure"
             }
           }
         ]
