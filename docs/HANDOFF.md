@@ -16,7 +16,7 @@
 - `npm run check` 결과는 아래 현재 상태에서 확인한다.
 - 세이브·계승 기록은 개발 중 `./saves/`에 쌓인다 (`MURIM_HOME`으로 바꿀 수 있음, git 무시).
 
-## 현재 상태 (2026-11-30 기준, M16 완료 · ◆B 결정 · M17 완료 · M18 완료 · ◆C 결정 · M19 완료 · M20.1 완료 · M20.2 완료 · M20.3 완료 · M20.4 완료 · M20.5 완료 · M20.6 완료)
+## 현재 상태 (2026-11-30 기준, M16 완료 · ◆B 결정 · M17 완료 · M18 완료 · ◆C 결정 · M19 완료 · M20.1 완료 · M20.2 완료 · M20.3 완료 · M20.4 완료 · M20.5 완료 · M20.6 완료 · M20.7 준비)
 
 - **1.0은 출시하지 않는다.** 개발은 3기 2.0 확장 로드맵(`docs/ROADMAP.md`, M13~M20)을 단계 단위로 진행한다. 2기 기록은 `docs/history/ROADMAP-M8-M12.md`.
 - **M13 확장 기반 완료.** 세계관(`docs/lore/`), 콘텐츠 폴더 분할·분포 리포트·안내서(`docs/CONTENT.md`), 모듈 분리, 시뮬 섹션·오래 버티는 봇·비교, 벤치.
@@ -68,6 +68,7 @@
 - **M20.4 화면 정리 완료.** 도움말 8분류(`views.ts` `HELP_TOPICS`): `도움`(= `도움말`·`h`)은 분류 목록, `도움 [분류|번호|전체]`(이름은 Tab 완성·앞글자로도), 전투 중 `도움`은 전투 분류부터. 낭독 치환표(`display.ts` `READER_WORDS`)에 새 기호 20여 개: 뜻이 기호에만 있으면 말로(★ 성취·☆ 경지·‼ 예고·⚡ 큰 초식·▷ 선택·×N 개수·± ·| 또는), 뜻이 글에 있으면 지움(✔✘✖⚑▶✦📜🏆〔〕, 궁합 ◎○✕), 대시는 쉼표. `tests/reader-screens.test.ts`: 봇 8판 출력 + 정보 화면 27개가 낭독 후 한글·한자·영숫자·기본 문장부호만. 상태바에 `동료 N`·`비경 안`, ⚔는 전투에만. 엔진 문장·세이브 버전 무변경. 설계 `docs/superpowers/specs/2026-11-30-m20-4-screen-tidy-design.md`, 계획 `docs/superpowers/plans/2026-11-30-m20-4-screen-tidy.md`. 테스트 830개.
 - **M20.5 웹 터미널 완료.** 흐름을 `ui/flow.ts`(node 없음, `runGame(content, host, opts)`, `Host` = 입출력·칸 저장 `SlotStore`·모드 설정·크래시)로 떼고 터미널은 `Host`만 만든다. `display.ts`의 색은 `node:util` 대신 ANSI 표(같은 바이트). 웹 `src/web/`(`main.ts` DOM·`store.ts` localStorage 칸·`ansi.ts`), `npm run build:web` → `build/web/`(index.html + app.js 1.4MB, 정적). 칸 = 키 하나(`murim-rogue:slot{n}`, 세이브·계승 기록을 한 번에 써서 복구 불필요), 창을 닫거나 숨기면 `saveNow`. `?reader`·`?slot=N`·`?seed=`. 크래시 기록·묶음은 웹에 없음, 내보내기 없음, 탭 두 개 잠금 없음(shortcut). 설계 `docs/superpowers/specs/2026-11-30-m20-5-web-terminal-design.md`, 계획 `docs/superpowers/plans/2026-11-30-m20-5-web-terminal.md`. 테스트 840개.
 - **M20.6 호환과 문서 완료.** `compat.test` 2.0 흐름 사슬(세이브 v1~v15 → 결산 → 연대기 생애, 계승 기록 v1~v5 연대기, 웹 칸 옛 세이브 글). 잡은 버그: 계승 기록이 비었는데 스냅샷에 가문 문파가 남으면 연대기 생애 생성이 멈춤 → `legacy-setup.ts` `dropFamilySect`(본산 지움·문도 낭인). `CHANGELOG.md`(새, 단계마다 한 줄 — 규칙에 추가), README 플레이 절·PLAYING 명령·규칙 2.0으로. 엔진 그 밖·세이브 버전 무변경. 설계 `docs/superpowers/specs/2026-11-30-m20-6-compat-docs-design.md`, 계획 `docs/superpowers/plans/2026-11-30-m20-6-compat-docs.md`. 테스트 875개.
+- **M20.7 사람 베타 준비(에이전트 몫).** 배포물 셋(npm 패키지·단일 실행 파일·웹)을 빌드하고, 단일 실행 파일 `--slot 2` 생애·저장, 계승 기록 v5에서 `--bundle --slot 2` → `beta:stats` 집계를 확인. `docs/BETA.md` "2.0 사람 베타" 절(배포물 표·웹은 묶음 없음·버전 꼬리가 M12 베타와 같음·볼 것·결과 표 대기)과 설문 8~11번. 코드·기준 표 무변경. 설계 `docs/superpowers/specs/2026-11-30-m20-7-beta-prep-design.md`, 계획 `docs/superpowers/plans/2026-11-30-m20-7-beta-prep.md`. 테스트 875개.
 - 개발 절차: superpowers(설계 → `docs/superpowers/plans/` 계획 → TDD → 최종 리뷰)와 ponytail 원칙(가장 작은 완전한 변경)을 `CLAUDE.md`·`AGENTS.md`에 규칙으로 넣었다. M16.5 계획은 `docs/superpowers/plans/2026-11-29-m16-5-master-patterns.md`.
 - M16.4~M16.7은 세션 브랜치 `ccr-3f780899-bpzxn5`에 push했다(공용 브랜치 `claude/wuxia-roguelike-rpg-setup-i21ug7` 위). 공용 브랜치로 합칠지는 사용자가 정한다.
 - 버전: `package.json` `0.3.0-beta.0`.
@@ -76,7 +77,7 @@
 
 ## 다음 할 일
 
-1. **M20.6 완료.** 다음은 M20.7(👤 사람이 하는 베타). 에이전트가 할 일은 베타 묶음 준비 정도이고, 출시 여부는 사용자가 정한다.
+1. **M20.7 사람 베타 (👤, 사용자).** 배포 전 버전 꼬리(`0.3.0-beta.0` → ?)를 정하고, 다른 OS 빌드는 `v<버전>` 태그로 워크플로를 돌린다. 참가자 결과는 `docs/BETA.md` 2.0 절 결과 표에. 출시 여부는 사용자.
 2. 밸런스를 바꾸면 2.0 기준선(`CLAUDE.md` 밸런스 절)과 비교한다. 생사경·「백전의 기억」은 아래 판단 대기 그대로.
 
 ## Codex로 넘길 때
