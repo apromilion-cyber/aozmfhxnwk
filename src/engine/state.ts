@@ -100,6 +100,22 @@ const OwnSectSchema = z.object({
     }),
   ),
   lastSettleDay: Int0,
+  /**
+   * M18.5 지휘 전쟁 (sect-war.ts): 세력이 영향권 마을 siteId를 넘본다. 배치 문도는 missionId 'war'.
+   * 끝난 전쟁도 쿨다운용으로 남는다. 선택 필드라 세이브 버전 그대로
+   */
+  war: z
+    .object({
+      factionId: z.string(),
+      siteId: z.string(),
+      startDay: Int0,
+      endDay: Int0,
+      score: z.number(),
+      done: z.boolean(),
+      won: z.boolean().nullable(),
+      duel: z.boolean(),
+    })
+    .optional(),
 });
 
 export const GameStateSchema = z.object({

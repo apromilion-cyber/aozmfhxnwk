@@ -64,13 +64,15 @@ export type Command =
   | { type: 'escape' }
   | { type: 'manage'; action: ManageAction; index?: number };
 
-export type ManageAction = 'view' | 'recruit' | 'train' | 'dispatch';
+export type ManageAction = 'view' | 'recruit' | 'train' | 'dispatch' | 'deploy' | 'duel';
 const MANAGE: Record<string, ManageAction> = {
   모집: 'recruit',
   recruit: 'recruit',
   수련: 'train',
   train: 'train',
   파견: 'dispatch',
+  배치: 'deploy',
+  결전: 'duel',
   dispatch: 'dispatch',
 };
 

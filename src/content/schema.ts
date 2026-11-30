@@ -706,6 +706,22 @@ export const BalanceSchema = z.object({
     paidLoyalty: z.number().int().min(0),
     unpaidLoyalty: z.number().int().min(0),
   }),
+  /** M18.5 지휘 전쟁 (sect-war.ts) */
+  sectWar: z.object({
+    chance: z.number().min(0).max(1),
+    minDays: z.number().int().min(0),
+    cooldown: z.number().int().min(0),
+    days: z.number().int().min(1),
+    memberBase: z.number().min(0),
+    strengthPerExp: z.number().min(0),
+    enemyScale: z.number().min(0),
+    casualty: z.number().min(0).max(1),
+    winInfluence: z.number().int().min(0).max(100),
+    loseInfluence: z.number().int().min(0).max(100),
+    powerLoss: z.number().int().min(0),
+    warExp: z.number().int().min(0),
+    duelScore: z.number().min(0),
+  }),
   /** M18.3: 상단 길 끊김·물가 배율(퍼센트)·문파 영향력 */
   trade: z.object({
     cutChance: z.number().min(0).max(1),

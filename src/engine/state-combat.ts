@@ -85,5 +85,7 @@ export const CombatSchema = z.object({
   bout: z.object({ eventId: z.number().int(), round: z.number().int().min(0) }).nullable(),
   /** 전생 무덤의 원수와의 싸움: 이기면 그 무덤(legends 인덱스)의 한을 푼다 */
   revenge: z.number().int().min(0).nullable(),
+  /** M18.5 문파 전쟁의 결전: 이기면 형세가 기운다. 선택 필드 */
+  sectWar: z.literal(true).optional(),
 });
 export type CombatState = z.infer<typeof CombatSchema>;

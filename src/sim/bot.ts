@@ -409,10 +409,12 @@ export function leadsSect(s: GameState): boolean {
   return Rng.hashSeed(`${s.seed}:lead`) % 2 === 0;
 }
 
-/** 문도 녹봉 두 주치를 남기고 모집, 한 주치를 남기고 수련. 파견은 보상이 가장 큰 임무 */
+/** 전쟁 중이면 대기 문도 배치(M18.5), 녹봉 두 주치를 남기고 모집, 한 주치를 남기고 수련. 파견은 보상이 가장 큰 임무 */
 function sectCommand(s: GameState, c: Content): Command | null {
   const o = s.ownSect;
   if (!o) return null;
+  if (o.war && !o.war.done && o.members.some((m) => m.missionId === null))
+    return { type: 'manage', action: 'deploy' };
   const ctx = new Ctx(s, c);
   const b = c.balance.sectManage;
   const best = dispatchable(ctx).sort(
@@ -660,7 +662,10 @@ export function randomCommand(rng: Rng): Command {
         { type: 'dismiss', index: rng.int(-1, 2) },
         { type: 'companions' },
         { type: 'found', confirm: false, lead: true },
-        { type: 'manage', action: rng.pick(['view', 'recruit', 'train'] as const) },
+        {
+          type: 'manage',
+          action: rng.pick(['view', 'recruit', 'train', 'deploy', 'duel'] as const),
+        },
         { type: 'manage', action: 'dispatch', index: rng.int(-1, 3) },
       ]);
     case 13:

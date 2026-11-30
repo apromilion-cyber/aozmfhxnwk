@@ -48,6 +48,21 @@
     "paidLoyalty": 3,
     "unpaidLoyalty": 20
   },
+  "sectWar": {
+    "chance": 0.04,
+    "minDays": 10,
+    "cooldown": 15,
+    "days": 10,
+    "memberBase": 10,
+    "strengthPerExp": 0.02,
+    "enemyScale": 0.4,
+    "casualty": 0.04,
+    "winInfluence": 15,
+    "loseInfluence": 20,
+    "powerLoss": 10,
+    "warExp": 30,
+    "duelScore": 40
+  },
   "trade": {
     "cutChance": 0.08,
     "cutDays": 10,

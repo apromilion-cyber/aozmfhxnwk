@@ -8,6 +8,7 @@ import { gainExp, gainInsight } from './growth.js';
 import { assessThreat, groupWarning } from './threat.js';
 import { fighterLabel, groupRoster, isGroupCombat } from './combat-participants.js';
 import { boutLost, boutWon } from './events.js';
+import { duelWon } from './sect-war.js';
 import { formationEndOfRound, formationLines, onEnemyDown } from './formation.js';
 import { checkBounty } from './quests.js';
 import { onFoeDefeated } from './reputation.js';
@@ -154,6 +155,7 @@ export function victory(ctx: Ctx, foe: Foe, remaining = false, label = foe.name)
     });
   const bout = ctx.s.combat?.bout;
   const revenge = ctx.s.combat?.revenge ?? null;
+  const sectWar = ctx.s.combat?.sectWar ?? false;
   if (!remaining) {
     ctx.s.status = 'exploring';
     ctx.s.combat = null;
@@ -192,4 +194,5 @@ export function victory(ctx: Ctx, foe: Foe, remaining = false, label = foe.name)
   combatInsight(ctx, foe);
   gainExp(ctx, foe.exp);
   if (!remaining && revenge !== null) avengeGrave(ctx, revenge);
+  if (!remaining && sectWar) duelWon(ctx);
 }

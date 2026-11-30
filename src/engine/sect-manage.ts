@@ -6,6 +6,7 @@ import { siteAt } from '../world/generate.js';
 import type { ManageAction } from './commands.js';
 import type { Ctx } from './context.js';
 import { npcName } from './npc.js';
+import { deploy, duel, dailySectWar, sectWarLines, WAR_ID } from './sect-war.js';
 import type { OwnSect } from './state.js';
 
 type Member = OwnSect['members'][number];
@@ -99,13 +100,17 @@ function view(ctx: Ctx, o: OwnSect): void {
     `문파 「${o.name}」 — 본산 ${hq} · 금고 ${o.treasury}냥`,
     `다음 정산 ${nextSettle}일 뒤 · 주 수입 ${weeklyIncome(ctx, o)}냥 · 주 녹봉 ${weeklyWage(ctx, o)}냥`,
     `영향권: ${o.influence.map((x) => `${ctx.s.world.sites.find((t) => t.id === x.siteId)?.name ?? '?'} ${x.amount}`).join(' · ') || '없음'}`,
+    ...sectWarLines(ctx, o),
     `문도 ${o.members.length}/${b.maxMembers}명`,
   );
   o.members.forEach((m, i) => {
     const job = o.missions.find((x) => x.id === m.missionId);
-    const doing = job
-      ? `임무 「${ctx.c.missions.find((x) => x.id === job.missionId)?.name ?? '?'}」 ${Math.max(0, job.dueDay - ctx.s.day)}일 남음`
-      : '대기';
+    const doing =
+      m.missionId === WAR_ID
+        ? '전쟁 배치'
+        : job
+          ? `임무 「${ctx.c.missions.find((x) => x.id === job.missionId)?.name ?? '?'}」 ${Math.max(0, job.dueDay - ctx.s.day)}일 남음`
+          : '대기';
     ctx.say(
       `  ${i + 1}. ${m.name} · ${realmFor(ctx.c, m.exp).name} · 충성 ${m.loyalty} · ${doing}`,
     );
@@ -119,7 +124,7 @@ function view(ctx: Ctx, o: OwnSect): void {
     );
   });
   ctx.say(
-    `명령: 경영 모집(${b.recruitCost}냥, 본산) · 경영 수련(${b.trainCost}냥, 본산, 하루 한 번) · 경영 파견 [임무 번호]`,
+    `명령: 경영 모집(${b.recruitCost}냥, 본산) · 경영 수련(${b.trainCost}냥, 본산, 하루 한 번) · 경영 파견 [임무 번호]${o.war && !o.war.done ? ' · 경영 배치 · 경영 결전(다툼 마을)' : ''}`,
   );
 }
 
@@ -192,6 +197,10 @@ export function manage(ctx: Ctx, action: ManageAction, index?: number): void {
       return train(ctx, o);
     case 'dispatch':
       return dispatch(ctx, o, index ?? -1);
+    case 'deploy':
+      return deploy(ctx, o);
+    case 'duel':
+      return duel(ctx, o);
   }
 }
 
@@ -249,10 +258,11 @@ function settle(ctx: Ctx, o: OwnSect): void {
   ctx.say(`${gone.map((m) => m.name).join('·')}이(가) 「${o.name}」을(를) 떠났다.`);
 }
 
-/** 자정 (worldsim의 하루 틱 끝): 임무 결과 → 주 정산 */
+/** 자정 (worldsim의 하루 틱 끝): 지휘 전쟁 → 임무 결과 → 주 정산 */
 export function dailyOwnSect(ctx: Ctx): void {
   const o = ctx.s.ownSect;
   if (!o) return;
+  dailySectWar(ctx);
   resolveMissions(ctx, o);
   settle(ctx, o);
 }
