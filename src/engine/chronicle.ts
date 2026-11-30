@@ -138,3 +138,17 @@ export function lifeHistory(s: GameState, c: Content): HistoryLine[] {
   if (s.record.sectName) out.push(`${s.player.name}이(가) ${s.record.sectName}을(를) 세웠다`);
   return out.map((text) => ({ year, text: applyJosa(text) }));
 }
+
+/**
+ * M19.3 `연대기` 화면: 이 생애 앞의 연표 + 올해의 큰일. 기호 없이 글자만 (낭독 모드로 그대로 읽힌다).
+ * shortcut: 연표 전부를 한 화면에 (생애마다 15줄 안팎), 길어서 못 읽으면 최근 N줄·페이지.
+ */
+export function chronicleScreen(s: GameState, c: Content): string[] {
+  const past = (s.era.history ?? []).map((h) => `  영화 ${h.year}년 — ${h.text}`);
+  const now = lifeHistory(s, c).map((h) => `  영화 ${h.year}년(올해) — ${h.text}`);
+  const lines = [...past, ...now];
+  return [
+    `강호 연표 (영화 ${s.era.year}년)`,
+    ...(lines.length ? lines : ['  이 강호의 연표에는 아직 적힌 것이 없다.']),
+  ];
+}

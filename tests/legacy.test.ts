@@ -158,7 +158,7 @@ describe('엔딩', () => {
     expect(parseCommand('은거 확정')).toEqual({ type: 'retire', confirm: true });
     expect(parseCommand('은거')).toEqual({ type: 'retire', confirm: false });
     expect(parseCommand('창파 y')).toEqual({ type: 'found', confirm: true });
-    expect(parseCommand('연대기')).toEqual({ type: 'legends' });
+    expect(parseCommand('연대기')).toEqual({ type: 'chronicle' }); // M19.3부터 연표 화면
   });
 });
 

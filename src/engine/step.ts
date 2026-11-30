@@ -41,6 +41,7 @@ import { newsLines, tournament } from './events.js';
 import { choose, fortuneLogLines, resumeAfterCombat, rollFortune, showNode } from './fortune.js';
 import { foundSect, retire } from './ending.js';
 import { checkGrave, graveLine, legendLines } from './legends.js';
+import { chronicleScreen } from './chronicle.js';
 import { train } from './growth.js';
 import { healInjury } from './injury.js';
 import { appraise, bookstall, buyBook, decode, manualLines } from './manuals.js';
@@ -140,6 +141,8 @@ function dispatch(ctx: Ctx, cmd: Command): void {
       return ctx.say(...manualLines(ctx));
     case 'legends':
       return ctx.say(...legendLines(ctx));
+    case 'chronicle':
+      return ctx.say(...chronicleScreen(ctx.s, ctx.c));
     case 'news':
       return ctx.say(...newsLines(ctx));
     case 'tutorial':

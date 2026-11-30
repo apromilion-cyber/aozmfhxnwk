@@ -53,6 +53,7 @@ export type Command =
   | { type: 'retire'; confirm: boolean }
   | { type: 'found'; confirm: boolean; lead?: boolean }
   | { type: 'legends' }
+  | { type: 'chronicle' }
   | { type: 'news' }
   | { type: 'tourney' }
   | { type: 'tutorial'; on: boolean | null }
@@ -227,7 +228,9 @@ const VERBS: Record<string, Verb> = {
   창파: 'found',
   legends: 'legends',
   전설: 'legends',
-  연대기: 'legends',
+  chronicle: 'chronicle',
+  연대기: 'chronicle',
+  연표: 'chronicle',
   news: 'news',
   정세: 'news',
   tourney: 'tourney',
@@ -389,6 +392,8 @@ export function parseCommand(input: string): Command | null {
     case 'heart':
     case 'create':
       return { type, index };
+    case 'chronicle': // 인자 없는 명령이 25개를 넘으면 TS가 default 의 { type } 을 좁히지 못한다
+      return { type };
     default:
       return { type };
   }

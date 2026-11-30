@@ -62,6 +62,19 @@ export function talk(ctx: Ctx, index: number, topic?: TalkTopic): void {
       -1 - ctx.rng('narration').int(0, Math.min(4, ctx.s.rumors.length - 1)),
     );
     if (rumor) ctx.say(`  "${rumor.text}"`);
+    // M19.3: 이어 온 강호의 인물은 연표의 옛일도 꺼낸다 (새 강호는 연표가 없어 난수를 쓰지 않는다)
+    const past = (ctx.s.era.history ?? []).filter((h) => h.year < ctx.s.era.year); // 올해 일은 옛일이 아니다
+    if (topic === 'rumor' && past.length) {
+      const h = ctx.rng('narration').pick(past);
+      ctx.say(
+        ctx.worldText('chronicleTalk', {
+          name: npc.name,
+          year: String(h.year),
+          ago: String(ctx.s.era.year - h.year),
+          text: h.text,
+        }),
+      );
+    }
     if (!topic) ctx.say(`(화제: 대화 ${index + 1} 소문 · 부탁 · 비밀)`);
   }
   // 관계가 처음으로 깊어지면, 경지가 높고 협의 있는 이는 한 수 가르쳐 준다

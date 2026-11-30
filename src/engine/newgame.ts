@@ -131,6 +131,7 @@ export function newGame(
   const ctx = new Ctx(state, raw);
   // 가문의 문파 소문을 전설보다 먼저: 하루 소문 상한에서 같은 중요도면 먼저 난 것이 남는다
   spreadFamilySect(ctx, setup);
+  spreadChronicle(ctx);
   spreadLegends(ctx);
   spreadDisciples(ctx, setup.disciples);
   refreshBoards(ctx);
@@ -190,6 +191,15 @@ function spreadFamilySect(ctx: Ctx, setup: LifeSetup): void {
     }),
     2,
   );
+}
+
+/** M19.3 이어 온 강호의 첫날: 지난해까지의 연표 마지막 줄(지난 세월, 없으면 전생)이 소문으로 돈다 */
+function spreadChronicle(ctx: Ctx): void {
+  const { era } = ctx.s;
+  const h = era.chronicle ? era.history?.filter((x) => x.year < era.year).at(-1) : undefined;
+  if (!h) return;
+  const vars = { year: String(h.year), ago: String(ctx.s.era.year - h.year), text: h.text };
+  addRumor(ctx, ctx.worldText('chronicleRumor', vars), 2);
 }
 
 /** 계승 설정을 갓 태어난 플레이어에게 적용한다 */

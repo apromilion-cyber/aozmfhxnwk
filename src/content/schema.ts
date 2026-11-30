@@ -635,6 +635,8 @@ export const WorldTextSchema = z.object({
   masterDeath: Texts,
   graveFoe: Texts,
   familySect: Texts, // M11: 가문의 문파 소문 ({sect}·{founder}·{where})
+  chronicleRumor: Texts, // M19.3: 이어 온 강호 첫날의 연표 소문 ({year}·{ago}·{text})
+  chronicleTalk: Texts, // M19.3: 대화 소문의 옛일 ({name}·{year}·{ago}·{text})
   revengeDone: Texts,
   // 서사 무리 전투: 처음 몰려올 때의 이유 ({faction} 세력 이름, {name} 앞장선 인물)
   groupRevenge: Texts,

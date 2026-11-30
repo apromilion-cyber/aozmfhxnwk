@@ -634,6 +634,7 @@ export function randomCommand(rng: Rng): Command {
         { type: 'sell', index: rng.chance(0.2) ? null : rng.int(0, 4) },
         { type: 'journal' },
         { type: 'news' },
+        { type: 'chronicle' },
         { type: 'tourney' },
         { type: 'inn' },
         { type: 'rumor' },
