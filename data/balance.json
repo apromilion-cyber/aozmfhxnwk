@@ -192,7 +192,7 @@
   "heirSilverRatio": 0.3,
   "heirSilverCap": 150,
   "heirFameRatio": 0.2,
-  "legacyExpRatio": 0.3,
+  "legacyExpRatio": 0.5,
   "legendMax": 5,
   "graveFragments": 2,
   "graveSilver": 25,
