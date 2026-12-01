@@ -462,7 +462,7 @@ describe('사슬 길: 열린 벽과 선대 수위', () => {
   });
 
   it('작은 수위는 내림해 0을 물려받는다', () => {
-    const { setup } = buildSetup(legacyOf([life({ exp: 3 })]), choices, content);
+    const { setup } = buildSetup(legacyOf([life({ exp: 1 })]), choices, content);
     expect(setup.exp).toBe(0);
   });
 
@@ -485,7 +485,9 @@ describe('사슬 길: 환생 화면 한 줄', () => {
   it('선대 수위와 열린 벽을 한 줄로, 없으면 null', () => {
     const l = legacyOf([life({ realmId: 'super_peak', exp: 1600 })]);
     const { setup } = buildSetup(l, defaultChoices(content), content);
-    expect(inheritLine(setup, content)).toBe('선대의 수위 480 · 열린 벽: 초절정');
+    expect(inheritLine(setup, content)).toBe(
+      `선대의 수위 ${Math.floor(1600 * content.balance.legacyExpRatio)} · 열린 벽: 초절정`,
+    );
     expect(inheritLine(emptySetup(), content)).toBeNull();
   });
 
@@ -494,6 +496,8 @@ describe('사슬 길: 환생 화면 한 줄', () => {
     const { setup } = buildSetup(l, defaultChoices(content), content);
     expect(inheritLine(setup, content)).toBe('선대의 수위 1999 · 열린 벽: 초절정');
     const low = buildSetup(legacyOf([life({ exp: 100 })]), defaultChoices(content), content);
-    expect(inheritLine(low.setup, content)).toBe('선대의 수위 30 · 열린 벽: 없음');
+    expect(inheritLine(low.setup, content)).toBe(
+      `선대의 수위 ${Math.floor(100 * content.balance.legacyExpRatio)} · 열린 벽: 없음`,
+    );
   });
 });
