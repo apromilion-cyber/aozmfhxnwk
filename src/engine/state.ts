@@ -96,7 +96,12 @@ export const GameStateSchema = z.object({
   combat: CombatSchema.nullable(),
   /** 진행 중인 기연. afterWin: 전투에 이기면 이어질 노드 */
   event: z
-    .object({ fortuneId: z.string(), node: z.string(), afterWin: z.string().nullable() })
+    .object({
+      fortuneId: z.string(),
+      node: z.string(),
+      afterWin: z.string().nullable(),
+      relationship: z.object({ visitorNpcId: z.string(), originNpcId: z.string() }).optional(),
+    })
     .nullable(),
   /** 들어가 있는 비경 (M14.4). from: 직전 방 (수호자에게서 물러날 곳) */
   delve: z

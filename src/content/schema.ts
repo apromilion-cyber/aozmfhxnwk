@@ -362,6 +362,7 @@ export const OutcomeSchema = z.object({
   item: Id.optional(),
   flag: z.string().min(1).optional(),
   combat: Id.optional(), // 적 id. 이기면 winGoto 로 이어진다
+  combatVisitor: z.literal(true).optional(), // 은원 기연에서 찾아온 인물과 결투
   winGoto: z.string().optional(),
   goto: z.string().optional(),
 });
@@ -403,6 +404,10 @@ export const FortuneSchema = z.object({
   forbidsFlag: z.string().optional(),
   /** M14.5: 이 명승에 닿았을 때만 일어난다 (지형·위험도 조건은 보지 않는다) */
   landmark: Id.optional(),
+  /** M17.2: 은원을 전해 들은 인물이 찾아올 때만 일어난다. */
+  relationship: z
+    .object({ kind: z.enum(['favor', 'grudge']), minStrength: z.number().int().min(1).max(100) })
+    .optional(),
   intro: Texts,
   start: z.string(),
   nodes: z.record(z.string(), FortuneNodeSchema),
@@ -497,6 +502,8 @@ export const WorldTextSchema = z.object({
   companionLeft: Texts,
   companionBetrayed: Texts,
   companionFell: Texts,
+  relationshipFavorRumor: Texts,
+  relationshipGrudgeRumor: Texts,
   noRumor: Texts,
   // M9: 강호의 사건
   warStart: Texts,
@@ -529,6 +536,14 @@ export const BalanceSchema = z.object({
   internalPerWis: z.number(),
   internalPerArtStage: z.number(),
   companionsEnabled: z.boolean(),
+  relationshipsEnabled: z.boolean(),
+  relationships: z.object({
+    deliveryStrength: z.number().int().min(1).max(100),
+    slayingStrength: z.number().int().min(1).max(100),
+    rumorDelayDays: z.number().int().positive(),
+    deliveryRange: z.number().int().nonnegative(),
+    visitRange: z.number().int().nonnegative(),
+  }),
   companions: z.object({
     minRelation: z.number().int().min(0).max(100),
     minFactionRep: z.number().int().min(0).max(100),

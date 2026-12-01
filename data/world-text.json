@@ -66,6 +66,16 @@
     "{name}이(가) 살기를 뿜으며 덤벼든다!",
     "{name}이(가) 말없이 무기를 뽑아 든다."
   ],
+  "relationshipFavorRumor": [
+    "{speaker}이(가) {visitor}에게 {name} 덕에 {origin}의 서신이 무사히 닿았다고 전한다.",
+    "찻잔 너머로 {speaker}의 말이 새어 나온다. {origin}이(가) {name}에게 입은 은혜를 {visitor}도 듣는다.",
+    "{visitor}이(가) 걸음을 멈춘다. {speaker}의 입에서 {name}이(가) {origin}을(를) 도운 이야기가 흘러나온다."
+  ],
+  "relationshipGrudgeRumor": [
+    "{speaker}이(가) {origin}을(를) 쓰러뜨린 이의 이름을 {visitor}에게 일러 준다. 이름은 {name}이다.",
+    "불가에 앉은 {visitor}이(가) {speaker}에게서 {origin}의 죽음을 전해 듣는다. {name}의 이름도 따라온다.",
+    "{speaker}의 목소리가 낮아진다. {origin}의 마지막 싸움에 {name}이(가) 있었다는 말을 {visitor}도 듣는다."
+  ],
   "noRumor": [
     "요즘은 강호가 조용하다는군.",
     "점소이가 어깨를 으쓱한다. \"별다른 소식은 없습죠.\"",

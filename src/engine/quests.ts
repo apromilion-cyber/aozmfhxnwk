@@ -3,6 +3,7 @@ import { steps, type Site } from '../world/generate.js';
 import type { Ctx } from './context.js';
 import { factionHome, npcLabel, npcRealmIndex } from './npc.js';
 import { changeRep, changeVirtue } from './reputation.js';
+import { rememberDelivery } from './relationships.js';
 import type { Npc, Quest, WorldEvent } from './state.js';
 import { territoryAt } from './territory.js';
 
@@ -232,6 +233,7 @@ export function completeQuest(ctx: Ctx, q: Quest): void {
   const infamy = q.rewardInfamy > 0 ? `, 악명 +${q.rewardInfamy}` : '';
   ctx.say(`✔ 의뢰 완수: ${q.title} — 은자 ${q.rewardSilver}냥, 명성 +${q.rewardFame}${infamy}`);
   if (q.rewardFactionId) changeRep(ctx, q.rewardFactionId, q.rewardRep);
+  rememberDelivery(ctx, q);
   if (q.enemyFactionId) changeRep(ctx, q.enemyFactionId, -10);
   const war = q.eventId === null ? undefined : activeWars(ctx).find((e) => e.id === q.eventId);
   if (war && q.rewardFactionId) {

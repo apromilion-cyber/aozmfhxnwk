@@ -7,6 +7,7 @@ import { equip, isGear, itemTag, noteGear, sell, sellPrice, shopStock } from './
 import { healInjury } from './injury.js';
 import { deliveryDays } from './quests.js';
 import { freshRumors } from './rumor.js';
+import { relationshipJournalLines } from './relationships.js';
 
 function currentTown(ctx: Ctx) {
   const site = siteAt(ctx.s.world, ctx.s.player.x, ctx.s.player.y);
@@ -156,22 +157,25 @@ export function accept(ctx: Ctx, index: number): void {
 
 export function journal(ctx: Ctx): void {
   const p = ctx.s.player;
-  if (p.quests.length === 0) return ctx.say('맡은 의뢰가 없다.');
-  ctx.say(
-    '맡은 의뢰',
-    ...p.quests.map((q) => {
-      const deadline = q.deadlineDay !== null ? ` · 기한 ${q.deadlineDay + 1}일째` : '';
-      const where =
-        q.kind === 'bounty'
-          ? (() => {
-              const n = ctx.s.npcs.find((x) => x.id === q.targetNpcId);
-              return n ? ` · 최근 목격: (${n.x}, ${n.y})` : '';
-            })()
-          : (() => {
-              const d = ctx.s.world.sites.find((x) => x.id === q.destSiteId);
-              return d ? ` · 목적지 (${d.x}, ${d.y})` : '';
-            })();
-      return `  · ${q.title}${deadline}${where}`;
-    }),
-  );
+  if (p.quests.length === 0) ctx.say('맡은 의뢰가 없다.');
+  else {
+    ctx.say(
+      '맡은 의뢰',
+      ...p.quests.map((q) => {
+        const deadline = q.deadlineDay !== null ? ` · 기한 ${q.deadlineDay + 1}일째` : '';
+        const where =
+          q.kind === 'bounty'
+            ? (() => {
+                const n = ctx.s.npcs.find((x) => x.id === q.targetNpcId);
+                return n ? ` · 최근 목격: (${n.x}, ${n.y})` : '';
+              })()
+            : (() => {
+                const d = ctx.s.world.sites.find((x) => x.id === q.destSiteId);
+                return d ? ` · 목적지 (${d.x}, ${d.y})` : '';
+              })();
+        return `  · ${q.title}${deadline}${where}`;
+      }),
+    );
+  }
+  ctx.say(...relationshipJournalLines(ctx));
 }

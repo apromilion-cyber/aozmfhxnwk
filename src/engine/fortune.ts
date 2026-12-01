@@ -8,10 +8,22 @@ import type { Ctx } from './context.js';
 import { applyEffects } from './effects.js';
 import { giveFragments, learnArt } from './manuals.js';
 import { getRegion } from '../content/lookup.js';
+import { renderTemplate } from '../core/template.js';
+import { npcFoe } from './npc.js';
+import type { GameState } from './state.js';
 
 const STAT_NAME = { str: '근력', agi: '민첩', con: '체질', wis: '오성' } as const;
 
 const onceFlag = (id: string) => `fortune:${id}`;
+
+export function canStartFortune(ctx: Ctx, f: Fortune): boolean {
+  const { flags } = ctx.s.player;
+  return (
+    !(f.once && flags.includes(onceFlag(f.id))) &&
+    (!f.requiresFlag || flags.includes(f.requiresFlag)) &&
+    !(f.forbidsFlag && flags.includes(f.forbidsFlag))
+  );
+}
 
 /** 지금 이곳에서 일어날 수 있는 기연 */
 export function eligibleFortunes(ctx: Ctx): Fortune[] {
@@ -22,11 +34,10 @@ export function eligibleFortunes(ctx: Ctx): Fortune[] {
   return ctx.c.fortunes.filter(
     (f) =>
       !f.landmark &&
+      !f.relationship &&
       f.terrains.includes(region.terrain) &&
       region.danger >= f.minDanger &&
-      !(f.once && p.flags.includes(onceFlag(f.id))) &&
-      (!f.requiresFlag || p.flags.includes(f.requiresFlag)) &&
-      !(f.forbidsFlag && p.flags.includes(f.forbidsFlag)),
+      canStartFortune(ctx, f),
   );
 }
 
@@ -40,15 +51,34 @@ export function rollFortune(ctx: Ctx): boolean {
   return true;
 }
 
-export function startFortune(ctx: Ctx, f: Fortune): void {
+type EventRelationship = NonNullable<GameState['event']>['relationship'];
+
+function fortuneVars(ctx: Ctx) {
+  const relationship = ctx.s.event?.relationship;
+  const nameOf = (id: string) => ctx.s.npcs.find((npc) => npc.id === id)?.name ?? '이름 모를 무인';
+  return {
+    name: ctx.s.player.name,
+    ...(relationship && {
+      visitor: nameOf(relationship.visitorNpcId),
+      origin: nameOf(relationship.originNpcId),
+    }),
+  };
+}
+
+function eventText(ctx: Ctx, text: string): string {
+  return ctx.s.event?.relationship ? renderTemplate(text, fortuneVars(ctx), () => 0) : text;
+}
+
+export function startFortune(ctx: Ctx, f: Fortune, relationship?: EventRelationship): void {
   if (f.once) ctx.s.player.flags.push(onceFlag(f.id));
   ctx.s.status = 'event';
-  ctx.s.event = { fortuneId: f.id, node: f.start, afterWin: null };
-  ctx.say(
-    '',
-    `✧ 기연(奇緣) — ${f.name}`,
-    ctx.pickText(f.intro, { name: ctx.s.player.name }, `f.${f.id}`),
-  );
+  ctx.s.event = {
+    fortuneId: f.id,
+    node: f.start,
+    afterWin: null,
+    ...(relationship && { relationship }),
+  };
+  ctx.say('', `✧ 기연(奇緣) — ${f.name}`, ctx.pickText(f.intro, fortuneVars(ctx), `f.${f.id}`));
   showNode(ctx);
 }
 
@@ -79,8 +109,10 @@ export function showNode(ctx: Ctx): void {
   const node = getFortune(ctx.c, ev.fortuneId).nodes[ev.node];
   if (!node) return endEvent(ctx);
   ctx.say(
-    node.text,
-    ...availableChoices(ctx).map((ch, i) => `  ${i + 1}. ${ch.label}${checkHint(ctx, ch)}`),
+    eventText(ctx, node.text),
+    ...availableChoices(ctx).map(
+      (ch, i) => `  ${i + 1}. ${eventText(ctx, ch.label)}${checkHint(ctx, ch)}`,
+    ),
   );
   ctx.say('(번호를 골라 선택 — 예: 1)');
 }
@@ -120,7 +152,7 @@ export function choose(ctx: Ctx, index: number): void {
     ctx.say('그런 선택지는 없다.');
     return showNode(ctx);
   }
-  ctx.say(`▷ ${ch.label}`);
+  ctx.say(`▷ ${eventText(ctx, ch.label)}`);
   let outcome: Outcome = ch.success;
   if (ch.check && ch.failure) {
     const ok = ctx.rng('encounter').chance(checkChance(ctx, ch.check.stat, ch.check.difficulty));
@@ -132,7 +164,14 @@ export function choose(ctx: Ctx, index: number): void {
 
 function applyOutcome(ctx: Ctx, o: Outcome): void {
   const ev = ctx.s.event;
-  ctx.say(o.text);
+  const visitor = o.combatVisitor
+    ? ctx.s.npcs.find((npc) => npc.id === ev?.relationship?.visitorNpcId && npc.alive)
+    : undefined;
+  if (o.combatVisitor && !visitor) {
+    ctx.say('찾아온 인물은 이미 자리를 떠났다.');
+    return endEvent(ctx);
+  }
+  ctx.say(eventText(ctx, o.text));
   const p = ctx.s.player;
   if (o.effects) applyEffects(ctx, o.effects, 'fortune');
   if (ctx.s.status === 'dead') return;
@@ -147,10 +186,11 @@ function applyOutcome(ctx: Ctx, o: Outcome): void {
     ctx.say(`${getItem(ctx.c, o.item).name}을(를) 얻었다.`);
   }
   ctx.s.tick += 1;
-  if (o.combat && ev) {
+  const foe = o.combat ? enemyFoe(getEnemy(ctx.c, o.combat)) : visitor && npcFoe(visitor, ctx.c);
+  if (foe && ev) {
     ev.afterWin = o.winGoto ?? null;
     if (!ev.afterWin) ctx.s.event = null;
-    startCombat(ctx, enemyFoe(getEnemy(ctx.c, o.combat)));
+    startCombat(ctx, foe);
     return;
   }
   if (o.goto && ev) {

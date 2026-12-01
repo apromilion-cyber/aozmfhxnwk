@@ -1,0 +1,71 @@
+[
+  {
+    "id": "repaying_a_letter",
+    "name": "서신의 보은",
+    "terrains": ["도시", "평야"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": false,
+    "relationship": { "kind": "favor", "minStrength": 20 },
+    "intro": [
+      "{visitor}이(가) 다가와 두 손을 모은다. {origin}의 서신이 무사히 닿았다는 말을 들었다고 한다.",
+      "등 뒤에서 부르는 소리가 난다. {visitor}이(가) {origin}의 일을 전해 듣고 찾아온 길이라 한다.",
+      "{visitor}이(가) 손바닥에 은자 몇 닢을 올린다. {origin}에게 베푼 도움에 보답하고 싶다고 한다."
+    ],
+    "start": "offer",
+    "nodes": {
+      "offer": {
+        "text": "{visitor}이(가) 노잣돈을 내민다.",
+        "choices": [
+          {
+            "label": "감사 인사와 노잣돈을 받는다",
+            "success": {
+              "text": "은자를 거둔다. {visitor}이(가) 웃으며 길을 비켜 준다.",
+              "effects": { "silver": 8 }
+            }
+          },
+          {
+            "label": "인사만 받는다",
+            "success": { "text": "가볍게 포권한다. {visitor}이(가) 마주 포권한다." }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "pursuer_of_a_fallen_friend",
+    "name": "벗의 복수",
+    "terrains": ["도시", "평야", "산악", "강호", "사막", "밀림", "설원"],
+    "minDanger": 0,
+    "weight": 1,
+    "once": false,
+    "relationship": { "kind": "grudge", "minStrength": 40 },
+    "intro": [
+      "{visitor}이(가) 길을 막고 {origin}의 이름을 꺼낸다. 무기를 쥔 손에 힘이 들어간다.",
+      "옆에서 낮은 목소리가 들린다. {visitor}이(가) {origin}의 죽음을 전해 듣고 찾아온 길이라 한다.",
+      "짧은 숨을 내쉰 {visitor}이(가) 고개를 든다. {origin}의 원한을 풀겠다며 결투를 청한다."
+    ],
+    "start": "challenge",
+    "nodes": {
+      "challenge": {
+        "text": "{visitor}이(가) 생사를 건 결투를 청한다. 물러서면 소문이 퍼져 명성을 잃는다.",
+        "choices": [
+          {
+            "label": "결투에 응한다",
+            "success": {
+              "text": "무기를 뽑는다. {visitor}이(가) 자세를 낮춘다.",
+              "combatVisitor": true
+            }
+          },
+          {
+            "label": "칼을 거두고 물러선다 (명성 -2)",
+            "success": {
+              "text": "칼집에서 손을 뗀다. {visitor}이(가) 결투를 거절했다는 말을 주위에 남긴다.",
+              "effects": { "fame": -2 }
+            }
+          }
+        ]
+      }
+    }
+  }
+]

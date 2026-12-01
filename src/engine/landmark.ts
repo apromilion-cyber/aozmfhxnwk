@@ -7,7 +7,7 @@ import type { Landmark } from '../content/schema.js';
 import { siteAt, zoneAt } from '../world/generate.js';
 import type { Ctx } from './context.js';
 import { applyEffects } from './effects.js';
-import { startFortune } from './fortune.js';
+import { canStartFortune, startFortune } from './fortune.js';
 import { addRumor } from './rumor.js';
 
 /** 지금 서 있는 명승 */
@@ -22,8 +22,6 @@ export function landmarkLine(ctx: Ctx, l: Landmark): string {
   return ctx.pickText(l.description, { name: ctx.s.player.name }, `l.${l.id}`);
 }
 
-const onceFlag = (id: string) => `fortune:${id}`;
-
 /**
  * 명승에 닿았을 때 (이동 직후). 처음이면 기록하고 깨달음을 준다.
  * 이어진 기연이 남아 있으면 확률로 일어난다 — 일어나면 true (그 걸음의 다른 인카운터는 건너뛴다).
@@ -37,14 +35,7 @@ export function visitLandmark(ctx: Ctx): boolean {
     ctx.say(`✦ 명승(名勝) — ${l.name}을(를) 처음 밟았다.`);
     if (l.visit) applyEffects(ctx, l.visit, 'landmark');
   }
-  const p = ctx.s.player;
-  const linked = ctx.c.fortunes.filter(
-    (f) =>
-      f.landmark === l.id &&
-      !(f.once && p.flags.includes(onceFlag(f.id))) &&
-      (!f.requiresFlag || p.flags.includes(f.requiresFlag)) &&
-      !(f.forbidsFlag && p.flags.includes(f.forbidsFlag)),
-  );
+  const linked = ctx.c.fortunes.filter((f) => f.landmark === l.id && canStartFortune(ctx, f));
   if (!linked.length) return false;
   const rng = ctx.rng('encounter');
   if (!rng.chance(ctx.c.balance.landmarkFortuneChance)) return false;

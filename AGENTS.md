@@ -61,6 +61,7 @@
 - **협공·진법(M16.4)** `combat.ts`가 적중 뒤 다른 계열 초식을 고른 동료 한 명을 같은 적에게 잇는다. `formation.ts`는 인카운터에서 받은 선택 필드 `combat.formation`으로 진법을 표시·적용한다. 중심의 기절·격파나 적이 하나만 남으면 진법을 제거한다. M16의 세이브 v12에서 도입했다.
 - **고수 패턴(M16.5)** `enemy-pattern.ts`가 적 스냅샷의 `phases`로 기혈별 초식을 고른다. 큰 초식은 출혈 정산 뒤 예고하고, 해당 라운드에만 펼친다. 예고 단계와 라운드는 전투의 선택 필드 `enemies[].special`에 남긴다.
 - **인연과 가문 상태(M17.1)** `state-relationships.ts`가 이번 생애의 `relationships`와 `player.kinship`·`player.disciples` 스키마를 정의한다. 결산은 가족과 제자 기록을 생애별로 보존한다. 세이브 v13·계승 기록 v4.
+- **은원(M17.2)** `relationships.ts`는 서신 전달과 인물 처치의 은원을 기록하고 일일 틱에서 지인에게 전한다. `relationship-events.ts`는 전해 들은 인물의 방문 기연을 열고, `일지`는 출처·당사자·전달자를 보여 준다.
 
 ## 3. 결정론
 

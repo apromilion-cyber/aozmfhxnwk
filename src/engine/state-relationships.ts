@@ -18,6 +18,10 @@ export const RelationshipMemorySchema = z
     tick: Tick,
     /** 직접 겪었으면 null, 전해 들었으면 그 말을 전한 인물의 id. */
     heardFromNpcId: NpcId.nullable(),
+    /** 소문에 나온 당사자. 전한 인물과 다를 수 있다. */
+    originNpcId: NpcId.optional(),
+    /** 이 소문을 듣고 찾아오는 기연은 한 번만 시작한다. */
+    visited: z.literal(true).optional(),
   })
   .refine(
     ({ from, toward }) =>
@@ -25,6 +29,7 @@ export const RelationshipMemorySchema = z
       (from.kind === 'npc' && toward.kind === 'npc' && from.npcId !== toward.npcId),
     { path: ['toward'], message: '은원의 주체와 대상은 서로 달라야 합니다.' },
   );
+export type RelationshipMemory = z.infer<typeof RelationshipMemorySchema>;
 
 /** 이름은 생애가 끝나 현재 강호가 없어져도 계승 기록에 남는다. */
 const NamedNpcSchema = z.object({ npcId: NpcId, name: z.string().min(1) });

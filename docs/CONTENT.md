@@ -147,6 +147,8 @@ M14부터 권역별 콘텐츠는 폴더로 나눈다: `data/enemies/<권역>.jso
 - 결과에 쓸 수 있는 것: `effects`, `learnArt`(무공 id), `manual`(`{ "id": 비급 id, "fragments": 수 }`), `item`(아이템 id), `flag`, `combat`(적 id) + `winGoto`, `goto`.
 - 선택지 노출 조건 `require`: `silver`·`style`(그 계열 무공을 익혔을 것)·`minVirtue`·`maxVirtue`.
 - 연작 기연은 앞 기연의 결과 `flag`를 뒤 기연의 `requiresFlag`로 잇는다.
+- 은원 방문 기연은 `relationship`에 `kind`(`favor` 또는 `grudge`)와 `minStrength`를 둔다. 인물이 전해 들은 은원이 강도·지형·위험도 조건을 충족할 때만 열린다. 돌려 쓸 기연은 `once: false`로 둔다. 같은 은원에서는 한 번만 열린다.
+- `data/fortunes/relationships.json`의 `{visitor}`는 찾아온 사람, `{origin}`은 은원의 당사자다. 선택 결과에 `combatVisitor: true`를 쓰면 찾아온 인물과 싸우며 `winGoto`로 이야기를 이을 수 있다.
 
 ### 3.4 무공·비급 (`martial-arts`, `manuals`)
 

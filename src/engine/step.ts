@@ -44,6 +44,7 @@ import { train } from './growth.js';
 import { healInjury } from './injury.js';
 import { appraise, bookstall, buyBook, decode, manualLines } from './manuals.js';
 import { checkArrival } from './quests.js';
+import { visitForRelationship } from './relationship-events.js';
 import { atOwnHq, join, leaveSect, learnFromSect, sectInfo, sectTask } from './sect.js';
 import { apprentice, masterCmd } from './master.js';
 import { challenge, npcListLines, talk } from './social.js';
@@ -84,6 +85,7 @@ export function step(state: GameState, cmd: Command, content: Content): StepResu
   resumeDelve(ctx, state.record.kills);
   clearDelveOnDeath(ctx);
   if (ctx.s.status !== 'dead' && ctx.s.status !== 'ended') advanceWorld(ctx);
+  if (state.status === 'exploring' && ctx.s.tick > state.tick) visitForRelationship(ctx);
   const moved = ctx.s.record.steps > state.record.steps;
   if (cmd.type === 'move' && moved && ctx.s.status === 'exploring') {
     // 자정에 인물이 이동할 수 있으므로 다음 명령이 사용할 번호를 보여 준다.

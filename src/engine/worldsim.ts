@@ -19,6 +19,7 @@ import { landmarkRumor } from './landmark.js';
 import type { Npc } from './state.js';
 import { computeTerritory } from './territory.js';
 import { dailyCompanions } from './companions.js';
+import { spreadRelationships } from './relationships.js';
 
 const HOSTILE = -30;
 
@@ -50,6 +51,7 @@ export function dailyTick(ctx: Ctx): void {
   dailySectCheck(ctx);
   dailyCompanions(ctx);
   landmarkRumor(ctx);
+  spreadRelationships(ctx);
   if (ctx.s.day % ctx.c.balance.questRefreshDays === 0) refreshBoards(ctx);
 }
 
@@ -269,10 +271,11 @@ function respawn(ctx: Ctx): void {
     if (master) keep.add(master.npcId).add(master.enemyNpcId);
     if (kinship.spouse) keep.add(kinship.spouse.npcId);
     for (const disciple of disciples) keep.add(disciple.npcId);
-    for (const { from, toward, heardFromNpcId } of s.relationships) {
+    for (const { from, toward, heardFromNpcId, originNpcId } of s.relationships) {
       if (from.kind === 'npc') keep.add(from.npcId);
       if (toward.kind === 'npc') keep.add(toward.npcId);
       if (heardFromNpcId) keep.add(heardFromNpcId);
+      if (originNpcId) keep.add(originNpcId);
     }
     s.npcs = s.npcs.filter((n) => n.alive || n.fellAsCompanion || keep.has(n.id));
   }

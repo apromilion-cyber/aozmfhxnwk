@@ -15,6 +15,7 @@ import { avengeGrave } from './legends.js';
 import { onMasterKill } from './master.js';
 import { dropFragment } from './manuals.js';
 import { addRumor } from './rumor.js';
+import { rememberSlaying } from './relationships.js';
 import { checkFormation } from './formation.js';
 import { announceEnemySpecials } from './enemy-pattern.js';
 import { onSectKill } from './sect.js';
@@ -169,6 +170,7 @@ export function victory(ctx: Ctx, foe: Foe, remaining = false, label = foe.name)
   if (foe.npcId) {
     const npc = ctx.s.npcs.find((n) => n.id === foe.npcId);
     if (npc) {
+      if (npc.alive) rememberSlaying(ctx, npc);
       npc.alive = false;
       npc.gear = []; // 장비는 이긴 사람 몫
     }

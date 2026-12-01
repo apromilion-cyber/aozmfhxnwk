@@ -9,6 +9,14 @@
   "internalPerWis": 2,
   "internalPerArtStage": 3,
   "companionsEnabled": true,
+  "relationshipsEnabled": true,
+  "relationships": {
+    "deliveryStrength": 35,
+    "slayingStrength": 65,
+    "rumorDelayDays": 1,
+    "deliveryRange": 4,
+    "visitRange": 4
+  },
   "companions": {
     "minRelation": 18,
     "minFactionRep": 0,

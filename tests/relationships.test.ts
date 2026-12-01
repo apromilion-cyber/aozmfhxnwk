@@ -46,7 +46,10 @@ describe('M17.1 인연과 가문 상태', () => {
     const result = step(before, cmd, content);
     expect(step(save(), cmd, content)).toEqual(result);
     const loaded = deserialize(serialize(result.state), content);
-    expect(loaded.relationships).toEqual(before.relationships);
+    expect(loaded.relationships).toEqual(result.state.relationships);
+    expect(loaded.relationships.slice(0, before.relationships.length)).toEqual(
+      before.relationships,
+    );
     expect(loaded.player.kinship).toEqual(before.player.kinship);
     expect(loaded.player.disciples).toEqual(before.player.disciples);
   });

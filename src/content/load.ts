@@ -91,14 +91,27 @@ export function parseContent(raw: unknown): Content {
   for (const m of c.manuals) ref(artIds.has(m.artId), `manuals.${m.id} → ${m.artId}`);
   for (const fo of c.fortunes) {
     ref(fo.start in fo.nodes, `fortunes.${fo.id}.start → ${fo.start}`);
+    ref(
+      !(fo.landmark && fo.relationship),
+      `fortunes.${fo.id}: 명승과 은원은 함께 지정할 수 없습니다`,
+    );
     for (const [nodeId, node] of Object.entries(fo.nodes)) {
       for (const ch of node.choices) {
         for (const o of [ch.success, ch.failure]) {
           if (!o) continue;
           const at = `fortunes.${fo.id}.${nodeId}`;
           if (o.goto) ref(o.goto in fo.nodes, `${at} goto → ${o.goto}`);
-          if (o.winGoto) ref(o.winGoto in fo.nodes && !!o.combat, `${at} winGoto → ${o.winGoto}`);
+          if (o.winGoto)
+            ref(
+              o.winGoto in fo.nodes && !!(o.combat || o.combatVisitor),
+              `${at} winGoto → ${o.winGoto}`,
+            );
           if (o.combat) ref(enemyIds.has(o.combat), `${at} combat → ${o.combat}`);
+          if (o.combatVisitor)
+            ref(
+              !!fo.relationship && !o.combat,
+              `${at}: 찾아온 인물과의 결투는 은원 기연에만 지정할 수 있습니다`,
+            );
           if (o.learnArt) ref(artIds.has(o.learnArt), `${at} learnArt → ${o.learnArt}`);
           if (o.manual) ref(manualIds.has(o.manual.id), `${at} manual → ${o.manual.id}`);
           if (o.item) ref(itemIds.has(o.item), `${at} item → ${o.item}`);
