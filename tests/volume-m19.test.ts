@@ -20,8 +20,8 @@ describe('M19.6 볼륨', () => {
     }
   });
 
-  it('엔딩 10종 모두 서술·전설 5변주', () => {
-    expect(content.legacy.endings).toHaveLength(10);
+  it('엔딩 11종 모두 서술·전설 5변주', () => {
+    expect(content.legacy.endings).toHaveLength(11);
     for (const e of content.legacy.endings) {
       expect(e.text, e.id).toHaveLength(5);
       expect(e.legend, e.id).toHaveLength(5);

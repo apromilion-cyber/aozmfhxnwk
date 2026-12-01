@@ -97,11 +97,16 @@ const ready: Record<string, () => GameState> = {
     s.tick = 40 * DAY;
     return s;
   },
+  ascension: () => {
+    const s = game();
+    s.player.exp = exp('life_death');
+    return s;
+  },
 };
 
 describe('M19.5 새 엔딩 다섯', () => {
-  it('엔딩 10종', () => {
-    expect(content.legacy.endings).toHaveLength(10);
+  it('엔딩 11종', () => {
+    expect(content.legacy.endings).toHaveLength(11);
     for (const id of [...Object.keys(ready), 'martyr'])
       expect(content.legacy.endings.some((e) => e.id === id)).toBe(true);
   });
@@ -127,6 +132,22 @@ describe('M19.5 새 엔딩 다섯', () => {
     demon.player.infamy = 80;
     demon.player.virtue = -40;
     expect(bestEnding(demon, content, 'retire')?.id).toBe('demon_lord');
+  });
+
+  it('우화등선: 생사경이면 다른 은거 엔딩보다 앞서고, 현경으로는 닿지 않는다', () => {
+    const s = ready.ascension!();
+    s.player.fame = 200;
+    rep(s, 'murimmaeng', 100);
+    s.player.virtue = 50;
+    expect(bestEnding(s, content, 'retire')?.id).toBe('ascension');
+    s.player.exp = exp('life_death') - 1;
+    expect(bestEnding(s, content, 'retire')?.id).toBe('heaven_peak');
+    expect(
+      requirementText(
+        content.legacy.endings.find((e) => e.id === 'ascension')!,
+        content,
+      ),
+    ).toBe('생사경 이상');
   });
 
   it('순의: 이름 높은 협객이 죽으면 객사 대신', () => {
