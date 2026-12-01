@@ -36,19 +36,32 @@ export function realmFor(c: Content, exp: number): Realm {
   return current;
 }
 
+/** 가문이 이미 넘은 시련 경지를 다는 플레이어 깃발 접두 (사슬 길) */
+export const WALL_OPEN = 'wall-open:';
+
+/** 플레이어 깃발에서 열린 시련 경지 id 목록 */
+export function openWalls(flags: readonly string[]): string[] {
+  return flags.filter((f) => f.startsWith(WALL_OPEN)).map((f) => f.slice(WALL_OPEN.length));
+}
+
 /**
  * 돌파 시련이 막는 수위의 상한 (M15). 지금 수위보다 높은 경지 가운데 처음 만나는 시련 경지의
  * 문턱 바로 아래까지만 경험이 쌓인다. 시련을 넘으면(수위가 문턱에 닿으면) 다음 시련 경지까지 열린다.
+ * 가문이 연 경지(`open`)는 벽이 아니다.
  */
-export function expCap(c: Content, exp: number): number {
-  const wall = c.realms.find((r) => r.trial && r.expRequired > exp);
+export function expCap(c: Content, exp: number, open: readonly string[] = []): number {
+  const wall = c.realms.find((r) => r.trial && !open.includes(r.id) && r.expRequired > exp);
   return wall ? wall.expRequired - 1 : Number.POSITIVE_INFINITY;
 }
 
 /** 수위가 막혀 다음 경지로 오르려면 돌파 시련이 필요한가: 막는 경지 (없으면 undefined) */
-export function realmWall(c: Content, exp: number): Realm | undefined {
+export function realmWall(
+  c: Content,
+  exp: number,
+  open: readonly string[] = [],
+): Realm | undefined {
   const next = c.realms.find((r) => r.expRequired > exp);
-  return next?.trial && exp >= next.expRequired - 1 ? next : undefined;
+  return next?.trial && !open.includes(next.id) && exp >= next.expRequired - 1 ? next : undefined;
 }
 
 /** 이 수위에서 무공을 몇 성까지 익힐 수 있는가: 무공의 상한 + 경지의 덤 (M15, 초절정부터) */

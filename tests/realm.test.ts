@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { artStageCap, expCap, getArt, realmFor, realmWall } from '../src/content/lookup.js';
+import {
+  artStageCap,
+  expCap,
+  getArt,
+  openWalls,
+  realmFor,
+  realmWall,
+} from '../src/content/lookup.js';
 import { gainArtExp, gainExp } from '../src/engine/growth.js';
 import { npcRealmAt } from '../src/engine/npc.js';
 import { content, ctxOf, game } from './helpers/fixtures.js';
@@ -72,5 +79,18 @@ describe('경지 8단계 (M15.1)', () => {
     ctx.s.player.arts = [{ id: art.id, stage: art.maxStage, exp: 0 }];
     gainArtExp(ctx, art.id, 99999);
     expect(ctx.s.player.arts[0]!.stage).toBe(art.maxStage + wall.stageBonus);
+  });
+});
+
+describe('사슬 길: 열린 벽', () => {
+  it('열린 시련 경지는 수위 상한·벽이 되지 않는다', () => {
+    expect(expCap(content, 1000)).toBe(1399);
+    expect(expCap(content, 1000, ['super_peak'])).toBe(1999);
+    expect(realmWall(content, 1399, ['super_peak'])).toBeUndefined();
+    expect(realmWall(content, 1999, ['super_peak'])?.id).toBe('harmony');
+  });
+
+  it('깃발에서 열린 경지 목록을 읽는다', () => {
+    expect(openWalls(['secret:x', 'wall-open:super_peak'])).toEqual(['super_peak']);
   });
 });
