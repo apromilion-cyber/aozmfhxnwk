@@ -9,6 +9,7 @@ import {
   getFaction,
   getItem,
   realmFor,
+  openWalls,
   realmWall,
 } from '../content/lookup.js';
 import {
@@ -26,8 +27,8 @@ import { repLabel, title } from './reputation.js';
 import type { GameState } from './state.js';
 
 /** 수위가 시련 경지의 문턱에 막혔으면 알린다 (M15) */
-function wallNote(c: Content, exp: number): string {
-  const wall = realmWall(c, exp);
+function wallNote(c: Content, exp: number, open: readonly string[]): string {
+  const wall = realmWall(c, exp, open);
   return wall ? ` · 【${wall.name}】의 벽에 막힘 (돌파)` : '';
 }
 
@@ -38,7 +39,7 @@ export function describeStatus(ctx: Ctx): void {
   const day = Math.floor(s.tick / c.balance.ticksPerDay) + 1;
   const lean = p.virtue >= 20 ? '정(正)' : p.virtue <= -20 ? '사(邪)' : '중립';
   ctx.say(
-    `【${p.name}】 「${title(p)}」 ${getBackground(c, p.backgroundId).name} · 경지 ${realmFor(c, p.exp).name} (수위 ${p.exp})${wallNote(c, p.exp)}`,
+    `【${p.name}】 「${title(p)}」 ${getBackground(c, p.backgroundId).name} · 경지 ${realmFor(c, p.exp).name} (수위 ${p.exp})${wallNote(c, p.exp, openWalls(p.flags))}`,
     `기혈 ${p.hp}/${maxHp(p, c)} · 내력 ${p.internalEnergy}/${maxInternal(p, c)} · 은자 ${p.silver}냥 · 깨달음 ${p.insight}`,
     `근력 ${st.str} · 민첩 ${st.agi} · 체질 ${st.con} · 오성 ${st.wis}`,
     `명성 ${p.fame} · 악명 ${p.infamy} · 성향 ${lean}(${p.virtue}) · 내상 ${injuryLabel(p.injury, c)}(${p.injury})`,

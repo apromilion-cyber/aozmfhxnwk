@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { realmFor } from '../src/content/lookup.js';
-import { trialOdds } from '../src/engine/breakthrough.js';
+import { currentWall, trialOdds } from '../src/engine/breakthrough.js';
 import { parseCommand } from '../src/engine/commands.js';
 import type { GameState } from '../src/engine/state.js';
 import { step } from '../src/engine/step.js';
@@ -153,5 +153,23 @@ describe('경지 돌파 (M15.2)', () => {
       return;
     }
     throw new Error('죽는 경우를 찾지 못했다');
+  });
+});
+
+describe('사슬 길: 가문이 연 벽', () => {
+  it('초절정이 열려 있으면 다음 벽은 화경이다', () => {
+    const s = game(1);
+    s.player.flags.push('wall-open:super_peak');
+    s.player.exp = 1999;
+    expect(currentWall(ctxOf(s))?.realm.id).toBe('harmony');
+  });
+
+  it('열린 벽 앞에서 돌파는 가문이 이미 넘은 벽을 알린다', () => {
+    const s = game(1);
+    s.player.flags.push('wall-open:super_peak');
+    s.player.exp = 1500;
+    const out = go(s, '돌파').messages.join('\n');
+    expect(out.startsWith('지금은 넘어야 할 벽이 없다')).toBe(true);
+    expect(out).toContain('가문이 이미 넘은 벽: 초절정');
   });
 });

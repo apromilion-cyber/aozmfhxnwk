@@ -1,4 +1,4 @@
-import { artStageCap, expCap, getArt, realmFor } from '../content/lookup.js';
+import { artStageCap, expCap, getArt, openWalls, realmFor } from '../content/lookup.js';
 import { clampVitals, maxHp, maxInternal } from './character.js';
 import type { Ctx } from './context.js';
 import { deviationChance, qiDeviation } from './injury.js';
@@ -59,7 +59,7 @@ export function gainInsight(ctx: Ctx, amount: number, source: InsightSource): vo
 export function gainExp(ctx: Ctx, amount: number): void {
   const p = ctx.s.player;
   const before = realmFor(ctx.c, p.exp);
-  const cap = expCap(ctx.c, p.exp);
+  const cap = expCap(ctx.c, p.exp, openWalls(p.flags));
   const wasBelow = p.exp < cap;
   p.exp = Math.min(p.exp + amount, cap);
   const after = realmFor(ctx.c, p.exp);

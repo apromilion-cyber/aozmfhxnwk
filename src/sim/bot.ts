@@ -47,6 +47,7 @@ import {
   getItem,
   getRegion,
   realmFor,
+  openWalls,
   realmWall,
 } from '../content/lookup.js';
 import { siteAt, steps, tileAt } from '../world/generate.js';
@@ -323,7 +324,7 @@ export function heuristicCommand(
     return { type: 'create', index: best };
   }
   // 돌파 (M15.2): 벽에 막혔으면 깨달음을 아껴 두었다가, 마을·본산에서 해볼 만할 때 폐관한다
-  const walled = realmWall(c, p.exp);
+  const walled = realmWall(c, p.exp, openWalls(p.flags));
   if (walled) {
     const odds = trialOdds(ctx);
     const ready = !p.trial || p.trial.realmId !== walled.id || p.trial.nextDay <= s.day;

@@ -4,7 +4,7 @@
  * 돌파 전에 성공률과 실패했을 때의 결과(내상, 목숨이 걸렸는지)를 글로 알리고, 확정해야 시도한다(RULES 5.3).
  */
 import type { Realm } from '../content/schema.js';
-import { realmWall } from '../content/lookup.js';
+import { openWalls, realmWall } from '../content/lookup.js';
 import { siteAt } from '../world/generate.js';
 import { clampVitals, maxHp, maxInternal } from './character.js';
 import type { Ctx } from './context.js';
@@ -26,7 +26,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 /** 지금 막힌 벽과 그 벽의 시련 정의 */
 export function currentWall(ctx: Ctx): { realm: Realm; def: Breakthrough | undefined } | null {
-  const realm = realmWall(ctx.c, ctx.s.player.exp);
+  const realm = realmWall(ctx.c, ctx.s.player.exp, openWalls(ctx.s.player.flags));
   return realm ? { realm, def: realm.breakthrough } : null;
 }
 
@@ -64,7 +64,13 @@ function secluded(ctx: Ctx): boolean {
 /** 돌파 안내 (확정 전) */
 export function trialLines(ctx: Ctx): string[] {
   const wall = currentWall(ctx);
-  if (!wall) return ['지금은 넘어야 할 벽이 없다. 수위를 더 쌓아라.'];
+  if (!wall) {
+    const open = openWalls(ctx.s.player.flags)
+      .map((id) => ctx.c.realms.find((r) => r.id === id)?.name)
+      .filter((n): n is string => !!n);
+    const family = open.length ? ` (가문이 이미 넘은 벽: ${open.join(', ')})` : '';
+    return [`지금은 넘어야 할 벽이 없다. 수위를 더 쌓아라.${family}`];
+  }
   const { realm, def } = wall;
   if (!def) return [`【${realm.name}】의 벽을 넘는 길은 아직 강호에 알려지지 않았다.`];
   const odds = trialOdds(ctx);

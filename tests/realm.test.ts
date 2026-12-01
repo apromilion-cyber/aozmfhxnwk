@@ -94,3 +94,18 @@ describe('사슬 길: 열린 벽', () => {
     expect(openWalls(['secret:x', 'wall-open:super_peak'])).toEqual(['super_peak']);
   });
 });
+
+describe('사슬 길: 수위가 열린 벽을 지난다', () => {
+  it('깃발이 있으면 초절정 문턱을 돌파 없이 넘고 시련 기록은 늘지 않는다', () => {
+    const ctx = ctxOf(game(1));
+    ctx.s.player.flags.push('wall-open:super_peak');
+    ctx.s.player.exp = 1300;
+    gainExp(ctx, 300);
+    expect(ctx.s.player.exp).toBe(1600);
+    expect(realmFor(content, ctx.s.player.exp).id).toBe('super_peak');
+    expect(ctx.s.record.trials.passed).toEqual([]);
+    const out = ctx.out.join('\n');
+    expect(out).toContain('☆ 벽을 넘었다');
+    expect(out).not.toContain('수위가 벽에 막혔다');
+  });
+});
