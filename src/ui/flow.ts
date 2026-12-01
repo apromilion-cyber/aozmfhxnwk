@@ -19,6 +19,7 @@ import {
   legacyGoalLines,
   defaultChoices,
   heirOption,
+  inheritLine,
   LegacyError,
   recordLife,
   spend,
@@ -307,6 +308,8 @@ async function createCharacter(
   // 첫 생애에는 안내(튜토리얼)를 켠다. 게임 중 '안내 끄기'로 끌 수 있다.
   const tutorial = legacy.lives.length === 0;
   const state = newGame(seed, name || fallback, background.id, content, { ...setup, tutorial });
+  const inherit = inheritLine(setup, content);
+  if (inherit) print([inherit]);
   print(['', tint('dim', `시드 ${seed} · 도움말: h · 전설(연대기)`)]);
   return { state, legacy: spend(legacy, cost) };
 }

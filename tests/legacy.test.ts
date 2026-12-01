@@ -10,6 +10,7 @@ import {
   emptySetup,
   familyWalls,
   heirOption,
+  inheritLine,
   isUnlocked,
   LegacyError,
   lifePoints,
@@ -477,5 +478,22 @@ describe('사슬 길: 열린 벽과 선대 수위', () => {
     const b = newGame(5, 'a', 'farmer_son', content);
     expect(a.player).toEqual(b.player);
     expect(a.world).toEqual(b.world);
+  });
+});
+
+describe('사슬 길: 환생 화면 한 줄', () => {
+  it('선대 수위와 열린 벽을 한 줄로, 없으면 null', () => {
+    const l = legacyOf([life({ realmId: 'super_peak', exp: 1600 })]);
+    const { setup } = buildSetup(l, defaultChoices(content), content);
+    expect(inheritLine(setup, content)).toBe('선대의 수위 480 · 열린 벽: 초절정');
+    expect(inheritLine(emptySetup(), content)).toBeNull();
+  });
+
+  it('보이는 수위는 실제로 쌓이는 상한을 넘지 않는다', () => {
+    const l = legacyOf([life({ realmId: 'super_peak', exp: 9000 })]);
+    const { setup } = buildSetup(l, defaultChoices(content), content);
+    expect(inheritLine(setup, content)).toBe('선대의 수위 1999 · 열린 벽: 초절정');
+    const low = buildSetup(legacyOf([life({ exp: 100 })]), defaultChoices(content), content);
+    expect(inheritLine(low.setup, content)).toBe('선대의 수위 30 · 열린 벽: 없음');
   });
 });

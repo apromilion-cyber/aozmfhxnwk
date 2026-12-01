@@ -2,7 +2,7 @@
 import { LegacyError, type Chronicle, type Legacy } from './legacy.js';
 import { unlockedContent } from './legacy-unlock.js';
 import { type Content, type Stats, type Start } from '../content/schema.js';
-import { getEnding, realmIndex } from '../content/lookup.js';
+import { expCap, getEnding, realmIndex } from '../content/lookup.js';
 import { FAMILY_SECT_ID, withCreatedArts } from './family.js';
 import { type CreatedArt, type FamilySect, type Foe } from './state.js';
 
@@ -335,6 +335,15 @@ export function familyWalls(legacy: Legacy, c: Content): string[] {
   const known = legacy.lives.filter((l) => c.realms.some((r) => r.id === l.realmId));
   const top = Math.max(-1, ...known.map((l) => realmIndex(c, l.realmId)));
   return c.realms.filter((r, i) => r.trial && i <= top).map((r) => r.id);
+}
+
+/** 환생 화면 한 줄: 물려받는 수위(실제 상한까지)와 열린 벽. 둘 다 없으면 null */
+export function inheritLine(setup: LifeSetup, c: Content): string | null {
+  if (setup.exp <= 0 && setup.openWalls.length === 0) return null;
+  // shortcut: 상한은 수위 0 기준이라 출신 시작 수위만큼 어긋날 수 있다, 출신 수위가 커지면 newGame 값으로 본다
+  const exp = Math.min(setup.exp, expCap(c, 0, setup.openWalls));
+  const names = setup.openWalls.map((id) => c.realms.find((r) => r.id === id)?.name ?? id);
+  return `선대의 수위 ${exp} · 열린 벽: ${names.length ? names.join(', ') : '없음'}`;
 }
 
 /** 정의를 만들 가문 문파가 없을 때 스냅샷에서 그 세력을 걷어 낸다 (본산은 없애고 문도는 낭인으로) */
