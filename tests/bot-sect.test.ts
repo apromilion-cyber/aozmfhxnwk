@@ -39,6 +39,25 @@ describe('M18.2 봇의 문파 경영', () => {
     expect(bot(s)).toEqual({ type: 'manage', action: 'dispatch', index: best });
   });
 
+  it('모집할 수 없고 금고가 넉넉하면 가장 싼 시설을 짓는다', () => {
+    const s = run(ready(true), '창파 이끌기');
+    s.ownSect!.members = Array.from({ length: content.balance.sectManage.maxMembers }, (_, i) => ({
+      id: `m${i + 1}`,
+      name: 'x',
+      exp: 0,
+      loyalty: 60,
+      joinedDay: s.day,
+      missionId: 'busy',
+    }));
+    s.ownSect!.treasury = 1000;
+    const cheapest = Math.min(...content.facilities.map((f) => f.cost));
+    const index = content.facilities.findIndex((f) => f.cost === cheapest);
+    expect(bot(s)).toEqual({ type: 'manage', action: 'build', index });
+    const built = run(s, `경영 건설 ${index + 1}`);
+    expect(built.ownSect!.facilities).toHaveLength(1);
+    expect(bot(built)).not.toEqual({ type: 'manage', action: 'build', index });
+  });
+
   it('문파를 세운 지 20일이 지나면 어디서든 창파 확정', () => {
     const s = run(ready(true), '창파 이끌기');
     s.ownSect!.foundedDay = s.day - 20;

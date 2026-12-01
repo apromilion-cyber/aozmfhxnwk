@@ -1,6 +1,6 @@
 /** 문파 경영 (M18.2): `경영` 화면·모집·수련·파견, 자정의 임무 결과와 주 정산. */
 import { realmFor } from '../content/lookup.js';
-import type { Mission } from '../content/schema.js';
+import type { Facility, FacilityEffect, Mission } from '../content/schema.js';
 import { Rng } from '../core/rng.js';
 import { siteAt } from '../world/generate.js';
 import type { ManageAction } from './commands.js';
@@ -23,18 +23,36 @@ function pickMembers(o: OwnSect, mission: Mission): Member[] {
     .slice(0, mission.members);
 }
 
-/** 성공률: 기본 + 평균 수위 × oddsPerExp, 최대 0.95 */
+/** 지은 시설들의 효과 합. 데이터에 없는 id는 효과 없음 */
+// shortcut: 데이터에서 사라진 시설 id는 조용히 무시 — 시설 id는 지우지 않는 규칙이라 생기지 않음
+export function facilityBonus(ctx: Ctx, o: OwnSect, key: FacilityEffect): number {
+  return o.facilities.reduce(
+    (t, id) => t + (ctx.c.facilities.find((f) => f.id === id)?.effects[key] ?? 0),
+    0,
+  );
+}
+const maxMembers = (ctx: Ctx, o: OwnSect) =>
+  ctx.c.balance.sectManage.maxMembers + facilityBonus(ctx, o, 'maxMembers');
+const trainExp = (ctx: Ctx, o: OwnSect) =>
+  ctx.c.balance.sectManage.trainExp + facilityBonus(ctx, o, 'trainExp');
+
+/** 성공률: 기본 + 평균 수위 × oddsPerExp + 시설, 최대 0.95 */
 export function missionOdds(ctx: Ctx, mission: Mission, members: readonly Member[]): number {
   const avg = members.length ? members.reduce((t, m) => t + m.exp, 0) / members.length : 0;
-  return Math.min(0.95, mission.odds + avg * ctx.c.balance.sectManage.oddsPerExp);
+  const o = ctx.s.ownSect;
+  const bonus = o ? facilityBonus(ctx, o, 'missionOdds') : 0;
+  return Math.min(0.95, mission.odds + avg * ctx.c.balance.sectManage.oddsPerExp + bonus);
 }
 
 export function weeklyIncome(ctx: Ctx, o: OwnSect): number {
   const total = o.influence.reduce((t, x) => t + x.amount, 0);
-  return Math.floor(total * ctx.c.balance.sectManage.incomePerInfluence);
+  return (
+    Math.floor(total * ctx.c.balance.sectManage.incomePerInfluence) +
+    facilityBonus(ctx, o, 'income')
+  );
 }
 export const weeklyWage = (ctx: Ctx, o: OwnSect) =>
-  o.members.length * ctx.c.balance.sectManage.wage;
+  o.members.length * Math.max(0, ctx.c.balance.sectManage.wage - facilityBonus(ctx, o, 'wage'));
 
 /** 모집을 막는 까닭 (봇도 쓴다) */
 export function recruitBlock(ctx: Ctx): string | null {
@@ -42,7 +60,7 @@ export function recruitBlock(ctx: Ctx): string | null {
   const b = ctx.c.balance.sectManage;
   if (!o) return '이끄는 문파가 없다.';
   if (!atHq(ctx, o)) return '문도는 본산에서 모은다.';
-  if (o.members.length >= b.maxMembers) return `문도가 이미 ${b.maxMembers}명이다.`;
+  if (o.members.length >= maxMembers(ctx, o)) return `문도가 이미 ${maxMembers(ctx, o)}명이다.`;
   if (o.treasury < b.recruitCost) return `금고에 모집비 ${b.recruitCost}냥이 없다.`;
   return null;
 }
@@ -57,6 +75,32 @@ export function trainBlock(ctx: Ctx): string | null {
   if (!idle(o).length) return '수련할 문도가 없다.';
   if (o.treasury < b.trainCost) return `금고에 수련비 ${b.trainCost}냥이 없다.`;
   return null;
+}
+
+/** index번 시설 건설을 막는 까닭 (봇도 쓴다) */
+export function buildBlock(ctx: Ctx, index: number): string | null {
+  const o = ctx.s.ownSect;
+  const f = ctx.c.facilities[index];
+  if (!o) return '이끄는 문파가 없다.';
+  if (!f) return '그런 시설 번호가 아니다. 경영으로 시설을 확인한다.';
+  if (o.facilities.includes(f.id)) return `「${f.name}」은(는) 이미 지었다.`;
+  if (!atHq(ctx, o)) return '시설은 본산에 짓는다.';
+  if (o.treasury < f.cost) return `금고에 「${f.name}」 지을 ${f.cost}냥이 없다.`;
+  return null;
+}
+
+/** 효과를 글자로: "수련 +15 · 임무 +5%" */
+function effectText(f: Facility): string {
+  const e = f.effects;
+  return [
+    e.trainExp && `수련 +${e.trainExp}`,
+    e.missionOdds && `임무 +${Math.round(e.missionOdds * 100)}%`,
+    e.income && `주 수입 +${e.income}냥`,
+    e.wage && `녹봉 −${e.wage}냥`,
+    e.maxMembers && `정원 +${e.maxMembers}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 /** 지금 보낼 수 있는 임무 번호들 (봇도 쓴다) */
@@ -101,7 +145,7 @@ function view(ctx: Ctx, o: OwnSect): void {
     `다음 정산 ${nextSettle}일 뒤 · 주 수입 ${weeklyIncome(ctx, o)}냥 · 주 녹봉 ${weeklyWage(ctx, o)}냥`,
     `영향권: ${o.influence.map((x) => `${ctx.s.world.sites.find((t) => t.id === x.siteId)?.name ?? '?'} ${x.amount}`).join(' · ') || '없음'}`,
     ...sectWarLines(ctx, o),
-    `문도 ${o.members.length}/${b.maxMembers}명`,
+    `문도 ${o.members.length}/${maxMembers(ctx, o)}명`,
   );
   o.members.forEach((m, i) => {
     const job = o.missions.find((x) => x.id === m.missionId);
@@ -123,8 +167,13 @@ function view(ctx: Ctx, o: OwnSect): void {
       `  ${i + 1}. 「${m.name}」 문도 ${m.members}명 · ${m.days}일 · 성공 ${odds}% · 보상 ${m.silver}냥${gain}`,
     );
   });
+  ctx.say('시설');
+  ctx.c.facilities.forEach((f, i) => {
+    const state = o.facilities.includes(f.id) ? ' (지음)' : ` · ${f.cost}냥`;
+    ctx.say(`  ${i + 1}. ${f.name}${state} · ${effectText(f)}`);
+  });
   ctx.say(
-    `명령: 경영 모집(${b.recruitCost}냥, 본산) · 경영 수련(${b.trainCost}냥, 본산, 하루 한 번) · 경영 파견 [임무 번호]${o.war && !o.war.done ? ' · 경영 배치 · 경영 결전(다툼 마을)' : ''}`,
+    `명령: 경영 모집(${b.recruitCost}냥, 본산) · 경영 수련(${b.trainCost}냥, 본산, 하루 한 번) · 경영 파견 [임무 번호] · 경영 건설 [시설 번호](본산)${o.war && !o.war.done ? ' · 경영 배치 · 경영 결전(다툼 마을)' : ''}`,
   );
 }
 
@@ -156,9 +205,10 @@ function train(ctx: Ctx, o: OwnSect): void {
   o.treasury -= b.trainCost;
   ctx.s.player.flags.push(trainFlag(ctx));
   const pupils = idle(o);
-  for (const m of pupils) m.exp += b.trainExp;
+  const gain = trainExp(ctx, o);
+  for (const m of pupils) m.exp += gain;
   ctx.say(
-    `문도 ${pupils.length}명이 연무장에서 땀을 흘렸다. 수위 +${b.trainExp}. (금고 ${o.treasury}냥)`,
+    `문도 ${pupils.length}명이 연무장에서 땀을 흘렸다. 수위 +${gain}. (금고 ${o.treasury}냥)`,
   );
 }
 
@@ -185,6 +235,15 @@ function dispatch(ctx: Ctx, o: OwnSect, index: number): void {
   );
 }
 
+function build(ctx: Ctx, o: OwnSect, index: number): void {
+  const why = buildBlock(ctx, index);
+  if (why) return ctx.say(why);
+  const f = ctx.c.facilities[index]!;
+  o.treasury -= f.cost;
+  o.facilities.push(f.id);
+  ctx.say(`본산에 「${f.name}」을(를) 지었다. ${effectText(f)}. (금고 ${o.treasury}냥)`);
+}
+
 export function manage(ctx: Ctx, action: ManageAction, index?: number): void {
   const o = ctx.s.ownSect;
   if (!o) return ctx.say('이끄는 문파가 없다. 창파 이끌기로 세운다.');
@@ -201,6 +260,8 @@ export function manage(ctx: Ctx, action: ManageAction, index?: number): void {
       return deploy(ctx, o);
     case 'duel':
       return duel(ctx, o);
+    case 'build':
+      return build(ctx, o, index ?? -1);
   }
 }
 

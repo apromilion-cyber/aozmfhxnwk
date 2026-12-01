@@ -37,6 +37,7 @@ export const SOURCES = [
   { key: 'bondEvents', name: 'bonds', list: true },
   { key: 'topics', name: 'topics', list: true },
   { key: 'missions', name: 'missions', list: true },
+  { key: 'facilities', name: 'facilities', list: true },
   { key: 'arcs', name: 'arcs', list: true },
   { key: 'legacy', name: 'legacy', list: false },
   { key: 'tutorial', name: 'tutorial', list: true },

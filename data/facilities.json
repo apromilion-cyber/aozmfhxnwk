@@ -1,0 +1,23 @@
+[
+  {
+    "id": "training_hall",
+    "name": "연무장",
+    "text": "모래를 깐 너른 마당에 목인장과 병기 시렁을 세운다. 문도들의 수련이 한결 깊어진다.",
+    "cost": 100,
+    "effects": { "trainExp": 15 }
+  },
+  {
+    "id": "library",
+    "name": "장서각",
+    "text": "강호의 지리지와 문파 내력을 모아 둔 서고. 임무에 나서는 문도가 길과 적을 미리 안다.",
+    "cost": 150,
+    "effects": { "missionOdds": 0.05 }
+  },
+  {
+    "id": "counting_house",
+    "name": "전장(錢莊)",
+    "text": "본산 아래 고을에 문파가 뒤를 봐 주는 전장을 연다. 영향권의 돈이 금고로 흘러든다.",
+    "cost": 120,
+    "effects": { "income": 15 }
+  }
+]

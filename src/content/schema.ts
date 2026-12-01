@@ -349,6 +349,30 @@ export const MissionSchema = z.object({
 });
 export type Mission = z.infer<typeof MissionSchema>;
 
+/** 문파 시설(2026-12): 본산에 금고 `cost`냥으로 한 번 짓는다. 효과는 지은 시설마다 `balance.sectManage` 수치에 더한다 */
+export const FacilitySchema = z.object({
+  id: Id,
+  name: z.string().min(1),
+  text: z.string().min(1),
+  cost: z.number().int().min(0),
+  effects: z
+    .object({
+      /** `경영 수련` 수위 더하기 */
+      trainExp: z.number().int().min(0).optional(),
+      /** 임무 성공률 더하기 (최대 0.95는 그대로) */
+      missionOdds: z.number().min(0).max(1).optional(),
+      /** 주 정산 수입 더하기(냥) */
+      income: z.number().int().min(0).optional(),
+      /** 문도 한 명 녹봉 깎기(냥, 0 아래로 안 내려감) */
+      wage: z.number().int().min(0).optional(),
+      /** 문도 정원 더하기 */
+      maxMembers: z.number().int().min(0).optional(),
+    })
+    .strict(),
+});
+export type Facility = z.infer<typeof FacilitySchema>;
+export type FacilityEffect = keyof Facility['effects'];
+
 /** M18.4 장기 사건 아크: 두 성향 진영 사이에서 단계별로 진행되는 큰 사건 */
 export const ArcStageSchema = z.object({
   name: z.string().min(1),
@@ -1156,6 +1180,7 @@ export const ContentSchema = z.object({
       message: '화제 종류마다 하나 이상',
     }),
   missions: z.array(MissionSchema).min(1),
+  facilities: z.array(FacilitySchema),
   arcs: z.array(ArcSchema),
   legacy: LegacyContentSchema,
   tutorial: z.array(TutorialTipSchema),

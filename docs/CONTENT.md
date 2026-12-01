@@ -146,6 +146,13 @@ M14부터 권역별 콘텐츠는 폴더로 나눈다: `data/enemies/<권역>.jso
 - 성공률은 `odds` + 보낸 문도 평균 수위 × `balance.sectManage.oddsPerExp`(최대 95%). 실패하면 문도 충성이 `failLoyalty`만큼 준다.
 - 화면에 데이터 순서대로 번호가 붙으므로 새 임무는 파일 끝에 더한다. `escort_caravan`은 세이브 v14 픽스처가 가리킨다.
 
+### 3.2.7.1 문파 시설 (`facilities`, 2026-12)
+
+`경영 건설 [시설 번호]`로 본산에 짓는 시설. `data/facilities.json`(또는 `data/facilities/*.json`). 비어 있어도 된다.
+
+- 칸: `id` · `name` · `text`(한 줄 설명) · `cost`(금고 은자) · `effects`(모두 선택, 지은 시설마다 더함): `trainExp`(`경영 수련` 수위 +) · `missionOdds`(임무 성공률 +, 0~1, 합쳐도 최대 95%) · `income`(주 정산 수입 +냥) · `wage`(문도 한 명 녹봉 −냥, 0 아래로 안 내려감) · `maxMembers`(정원 +). 다른 칸은 스키마가 거부한다.
+- 지은 시설 id는 세이브의 `ownSect.facilities`에 남으므로 id를 바꾸지 않는다. 화면 번호는 데이터 순서라 새 시설은 파일 끝에 더한다.
+
 ### 3.2.8 장기 사건 아크 (`arcs`, M18.4)
 
 두 성향 진영 사이에서 몇 주에 걸쳐 진행되는 큰 사건. `data/arcs.json`(또는 `data/arcs/*.json`).

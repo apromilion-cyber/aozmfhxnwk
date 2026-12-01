@@ -65,7 +65,7 @@ export type Command =
   | { type: 'escape' }
   | { type: 'manage'; action: ManageAction; index?: number };
 
-export type ManageAction = 'view' | 'recruit' | 'train' | 'dispatch' | 'deploy' | 'duel';
+export type ManageAction = 'view' | 'recruit' | 'train' | 'dispatch' | 'deploy' | 'duel' | 'build';
 const MANAGE: Record<string, ManageAction> = {
   모집: 'recruit',
   recruit: 'recruit',
@@ -75,6 +75,8 @@ const MANAGE: Record<string, ManageAction> = {
   배치: 'deploy',
   결전: 'duel',
   dispatch: 'dispatch',
+  건설: 'build',
+  build: 'build',
 };
 
 const DIR_ALIASES: Record<string, Direction> = {
@@ -365,10 +367,9 @@ export function parseCommand(input: string): Command | null {
     case 'manage': {
       if (!arg) return { type, action: 'view' };
       const action = MANAGE[arg];
-      if (!action || extra || (second && action !== 'dispatch')) return null;
-      return action === 'dispatch'
-        ? { type, action, index: toIndex(second) ?? -1 }
-        : { type, action };
+      const numbered = action === 'dispatch' || action === 'build';
+      if (!action || extra || (second && !numbered)) return null;
+      return numbered ? { type, action, index: toIndex(second) ?? -1 } : { type, action };
     }
     case 'master':
     case 'companions':

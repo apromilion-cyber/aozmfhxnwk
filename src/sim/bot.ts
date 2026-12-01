@@ -36,6 +36,7 @@ import { marryBlock } from '../engine/family-life.js';
 import { discipleBlock } from '../engine/disciples.js';
 import {
   dispatchable,
+  buildBlock,
   recruitBlock as sectRecruitBlock,
   trainBlock,
 } from '../engine/sect-manage.js';
@@ -414,7 +415,7 @@ export function leadsSect(s: GameState): boolean {
   return Rng.hashSeed(`${s.seed}:lead`) % 2 === 0;
 }
 
-/** 전쟁 중이면 대기 문도 배치(M18.5), 녹봉 두 주치를 남기고 모집, 한 주치를 남기고 수련. 파견은 보상이 가장 큰 임무 */
+/** 전쟁 중이면 대기 문도 배치(M18.5), 녹봉 두 주치를 남기고 모집·시설(가장 싼 것), 한 주치를 남기고 수련. 파견은 보상이 가장 큰 임무 */
 function sectCommand(s: GameState, c: Content): Command | null {
   const o = s.ownSect;
   if (!o) return null;
@@ -429,6 +430,11 @@ function sectCommand(s: GameState, c: Content): Command | null {
   const wage = (n: number) => n * b.wage;
   if (!sectRecruitBlock(ctx) && o.treasury >= b.recruitCost + 2 * wage(o.members.length + 1))
     return { type: 'manage', action: 'recruit' };
+  const build = c.facilities
+    .map((f, i) => ({ f, i }))
+    .filter(({ f, i }) => !buildBlock(ctx, i) && o.treasury >= f.cost + 2 * wage(o.members.length))
+    .sort((x, y) => x.f.cost - y.f.cost || x.i - y.i)[0];
+  if (build) return { type: 'manage', action: 'build', index: build.i };
   if (!trainBlock(ctx) && o.treasury >= b.trainCost + wage(o.members.length))
     return { type: 'manage', action: 'train' };
   return null;
@@ -673,6 +679,7 @@ export function randomCommand(rng: Rng): Command {
           action: rng.pick(['view', 'recruit', 'train', 'deploy', 'duel'] as const),
         },
         { type: 'manage', action: 'dispatch', index: rng.int(-1, 3) },
+        { type: 'manage', action: 'build', index: rng.int(-1, 3) },
       ]);
     case 13:
       return { type: 'challenge', index: rng.chance(0.2) ? null : rng.int(0, 3) };
