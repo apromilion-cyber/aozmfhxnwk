@@ -86,6 +86,8 @@ const OwnSectSchema = z.object({
       loyalty: Pct,
       joinedDay: Int0,
       missionId: z.string().nullable(),
+      /** 임무 실패로 다쳐 이 날까지 쉰다 (선택 필드, 세이브 v15 그대로) */
+      injuredUntil: Int0.optional(),
     }),
   ),
   facilities: z.array(z.string()),

@@ -382,7 +382,7 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
     case 'marry':
       return marry(ctx, cmd.index, cmd.confirm);
     case 'manage':
-      return manage(ctx, cmd.action, cmd.index);
+      return manage(ctx, cmd.action, cmd.index, cmd.members, cmd.amount);
     case 'disciple':
       return takeDisciple(ctx, cmd.index, cmd.confirm);
     case 'teach':

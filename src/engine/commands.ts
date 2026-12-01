@@ -63,9 +63,10 @@ export type Command =
   | { type: 'heart'; index: number | null }
   | { type: 'create'; index: number | null }
   | { type: 'escape' }
-  | { type: 'manage'; action: ManageAction; index?: number };
+  | { type: 'manage'; action: ManageAction; index?: number; members?: number[]; amount?: number };
 
-export type ManageAction = 'view' | 'recruit' | 'train' | 'dispatch' | 'deploy' | 'duel' | 'build';
+export type ManageAction =
+  'view' | 'recruit' | 'train' | 'dispatch' | 'deploy' | 'duel' | 'build' | 'donate' | 'withdraw';
 const MANAGE: Record<string, ManageAction> = {
   모집: 'recruit',
   recruit: 'recruit',
@@ -77,6 +78,10 @@ const MANAGE: Record<string, ManageAction> = {
   dispatch: 'dispatch',
   건설: 'build',
   build: 'build',
+  헌납: 'donate',
+  donate: 'donate',
+  인출: 'withdraw',
+  withdraw: 'withdraw',
 };
 
 const DIR_ALIASES: Record<string, Direction> = {
@@ -367,6 +372,16 @@ export function parseCommand(input: string): Command | null {
     case 'manage': {
       if (!arg) return { type, action: 'view' };
       const action = MANAGE[arg];
+      if (action === 'donate' || action === 'withdraw') {
+        const amount = /^\d+$/.test(second) ? Number(second) : 0;
+        return amount > 0 && !extra ? { type, action, amount } : null;
+      }
+      if (action === 'dispatch' && extra) {
+        // 경영 파견 [임무] [문도 번호…]
+        const picks = input.trim().split(/\s+/).slice(3).map(toIndex);
+        if (picks.some((x) => x === null)) return null;
+        return { type, action, index: toIndex(second) ?? -1, members: picks as number[] };
+      }
       const numbered = action === 'dispatch' || action === 'build';
       if (!action || extra || (second && !numbered)) return null;
       return numbered ? { type, action, index: toIndex(second) ?? -1 } : { type, action };

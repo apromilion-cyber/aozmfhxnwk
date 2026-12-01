@@ -63,7 +63,8 @@
     "odds": 0.55,
     "silver": 70,
     "influence": 3,
-    "exp": 35
+    "exp": 35,
+    "risk": 0.1
   },
   {
     "id": "escort_official",
@@ -96,7 +97,8 @@
     "odds": 0.5,
     "silver": 120,
     "influence": 3,
-    "exp": 45
+    "exp": 45,
+    "risk": 0.1
   },
   {
     "id": "spy_rival",
@@ -107,7 +109,8 @@
     "odds": 0.45,
     "silver": 50,
     "influence": 0,
-    "exp": 40
+    "exp": 40,
+    "risk": 0.1
   },
   {
     "id": "raid_hideout",
@@ -118,7 +121,8 @@
     "odds": 0.4,
     "silver": 130,
     "influence": 8,
-    "exp": 60
+    "exp": 60,
+    "risk": 0.2
   },
   {
     "id": "recover_relic",
@@ -129,6 +133,7 @@
     "odds": 0.3,
     "silver": 150,
     "influence": 6,
-    "exp": 70
+    "exp": 70,
+    "risk": 0.15
   }
 ]

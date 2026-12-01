@@ -30,6 +30,7 @@
     "odds": 0.45,
     "silver": 90,
     "influence": 5,
-    "exp": 50
+    "exp": 50,
+    "risk": 0.15
   }
 ]

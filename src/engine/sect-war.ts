@@ -10,7 +10,7 @@ import { startCombat } from './combat.js';
 import type { Ctx } from './context.js';
 import { FAMILY_SECT_ID } from './family.js';
 import { npcFoe } from './npc.js';
-import { gainInfluence } from './sect-manage.js';
+import { gainInfluence, readyMembers } from './sect-manage.js';
 import type { FactionState, OwnSect } from './state.js';
 
 type War = NonNullable<OwnSect['war']>;
@@ -138,7 +138,7 @@ export function deploy(ctx: Ctx, o: OwnSect): void {
   const war = ongoing(o);
   if (!war) return ctx.say('지금은 전쟁이 없다.');
   // shortcut: 대기 문도 전부만 보낸다(고르기·철수 없음), 손맛이 필요해지면 `경영 배치 [문도…]`
-  const free = o.members.filter((m) => m.missionId === null);
+  const free = readyMembers(o, ctx.s.day);
   if (!free.length) return ctx.say('배치할 대기 문도가 없다.');
   for (const m of free) m.missionId = WAR_ID;
   ctx.say(

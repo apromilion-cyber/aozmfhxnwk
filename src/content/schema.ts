@@ -346,6 +346,8 @@ export const MissionSchema = z.object({
   silver: z.number().int().min(0),
   influence: z.number().int().min(0).max(100),
   exp: z.number().int().min(0),
+  /** 실패하면 문도마다 이 확률로 죽는다 (없으면 0, 다치기만) */
+  risk: z.number().min(0).max(1).optional(),
 });
 export type Mission = z.infer<typeof MissionSchema>;
 
@@ -775,6 +777,11 @@ export const BalanceSchema = z.object({
     wage: z.number().int().min(0),
     paidLoyalty: z.number().int().min(0),
     unpaidLoyalty: z.number().int().min(0),
+    /** 임무 실패에서 살아남은 문도가 다칠 확률·쉬는 날 */
+    injuryChance: z.number().min(0).max(1),
+    injuryDays: z.number().int().min(0),
+    /** `경영 인출` 한 번에 문도 모두 충성 −N */
+    withdrawLoyalty: z.number().int().min(0),
   }),
   /** M18.5 지휘 전쟁 (sect-war.ts) */
   sectWar: z.object({

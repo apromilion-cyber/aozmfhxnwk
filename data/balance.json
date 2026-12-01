@@ -54,7 +54,10 @@
     "incomePerInfluence": 2,
     "wage": 8,
     "paidLoyalty": 3,
-    "unpaidLoyalty": 20
+    "unpaidLoyalty": 20,
+    "injuryChance": 0.5,
+    "injuryDays": 3,
+    "withdrawLoyalty": 5
   },
   "sectWar": {
     "chance": 0.04,

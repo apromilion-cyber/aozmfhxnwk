@@ -37,6 +37,7 @@ import { discipleBlock } from '../engine/disciples.js';
 import {
   dispatchable,
   buildBlock,
+  readyMembers,
   recruitBlock as sectRecruitBlock,
   trainBlock,
 } from '../engine/sect-manage.js';
@@ -419,7 +420,7 @@ export function leadsSect(s: GameState): boolean {
 function sectCommand(s: GameState, c: Content): Command | null {
   const o = s.ownSect;
   if (!o) return null;
-  if (o.war && !o.war.done && o.members.some((m) => m.missionId === null))
+  if (o.war && !o.war.done && readyMembers(o, s.day).length)
     return { type: 'manage', action: 'deploy' };
   const ctx = new Ctx(s, c);
   const b = c.balance.sectManage;
@@ -680,6 +681,12 @@ export function randomCommand(rng: Rng): Command {
         },
         { type: 'manage', action: 'dispatch', index: rng.int(-1, 3) },
         { type: 'manage', action: 'build', index: rng.int(-1, 3) },
+        { type: 'manage', action: 'dispatch', index: rng.int(-1, 3), members: [rng.int(-1, 3)] },
+        {
+          type: 'manage',
+          action: rng.pick(['donate', 'withdraw'] as const),
+          amount: rng.int(1, 50),
+        },
       ]);
     case 13:
       return { type: 'challenge', index: rng.chance(0.2) ? null : rng.int(0, 3) };
