@@ -4,20 +4,73 @@
     "name": "연무장",
     "text": "모래를 깐 너른 마당에 목인장과 병기 시렁을 세운다. 문도들의 수련이 한결 깊어진다.",
     "cost": 100,
-    "effects": { "trainExp": 15 }
+    "effects": {
+      "trainExp": 15
+    }
   },
   {
     "id": "library",
     "name": "장서각",
     "text": "강호의 지리지와 문파 내력을 모아 둔 서고. 임무에 나서는 문도가 길과 적을 미리 안다.",
     "cost": 150,
-    "effects": { "missionOdds": 0.05 }
+    "effects": {
+      "missionOdds": 0.05
+    }
   },
   {
     "id": "counting_house",
     "name": "전장(錢莊)",
     "text": "본산 아래 고을에 문파가 뒤를 봐 주는 전장을 연다. 영향권의 돈이 금고로 흘러든다.",
     "cost": 120,
-    "effects": { "income": 15 }
+    "effects": {
+      "income": 15
+    }
+  },
+  {
+    "id": "apothecary",
+    "name": "약방(藥房)",
+    "text": "약초 달이는 냄새가 늘 가시지 않는 곁채. 임무에서 다친 문도가 사흘이면 다시 길에 선다.",
+    "cost": 110,
+    "effects": {
+      "missionOdds": 0.03
+    }
+  },
+  {
+    "id": "dormitory",
+    "name": "숙사(宿舍)",
+    "text": "본산 뒤편에 기와를 얹은 긴 행랑을 들인다. 문도를 더 받아들일 자리가 생긴다.",
+    "cost": 130,
+    "effects": {
+      "maxMembers": 2
+    }
+  },
+  {
+    "id": "farmland",
+    "name": "전답(田畓)",
+    "text": "본산 아래 묵은 밭을 사들여 문도들이 손수 일군다. 먹을 것을 사지 않으니 녹봉이 덜 든다.",
+    "cost": 140,
+    "effects": {
+      "wage": 2
+    }
+  },
+  {
+    "id": "armory",
+    "name": "병기고(兵器庫)",
+    "text": "쇠 냄새 나는 병기를 가지런히 걸어 둔 창고. 손에 맞는 병기로 익히고, 제대로 갖춰 길을 나선다.",
+    "cost": 180,
+    "effects": {
+      "trainExp": 5,
+      "missionOdds": 0.03
+    }
+  },
+  {
+    "id": "inn",
+    "name": "객잔(客棧)",
+    "text": "큰길가에 문파가 뒤를 봐 주는 객잔을 연다. 오가는 손님의 돈이 모이고, 입문을 청하는 젊은이도 찾아온다.",
+    "cost": 200,
+    "effects": {
+      "income": 10,
+      "maxMembers": 1
+    }
   }
 ]
