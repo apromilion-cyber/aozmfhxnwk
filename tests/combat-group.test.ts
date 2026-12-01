@@ -45,6 +45,10 @@ describe('M16.2 무리 전투', () => {
       thrower.name,
     ]);
     expect(ctx.out.some((line) => /무리 위협도.*적 2명/.test(line))).toBe(true);
+    const opening = ctx.out.map(forReader).join('\n');
+    expect(opening).toContain('고갯길 포위진');
+    expect(opening).toContain(`진의 중심은 적 2번 ${thrower.name}`);
+    expect(opening).toContain('쓰러뜨리거나 기절시키면 진이 깨진다');
     expect(s.player.hp).toBe(hp);
     expect(ctx.commit().rngs.combat).toEqual(rng);
   });

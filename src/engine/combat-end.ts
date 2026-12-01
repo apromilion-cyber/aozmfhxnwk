@@ -15,6 +15,7 @@ import { avengeGrave } from './legends.js';
 import { onMasterKill } from './master.js';
 import { dropFragment } from './manuals.js';
 import { addRumor } from './rumor.js';
+import { checkFormation } from './formation.js';
 import { onSectKill } from './sect.js';
 import type { CombatStatus, FighterState, Foe } from './state.js';
 
@@ -131,6 +132,7 @@ function combatInsight(ctx: Ctx, foe: Foe): void {
 export function defeatEnemy(ctx: Ctx, enemy: FighterState): void {
   const combat = ctx.s.combat;
   if (!combat) return;
+  checkFormation(ctx, combat);
   const remaining = combat.enemies.some((foe) => foe.hp > 0);
   victory(ctx, enemy.snapshot, remaining, fighterLabel(combat, enemy));
 }

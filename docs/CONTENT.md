@@ -81,6 +81,8 @@ M14부터 권역별 콘텐츠는 폴더로 나눈다: `data/enemies/<권역>.jso
 - 이벤트는 `"kind": "event"`와 `effects`(`hp`·`internalEnergy`·`silver`·`insight`·`injury`·`exp`·`fame`·`virtue`·`stats`)를 쓴다.
 - 세력 인카운터는 `faction`(세력 id)을 단다.
 - `weight`는 같은 칸의 다른 인카운터에 견준 빈도다. 기존 값(0.5~3)에 맞춘다.
+- 무리 전투는 `reinforcements`에 추가 적 id를 1~3개 적는다. 적 번호는 `enemyId`부터 시작해 이 목록 순서로 붙는다.
+- 진법은 여러 적이 나오는 전투에 `formation`으로 단다. `name`은 화면에 표시되고, `anchor`는 쓰러지거나 기절하면 진이 깨지는 적의 번호다. `kind`가 `encirclement`면 `powerMultiplier`에 1보다 크고 2 이하인 상대 공격 위력 배율을 적는다. `rotation`이면 적이 번호 순으로 한 명씩 공격하고 나머지는 엄호한다. 이때 `powerMultiplier`는 주인공과 동료의 공격 위력에 적용하는 0과 1 사이의 값이다.
 
 ### 3.3 기연 (`fortunes`)
 

@@ -34,9 +34,14 @@ export function parseContent(raw: unknown): Content {
   for (const e of c.enemies) for (const a of e.arts) ref(artIds.has(a), `enemies.${e.id} → ${a}`);
   for (const e of c.encounters) {
     ref(e.minDanger <= e.maxDanger, `encounters.${e.id} minDanger > maxDanger`);
-    if (e.kind === 'combat')
-      for (const enemy of [e.enemyId, ...(e.reinforcements ?? [])])
-        ref(enemyIds.has(enemy), `encounters.${e.id} → ${enemy}`);
+    if (e.kind !== 'combat') continue;
+    const enemies = [e.enemyId, ...(e.reinforcements ?? [])];
+    for (const enemy of enemies) ref(enemyIds.has(enemy), `encounters.${e.id} → ${enemy}`);
+    if (e.formation)
+      ref(
+        enemies.length > 1 && e.formation.anchor <= enemies.length,
+        `encounters.${e.id}.formation: 적이 둘 이상이고 중심 번호가 명단에 있어야 합니다`,
+      );
   }
   for (const e of c.enemies)
     for (const g of e.gear) {

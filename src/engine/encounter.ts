@@ -60,7 +60,10 @@ export function rollEncounter(ctx: Ctx, chance: number, combatOnly = false): boo
   ctx.say('', ctx.pickText(enc.text, { name: ctx.s.player.name }, `enc.${enc.id}`));
   if (enc.kind === 'combat') {
     const reinforcements = (enc.reinforcements ?? []).map((id) => enemyFoe(getEnemy(ctx.c, id)));
-    startCombat(ctx, enemyFoe(getEnemy(ctx.c, enc.enemyId)), { reinforcements });
+    startCombat(ctx, enemyFoe(getEnemy(ctx.c, enc.enemyId)), {
+      reinforcements,
+      ...(enc.formation ? { formation: enc.formation } : {}),
+    });
   } else applyEffects(ctx, enc.effects, enc.landmark ? 'landmark' : 'event');
   return true;
 }

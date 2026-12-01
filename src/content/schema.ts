@@ -215,12 +215,32 @@ const EncounterBase = {
   landmark: Id.optional(), // M14.5: 이 명승에서만 발생
 };
 
+const FormationBase = {
+  name: z.string().min(1),
+  anchor: z.number().int().min(1).max(4), // 쓰러뜨리거나 기절시키면 진이 깨지는 적의 번호
+};
+
+export const FormationSchema = z.discriminatedUnion('kind', [
+  z.object({
+    ...FormationBase,
+    kind: z.literal('encirclement'),
+    powerMultiplier: z.number().gt(1).max(2),
+  }),
+  z.object({
+    ...FormationBase,
+    kind: z.literal('rotation'),
+    powerMultiplier: z.number().gt(0).lt(1),
+  }),
+]);
+export type Formation = z.infer<typeof FormationSchema>;
+
 export const EncounterSchema = z.discriminatedUnion('kind', [
   z.object({
     ...EncounterBase,
     kind: z.literal('combat'),
     enemyId: Id,
     reinforcements: z.array(Id).min(1).max(3).optional(),
+    formation: FormationSchema.optional(),
   }),
   z.object({ ...EncounterBase, kind: z.literal('event'), effects: EffectsSchema }),
 ]);
@@ -505,6 +525,7 @@ export const BalanceSchema = z.object({
     dailyRecovery: z.number().int().min(0).max(100),
     unpaidLoss: z.number().int().min(1).max(100),
     conflictLoss: z.number().int().min(1).max(100),
+    followUpMultiplier: z.number().min(1).max(2),
   }),
   encounterBaseChance: z.number().min(0).max(1),
   encounterPerDanger: z.number().min(0).max(1),
@@ -714,6 +735,8 @@ export const NarrationSchema = z.object({
   groupHit: Texts,
   groupMiss: Texts,
   groupDefeat: Texts,
+  companionFollowUp: Texts,
+  formationBreak: Texts,
   defend: Texts,
   fleeSuccess: Texts,
   fleeFail: Texts,

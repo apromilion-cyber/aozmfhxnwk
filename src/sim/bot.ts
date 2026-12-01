@@ -109,7 +109,13 @@ export function heuristicCommand(
     )
       return { type: 'flee' };
     const arts = attackArts(p, c);
-    const stance = (combat && firstEnemy(combat)?.stance) ?? null;
+    const target = combat?.formation ? combat.formation.anchor - 1 : undefined;
+    const enemy = !combat
+      ? undefined
+      : target === undefined
+        ? firstEnemy(combat)
+        : combat.enemies[target];
+    const stance = enemy?.stance ?? null;
     const score = (i: number) => {
       const a = arts[i];
       if (!a || a.art.internalCost > p.internalEnergy) return -1;
@@ -124,7 +130,7 @@ export function heuristicCommand(
     arts.forEach((_, i) => {
       if (score(i) > score(best)) best = i;
     });
-    return { type: 'attack', index: best };
+    return { type: 'attack', index: best, ...(target === undefined ? {} : { target }) };
   }
   // 엔딩: 큰 엔딩은 조건이 되면 바로, 은거는 오래 산 뒤 가끔
   if (s.status === 'exploring' && style.voluntaryEnds) {

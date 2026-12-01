@@ -4,6 +4,7 @@ import { foeArmor, foeEvasion, foeWeaponBonus } from './character.js';
 import { foeChooseArt, matchup, resolveAttack, type AttackOutcome } from './combat-math.js';
 import { fighterLabel } from './combat-participants.js';
 import type { Ctx } from './context.js';
+import { checkFormation, formationMultiplier } from './formation.js';
 import { addInjury } from './injury.js';
 import type { CombatState, CombatStatus, FighterState } from './state.js';
 
@@ -56,10 +57,12 @@ export function applyOnHit(
       target.status.bleedDmg = Math.max(target.status.bleedDmg, fx.power);
       return false;
     }
-    case 'stun':
+    case 'stun': {
       target.status.stunned = true;
       ctx.narrate('stun', { target: target.name });
+      if (target.fighter && ctx.s.combat) checkFormation(ctx, ctx.s.combat);
       return false;
+    }
     case 'injury':
       if (target.fighter) {
         const fighter = target.fighter;
@@ -84,11 +87,16 @@ export function npcStrike(
   combat: CombatState,
   attacker: FighterState,
   target: FighterState,
+  followUp?: MartialArt,
 ): void {
   const name = fighterLabel(combat, attacker);
   if (consumeStun(ctx, attacker.status, name)) return;
-  const art = foeChooseArt(attacker.snapshot, attacker.internalEnergy, target.stance, ctx.c);
+  const art =
+    followUp ?? foeChooseArt(attacker.snapshot, attacker.internalEnergy, target.stance, ctx.c);
   const multiplier = matchup(ctx.c, art.style, target.stance);
+  const side = combat.enemies.includes(attacker) ? 'enemy' : 'ally';
+  const formationPower = formationMultiplier(combat.formation, side);
+  const followUpPower = followUp ? ctx.c.balance.companions.followUpMultiplier : 1;
   attacker.stance = art.style;
   attacker.internalEnergy -= art.internalCost;
   const out = resolveAttack(ctx.c.balance, ctx.rng('combat'), {
@@ -98,13 +106,15 @@ export function npcStrike(
     art,
     stage: attacker.snapshot.artStage,
     defending: false,
-    multiplier,
+    multiplier: multiplier * formationPower * followUpPower,
     bonus: foeWeaponBonus(attacker.snapshot.gear, ctx.c, art),
     armor: foeArmor(target.snapshot.gear, ctx.c),
   });
   const targetName = fighterLabel(combat, target);
   if (out.hit)
     narrateMatchup(ctx, multiplier, { art: art.name, target: targetName, stance: target.stance });
+  if (out.hit && followUp)
+    ctx.narrate('companionFollowUp', { attacker: name, target: targetName, art: art.name });
   narrateGroupStrike(ctx, out, name, targetName, art.name);
   if (!out.hit) return;
   target.hp = Math.max(0, target.hp - out.damage);

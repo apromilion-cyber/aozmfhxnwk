@@ -1,6 +1,6 @@
 /** 상태 스키마 — 전투 (상대 스냅샷·상태 이상·진행 중인 전투). `state.ts`에서 분리. */
 import { z } from 'zod';
-import { MartialStyle, StatsSchema } from '../content/schema.js';
+import { FormationSchema, MartialStyle, StatsSchema } from '../content/schema.js';
 import { MAX_COMPANIONS } from './state-player.js';
 
 /** 전투 참가자 스냅샷. 적(데이터)과 강호의 인물에 같은 형태를 쓴다. */
@@ -50,19 +50,38 @@ const AllyCombatantSchema = CombatantSchema.extend({
   snapshot: FoeSchema.extend({ npcId: z.string().min(1) }),
 });
 
-export const CombatSchema = z.object({
-  /** 첫 자리는 주인공이다. 주인공의 기혈과 내력은 player에만 둔다. */
-  allies: z
-    .tuple([PlayerCombatantSchema])
-    .rest(AllyCombatantSchema)
-    .refine((allies) => allies.length <= 1 + MAX_COMPANIONS),
-  enemies: z.tuple([CombatantSchema]).rest(CombatantSchema),
-  /** 무리 전투에서 주인공의 출혈을 일으킨 적의 번호(배열 인덱스). */
-  playerBleedFrom: z.number().int().min(0).optional(),
-  round: z.number().int().min(1),
-  /** 무림대회 비무: 지면 죽지 않고 탈락한다 */
-  bout: z.object({ eventId: z.number().int(), round: z.number().int().min(0) }).nullable(),
-  /** 전생 무덤의 원수와의 싸움: 이기면 그 무덤(legends 인덱스)의 한을 푼다 */
-  revenge: z.number().int().min(0).nullable(),
-});
+export const CombatSchema = z
+  .object({
+    /** 첫 자리는 주인공이다. 주인공의 기혈과 내력은 player에만 둔다. */
+    allies: z
+      .tuple([PlayerCombatantSchema])
+      .rest(AllyCombatantSchema)
+      .refine((allies) => allies.length <= 1 + MAX_COMPANIONS),
+    enemies: z.tuple([CombatantSchema]).rest(CombatantSchema),
+    /** 활성 진법을 전투 시작 때 담는다. 진이 깨지면 제거한다. */
+    formation: FormationSchema.optional(),
+    /** 무리 전투에서 주인공의 출혈을 일으킨 적의 번호(배열 인덱스). */
+    playerBleedFrom: z.number().int().min(0).optional(),
+    round: z.number().int().min(1),
+    /** 무림대회 비무: 지면 죽지 않고 탈락한다 */
+    bout: z.object({ eventId: z.number().int(), round: z.number().int().min(0) }).nullable(),
+    /** 전생 무덤의 원수와의 싸움: 이기면 그 무덤(legends 인덱스)의 한을 푼다 */
+    revenge: z.number().int().min(0).nullable(),
+  })
+  .refine(
+    ({ formation, enemies }) => {
+      if (!formation) return true;
+      const anchor = enemies[formation.anchor - 1];
+      return (
+        !!anchor &&
+        anchor.hp > 0 &&
+        !anchor.status.stunned &&
+        enemies.filter((enemy) => enemy.hp > 0).length >= 2
+      );
+    },
+    {
+      path: ['formation'],
+      message: '진법에는 살아 있고 기절하지 않은 중심과 적 두 명 이상이 필요합니다.',
+    },
+  );
 export type CombatState = z.infer<typeof CombatSchema>;

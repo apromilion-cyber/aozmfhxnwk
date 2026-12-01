@@ -19,7 +19,8 @@
     "startingLoyalty": 60,
     "dailyRecovery": 4,
     "unpaidLoss": 25,
-    "conflictLoss": 20
+    "conflictLoss": 20,
+    "followUpMultiplier": 1.15
   },
   "encounterBaseChance": 0.12,
   "encounterPerDanger": 0.07,

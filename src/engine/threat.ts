@@ -8,6 +8,8 @@ import {
 } from './combat-math.js';
 import type { Balance, Content, MartialArt, MartialStyle } from '../content/schema.js';
 import { getArt } from '../content/lookup.js';
+import { fighterLabel } from './combat-participants.js';
+import { formationMultiplier, rotationAttacker } from './formation.js';
 import {
   armorValue,
   foeArmor,
@@ -61,6 +63,7 @@ function playerSwing(
   c: Content,
   foe: Foe,
   foeStance: MartialStyle | null,
+  power = 1,
 ): Swing | null {
   const b = c.balance;
   const me = effectiveStats(p, c);
@@ -78,7 +81,7 @@ function playerSwing(
           art,
           stage,
           defending: false,
-          multiplier: matchup(c, art.style, foeStance) * artMultiplier(p, c, art),
+          multiplier: matchup(c, art.style, foeStance) * artMultiplier(p, c, art) * power,
           bonus: weaponBonus(p, c, art),
           armor: foeArmor(foe.gear, c),
         }) + expectedBleed(b, art, hit),
@@ -87,7 +90,13 @@ function playerSwing(
   return swings[0] ?? null;
 }
 
-function foeSwing(p: Player, c: Content, foe: Foe, playerStance: MartialStyle | null): Swing {
+function foeSwing(
+  p: Player,
+  c: Content,
+  foe: Foe,
+  playerStance: MartialStyle | null,
+  power: number,
+): Swing {
   const b = c.balance;
   const me = effectiveStats(p, c);
   const art = foeChooseArt(foe, foe.internalEnergy, playerStance, c);
@@ -103,7 +112,7 @@ function foeSwing(p: Player, c: Content, foe: Foe, playerStance: MartialStyle | 
         art,
         stage: foe.artStage,
         defending: false,
-        multiplier: matchup(c, art.style, playerStance),
+        multiplier: matchup(c, art.style, playerStance) * power,
         armor: armorValue(p, c),
         bonus: foeWeaponBonus(foe.gear, c, art),
       }) + expectedBleed(b, art, hit),
@@ -114,10 +123,22 @@ function foeSwing(p: Player, c: Content, foe: Foe, playerStance: MartialStyle | 
  * 첫 몇 합의 예상 흐름: 내가 가장 센 초식을 펼치고, 상대는 그 자세를 보고 초식을 고르고,
  * 나는 다시 상대 자세에 맞춰 고른다. 상성·출혈·기절을 모두 반영한다.
  */
-function expectedExchange(p: Player, foe: Foe, c: Content): { mine: Swing | null; theirs: Swing } {
-  const opening = playerSwing(p, c, foe, null);
-  const theirs = foeSwing(p, c, foe, opening?.art.style ?? null);
-  return { mine: playerSwing(p, c, foe, theirs.art.style) ?? opening, theirs };
+function expectedExchange(
+  p: Player,
+  foe: Foe,
+  c: Content,
+  formation?: CombatState['formation'],
+): { mine: Swing | null; theirs: Swing } {
+  const playerPower = formationMultiplier(formation, 'ally');
+  const opening = playerSwing(p, c, foe, null, playerPower);
+  const theirs = foeSwing(
+    p,
+    c,
+    foe,
+    opening?.art.style ?? null,
+    formationMultiplier(formation, 'enemy'),
+  );
+  return { mine: playerSwing(p, c, foe, theirs.art.style, playerPower) ?? opening, theirs };
 }
 
 /**
@@ -180,7 +201,13 @@ export function threatNotes(p: Player, foe: Foe, c: Content): string[] {
 }
 
 /** 무리가 한 라운드에 주인공에게 몰아칠 수 있는 최악의 피해와 내상. */
-function worstStrike(p: Player, c: Content, enemy: FighterState, stances: (MartialStyle | null)[]) {
+function worstStrike(
+  p: Player,
+  c: Content,
+  enemy: FighterState,
+  stances: (MartialStyle | null)[],
+  power: number,
+) {
   const foe = enemy.snapshot;
   const defender = effectiveStats(p, c);
   const defenderEvasion = evasion(p, c);
@@ -200,7 +227,7 @@ function worstStrike(p: Player, c: Content, enemy: FighterState, stances: (Marti
         art,
         stage: foe.artStage,
         defending: false,
-        multiplier: Math.max(1, ...stances.map((stance) => matchup(c, art.style, stance))),
+        multiplier: Math.max(1, ...stances.map((stance) => matchup(c, art.style, stance))) * power,
         armor,
         bonus: foeWeaponBonus(foe.gear, c, art),
       }),
@@ -211,7 +238,7 @@ function worstStrike(p: Player, c: Content, enemy: FighterState, stances: (Marti
   return { damage, bleed, injury };
 }
 
-/** 동료가 공격을 나눠 받아 주지 못하는 경우를 기준으로 무리 위협을 보수적으로 잰다. */
+/** 동료가 공격을 막지 못하고 차륜진이 풀려 적이 몰아치는 경우까지 보수적으로 잰다. */
 export function assessCombatThreat(p: Player, combat: CombatState, c: Content): Threat {
   if (combat.enemies.length === 1) return assessThreat(p, combat.enemies[0].snapshot, c);
   const stances = [combat.allies[0].stance, ...attackArts(p, c).map(({ art }) => art.style)];
@@ -221,9 +248,10 @@ export function assessCombatThreat(p: Player, combat: CombatState, c: Content): 
   let incoming = 0;
   let turns = 0;
   let actionChance = 1;
+  const enemyPower = formationMultiplier(combat.formation, 'enemy');
   for (const enemy of combat.enemies) {
     if (enemy.hp <= 0) continue;
-    const peak = worstStrike(p, c, enemy, stances);
+    const peak = worstStrike(p, c, enemy, stances, enemyPower);
     damage += peak.damage;
     bleed = Math.max(bleed, peak.bleed);
     injury += peak.injury;
@@ -231,6 +259,7 @@ export function assessCombatThreat(p: Player, combat: CombatState, c: Content): 
       p,
       { ...enemy.snapshot, internalEnergy: enemy.internalEnergy },
       c,
+      combat.formation,
     );
     if (!mine) return 'deadly';
     incoming += theirs.dpr;
@@ -250,5 +279,9 @@ const GROUP_THREAT: Record<Threat, string> = {
 
 export function groupWarning(p: Player, combat: CombatState, c: Content): string {
   const alive = combat.enemies.filter((enemy) => enemy.hp > 0).length;
-  return `⚠ 무리 위협도: ${GROUP_THREAT[assessCombatThreat(p, combat, c)]} 적 ${alive}명은 같은 라운드에 각각 공격할 수 있다.`;
+  const front = rotationAttacker(combat);
+  const actions = front
+    ? `지금은 ${fighterLabel(combat, front)}이(가) 나선다. 진이 깨지면 남은 적은 같은 라운드에 각각 공격할 수 있다.`
+    : `적 ${alive}명은 같은 라운드에 각각 공격할 수 있다.`;
+  return `⚠ 무리 위협도: ${GROUP_THREAT[assessCombatThreat(p, combat, c)]} ${actions}`;
 }

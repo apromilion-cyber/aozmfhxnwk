@@ -5,7 +5,7 @@
 import { foeChooseArt, matchup, resolveAttack } from './combat-math.js';
 import { defeatEnemy, endOfRound, HEAVY_HIT, LOW_HP, playerDies } from './combat-end.js';
 import { assessThreat, groupWarning, threatNotes, type Threat } from './threat.js';
-import type { Content } from '../content/schema.js';
+import type { Content, Formation, MartialStyle } from '../content/schema.js';
 import {
   armorValue,
   foeArmor,
@@ -27,6 +27,7 @@ import type { Ctx } from './context.js';
 import { gainArtExp } from './growth.js';
 import { boutLost } from './events.js';
 import { addInjury } from './injury.js';
+import { formationLines, formationMultiplier, rotationAttacker } from './formation.js';
 import {
   combatAllies,
   fighterLabel,
@@ -71,7 +72,7 @@ function scaleFoe(foe: Foe, k: number): Foe {
 export function startCombat(
   ctx: Ctx,
   rawFoe: Foe,
-  options: { reinforcements?: Foe[]; solo?: boolean } = {},
+  options: { reinforcements?: Foe[]; solo?: boolean; formation?: Formation } = {},
 ): void {
   const scale = foeScale(ctx);
   const foe = scaleFoe(rawFoe, scale);
@@ -80,6 +81,7 @@ export function startCombat(
   const combat: CombatState = {
     allies: combatAllies(ctx, [foe, ...reinforcements], options.solo ?? false),
     enemies: [newFighter(foe), ...reinforcements.map(newFighter)],
+    ...(options.formation ? { formation: { ...options.formation } } : {}),
     round: 1,
     bout: null,
     revenge: null,
@@ -118,8 +120,15 @@ export function combatMenu(p: Player, c: Content, combat: CombatState | null = n
     .join('  ');
   const lines = combat && isGroupCombat(combat) ? groupRoster(combat) : [];
   if (combat && multipleEnemies) lines.push(groupWarning(p, combat, c));
-  if (combat && combat.allies.length > 1 && c.balance.companionsEnabled)
-    lines.push('⚠ 동료는 기혈이 다하면 이 생애 동안 다시 살아나지 않는다.');
+  if (combat) lines.push(...formationLines(combat));
+  if (combat && c.balance.companionsEnabled) {
+    const [, ...allies] = combat.allies;
+    if (allies.length) lines.push('⚠ 동료는 기혈이 다하면 이 생애 동안 다시 살아나지 않는다.');
+    if (allies.some((ally) => ally.hp > 0))
+      lines.push(
+        '협공: 내 초식이 적중하면, 다른 계열 초식을 고른 동료 한 명이 같은 적을 더 강하게 친다.',
+      );
+  }
   lines.push(`초식: ${arts}`);
   if (stance) lines.push(`상대 자세: ${stance} (▲ 상극으로 깨뜨림 · ▼ 상대 자세에 막힘)`);
   const heart = heartArt(p, c);
@@ -143,22 +152,33 @@ export function playerStunned(ctx: Ctx): boolean {
   return true;
 }
 
-/** 동료가 먼저 돕고, 살아 있는 적이 번호 순으로 공격한다. */
-export function foeTurn(ctx: Ctx, defending: boolean): boolean {
+/** 동료가 먼저 돕고, 적이 차례를 맞는다. */
+export function foeTurn(
+  ctx: Ctx,
+  defending: boolean,
+  opening?: { target: FighterState; style: MartialStyle },
+): boolean {
   const combat = ctx.s.combat;
   if (!combat) return false;
   const [, ...allies] = combat.allies;
   for (const ally of allies) {
-    const enemy = firstEnemy(combat);
-    if (!enemy) return false;
     if (ally.hp <= 0) continue;
-    npcStrike(ctx, combat, ally, enemy);
+    const followUp =
+      opening && opening.target.hp > 0 && !ally.status.stunned && ctx.c.balance.companionsEnabled
+        ? foeChooseArt(ally.snapshot, ally.internalEnergy, opening.target.stance, ctx.c)
+        : undefined;
+    const jointAttack = opening && followUp && followUp.style !== opening.style;
+    const enemy = opening && jointAttack ? opening.target : firstEnemy(combat);
+    if (!enemy) return false;
+    npcStrike(ctx, combat, ally, enemy, jointAttack ? followUp : undefined);
+    if (jointAttack) opening = undefined;
     if (enemy.hp <= 0) defeatEnemy(ctx, enemy);
     if (!ctx.s.combat) return false;
   }
 
+  const front = rotationAttacker(combat);
   for (const [index, enemy] of combat.enemies.entries()) {
-    if (enemy.hp <= 0) continue;
+    if (enemy.hp <= 0 || (front && enemy !== front)) continue;
     const targets = [null, ...allies.filter((ally) => ally.hp > 0)];
     const target = targets[index % targets.length];
     if (target) {
@@ -198,7 +218,7 @@ function strikePlayer(
     art,
     stage: foe.artStage,
     defending,
-    multiplier: m,
+    multiplier: m * formationMultiplier(combat.formation, 'enemy'),
     armor: armorValue(p, ctx.c),
     bonus: foeWeaponBonus(foe.gear, ctx.c, art),
   });
@@ -257,7 +277,7 @@ export function playerAttack(ctx: Ctx, index: number, target?: number): void {
     art,
     stage,
     defending: false,
-    multiplier: m * artMultiplier(p, ctx.c, art),
+    multiplier: m * artMultiplier(p, ctx.c, art) * formationMultiplier(combat.formation, 'ally'),
     bonus: weaponBonus(p, ctx.c, art),
     armor: foeArmor(foe.gear, ctx.c),
   });
@@ -282,7 +302,8 @@ export function playerAttack(ctx: Ctx, index: number, target?: number): void {
   gainArtExp(ctx, art.id, ctx.c.balance.combatArtExp);
   if (heartAffinity(p, ctx.c, art) === 'clash' && clashBackfire(ctx, art.name)) return;
   if (enemy.hp <= 0) defeatEnemy(ctx, enemy);
-  if (ctx.s.combat) foeTurn(ctx, false);
+  if (ctx.s.combat)
+    foeTurn(ctx, false, out.hit && enemy.hp > 0 ? { target: enemy, style: art.style } : undefined);
 }
 
 /** 심법과 상극인 초식을 억지로 펼치면 기운이 엇갈려 내상을 입을 수 있다 (M15.3). 죽으면 true */
