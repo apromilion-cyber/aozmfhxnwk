@@ -10,6 +10,12 @@
   "internalPerArtStage": 3,
   "companionsEnabled": true,
   "relationshipsEnabled": true,
+  "kinshipEnabled": true,
+  "kinship": {
+    "marriageRelation": 30,
+    "childWaitDays": 4,
+    "maxChildren": 2
+  },
   "relationships": {
     "deliveryStrength": 35,
     "slayingStrength": 65,

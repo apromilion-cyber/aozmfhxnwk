@@ -25,6 +25,7 @@ import { dangerLevel } from '../engine/explore.js';
 import { isGear, shopStock } from '../engine/equipment.js';
 import { itemPrice } from '../engine/town.js';
 import { currentTournament } from '../engine/events.js';
+import { childBlock, marriageBlock } from '../engine/kinship.js';
 import { apprenticeRefusal, lessonReady } from '../engine/master.js';
 import { NPC_GRUDGE_THRESHOLD, npcFoe, npcRealmIndex, npcsHere } from '../engine/npc.js';
 import type { Command, Direction } from '../engine/commands.js';
@@ -179,6 +180,19 @@ export function heuristicCommand(
         npcRealmIndex(n, c) > Math.max(1, myRealm),
     );
     if (friend >= 0 && rng.chance(0.8)) return { type: 'talk', index: friend };
+  }
+  if (c.balance.kinshipEnabled && hpRatio >= 0.75) {
+    const { spouse, children } = p.kinship;
+    if (spouse) {
+      if (!children.length && !childBlock(new Ctx(s, c))) return { type: 'child', confirm: true };
+    } else if (p.companions.length) {
+      const ctx = new Ctx(s, c);
+      const people = npcsHere(s);
+      const companion = people.findIndex(
+        (npc) => isCompanion(ctx, npc.id) && !marriageBlock(ctx, npc),
+      );
+      if (companion >= 0) return { type: 'marry', index: companion, confirm: true };
+    }
   }
   // 다음 사흘의 보수와 객잔비를 남길 수 있으면, 같은 칸의 인물에게 동행을 청한다.
   const contract = c.balance.companions;

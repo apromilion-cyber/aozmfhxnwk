@@ -62,7 +62,7 @@ export function familyLines(legacy: Legacy): FamilyLine[] {
 
 /**
  * 가문 계보도. 화면낭독기로도 읽히도록 들여쓰기와 "N대" 말머리만 쓰는 목록형이다.
- * 대를 잇지 않은 생애는 마지막에 한 줄로 센다.
+ * 대를 잇지 않은 생애는 마지막에 세고, 남긴 가족이 있으면 그 이름도 보여 준다.
  */
 export function familyTreeLines(legacy: Legacy, c: Content): string[] {
   if (legacy.lives.length === 0) return ['아직 기록된 전생이 없다.'];
@@ -70,6 +70,13 @@ export function familyTreeLines(legacy: Legacy, c: Content): string[] {
   const out: string[] = [];
   const ending = (id: string) => c.legacy.endings.find((e) => e.id === id)?.name ?? id;
   const realm = (id: string) => c.realms.find((r) => r.id === id)?.name ?? id;
+  const household = ({ kinship: { spouse, children } }: LifeRecord) =>
+    [
+      spouse && `배우자 ${spouse.name}`,
+      children.length && `자녀 ${children.map(({ name }) => name).join('·')}`,
+    ]
+      .filter(Boolean)
+      .join(' · ');
   const inLine = new Set<number>();
   for (const line of lines) {
     const top = Math.max(...line.members.map((m) => m.generation));
@@ -82,12 +89,21 @@ export function familyTreeLines(legacy: Legacy, c: Content): string[] {
       out.push(
         `${'  '.repeat(m.generation)}${m.generation}대 ${r.name} (제${m.life}생) — ${realm(r.realmId)} · ${r.days}일 · 「${ending(r.endingId)}」${art}${founded}`,
       );
+      const family = household(r);
+      if (family) out.push(`${'  '.repeat(m.generation + 1)}${family}`);
     }
   }
   const alone = legacy.lives.length - inLine.size;
   if (lines.length === 0)
-    out.push('아직 대를 이은 가문이 없다. (살아서 생애를 맺으면 후손으로 태어날 수 있다)');
+    out.push(
+      '아직 대를 이은 가문이 없다. (자녀가 있거나 살아서 생애를 맺으면 후손으로 태어날 수 있다)',
+    );
   if (alone > 0) out.push(`대를 잇지 않은 생애 ${alone}번`);
+  legacy.lives.forEach((record, i) => {
+    if (inLine.has(i + 1)) return;
+    const family = household(record);
+    if (family) out.push(`  제${i + 1}생 ${record.name} · ${family}`);
+  });
   const sect = familySectSeed(legacy, c);
   if (sect)
     out.push(`가문의 문파: 「${sect.name}」 — 개파조사 ${sect.founder}, ${sect.livesAgo}생 전`);

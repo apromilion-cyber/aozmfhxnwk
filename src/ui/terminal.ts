@@ -31,7 +31,7 @@ import {
   familyTreeLines,
   legacyGoalLines,
   defaultChoices,
-  heirOption,
+  heirCandidates,
   LegacyError,
   recordLife,
   spend,
@@ -156,14 +156,19 @@ async function createCharacter(
   print(['', tint('bold', '═══ 환생 ═══')]);
   if (legacy.lives.length > 0) {
     print(['전생의 기록', ...chronicleLines(legacy, content, 5), `계승 포인트 ${legacy.points}`]);
-    // 가문 계보 (M11): 대를 이은 가문이나 가문의 문파가 있을 때만
-    if (familyLines(legacy).length || familySectSeed(legacy, content))
+    if (
+      familyLines(legacy).length ||
+      familySectSeed(legacy, content) ||
+      legacy.lives.some(({ kinship }) => kinship.spouse || kinship.children.length)
+    )
       print(['', '가문 계보', ...familyTreeLines(legacy, content)]);
     const goals = legacyGoalLines(legacy, content);
     if (goals.length) print(['', '아직 열리지 않은 것', ...goals]);
   }
   let choices = defaultChoices(content);
-  const heir = heirOption(legacy, content);
+  let defaultName = '무명소졸';
+  const heirs = heirCandidates(legacy, content);
+  const heir = heirs[0];
   if (heir) {
     const known = withCreatedArts(content, legacy.createdArts); // 자창무공(M15.5)도 이름으로
     const arts = heir.arts.map((id) => known.martialArts.find((a) => a.id === id)?.name ?? id);
@@ -172,11 +177,28 @@ async function createCharacter(
       `${heir.family}가(家)의 ${heir.generation}대손으로 태어날 수 있다.`,
       `  가전무공 ${arts.join('·') || '없음'} · 물려받은 은자 ${heir.silver}냥 · 가문의 명성 ${heir.fame}`,
     ]);
-    const ans = await io.ask('가문을 잇겠는가? (y/n) ');
-    if (ans === null) return null;
-    choices = { ...choices, heir: ans.trim().toLowerCase() === 'y' };
+    if (heir.child) {
+      print(['  0. 새 인물', ...heirs.map(({ child }, i) => `  ${i + 1}. ${child?.name}`)]);
+      for (;;) {
+        const ans = await io.ask('어느 자녀로 태어나겠는가? (기본: 0) > ');
+        if (ans === null) return null;
+        const answer = ans.trim();
+        if (!answer || answer === '0') break;
+        const child = /^\d+$/.test(answer) ? heirs[Number(answer) - 1]?.child : undefined;
+        if (child) {
+          choices = { ...choices, heir: true, heirChildId: child.id };
+          defaultName = child.name;
+          break;
+        }
+        print(['목록의 번호를 고른다.']);
+      }
+    } else {
+      const ans = await io.ask('가문을 잇겠는가? (y/n) ');
+      if (ans === null) return null;
+      choices = { ...choices, heir: ans.trim().toLowerCase() === 'y' };
+    }
   }
-  const name = (await io.ask('이름을 정하라 (기본: 무명소졸) > '))?.trim();
+  const name = (await io.ask(`이름을 정하라 (기본: ${defaultName}) > `))?.trim();
   if (name === undefined) return null;
 
   const open = unlockedContent(legacy, content);
@@ -214,7 +236,7 @@ async function createCharacter(
   const { setup, cost } = buildSetup(legacy, chosen, content);
   // 첫 생애에는 안내(튜토리얼)를 켠다. 게임 중 '안내 끄기'로 끌 수 있다.
   const tutorial = legacy.lives.length === 0;
-  const state = newGame(seed, name || '무명소졸', background.id, content, { ...setup, tutorial });
+  const state = newGame(seed, name || defaultName, background.id, content, { ...setup, tutorial });
   print(['', tint('dim', `시드 ${seed} · 도움말: h · 전설(연대기)`)]);
   return { state, legacy: spend(legacy, cost) };
 }

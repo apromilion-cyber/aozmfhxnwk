@@ -23,6 +23,8 @@ export type Command =
   | { type: 'fortunes' }
   | { type: 'talk'; index: number; topic?: number }
   | { type: 'recruit'; index: number | null; confirm: boolean }
+  | { type: 'marry'; index: number | null; confirm: boolean }
+  | { type: 'child'; confirm: boolean }
   | { type: 'companions' }
   | { type: 'dismiss'; index: number }
   | { type: 'challenge'; index: number | null }
@@ -136,6 +138,10 @@ const VERBS: Record<string, Verb> = {
   recruit: 'recruit',
   동행: 'recruit',
   영입: 'recruit',
+  marry: 'marry',
+  혼인: 'marry',
+  child: 'child',
+  자녀: 'child',
   companions: 'companions',
   동료: 'companions',
   dismiss: 'dismiss',
@@ -284,8 +290,12 @@ export function parseCommand(input: string): Command | null {
       // 한 숫자를 붙인 공격은 적이 여럿이면 대상, 그 밖에는 초식 번호다.
       return arg ? { type, index: index ?? -1, targetOrArt: true } : { type, index: 0 };
     case 'recruit':
+    case 'marry':
       if (extra || (second && !CONFIRM.has(second))) return null;
       return { type, index: arg ? (index ?? -1) : null, confirm: CONFIRM.has(second) };
+    case 'child':
+      if (second || (arg && !CONFIRM.has(arg))) return null;
+      return { type, confirm: CONFIRM.has(arg) };
     case 'dismiss':
       return { type, index: index ?? -1 };
     case 'talk':

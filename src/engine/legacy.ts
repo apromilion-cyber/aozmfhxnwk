@@ -33,7 +33,13 @@ export const LifeRecordSchema = z.object({
   arts: z.array(z.string()),
   sects: z.array(z.string()), // 몸담았던 문파 (현재 + 파문)
   modifiers: z.array(z.string()),
-  lineage: z.object({ family: z.string(), generation: z.number().int() }).nullable(),
+  lineage: z
+    .object({
+      family: z.string(),
+      generation: z.number().int(),
+      childId: z.string().min(1).optional(),
+    })
+    .nullable(),
   kinship: KinshipSchema,
   disciples: z.array(LegacyDiscipleSchema),
   points: z.number().int().min(0),

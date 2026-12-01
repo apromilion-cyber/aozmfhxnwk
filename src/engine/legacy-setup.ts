@@ -4,7 +4,8 @@ import { unlockedContent } from './legacy-unlock.js';
 import { type Content, type Stats, type Start } from '../content/schema.js';
 import { getEnding } from '../content/lookup.js';
 import { withCreatedArts } from './family.js';
-import { type CreatedArt, type FamilySect, type Foe } from './state.js';
+import { type CreatedArt, type FamilySect, type Foe, type RunConfig } from './state.js';
+import type { Kinship } from './state-relationships.js';
 
 // ───────────────────────── 전생 기억 · 후손 ─────────────────────────
 
@@ -42,13 +43,16 @@ export interface Heir {
   silver: number;
   fame: number;
   arts: string[]; // 가전(家傳) 무공
+  child?: Kinship['children'][number];
 }
 
-/** 직전 생애가 살아서 끝났다면(은거·창파·군림) 그 후손으로 태어날 수 있다 */
-export function heirOption(legacy: Legacy, raw: Content): Heir | null {
-  const c = withCreatedArts(raw, legacy.createdArts);
+/** 기록된 자녀는 객사 뒤에도 잇는다. 자녀가 없고 살아서 끝났다면 기존 후손을 잇는다. */
+export function heirCandidates(legacy: Legacy, raw: Content): Heir[] {
   const last = legacy.lives.at(-1);
-  if (!last || getEnding(c, last.endingId).trigger === 'death') return null;
+  if (!last) return [];
+  const { children } = last.kinship;
+  if (!children.length && getEnding(raw, last.endingId).trigger === 'death') return [];
+  const c = withCreatedArts(raw, legacy.createdArts);
   const b = c.balance;
   const arts = last.bestArt && c.martialArts.some((a) => a.id === last.bestArt?.id);
   const founderBonus = last.endingId === 'sect_founder';
@@ -56,13 +60,22 @@ export function heirOption(legacy: Legacy, raw: Content): Heir | null {
   const second = founderBonus
     ? last.arts.find((id) => id !== last.bestArt?.id && c.martialArts.some((a) => a.id === id))
     : undefined;
-  return {
+  const heir: Heir = {
     family: last.lineage?.family ?? last.name,
     generation: (last.lineage?.generation ?? 1) + 1,
     silver: Math.min(b.heirSilverCap, Math.floor(last.silver * b.heirSilverRatio)),
     fame: Math.floor(last.fame * b.heirFameRatio),
     arts: [...(arts && last.bestArt ? [last.bestArt.id] : []), ...(second ? [second] : [])],
   };
+  return children.length ? children.map((child) => ({ ...heir, child })) : [heir];
+}
+
+export function heirOption(legacy: Legacy, c: Content, childId?: string): Heir | null {
+  const candidates = heirCandidates(legacy, c);
+  return (
+    (childId === undefined ? candidates[0] : candidates.find((h) => h.child?.id === childId)) ??
+    null
+  );
 }
 
 // ───────────────────────── 새 생애 준비 ─────────────────────────
@@ -76,6 +89,7 @@ export interface LifeChoices {
   startFactionId?: string | null;
   memories: string[]; // 전생 기억으로 되살릴 무공 id
   heir: boolean;
+  heirChildId?: string;
 }
 
 export const defaultChoices = (c: Content): LifeChoices => ({
@@ -98,7 +112,7 @@ export interface LifeSetup {
   items: string[];
   arts: string[]; // 추가로 익히고 시작하는 무공
   start: { id: string; kind: Start['kind']; factionId: string | null };
-  lineage: { family: string; generation: number } | null;
+  lineage: RunConfig['lineage'];
   legends: LegendSeed[];
   /** M11: 전생이 세운 문파 (이번 강호에 실제 세력으로 선다) */
   familySect: FamilySect | null;
@@ -206,6 +220,11 @@ export function buildSetup(
   };
   const unique = (xs: string[]) => new Set(xs).size === xs.length;
   if (!unique(ch.perks) || !unique(ch.modifiers) || !unique(ch.memories)) fail('중복 선택');
+  if (!ch.heir && ch.heirChildId !== undefined) fail('가문을 이어야 자녀를 고를 수 있다');
+  const heir = ch.heir
+    ? (heirOption(legacy, c, ch.heirChildId) ??
+      fail(ch.heirChildId !== undefined ? '고를 수 없는 자녀다' : '이을 가문이 없다'))
+    : null;
 
   const setup = emptySetup();
   for (const id of ch.perks) {
@@ -223,7 +242,7 @@ export function buildSetup(
     setup.modifiers.push(id);
   }
   const memories = rememberedArts(legacy, c, ch.heir); // 메뉴와 같은 목록 (가전무공은 빠지고 그다음 기억이 들어온다)
-  const inherited = ch.heir ? (heirOption(legacy, c)?.arts ?? []) : [];
+  const inherited = heir?.arts ?? [];
   for (const id of ch.memories) {
     if (inherited.includes(id)) fail('가전무공으로 이미 물려받는 무공이다');
     if (!memories.some((m) => m.artId === id)) fail(`기억나지 않는 무공: ${id}`);
@@ -240,9 +259,12 @@ export function buildSetup(
     setup.start = { id: start.id, kind: start.kind, factionId: null };
   }
 
-  if (ch.heir) {
-    const heir = heirOption(legacy, c) ?? fail('이을 가문이 없다');
-    setup.lineage = { family: heir.family, generation: heir.generation };
+  if (heir) {
+    setup.lineage = {
+      family: heir.family,
+      generation: heir.generation,
+      ...(heir.child && { childId: heir.child.id }),
+    };
     setup.silver += heir.silver;
     setup.fame += heir.fame;
     for (const id of heir.arts) if (!setup.arts.includes(id)) setup.arts.push(id);

@@ -20,17 +20,19 @@ export function npcListLines(s: GameState, c: Content): string[] {
   const here = npcsHere(s);
   if (here.length === 0) return [];
   const actions = c.balance.companionsEnabled ? ' · 동행 [번호]' : '';
+  const marriage = c.balance.kinshipEnabled && !s.player.kinship.spouse ? ' · 혼인 [번호]' : '';
   return [
-    `이곳의 인물 (대화 [번호] [화제 선택] · 도전 [번호] · 사사 [번호]${actions})`,
+    `이곳의 인물 (대화 [번호] [화제 선택] · 도전 [번호] · 사사 [번호]${actions}${marriage})`,
     ...here.slice(0, 8).map((n, i) => {
       const realm = c.realms[npcRealmIndex(n, c)]?.name ?? '';
       const weapon = npcWeapon(n, c);
       const master = s.player.master?.npcId === n.id ? ' · 나의 사부' : '';
+      const spouse = s.player.kinship.spouse?.npcId === n.id ? ' · 배우자' : '';
       const ally =
         c.balance.companionsEnabled && s.player.companions.some((member) => member.npcId === n.id)
           ? ' · 동행 중'
           : '';
-      return `  ${i + 1}. ${npcLabel(n, c)} · ${realm}${weapon ? ` · ${weapon}` : ''}${master}${ally}${n.met ? ` · 관계 ${repLabel(n.relation)}` : ''}`;
+      return `  ${i + 1}. ${npcLabel(n, c)} · ${realm}${weapon ? ` · ${weapon}` : ''}${master}${ally}${spouse}${n.met ? ` · 관계 ${repLabel(n.relation)}` : ''}`;
     }),
   ];
 }

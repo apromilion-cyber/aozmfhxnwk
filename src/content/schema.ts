@@ -531,6 +531,8 @@ export const WorldTextSchema = z.object({
   companionFell: Texts,
   relationshipFavorRumor: Texts,
   relationshipGrudgeRumor: Texts,
+  marriage: Texts,
+  childBorn: Texts,
   noRumor: Texts,
   // M9: 강호의 사건
   warStart: Texts,
@@ -564,6 +566,12 @@ export const BalanceSchema = z.object({
   internalPerArtStage: z.number(),
   companionsEnabled: z.boolean(),
   relationshipsEnabled: z.boolean(),
+  kinshipEnabled: z.boolean(),
+  kinship: z.object({
+    marriageRelation: z.number().int().min(1).max(100),
+    childWaitDays: z.number().int().positive(),
+    maxChildren: z.number().int().positive(),
+  }),
   relationships: z.object({
     deliveryStrength: z.number().int().min(1).max(100),
     slayingStrength: z.number().int().min(1).max(100),

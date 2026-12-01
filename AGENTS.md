@@ -63,6 +63,7 @@
 - **인연과 가문 상태(M17.1)** `state-relationships.ts`가 이번 생애의 `relationships`와 `player.kinship`·`player.disciples` 스키마를 정의한다. 결산은 가족과 제자 기록을 생애별로 보존한다. 세이브 v13·계승 기록 v4.
 - **은원(M17.2)** `relationships.ts`는 서신 전달과 인물 처치의 은원을 기록하고 일일 틱에서 지인에게 전한다. `relationship-events.ts`는 전해 들은 인물의 방문 기연을 열고, `일지`는 출처·당사자·전달자를 보여 준다.
 - **대화 화제(M17.3)** `dialogue.ts`가 `data/dialogue.json`의 소문·부탁·비밀을 처리한다. `args.ts`가 인물과 화제의 번호·이름을 같은 순서로 해석한다. 부탁은 기존 서신 의뢰의 기한과 한도를 쓰고, 완수하면 부탁한 인물의 은혜로 기록한다.
+- **혼인과 자녀(M17.4)** `kinship.ts`는 혼인과 자녀의 조건과 명령을 처리한다. 배우자도 기존 동행 규칙을 쓴다. `legacy-setup.ts`는 직전 생애의 자녀를 후손 후보로 열고, 고른 자녀의 id를 선택 필드 `run.lineage.childId`에 남긴다. `legacy-view.ts`는 계보에 가족의 이름을 보여 준다.
 
 ## 3. 결정론
 

@@ -57,7 +57,13 @@ export type RunRecord = z.infer<typeof RecordSchema>;
 export const RunSchema = z.object({
   modifiers: z.array(z.string()),
   startId: z.string(), // 시작 지점 (계승 포인트 배율)
-  lineage: z.object({ family: z.string(), generation: z.number().int().min(2) }).nullable(),
+  lineage: z
+    .object({
+      family: z.string(),
+      generation: z.number().int().min(2),
+      childId: z.string().min(1).optional(),
+    })
+    .nullable(),
 });
 export type RunConfig = z.infer<typeof RunSchema>;
 

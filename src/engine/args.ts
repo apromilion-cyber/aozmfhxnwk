@@ -23,6 +23,7 @@ export function argOptions(s: GameState, raw: Content, type: Command['type']): s
   switch (type) {
     case 'talk':
     case 'recruit':
+    case 'marry':
       return npcsHere(s).map((npc) => npc.name);
     case 'dismiss':
       return p.companions.map(
@@ -135,11 +136,12 @@ export function resolveArgName(s: GameState, c: Content, line: string): string {
       : `${verb} ${npcIndex + 1} ${topic}`;
   }
   const names = argOptions(s, c, type);
-  const recruitConfirm = type === 'recruit' ? /^(.*)\s+(확정|y|yes|confirm)$/i.exec(arg) : null;
-  const name = recruitConfirm?.[1] ?? arg;
+  const confirmation =
+    type === 'recruit' || type === 'marry' ? /^(.*)\s+(확정|y|yes|confirm)$/i.exec(arg) : null;
+  const name = confirmation?.[1] ?? arg;
   let index = names.indexOf(name);
   if (
-    (type === 'attack' || type === 'recruit' || type === 'dismiss') &&
+    (type === 'attack' || type === 'recruit' || type === 'marry' || type === 'dismiss') &&
     index >= 0 &&
     names.lastIndexOf(name) !== index
   )
@@ -148,6 +150,6 @@ export function resolveArgName(s: GameState, c: Content, line: string): string {
     const prefixed = names.flatMap((n, i) => (n.startsWith(name) ? [i] : []));
     if (prefixed.length === 1) index = prefixed[0] ?? -1;
   }
-  const confirm = recruitConfirm ? ' 확정' : '';
+  const confirm = confirmation ? ' 확정' : '';
   return index >= 0 ? `${verb} ${index + 1}${confirm}` : line;
 }

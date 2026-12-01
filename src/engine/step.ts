@@ -42,6 +42,7 @@ import { foundSect, retire } from './ending.js';
 import { checkGrave, graveLine, legendLines } from './legends.js';
 import { train } from './growth.js';
 import { healInjury } from './injury.js';
+import { marry, showKinship, welcomeChild } from './kinship.js';
 import { appraise, bookstall, buyBook, decode, manualLines } from './manuals.js';
 import { checkArrival } from './quests.js';
 import { visitForRelationship } from './relationship-events.js';
@@ -112,6 +113,7 @@ export function cloneState(state: GameState): GameState {
 
 function dispatch(ctx: Ctx, cmd: Command): void {
   // 언제든 가능한 조회 명령
+  if (cmd.type === 'child' && !cmd.confirm) return showKinship(ctx);
   switch (cmd.type) {
     case 'status':
       return describeStatus(ctx);
@@ -356,6 +358,10 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       return talk(ctx, cmd.index, cmd.topic);
     case 'recruit':
       return recruit(ctx, cmd.index, cmd.confirm);
+    case 'marry':
+      return marry(ctx, cmd.index, cmd.confirm);
+    case 'child':
+      return welcomeChild(ctx);
     case 'dismiss':
       return dismissCompanion(ctx, cmd.index);
     case 'apprentice':
