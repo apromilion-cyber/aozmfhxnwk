@@ -5,13 +5,14 @@ import { resolveEnding } from './ending.js';
 import { foundedSect } from './family.js';
 import { unlockedContent, type Unlocked } from './legacy-unlock.js';
 import { CreatedArtSchema, FoeSchema, type GameState } from './state.js';
+import { emptyKinship, KinshipSchema, LegacyDiscipleSchema } from './state-relationships.js';
 
 /**
  * 계승(繼承): 생애와 생애 사이에 남는 것.
  * 세이브(한 생애)와 달리 영구 죽음으로 지워지지 않으며, 별도 파일에 저장된다.
  * 이 모듈은 순수 함수만 담는다. 파일 IO 는 ui/storage.ts 가 맡는다.
  */
-export const LEGACY_VERSION = 3;
+export const LEGACY_VERSION = 4;
 
 export const LifeRecordSchema = z.object({
   name: z.string(),
@@ -33,6 +34,8 @@ export const LifeRecordSchema = z.object({
   sects: z.array(z.string()), // 몸담았던 문파 (현재 + 파문)
   modifiers: z.array(z.string()),
   lineage: z.object({ family: z.string(), generation: z.number().int() }).nullable(),
+  kinship: KinshipSchema,
+  disciples: z.array(LegacyDiscipleSchema),
   points: z.number().int().min(0),
   /** M11 (v2): 창파로 연 문파. 다음 생애부터 강호에 가문의 문파로 선다 */
   founded: z
@@ -77,6 +80,14 @@ export const LEGACY_MIGRATIONS: Record<number, (old: Raw) => Raw> = {
   }),
   // v2 → v3 (M15.5): 자창무공. 옛 생애들은 자기 무공을 세우지 않았다.
   2: (old) => ({ ...old, version: 3, createdArts: [] }),
+  // v3 → v4 (M17): 생애마다 가족과 제자의 기록을 남긴다.
+  3: (old) => ({
+    ...old,
+    version: 4,
+    lives: Array.isArray(old.lives)
+      ? old.lives.map((life) => ({ ...asObj(life), kinship: emptyKinship(), disciples: [] }))
+      : old.lives,
+  }),
 };
 
 export function migrateLegacy(raw: unknown): unknown {
@@ -88,7 +99,7 @@ export function migrateLegacy(raw: unknown): unknown {
       throw new LegacyVersionError(`더 새 버전(v${v})의 계승 기록입니다. 게임을 업데이트하세요.`);
     const fn = LEGACY_MIGRATIONS[v];
     if (!fn) throw new LegacyError(`계승 기록 v${v}를 변환할 수 없습니다.`);
-    if (v === 1 && !Array.isArray(cur.lives)) {
+    if ((v === 1 || v === 3) && !Array.isArray(cur.lives)) {
       throw new LegacyError('계승 기록 검증 실패: 생애 목록이 올바르지 않습니다.');
     }
     cur = fn(cur);
@@ -171,6 +182,12 @@ export function lifeRecord(s: GameState, c: Content): LifeRecord {
     sects: [...new Set(sects)],
     modifiers: [...s.run.modifiers],
     lineage: s.run.lineage,
+    kinship: structuredClone(p.kinship),
+    disciples: p.disciples.map((disciple) => ({
+      ...disciple,
+      artIds: [...disciple.artIds],
+      alive: s.npcs.some((npc) => npc.id === disciple.npcId && npc.alive),
+    })),
     points: lifePoints(s, c, endingId),
     founded: endingId === 'sect_founder' ? foundedSect(s, c) : null,
   };

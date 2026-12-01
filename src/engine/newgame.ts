@@ -59,6 +59,7 @@ export function newGame(
       ...generateNpcs(root.fork('npcs'), world, content),
       ...legendNpcs(legendRng, world, content, setup.legends),
     ].map((n) => ({ ...n, gear: rollNpcGear(seed, n, content) })),
+    relationships: [],
     rumors: [],
     rumorSeq: 0,
     events: [],

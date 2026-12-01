@@ -262,11 +262,18 @@ function respawn(ctx: Ctx): void {
     npc.gear = rollNpcGear(s.seed, npc, ctx.c);
     s.npcs.push(npc);
   }
-  // 죽은 지 오래된 NPC 는 목록에서 정리 (세이브 크기 관리). 의뢰 대상은 남긴다.
+  // 죽은 NPC를 정리할 때 의뢰와 인연이 가리키는 인물은 남겨 id가 재사용되지 않게 한다.
   if (s.npcs.length > ctx.c.balance.npcCount * 2) {
     const keep = new Set([...s.player.quests, ...s.questBoard].map((q) => q.targetNpcId));
-    const m = s.player.master;
-    if (m) keep.add(m.npcId).add(m.enemyNpcId);
+    const { master, kinship, disciples } = s.player;
+    if (master) keep.add(master.npcId).add(master.enemyNpcId);
+    if (kinship.spouse) keep.add(kinship.spouse.npcId);
+    for (const disciple of disciples) keep.add(disciple.npcId);
+    for (const { from, toward, heardFromNpcId } of s.relationships) {
+      if (from.kind === 'npc') keep.add(from.npcId);
+      if (toward.kind === 'npc') keep.add(toward.npcId);
+      if (heardFromNpcId) keep.add(heardFromNpcId);
+    }
     s.npcs = s.npcs.filter((n) => n.alive || n.fellAsCompanion || keep.has(n.id));
   }
 }

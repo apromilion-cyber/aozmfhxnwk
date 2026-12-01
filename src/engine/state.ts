@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { Alignment } from '../content/schema.js';
 import { CombatSchema, FoeSchema } from './state-combat.js';
 import { PlayerSchema, QuestSchema } from './state-player.js';
+import { RelationshipMemorySchema } from './state-relationships.js';
 import {
   FactionStateSchema,
   LegendSchema,
@@ -12,7 +13,7 @@ import {
 } from './state-world.js';
 
 /** 세이브 포맷 버전. 구조 변경 시 반드시 올리고 migrations.ts 에 마이그레이션을 추가한다. */
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 /** 용도별 RNG 스트림. 한 시스템의 변경이 다른 시스템의 난수열을 흔들지 않게 분리한다. */
 export const RNG_STREAMS = ['encounter', 'combat', 'growth', 'narration', 'world'] as const;
@@ -83,6 +84,7 @@ export const GameStateSchema = z.object({
   territory: z.array(z.string()), // 타일별 지배 세력 id ('' = 무주지)
   factions: z.array(FactionStateSchema),
   npcs: z.array(NpcSchema),
+  relationships: z.array(RelationshipMemorySchema),
   rumors: z.array(RumorSchema),
   rumorSeq: z.number().int().min(0),
   /** 강호의 사건 (최근 balance.eventKeep 개) */
@@ -130,4 +132,5 @@ export type FamilySect = NonNullable<GameState['familySect']>;
 
 export * from './state-combat.js';
 export * from './state-player.js';
+export * from './state-relationships.js';
 export * from './state-world.js';

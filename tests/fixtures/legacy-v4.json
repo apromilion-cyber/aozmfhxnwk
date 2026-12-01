@@ -1,0 +1,60 @@
+{
+  "version": 4,
+  "points": 0,
+  "lives": [
+    {
+      "name": "소백",
+      "backgroundId": "farmer_son",
+      "seed": 94,
+      "days": 0,
+      "realmId": "unranked",
+      "exp": 0,
+      "endingId": "death",
+      "cause": "검증 생애",
+      "killer": null,
+      "fame": 0,
+      "infamy": 0,
+      "virtue": 0,
+      "kills": 0,
+      "silver": 5,
+      "bestArt": {
+        "id": "taejo_jangkwon",
+        "stage": 1
+      },
+      "arts": [
+        "taejo_jangkwon"
+      ],
+      "sects": [],
+      "modifiers": [],
+      "lineage": null,
+      "kinship": {
+        "spouse": {
+          "npcId": "npc_0",
+          "name": "한혁영",
+          "marriedTick": 3
+        },
+        "children": [
+          {
+            "id": "child_1",
+            "name": "소담",
+            "bornTick": 7
+          }
+        ]
+      },
+      "disciples": [
+        {
+          "npcId": "npc_1",
+          "name": "한운호",
+          "acceptedTick": 5,
+          "artIds": [
+            "taejo_jangkwon"
+          ],
+          "alive": true
+        }
+      ],
+      "points": 0,
+      "founded": null
+    }
+  ],
+  "createdArts": []
+}

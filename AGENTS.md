@@ -54,12 +54,13 @@
 - **경지 8단계(M15):** `data/realms.json`의 `trial` 경지(초절정~생사경)는 경험치만으로 오르지 않는다. `gainExp`가 수위를 `expCap`(처음 만나는 시련 경지의 문턱 바로 아래)에서 멈추고, `realmWall`이 막은 경지를 알려 준다. 벽은 `breakthrough.ts`(`돌파 [확정]`, 시련 정의는 경지 데이터의 `breakthrough`, 성공률 `trialOdds`)로 넘는다. 심법은 `heart.ts`(`심법 [번호]`): 무공의 `nature`(양강·음유·중정)와 주 심법의 궁합이 `character.ts`의 `heartMultiplier`로 위력에 들어간다. 초식 위력 배율은 `artMultiplier`(연계 × 궁합)를 쓴다. 깨달음은 `gainInsight(ctx, 양, 출처)`로만 준다(`record.insightGained`, 리포트 "깨달음"). `applyEffects`는 출처를 받는다. 자창무공은 `create.ts`(`창안 [번호]`, 규칙 `combineArts`: 같은 입력 → 같은 무공, id `created_…`): 정의는 `player.createdArts`에 남고 **`Ctx`/`contentFor`가 `withStateContent`(자창무공 → 가문 문파 순)로 콘텐츠에 덧붙인다.** 만든 직후에는 `ctx.refreshContent()`. 이번 생애에 만든 수는 `player.flags`의 `created:<id>`(물려받은 정의는 세지 않는다). 계승 기록 v3의 `createdArts`가 다음 생애의 `setup.createdArts`로 넘어가 전생 기억·가전무공·가문 문파 전수가 가리킬 수 있다. 계승 기록에서 무공 이름을 찾을 때는 `withCreatedArts(c, legacy.createdArts)`. 시련 경지의 `stageBonus`만큼 무공을 원래 상한보다 더 익힌다(`artStageCap`, 무공 상한을 볼 때는 `art.maxStage` 대신 이것). 강호의 인물 경지는 `npcRealmIndex`/`npcRealmAt`로 보며 `balance.npcRealmCap`(절정) 위로 오르지 않는다(인물에 `realmFor`를 직접 쓰지 않는다). 상태 칸: `player.trial`(돌파 시련 진행) · `player.heart`(주 심법) · `player.createdArts`(자창무공, 무공 정의와 같은 꼴) · `record.insightGained`(깨달음 출처별) · `record.trials`.
 - **명령 추가 절차:** `engine/commands.ts`(파서·별칭) → `engine/step.ts`(디스패치·도움말) → 번호 인자를 받으면 `engine/args.ts`의 `argOptions`에 이름 목록 추가 → `src/sim/bot.ts`의 퍼즈 목록에 추가 → 테스트.
 - 파일이 300줄을 넘으면 분리를 검토한다. 함수는 한 가지 일만 한다.
-- **모듈 분리(M13.4):** 큰 모듈은 하위 모듈로 나뉘었고 원래 경로가 재수출한다 — `combat`(→ `combat-math`·`threat`·`combat-end`), `legacy`(→ `legacy-unlock`·`legacy-setup`·`legacy-view`), `events`(→ `tournament`·`events-util`), `state`(→ `state-player`·`state-combat`·`state-world`), `step`(→ `views`), `sim/report`(→ `aggregate`·`report-format`). 바깥에서는 원래 경로로 import 한다. 스키마 모듈(`state-*`)은 로딩 시점에 서로를 쓰므로 `state.ts`를 거꾸로 import 하지 않는다(순환 금지).
+- **모듈 분리(M13.4):** 큰 모듈은 하위 모듈로 나뉘었고 원래 경로가 재수출한다 — `combat`(→ `combat-math`·`threat`·`combat-end`), `legacy`(→ `legacy-unlock`·`legacy-setup`·`legacy-view`), `events`(→ `tournament`·`events-util`), `state`(→ `state-player`·`state-combat`·`state-world`·`state-relationships`), `step`(→ `views`), `sim/report`(→ `aggregate`·`report-format`). 바깥에서는 원래 경로로 import 한다. 스키마 모듈(`state-*`)은 로딩 시점에 서로를 쓰므로 `state.ts`를 거꾸로 import 하지 않는다(순환 금지).
 - **동행·전투 상태(M16.1):** `player.companions`는 NPC id와 충성도를 담는다(최대 2명). 호감은 `npc.relation`을 쓴다. `combat.allies[0]`은 주인공이며 기혈·내력은 `player`에 둔다. 적은 쓰러진 뒤에도 `combat.enemies`에서 번호가 유지된다.
 - **무리 전투(M16.2)** `combat-participants.ts`가 참가자를 만들고 표시 번호를 붙인다. `combat-strike.ts`가 NPC끼리의 공방과 적중 효과를 처리한다. `assessCombatThreat`는 플레이어와 기본 봇이 함께 쓴다.
 - **동료 영입·이탈(M16.3)** `companions.ts`가 영입 판정, 자정의 보수와 충성도, 이탈·배신, 전사를 맡는다. `balance.companions`의 조건을 플레이어와 봇이 함께 쓴다.
-- **협공·진법(M16.4)** `combat.ts`가 적중 뒤 다른 계열 초식을 고른 동료 한 명을 같은 적에게 잇는다. `formation.ts`는 인카운터에서 받은 선택 필드 `combat.formation`으로 진법을 표시·적용한다. 중심의 기절·격파나 적이 하나만 남으면 진법을 제거한다. 세이브는 v12다.
-- **고수 패턴(M16.5)** `enemy-pattern.ts`가 적 스냅샷의 `phases`로 기혈별 초식을 고른다. 큰 초식은 출혈 정산 뒤 예고하고, 해당 라운드에만 펼친다. 예고 단계와 라운드는 세이브 v12의 선택 필드 `enemies[].special`에 남긴다.
+- **협공·진법(M16.4)** `combat.ts`가 적중 뒤 다른 계열 초식을 고른 동료 한 명을 같은 적에게 잇는다. `formation.ts`는 인카운터에서 받은 선택 필드 `combat.formation`으로 진법을 표시·적용한다. 중심의 기절·격파나 적이 하나만 남으면 진법을 제거한다. M16의 세이브 v12에서 도입했다.
+- **고수 패턴(M16.5)** `enemy-pattern.ts`가 적 스냅샷의 `phases`로 기혈별 초식을 고른다. 큰 초식은 출혈 정산 뒤 예고하고, 해당 라운드에만 펼친다. 예고 단계와 라운드는 전투의 선택 필드 `enemies[].special`에 남긴다.
+- **인연과 가문 상태(M17.1)** `state-relationships.ts`가 이번 생애의 `relationships`와 `player.kinship`·`player.disciples` 스키마를 정의한다. 결산은 가족과 제자 기록을 생애별로 보존한다. 세이브 v13·계승 기록 v4.
 
 ## 3. 결정론
 
@@ -86,11 +87,11 @@
 ## 5. 세이브 호환
 
 - `GameState` 구조를 바꾸면 반드시 세 가지를 함께 한다.
-  1. `src/engine/state.ts`의 `SAVE_VERSION`을 올린다 (현재 **12**).
+  1. `src/engine/state.ts`의 `SAVE_VERSION`을 올린다 (현재 **13**).
   2. `src/engine/migrations.ts`에 `N → N+1` 변환 함수를 추가한다.
   3. `tests/fixtures/save-vN.json` 픽스처를 추가한다 (살아 있는 캐릭터로 몇 턴 진행한 상태).
 - `tests/compat.test.ts`가 v1부터 현재까지 모든 픽스처를 불러와 이어 플레이한다. 기존 픽스처는 고치지 않는다.
-- 계승 기록(`Legacy`, `saves/legacy.json`)은 생애 사이에만 바뀐다. 구조를 바꾸면 `src/engine/legacy.ts`의 `LEGACY_VERSION`(현재 **3**)을 올리고 `LEGACY_MIGRATIONS`에 `N → N+1` 변환을 넣는다. `tests/fixtures/legacy-vN.json`도 추가해 `tests/compat.test.ts`가 각 버전에서 다음 생애를 이어서 결산하는지 확인한다.
+- 계승 기록(`Legacy`, `saves/legacy.json`)은 생애 사이에만 바뀐다. 구조를 바꾸면 `src/engine/legacy.ts`의 `LEGACY_VERSION`(현재 **4**)을 올리고 `LEGACY_MIGRATIONS`에 `N → N+1` 변환을 넣는다. `tests/fixtures/legacy-vN.json`도 추가해 `tests/compat.test.ts`가 각 버전에서 다음 생애를 이어서 결산하는지 확인한다.
 - 터미널 게임은 저장 폴더 잠금을 잡고 실행한다. 환생·결산의 세이브와 계승 갱신은 `ui/storage.ts`의 `persistLifeChange`에 맡긴다. `life-change.json`에 남은 갱신은 게임 시작 시 `recoverLifeChange`가 완료한다.
 
 ## 6. 밸런스

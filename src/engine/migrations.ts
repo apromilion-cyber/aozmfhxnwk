@@ -6,6 +6,7 @@ import { enemyFoe } from './combat.js';
 import { newGame } from './newgame.js';
 import { factionLeaderName, rollNpcGear } from './npc.js';
 import type { Npc } from './state.js';
+import { emptyKinship } from './state-relationships.js';
 
 type Raw = Record<string, unknown>;
 const obj = (v: unknown): Raw => (typeof v === 'object' && v !== null ? (v as Raw) : {});
@@ -255,4 +256,10 @@ export const MIGRATIONS: Record<number, (old: Raw, content: Content) => Raw> = {
       },
     };
   },
+  // v12 → v13 (M17): 옛 인물의 기존 호감을 보존하고, 은원·가족·제자 기록은 빈 채로 시작한다.
+  12: (old) => ({
+    ...old,
+    relationships: [],
+    player: { ...obj(old.player), kinship: emptyKinship(), disciples: [] },
+  }),
 };

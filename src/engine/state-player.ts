@@ -4,6 +4,7 @@ import { Rng } from '../core/rng.js';
 import { MartialArtSchema, StatsSchema, type Content } from '../content/schema.js';
 import { getArt, getBackground } from '../content/lookup.js';
 import { maxHp, maxInternal } from './character.js';
+import { DisciplesSchema, emptyKinship, KinshipSchema } from './state-relationships.js';
 
 export const Pos = { x: z.number().int(), y: z.number().int() };
 
@@ -141,6 +142,8 @@ export const PlayerSchema = z.object({
   formerSects: z.array(z.string()), // 파문당한 문파 (재입문 불가)
   master: MasterSchema.nullable(), // 문파 밖 사부 (M10)
   companions: CompanionsSchema,
+  kinship: KinshipSchema,
+  disciples: DisciplesSchema,
   heart: z.string().nullable(), // M15.3: 운용하는 주 심법 (익힌 내공 무공 id)
   trial: TrialSchema.nullable(), // M15.2: 진행 중인 돌파 시련
   createdArts: z.array(CreatedArtSchema), // M15.5: 스스로 만든 무공
@@ -196,6 +199,8 @@ export function newPlayer(
     formerSects: [],
     master: null,
     companions: [],
+    kinship: emptyKinship(),
+    disciples: [],
     heart: null,
     trial: null,
     createdArts: [],
