@@ -2,7 +2,7 @@
  * 턴제 전투 진행: 시작·메뉴·플레이어와 적의 차례.
  * 계산은 `combat-math.ts`, 위협도는 `threat.ts`, 끝맺음은 `combat-end.ts`. 바깥에서는 이 모듈로 가져다 쓴다.
  */
-import { foeChooseArt, matchup, resolveAttack } from './combat-math.js';
+import { foeChooseArt, matchup, resolveAttack, type AttackMove } from './combat-math.js';
 import { defeatEnemy, endOfRound, HEAVY_HIT, LOW_HP, playerDies } from './combat-end.js';
 import { assessThreat, groupWarning, threatNotes, type Threat } from './threat.js';
 import type { Content, Formation, MartialStyle } from '../content/schema.js';
@@ -27,6 +27,7 @@ import type { Ctx } from './context.js';
 import { gainArtExp } from './growth.js';
 import { boutLost } from './events.js';
 import { addInjury } from './injury.js';
+import { cancelEnemySpecial, enemySpecialLines, takeEnemyAttack } from './enemy-pattern.js';
 import { formationLines, formationMultiplier, rotationAttacker } from './formation.js';
 import {
   combatAllies,
@@ -120,7 +121,7 @@ export function combatMenu(p: Player, c: Content, combat: CombatState | null = n
     .join('  ');
   const lines = combat && isGroupCombat(combat) ? groupRoster(combat) : [];
   if (combat && multipleEnemies) lines.push(groupWarning(p, combat, c));
-  if (combat) lines.push(...formationLines(combat));
+  if (combat) lines.push(...formationLines(combat), ...enemySpecialLines(combat, c));
   if (combat && c.balance.companionsEnabled) {
     const [, ...allies] = combat.allies;
     if (allies.length) lines.push('⚠ 동료는 기혈이 다하면 이 생애 동안 다시 살아나지 않는다.');
@@ -165,28 +166,40 @@ export function foeTurn(
     if (ally.hp <= 0) continue;
     const followUp =
       opening && opening.target.hp > 0 && !ally.status.stunned && ctx.c.balance.companionsEnabled
-        ? foeChooseArt(ally.snapshot, ally.internalEnergy, opening.target.stance, ctx.c)
+        ? foeChooseArt(ally.snapshot.arts, ally.internalEnergy, opening.target.stance, ctx.c)
         : undefined;
     const jointAttack = opening && followUp && followUp.style !== opening.style;
     const enemy = opening && jointAttack ? opening.target : firstEnemy(combat);
     if (!enemy) return false;
-    npcStrike(ctx, combat, ally, enemy, jointAttack ? followUp : undefined);
-    if (jointAttack) opening = undefined;
+    if (jointAttack && followUp) {
+      npcStrike(ctx, combat, ally, enemy, {
+        art: followUp,
+        powerMultiplier: ctx.c.balance.companions.followUpMultiplier,
+        followUp: true,
+      });
+      opening = undefined;
+    } else npcStrike(ctx, combat, ally, enemy);
     if (enemy.hp <= 0) defeatEnemy(ctx, enemy);
     if (!ctx.s.combat) return false;
   }
 
   const front = rotationAttacker(combat);
   for (const [index, enemy] of combat.enemies.entries()) {
-    if (enemy.hp <= 0 || (front && enemy !== front)) continue;
+    if (enemy.hp <= 0) continue;
+    if ((front && enemy !== front) || consumeStun(ctx, enemy.status, fighterLabel(combat, enemy))) {
+      cancelEnemySpecial(ctx, combat, enemy);
+      continue;
+    }
     const targets = [null, ...allies.filter((ally) => ally.hp > 0)];
     const target = targets[index % targets.length];
+    const stance = target ? target.stance : combat.allies[0].stance;
+    const attack = takeEnemyAttack(ctx, combat, enemy, stance);
     if (target) {
-      npcStrike(ctx, combat, enemy, target);
+      npcStrike(ctx, combat, enemy, target, attack);
       if (target.hp <= 0) companionFalls(ctx, target);
       continue;
     }
-    if (strikePlayer(ctx, combat, enemy, defending)) return true;
+    if (strikePlayer(ctx, combat, enemy, attack, defending)) return true;
     if (ctx.s.player.hp <= 0) {
       combat.round += 1;
       return playerDies(ctx, enemy.snapshot.name, enemy.snapshot);
@@ -200,14 +213,13 @@ function strikePlayer(
   ctx: Ctx,
   combat: CombatState,
   enemy: FighterState,
+  { art, powerMultiplier }: AttackMove,
   defending: boolean,
 ): boolean {
   const player = combat.allies[0];
   const foe = enemy.snapshot;
   const p = ctx.s.player;
   const name = fighterLabel(combat, enemy);
-  if (consumeStun(ctx, enemy.status, name)) return false;
-  const art = foeChooseArt(foe, enemy.internalEnergy, player.stance, ctx.c);
   enemy.internalEnergy -= art.internalCost;
   const m = matchup(ctx.c, art.style, player.stance);
   enemy.stance = art.style;
@@ -218,7 +230,7 @@ function strikePlayer(
     art,
     stage: foe.artStage,
     defending,
-    multiplier: m * formationMultiplier(combat.formation, 'enemy'),
+    multiplier: m * formationMultiplier(combat.formation, 'enemy') * powerMultiplier,
     armor: armorValue(p, ctx.c),
     bonus: foeWeaponBonus(foe.gear, ctx.c, art),
   });

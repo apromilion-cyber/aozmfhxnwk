@@ -174,6 +174,20 @@ export const RealmSchema = z.object({
 });
 export type Realm = z.infer<typeof RealmSchema>;
 
+export const EnemyPhasesSchema = z
+  .array(
+    z.object({
+      hpAtMost: z.number().int().min(1).max(100),
+      arts: z.array(Id).min(1),
+      special: z.object({ artId: Id, powerMultiplier: z.number().gt(1).max(2) }).optional(),
+    }),
+  )
+  .min(1)
+  .refine(
+    (phases) => phases.every((phase, i) => i === 0 || phase.hpAtMost < phases[i - 1]!.hpAtMost),
+    { message: '단계의 기혈 비율은 높은 값부터 중복 없이 적어야 합니다.' },
+  );
+
 export const EnemySchema = z.object({
   id: Id,
   name: z.string().min(1),
@@ -182,6 +196,7 @@ export const EnemySchema = z.object({
   hp: z.number().int().positive(),
   internalEnergy: z.number().int().min(0),
   arts: z.array(Id).min(1),
+  phases: EnemyPhasesSchema.optional(),
   artStage: z.number().int().min(1).max(12),
   exp: z.number().int().min(0),
   silver: z.tuple([z.number().int().min(0), z.number().int().min(0)]),
@@ -737,6 +752,8 @@ export const NarrationSchema = z.object({
   groupDefeat: Texts,
   companionFollowUp: Texts,
   formationBreak: Texts,
+  enemyPrepare: Texts,
+  enemyInterrupt: Texts,
   defend: Texts,
   fleeSuccess: Texts,
   fleeFail: Texts,

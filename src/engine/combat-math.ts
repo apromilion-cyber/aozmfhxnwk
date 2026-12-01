@@ -32,6 +32,11 @@ export interface AttackOutcome {
   damage: number;
 }
 
+export interface AttackMove {
+  art: MartialArt;
+  powerMultiplier: number;
+}
+
 export function hitChance(
   b: Balance,
   attacker: Stats,
@@ -89,6 +94,7 @@ export function enemyFoe(enemy: Enemy): Foe {
     maxHp: enemy.hp,
     internalEnergy: enemy.internalEnergy,
     arts: enemy.arts,
+    ...(enemy.phases ? { phases: structuredClone(enemy.phases) } : {}),
     artStage: enemy.artStage,
     exp: enemy.exp,
     silver: enemy.silver,
@@ -100,12 +106,12 @@ export function enemyFoe(enemy: Enemy): Foe {
 
 /** 적의 초식 선택: 쓸 수 있는 것 중 (위력 × 상성)이 가장 큰 것. 동점이면 id 순. */
 export function foeChooseArt(
-  foe: Foe,
+  arts: readonly string[],
   internal: number,
   playerStance: MartialStyle | null,
   c: Content,
 ): MartialArt {
-  const scored = foe.arts
+  const scored = arts
     .map((id) => getArt(c, id))
     .filter((a) => a.internalCost <= internal && a.power > 0)
     .map((a) => ({ a, score: a.power * matchup(c, a.style, playerStance) }))

@@ -1,7 +1,13 @@
 /** 타격의 부가 효과와 NPC끼리의 공방. 전투 참가자 자신의 상태만 갱신한다. */
 import type { MartialArt, MartialStyle } from '../content/schema.js';
 import { foeArmor, foeEvasion, foeWeaponBonus } from './character.js';
-import { foeChooseArt, matchup, resolveAttack, type AttackOutcome } from './combat-math.js';
+import {
+  foeChooseArt,
+  matchup,
+  resolveAttack,
+  type AttackMove,
+  type AttackOutcome,
+} from './combat-math.js';
 import { fighterLabel } from './combat-participants.js';
 import type { Ctx } from './context.js';
 import { checkFormation, formationMultiplier } from './formation.js';
@@ -87,16 +93,16 @@ export function npcStrike(
   combat: CombatState,
   attacker: FighterState,
   target: FighterState,
-  followUp?: MartialArt,
+  attack?: AttackMove & { followUp?: true },
 ): void {
   const name = fighterLabel(combat, attacker);
   if (consumeStun(ctx, attacker.status, name)) return;
   const art =
-    followUp ?? foeChooseArt(attacker.snapshot, attacker.internalEnergy, target.stance, ctx.c);
+    attack?.art ??
+    foeChooseArt(attacker.snapshot.arts, attacker.internalEnergy, target.stance, ctx.c);
   const multiplier = matchup(ctx.c, art.style, target.stance);
   const side = combat.enemies.includes(attacker) ? 'enemy' : 'ally';
   const formationPower = formationMultiplier(combat.formation, side);
-  const followUpPower = followUp ? ctx.c.balance.companions.followUpMultiplier : 1;
   attacker.stance = art.style;
   attacker.internalEnergy -= art.internalCost;
   const out = resolveAttack(ctx.c.balance, ctx.rng('combat'), {
@@ -106,14 +112,14 @@ export function npcStrike(
     art,
     stage: attacker.snapshot.artStage,
     defending: false,
-    multiplier: multiplier * formationPower * followUpPower,
+    multiplier: multiplier * formationPower * (attack?.powerMultiplier ?? 1),
     bonus: foeWeaponBonus(attacker.snapshot.gear, ctx.c, art),
     armor: foeArmor(target.snapshot.gear, ctx.c),
   });
   const targetName = fighterLabel(combat, target);
   if (out.hit)
     narrateMatchup(ctx, multiplier, { art: art.name, target: targetName, stance: target.stance });
-  if (out.hit && followUp)
+  if (out.hit && attack?.followUp)
     ctx.narrate('companionFollowUp', { attacker: name, target: targetName, art: art.name });
   narrateGroupStrike(ctx, out, name, targetName, art.name);
   if (!out.hit) return;

@@ -31,6 +31,13 @@
     "hp": 150,
     "internalEnergy": 55,
     "arts": ["yeonu_geom", "hanseol_geom"],
+    "phases": [
+      {
+        "hpAtMost": 50,
+        "arts": ["yeonu_geom"],
+        "special": { "artId": "ilseom_geom", "powerMultiplier": 1.2 }
+      }
+    ],
     "artStage": 7,
     "exp": 110,
     "silver": [36, 92],

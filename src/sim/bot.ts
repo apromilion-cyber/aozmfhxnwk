@@ -4,6 +4,7 @@ import { artMultiplier, attackArts, maxHp } from '../engine/character.js';
 import { assessCombatThreat, assessThreat, enemyFoe, matchup } from '../engine/combat.js';
 import { isCompanion, recruitBlock } from '../engine/companions.js';
 import { firstEnemy } from '../engine/combat-participants.js';
+import { preparedSpecial } from '../engine/enemy-pattern.js';
 import { delveCleared } from '../engine/delve.js';
 import { Ctx } from '../engine/context.js';
 import { availableChoices } from '../engine/fortune.js';
@@ -108,6 +109,8 @@ export function heuristicCommand(
       rng.chance(style.fleeDeadly)
     )
       return { type: 'flee' };
+    if (combat?.enemies.some((enemy) => preparedSpecial(enemy, combat.round)))
+      return { type: 'defend' };
     const arts = attackArts(p, c);
     const target = combat?.formation ? combat.formation.anchor - 1 : undefined;
     const enemy = !combat

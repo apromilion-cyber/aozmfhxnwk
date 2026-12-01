@@ -16,6 +16,7 @@ import { onMasterKill } from './master.js';
 import { dropFragment } from './manuals.js';
 import { addRumor } from './rumor.js';
 import { checkFormation } from './formation.js';
+import { announceEnemySpecials } from './enemy-pattern.js';
 import { onSectKill } from './sect.js';
 import type { CombatStatus, FighterState, Foe } from './state.js';
 
@@ -82,6 +83,7 @@ export function endOfRound(ctx: Ctx): boolean {
     }
   }
   if (player.status.bleed === 0) delete combat.playerBleedFrom;
+  announceEnemySpecials(ctx, combat);
   if (isGroupCombat(combat)) {
     const myStatus = [
       `나 기혈 ${p.hp}/${maxHp(p, ctx.c)}`,
@@ -132,6 +134,7 @@ function combatInsight(ctx: Ctx, foe: Foe): void {
 export function defeatEnemy(ctx: Ctx, enemy: FighterState): void {
   const combat = ctx.s.combat;
   if (!combat) return;
+  delete enemy.special?.round;
   checkFormation(ctx, combat);
   const remaining = combat.enemies.some((foe) => foe.hp > 0);
   victory(ctx, enemy.snapshot, remaining, fighterLabel(combat, enemy));

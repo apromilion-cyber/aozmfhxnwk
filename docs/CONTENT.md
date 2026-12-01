@@ -57,6 +57,8 @@ M14부터 권역별 콘텐츠는 폴더로 나눈다: `data/enemies/<권역>.jso
 
 선택 필드: `factionId`(세력 소속, 세력 id), `gear`(장비 아이템 id 배열).
 
+고수는 `phases`에 기혈 단계별 초식을 적을 수 있다. 단계의 `hpAtMost`는 1~100 사이의 정수이며 큰 값부터 적는다. 적의 현재 기혈 비율이 여러 기준을 충족하면 가장 낮은 단계의 `arts`를 쓰고, 어느 기준에도 닿지 않았으면 기본 `arts`를 쓴다. 단계의 `special`에 `artId`와 1보다 크고 2 이하인 `powerMultiplier`를 지정하면 큰 초식을 한 번 예고한다. 큰 초식의 id는 기본 초식이나 어느 단계의 일반 초식과도 겹칠 수 없다. 표본은 `data/enemies/m15.json`의 `aurora_swordsman`이다.
+
 ### 3.2 인카운터 (`encounters`)
 
 길에서 마주치는 일. `minDanger`~`maxDanger`(1~10)와 `terrains`(없으면 어디서나)로 어디서 일어날지 정한다.

@@ -1,6 +1,11 @@
 /** 상태 스키마 — 전투 (상대 스냅샷·상태 이상·진행 중인 전투). `state.ts`에서 분리. */
 import { z } from 'zod';
-import { FormationSchema, MartialStyle, StatsSchema } from '../content/schema.js';
+import {
+  EnemyPhasesSchema,
+  FormationSchema,
+  MartialStyle,
+  StatsSchema,
+} from '../content/schema.js';
 import { MAX_COMPANIONS } from './state-player.js';
 
 /** 전투 참가자 스냅샷. 적(데이터)과 강호의 인물에 같은 형태를 쓴다. */
@@ -11,6 +16,7 @@ export const FoeSchema = z.object({
   maxHp: z.number().int().positive(),
   internalEnergy: z.number().int().min(0),
   arts: z.array(z.string()).min(1),
+  phases: EnemyPhasesSchema.optional(),
   artStage: z.number().int().min(1),
   exp: z.number().int().min(0),
   silver: z.tuple([z.number().int(), z.number().int()]),
@@ -41,6 +47,10 @@ const CombatantSchema = z.object({
   snapshot: FoeSchema,
   hp: z.number().int(),
   internalEnergy: z.number().int(),
+  /** 마지막 예고 단계와 큰 초식을 펼칠 라운드. 취소·실행 뒤에는 라운드만 지운다. */
+  special: z
+    .object({ phaseIndex: z.number().int().min(0), round: z.number().int().positive().optional() })
+    .optional(),
   ...TurnState,
 });
 
@@ -83,5 +93,15 @@ export const CombatSchema = z
       path: ['formation'],
       message: '진법에는 살아 있고 기절하지 않은 중심과 적 두 명 이상이 필요합니다.',
     },
+  )
+  .refine(
+    ({ enemies, round }) =>
+      enemies.every(
+        ({ special, snapshot, hp }) =>
+          !special ||
+          (!!snapshot.phases?.[special.phaseIndex]?.special &&
+            (special.round === undefined || (round > 1 && special.round === round && hp > 0))),
+      ),
+    { path: ['enemies'], message: '큰 초식의 예고 단계와 라운드가 맞지 않습니다.' },
   );
 export type CombatState = z.infer<typeof CombatSchema>;

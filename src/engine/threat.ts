@@ -9,6 +9,7 @@ import {
 import type { Balance, Content, MartialArt, MartialStyle } from '../content/schema.js';
 import { getArt } from '../content/lookup.js';
 import { fighterLabel } from './combat-participants.js';
+import { preparedSpecial, regularFoeArts } from './enemy-pattern.js';
 import { formationMultiplier, rotationAttacker } from './formation.js';
 import {
   armorValue,
@@ -99,7 +100,7 @@ function foeSwing(
 ): Swing {
   const b = c.balance;
   const me = effectiveStats(p, c);
-  const art = foeChooseArt(foe, foe.internalEnergy, playerStance, c);
+  const art = foeChooseArt(foe.arts, foe.internalEnergy, playerStance, c);
   const hit = hitChance(b, foe.stats, me, evasion(p, c));
   return {
     art,
@@ -172,15 +173,18 @@ const EFFECT_WORD = { bleed: '출혈', stun: '기절', injury: '내상' } as con
  * 위협도 숫자만으로는 알 수 없는 "왜 위험한가"를 글자로 알린다.
  */
 export function threatNotes(p: Player, foe: Foe, c: Content): string[] {
+  const specialArts = foe.phases?.flatMap(({ special }) => (special ? [special.artId] : [])) ?? [];
   const effects = [
     ...new Set(
-      foe.arts.flatMap((id) => {
+      [...regularFoeArts(foe), ...specialArts].flatMap((id) => {
         const fx = getArt(c, id).onHit;
         return fx ? [EFFECT_WORD[fx.status]] : [];
       }),
     ),
   ];
   const notes: string[] = [];
+  if (foe.phases) notes.push('상대는 기혈에 따라 초식을 바꾼다.');
+  if (specialArts.length) notes.push('큰 초식은 한 라운드 전에 예고한다.');
   if (effects.length) notes.push(`상대의 수법에 ${effects.join('·')}이(가) 실려 있다.`);
   const { mine, theirs } = expectedExchange(p, foe, c);
   const myStyle = mine?.art.style;
@@ -207,6 +211,7 @@ function worstStrike(
   enemy: FighterState,
   stances: (MartialStyle | null)[],
   power: number,
+  round: number,
 ) {
   const foe = enemy.snapshot;
   const defender = effectiveStats(p, c);
@@ -215,9 +220,13 @@ function worstStrike(
   let damage = 0;
   let bleed = 0;
   let injury = 0;
-  for (const id of new Set([...foe.arts, 'bare_hand'])) {
+  const arts = new Set([...regularFoeArts(foe), 'bare_hand']);
+  const special = preparedSpecial(enemy, round);
+  if (special) arts.add(special.artId);
+  for (const id of arts) {
     const art = getArt(c, id);
     if (art.power <= 0 || art.internalCost > enemy.internalEnergy) continue;
+    const specialPower = special?.artId === id ? special.powerMultiplier : 1;
     damage = Math.max(
       damage,
       maxAttackDamage(c.balance, {
@@ -227,7 +236,10 @@ function worstStrike(
         art,
         stage: foe.artStage,
         defending: false,
-        multiplier: Math.max(1, ...stances.map((stance) => matchup(c, art.style, stance))) * power,
+        multiplier:
+          Math.max(1, ...stances.map((stance) => matchup(c, art.style, stance))) *
+          power *
+          specialPower,
         armor,
         bonus: foeWeaponBonus(foe.gear, c, art),
       }),
@@ -251,7 +263,7 @@ export function assessCombatThreat(p: Player, combat: CombatState, c: Content): 
   const enemyPower = formationMultiplier(combat.formation, 'enemy');
   for (const enemy of combat.enemies) {
     if (enemy.hp <= 0) continue;
-    const peak = worstStrike(p, c, enemy, stances, enemyPower);
+    const peak = worstStrike(p, c, enemy, stances, enemyPower, combat.round);
     damage += peak.damage;
     bleed = Math.max(bleed, peak.bleed);
     injury += peak.injury;

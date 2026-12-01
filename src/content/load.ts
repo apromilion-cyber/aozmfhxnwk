@@ -1,7 +1,7 @@
 import { rawContent } from './sources.gen.js';
 import { checkCondition, checkTemplate, TemplateError } from '../core/template.js';
 import { zonesTouch } from './geometry.js';
-import { ContentSchema, type Content, type Unlock } from './schema.js';
+import { ContentSchema, PASSIVE_STYLES, type Content, type Unlock } from './schema.js';
 
 /** 원시 데이터를 스키마·참조 무결성 검증 후 반환. 실패 시 즉시 예외 (fail-fast). */
 export function parseContent(raw: unknown): Content {
@@ -31,7 +31,28 @@ export function parseContent(raw: unknown): Content {
   checkZones(c, ref);
   for (const b of c.backgrounds)
     for (const a of b.startingArts) ref(artIds.has(a), `backgrounds.${b.id} → ${a}`);
-  for (const e of c.enemies) for (const a of e.arts) ref(artIds.has(a), `enemies.${e.id} → ${a}`);
+  const attackArts = new Map(
+    c.martialArts
+      .filter((art) => art.power > 0 && !PASSIVE_STYLES.includes(art.style))
+      .map((art) => [art.id, art]),
+  );
+  for (const e of c.enemies) {
+    for (const a of e.arts) ref(artIds.has(a), `enemies.${e.id} → ${a}`);
+    if (!e.phases) continue;
+    const ordinary = new Set(['bare_hand', ...e.arts, ...e.phases.flatMap((phase) => phase.arts)]);
+    for (const [index, phase] of e.phases.entries()) {
+      const at = `enemies.${e.id}.phases[${index}]`;
+      for (const a of phase.arts) ref(attackArts.has(a), `${at}.arts → ${a}`);
+      if (!phase.special) continue;
+      const { artId } = phase.special;
+      const art = attackArts.get(artId);
+      ref(
+        !!art && art.internalCost <= e.internalEnergy,
+        `${at}.special → ${artId} (사용할 수 있는 공격 초식이어야 합니다)`,
+      );
+      ref(!ordinary.has(artId), `${at}.special → ${artId} (평상시 초식과 겹칩니다)`);
+    }
+  }
   for (const e of c.encounters) {
     ref(e.minDanger <= e.maxDanger, `encounters.${e.id} minDanger > maxDanger`);
     if (e.kind !== 'combat') continue;
