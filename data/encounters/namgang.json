@@ -194,5 +194,115 @@
       "멧돼지를 잡은 마을이 잔치를 연다. 낯선 손님에게도 한 그릇이 돌아온다.",
       "북소리 속에 마을 사람들이 춤을 춘다. 함께 손뼉을 친다."
     ]
+  },
+  {
+    "id": "enc_mountain_black_wolf_post",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 8,
+    "weight": 0.57,
+    "enemyId": "camp_spearman",
+    "reinforcements": ["heukrang_scout", "nokrim_thug"],
+    "terrains": ["산악"],
+    "faction": "heukrang",
+    "text": [
+      "산채의 표식 아래 창끝이 솟는다. 흑랑채 척후와 도를 든 녹림도가 돌턱을 밟고 나온다.",
+      "마른 장작 사이에 호각이 울린다. 산채 창수 쪽으로 서로 떨어져 있던 자들이 모인다.",
+      "나무 말뚝에 걸린 흑랑 깃발이 펄럭인다. 창과 도를 나눠 쥔 무리가 짐길을 막는다."
+    ]
+  },
+  {
+    "id": "enc_mountain_ridge_command",
+    "kind": "combat",
+    "minDanger": 8,
+    "maxDanger": 10,
+    "weight": 0.66,
+    "enemyId": "heukrang_lieutenant",
+    "reinforcements": ["camp_spearman", "ridge_sellsword"],
+    "terrains": ["산악"],
+    "faction": "heukrang",
+    "text": [
+      "능선 아래 짧은 구령이 들린다. 부채주가 산채 창수와 삯꾼을 데리고 고개를 차지한다.",
+      "깎아지른 길목에 흑랑채 부채주가 팔짱을 끼고 선다. 양옆에서 창과 도가 드러난다.",
+      "나무에 걸어 둔 흑랑채 깃발이 벗겨진다. 깃발 아래 숨은 무리의 맨 앞에 부채주가 선다."
+    ]
+  },
+  {
+    "id": "enc_forest_spore_stall",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 4,
+    "weight": 0.4,
+    "enemyId": "thornwood_broker",
+    "reinforcements": ["poison_herbalist"],
+    "terrains": ["밀림"],
+    "text": [
+      "가시 아래 말려 둔 잎이 널려 있다. 밀매꾼과 독초꾼이 잎 바구니에서 손을 뺀다.",
+      "씁쓸한 풀 냄새가 천막 밑에서 풍긴다. 쭈그려 앉았던 두 사내가 소매에 손을 감춘다.",
+      "버섯과 약초 다발을 나르던 자가 버드나무 뒤로 물러선다. 그 앞을 막는 이는 밀매꾼이다."
+    ]
+  },
+  {
+    "id": "enc_forest_reed_pass",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 6,
+    "weight": 0.4,
+    "enemyId": "swamp_pirate",
+    "reinforcements": ["thornwood_broker"],
+    "terrains": ["밀림"],
+    "text": [
+      "갈대 사이의 널빤지가 흔들린다. 늪지 수적이 기어오르고 밀매꾼이 남은 길을 막는다.",
+      "진흙에 빠진 짐꾸러미가 마른 땅으로 끌려간다. 꾸러미를 붙잡은 두 자가 무기를 꺼낸다.",
+      "갈대밭 안쪽에서 새를 부르는 소리가 들린다. 새는 오지 않고 수적과 밀매꾼이 걸어 나온다."
+    ]
+  },
+  {
+    "id": "enc_forest_root_checkpoint",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 7,
+    "weight": 0.66,
+    "enemyId": "southern_hill_bandit",
+    "reinforcements": ["camp_spearman"],
+    "terrains": ["밀림"],
+    "faction": "heukrang",
+    "text": [
+      "나무뿌리 위에 걸친 줄이 길을 막는다. 산적이 줄을 쥐고 산채 창수가 그 밑으로 창을 내민다.",
+      "뿌리 아래 젖은 흙에 새 발자국이 겹친다. 길을 돌아 들어온 두 산적이 동시에 병기를 든다.",
+      "큰 뿌리 틈에 잘린 솔가지가 꽂혀 있다. 암호를 알아챈 산적들이 나무 뒤에서 걸어 나온다."
+    ]
+  },
+  {
+    "id": "enc_forest_sealed_jars",
+    "kind": "combat",
+    "minDanger": 7,
+    "maxDanger": 9,
+    "weight": 0.54,
+    "enemyId": "gu_sorcerer",
+    "reinforcements": ["poison_herbalist", "thornwood_broker"],
+    "terrains": ["밀림"],
+    "faction": "mandok",
+    "text": [
+      "옻으로 봉한 항아리 곁에서 고독 술사가 입을 다문다. 그 한 마디를 기다리던 자들이 길을 막는다.",
+      "항아리 뚜껑을 짚은 손이 멈춘다. 술사 곁의 독초꾼과 밀매꾼이 번갈아 주위를 살핀다.",
+      "물이 묻은 흙바닥에 항아리 그림자가 길다. 나르는 자들은 술사가 고개를 끄덕이자 손을 놓는다."
+    ]
+  },
+  {
+    "id": "enc_forest_venom_patrol",
+    "kind": "combat",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 0.84,
+    "enemyId": "mandok_elder",
+    "reinforcements": ["poison_herbalist", "gu_sorcerer"],
+    "terrains": ["밀림"],
+    "faction": "mandok",
+    "text": [
+      "만독곡의 장로가 가지 아래서 길을 살핀다. 독초꾼과 고독 술사가 말 없이 뒤를 따른다.",
+      "새 울음이 갑자기 끊긴다. 장로가 이끄는 무리가 가벼운 발소리로 풀길을 메운다.",
+      "젖은 이끼 위로 쓴 냄새가 깔린다. 만독곡 사람들이 장로의 손짓을 따라 병기를 든다."
+    ]
   }
 ]

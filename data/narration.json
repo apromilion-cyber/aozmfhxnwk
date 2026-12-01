@@ -229,37 +229,58 @@
   "groupHit": [
     "{attacker}이(가) {art}(으)로 {target}을(를) {?critical:세게|정면으로} 친다. 피해 {dmg}.",
     "{attacker}의 {art}이(가) {target}의 허점을 찌른다. {?critical:치명타, |}피해 {dmg}.",
-    "{target}이(가) {attacker}의 {art}에 밀려난다. {?critical:치명타, |}피해 {dmg}."
+    "{target}이(가) {attacker}의 {art}에 밀려난다. {?critical:치명타, |}피해 {dmg}.",
+    "{attacker}이(가) 발을 고쳐 딛고 {art}(으)로 {target}을(를) 친다. {?critical:치명타, |}피해 {dmg}.",
+    "{attacker}의 {art}에 {target}의 자세가 흔들린다. {?critical:치명타, |}피해 {dmg}.",
+    "짧은 기합과 함께 {attacker}의 {art}이(가) {target}에게 닿는다. {?critical:치명타, |}피해 {dmg}."
   ],
   "groupMiss": [
     "{attacker}이(가) {art}을(를) 펼치지만 {target}은(는) 몸을 비켜 낸다.",
     "{target}이(가) 물러서자 {attacker}의 {art}이(가) 허공을 가른다.",
-    "{attacker}의 {art}이(가) {target}의 옷자락을 스치고 만다."
+    "{attacker}의 {art}이(가) {target}의 옷자락을 스치고 만다.",
+    "{attacker}이(가) {art}을(를) 펼치자 {target}이(가) 몸을 낮춰 흘린다.",
+    "발밑에 먼지가 인다. {target}이(가) 반 걸음 물러서며 {attacker}의 {art}을(를) 피한다.",
+    "{attacker}의 {art} 끝에서 바람이 운다. {target}은(는) 벌써 옆으로 비켜 있다."
   ],
   "groupDefeat": [
     "{target}이(가) 쓰러진다. 남은 적은 여전히 병기를 겨눈다.",
     "{target}의 무릎이 꺾인다. 다른 적들이 싸움을 이어 간다.",
-    "{target}이(가) 바닥에 몸을 뉜다. 아직 싸움은 끝나지 않았다."
+    "{target}이(가) 바닥에 몸을 뉜다. 아직 싸움은 끝나지 않았다.",
+    "{target}의 발이 멎는다. 남은 적들이 숨을 고르고 다시 나선다.",
+    "{target}이(가) 힘없이 주저앉는다. 뒤에 선 적은 그 자리를 비켜 간다.",
+    "거친 숨 한 줄기가 끊긴다. {target}이(가) 쓰러지고 남은 적은 물러서지 않는다."
   ],
   "companionFollowUp": [
     "협공! {attacker}이(가) 열린 틈으로 {art}을(를) 펼쳐 {target}을(를) 찌른다.",
     "{target}이(가) 자세를 고치기 전에 {attacker}의 {art}이(가) 잇따라 닿는다. 협공이다.",
-    "{attacker}이(가) 옆으로 파고들어 {art}(으)로 {target}을(를) 몰아붙인다. 협공이 맞물린다."
+    "{attacker}이(가) 옆으로 파고들어 {art}(으)로 {target}을(를) 몰아붙인다. 협공이 맞물린다.",
+    "첫 초식이 길을 열자 {attacker}의 {art}이(가) {target}에게 닿는다. 협공이 이어진다.",
+    "협공이 맞아떨어진다. {target}의 몸이 돌아설 때 {attacker}이(가) {art}을(를) 펼친다.",
+    "{target}이(가) 한쪽을 막는 사이 {attacker}이(가) {art}(으)로 빈 곳을 친다. 협공이다."
   ],
   "formationBreak": [
     "{formation}의 호흡이 끊긴다. 진법이 깨진다.",
     "{formation}이(가) 흐트러진다. 적들이 저마다 무기를 고쳐 쥔다.",
-    "대열에 빈틈이 벌어진다. {formation}이(가) 무너진다."
+    "대열에 빈틈이 벌어진다. {formation}이(가) 무너진다.",
+    "{formation}의 발소리가 어긋난다. 무리가 제각기 발을 고쳐 디딘다.",
+    "중심을 잃은 대열이 흩어진다. {formation}이(가) 깨진다.",
+    "서로의 어깨를 지키던 간격이 벌어진다. {formation}이(가) 풀린다."
   ],
   "enemyPrepare": [
     "⚠ 큰 초식 예고. {attacker}이(가) 기운을 모은다. 다음 라운드에 {art}을(를) 펼친다.",
     "⚠ 큰 초식 예고. {attacker}의 기세가 한곳으로 모인다. 다음 라운드에 {art}이(가) 닥친다.",
-    "⚠ 큰 초식 예고. {attacker}이(가) 호흡을 고른다. 다음 라운드의 초식은 {art}이다."
+    "⚠ 큰 초식 예고. {attacker}이(가) 호흡을 고른다. 다음 라운드의 초식은 {art}이다.",
+    "⚠ 큰 초식 예고. {attacker}이(가) 발을 고정한다. 다음 라운드에 {art}을(를) 펼친다.",
+    "⚠ 큰 초식 예고. {attacker}이(가) 숨을 깊게 들이쉰다. 다음 라운드에 {art}이(가) 온다.",
+    "⚠ 큰 초식 예고. {attacker}의 기운이 서서히 한곳으로 흐른다. 다음 라운드에 {art}을(를) 쓴다."
   ],
   "enemyInterrupt": [
     "{attacker}의 호흡이 흐트러진다. 준비하던 {art}의 기세가 흩어진다.",
     "{attacker}이(가) 자세를 거둔다. {art}이(가) 끊긴다.",
-    "모아 둔 기운이 흩어진다. {attacker}의 {art}이(가) 무산된다."
+    "모아 둔 기운이 흩어진다. {attacker}의 {art}이(가) 무산된다.",
+    "{attacker}이(가) 짧게 숨을 토한다. {art}을(를) 준비하던 기운이 끊긴다.",
+    "굳게 디뎠던 발이 풀린다. {attacker}이(가) {art}을(를) 거둔다.",
+    "{attacker}의 자세가 흔들린다. 모아 둔 {art}의 힘이 빠져나간다."
   ],
   "defend": [
     "자세를 낮추고 호흡을 고른다.",

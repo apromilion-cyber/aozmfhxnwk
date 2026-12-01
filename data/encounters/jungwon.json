@@ -210,5 +210,216 @@
       "안개 속에서 어부의 노랫소리가 들려온다. 가락 속에 이상한 박자가 있다.",
       "물안개가 걷히며 강물 위로 아침 해가 번진다. 숨이 길어진다."
     ]
+  },
+  {
+    "id": "enc_plain_road_tolls",
+    "kind": "combat",
+    "minDanger": 3,
+    "maxDanger": 5,
+    "weight": 0.16,
+    "enemyId": "oathless_escort",
+    "reinforcements": ["village_bully"],
+    "terrains": ["평야"],
+    "text": [
+      "낡은 표기가 관도를 가로막는다. 삯칼 표사가 창을 세우자 곁의 왈패도 일어선다.",
+      "수레 옆에서 동전 부딪는 소리가 난다. 길삯을 받은 사내가 손짓하자 왈패가 앞을 막는다.",
+      "바퀴 자국이 끊긴 곳에 사내 둘이 기다린다. 하나는 호송창을 들고 하나는 주먹을 쥔다."
+    ]
+  },
+  {
+    "id": "enc_plain_salt_cutters",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 6,
+    "weight": 0.5,
+    "enemyId": "salt_smuggler",
+    "reinforcements": ["oathless_escort"],
+    "terrains": ["평야"],
+    "text": [
+      "터진 소금 자루에서 흰 가루가 샌다. 밀매꾼과 호송꾼이 짐을 서로 등지며 무기를 든다.",
+      "소금 수레 아래서 짧은 휘파람이 들린다. 호송창이 길 한복판을 가른다.",
+      "바람이 마른 소금 냄새를 실어 온다. 수레를 지키던 무인이 짐꾼의 눈짓에 맞춰 다가온다."
+    ]
+  },
+  {
+    "id": "enc_plain_gravemound_watch",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 8,
+    "weight": 0.6,
+    "enemyId": "grave_robber",
+    "reinforcements": ["pickpocket"],
+    "terrains": ["평야"],
+    "text": [
+      "봉분 곁의 발자국이 방금 파낸 흙으로 이어진다. 도굴꾼과 잔심부름꾼이 삽을 내려놓는다.",
+      "떨어진 동전 하나가 흙구덩이로 굴러간다. 봉분 뒤에서 인기척이 둘로 갈라진다.",
+      "부러진 향을 밟자 마른 소리가 난다. 무덤 안에서 암기가 날고 그늘에 숨던 자가 튀어나온다."
+    ]
+  },
+  {
+    "id": "enc_plain_tomb_rearguard",
+    "kind": "combat",
+    "minDanger": 8,
+    "maxDanger": 10,
+    "weight": 1.2,
+    "enemyId": "tomb_gang_leader",
+    "reinforcements": ["grave_robber", "oathless_escort"],
+    "terrains": ["평야"],
+    "formation": {
+      "kind": "rotation",
+      "name": "봉분 차륜진",
+      "anchor": 3,
+      "powerMultiplier": 0.86
+    },
+    "text": [
+      "석문 앞의 도굴단이 자리를 바꾼다. 두목 뒤에서 삯칼 표사가 창대를 짚고 신호한다.",
+      "봉분 사이로 쇠 부딪는 소리가 번진다. 사내들이 차례로 앞에 서고, 물러난 자는 돌틈을 메운다.",
+      "들판의 바람이 잦는다. 파낸 석문을 등진 자들이 한 사람씩 둥근 길목을 밟는다."
+    ]
+  },
+  {
+    "id": "enc_plain_red_pennants",
+    "kind": "combat",
+    "minDanger": 8,
+    "maxDanger": 10,
+    "weight": 0.54,
+    "enemyId": "blood_cult_remnant",
+    "reinforcements": ["cult_acolyte", "secret_courier"],
+    "terrains": ["평야"],
+    "faction": "jeogyeom",
+    "text": [
+      "들판에 감춘 붉은 깃폭이 펄럭인다. 검수가 칼을 들자 짐을 꾸리던 자들이 돌아선다.",
+      "버려진 길표 위로 지워진 교단 문양이 드러난다. 숨어 있던 검수와 신도가 길을 죈다.",
+      "밀서를 태우던 자가 잿불을 밟아 끈다. 뒤에 선 검수가 돌아갈 길을 먼저 막는다."
+    ]
+  },
+  {
+    "id": "enc_mountain_rockslide_lookouts",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 5,
+    "weight": 0.32,
+    "enemyId": "ridge_sellsword",
+    "reinforcements": ["heukrang_scout"],
+    "terrains": ["산악"],
+    "text": [
+      "낙석 아래 어지러운 발자국이 남아 있다. 산길 삯꾼과 척후가 서로 다른 바위에서 일어난다.",
+      "자갈이 한꺼번에 발치에 튄다. 무너진 길 위쪽에서 도 두 자루가 번쩍인다.",
+      "벼랑에 걸린 짚줄이 홱 당겨진다. 흑랑채 척후가 삯꾼의 어깨를 치며 길을 가리킨다."
+    ]
+  },
+  {
+    "id": "enc_mountain_split_trail",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 6,
+    "weight": 0.5,
+    "enemyId": "mountain_dart_thrower",
+    "reinforcements": ["ridge_sellsword"],
+    "terrains": ["산악"],
+    "text": [
+      "샛길 두 갈래에서 거의 동시에 발소리가 난다. 비도와 산길의 도가 앞뒤를 겨눈다.",
+      "고갯길 바위 위로 비수 그림자가 스친다. 산길 삯꾼은 뒤에서 짧은 도를 뽑는다.",
+      "갈림길 표식이 반으로 쪼개져 있다. 한쪽 길에는 비도수, 다른 쪽에는 도를 든 사내가 선다."
+    ]
+  },
+  {
+    "id": "enc_mountain_iron_ox_retainers",
+    "kind": "combat",
+    "minDanger": 7,
+    "maxDanger": 9,
+    "weight": 0.81,
+    "enemyId": "iron_ox",
+    "reinforcements": ["gambling_enforcer"],
+    "terrains": ["산악"],
+    "text": [
+      "산등성이에서 철우가 손마디를 풀어 준다. 그를 따르던 해결사가 비탈 아래 길을 막는다.",
+      "바위에 맞은 주먹 소리가 골짜기에 울린다. 철우 곁에서 해결사가 소매를 걷는다.",
+      "고갯돌 너머의 노름판이 흩어진다. 은자를 훑어 담은 해결사가 철우의 뒤에 선다."
+    ]
+  },
+  {
+    "id": "enc_water_ford_collectors",
+    "kind": "combat",
+    "minDanger": 3,
+    "maxDanger": 4,
+    "weight": 0.14,
+    "enemyId": "shallow_ford_extortionist",
+    "reinforcements": ["ferry_bully"],
+    "terrains": ["강호"],
+    "text": [
+      "여울을 건널 자리에 삿대가 가로놓여 있다. 길세꾼이 손을 내밀고 나루 왈패가 다가온다.",
+      "발목에 차가운 물이 닿을 때 삿대가 돌을 친다. 건너편에서 왈패가 신발을 벗는다.",
+      "나룻삯을 적은 널판 아래로 발자국이 엉킨다. 삿대를 든 사내와 왈패가 판 앞을 비키지 않는다."
+    ]
+  },
+  {
+    "id": "enc_water_net_ambush",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 6,
+    "weight": 0.38,
+    "enemyId": "river_pirate",
+    "reinforcements": ["shallow_ford_extortionist"],
+    "terrains": ["강호"],
+    "faction": "jangang",
+    "text": [
+      "버려진 그물 끝이 저절로 조여 온다. 수적은 물에서, 길세꾼은 나루에서 길을 가로막는다.",
+      "삿대로 여울을 짚는 소리가 신호처럼 울린다. 매어 둔 배 아래에서 수적이 몸을 세운다.",
+      "젖은 그물을 넘어서는 순간 뱃전이 기운다. 수적의 도와 나루꾼의 삿대가 양쪽을 막는다."
+    ]
+  },
+  {
+    "id": "enc_water_floating_boarders",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 7,
+    "weight": 0.69,
+    "enemyId": "river_pirate",
+    "reinforcements": ["swamp_pirate"],
+    "terrains": ["강호"],
+    "text": [
+      "나무 부스러기를 이은 뗏목이 사공 없이 다가온다. 물 속에서 올려다보던 수적 둘이 기어오른다.",
+      "나루 밑의 물살이 한차례 갈라진다. 강에서 온 수적이 늪지 수적과 동시에 뱃전을 밟는다.",
+      "묶어 둔 뗏목이 삐걱이며 돌아선다. 젖은 도를 든 자들이 바람을 등지고 올라선다."
+    ]
+  },
+  {
+    "id": "enc_water_oar_ring",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 7,
+    "weight": 0.6,
+    "enemyId": "river_raider_lieutenant",
+    "reinforcements": ["river_pirate", "shallow_ford_extortionist"],
+    "terrains": ["강호"],
+    "faction": "jangang",
+    "formation": {
+      "kind": "encirclement",
+      "name": "여울 포위진",
+      "anchor": 2,
+      "powerMultiplier": 1.1
+    },
+    "text": [
+      "부두목이 노 끝으로 나루를 두드린다. 수적과 길세꾼이 여울 양쪽으로 같은 걸음을 뗀다.",
+      "얕은 물에 원을 그리는 물결이 일어난다. 장강수채의 부두목이 앞을 막고 나머지가 돌아 든다.",
+      "노 젓는 소리가 한순간 뚝 끊긴다. 물가의 사내들이 서로의 어깨 너머로 길을 죈다."
+    ]
+  },
+  {
+    "id": "enc_water_locked_channel",
+    "kind": "combat",
+    "minDanger": 9,
+    "maxDanger": 9,
+    "weight": 0.9,
+    "enemyId": "pirate_captain",
+    "reinforcements": ["river_raider_lieutenant", "river_pirate", "shallow_ford_extortionist"],
+    "terrains": ["강호"],
+    "faction": "jangang",
+    "text": [
+      "수로에 쇠사슬이 치켜오르고 뱃머리가 일제히 돌아선다. 수채 두목 아래 여러 무인이 나루에 내린다.",
+      "강기슭에서 나무 종이 울린다. 여러 배에서 무장한 자들이 내리고 두목이 마지막에 앞으로 선다.",
+      "노도 닻도 소리를 멈춘다. 물길을 닫은 수적들이 두목을 앞세우고 땅까지 가로막는다."
+    ]
   }
 ]

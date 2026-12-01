@@ -155,7 +155,17 @@
     "exp": 78,
     "silver": [16, 46],
     "factionId": "bukhae",
-    "gear": ["cold_jade_ring", "soft_gold_vest"]
+    "gear": ["cold_jade_ring", "soft_gold_vest"],
+    "phases": [
+      {
+        "hpAtMost": 55,
+        "arts": ["hanbing_jang"],
+        "special": {
+          "artId": "hanseol_geom",
+          "powerMultiplier": 1.15
+        }
+      }
+    ]
   },
   {
     "id": "white_wolf_king",
@@ -173,5 +183,22 @@
     "artStage": 6,
     "exp": 105,
     "silver": [0, 0]
+  },
+  {
+    "id": "snowpass_claim_jumper",
+    "name": "눈길 길세꾼",
+    "description": "눈길에 제 말뚝을 세우고 길삯을 받는다. 검과 짐승을 잡던 도를 번갈아 겨눈다.",
+    "stats": {
+      "str": 4,
+      "agi": 6,
+      "con": 4,
+      "wis": 4
+    },
+    "hp": 43,
+    "internalEnergy": 8,
+    "arts": ["snow_guide_sword", "avalanche_hunter_saber"],
+    "artStage": 2,
+    "exp": 8,
+    "silver": [1, 5]
   }
 ]

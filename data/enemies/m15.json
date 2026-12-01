@@ -35,7 +35,10 @@
       {
         "hpAtMost": 50,
         "arts": ["yeonu_geom"],
-        "special": { "artId": "ilseom_geom", "powerMultiplier": 1.2 }
+        "special": {
+          "artId": "ilseom_geom",
+          "powerMultiplier": 1.2
+        }
       }
     ],
     "artStage": 7,
@@ -77,7 +80,17 @@
     "artStage": 7,
     "exp": 110,
     "silver": [36, 92],
-    "gear": ["thunder_halberd"]
+    "gear": ["thunder_halberd"],
+    "phases": [
+      {
+        "hpAtMost": 50,
+        "arts": ["cheolbyeok_chang"],
+        "special": {
+          "artId": "muyeong_chang",
+          "powerMultiplier": 1.18
+        }
+      }
+    ]
   },
   {
     "id": "venom_matriarch",
@@ -202,7 +215,17 @@
     "exp": 140,
     "silver": [40, 100],
     "factionId": "jeogyeom",
-    "gear": ["blood_moon_saber", "soft_gold_vest"]
+    "gear": ["blood_moon_saber", "soft_gold_vest"],
+    "phases": [
+      {
+        "hpAtMost": 45,
+        "arts": ["hyeolyeong_geom"],
+        "special": {
+          "artId": "hyeolsa_do",
+          "powerMultiplier": 1.17
+        }
+      }
+    ]
   },
   {
     "id": "frost_palace_elder",
@@ -221,7 +244,17 @@
     "exp": 140,
     "silver": [40, 100],
     "factionId": "bukhae",
-    "gear": ["cold_moon_sword", "cold_jade_ring"]
+    "gear": ["cold_moon_sword", "cold_jade_ring"],
+    "phases": [
+      {
+        "hpAtMost": 55,
+        "arts": ["hanbing_geom"],
+        "special": {
+          "artId": "bingbaek_chim",
+          "powerMultiplier": 1.16
+        }
+      }
+    ]
   },
   {
     "id": "temple_guardian_statue",

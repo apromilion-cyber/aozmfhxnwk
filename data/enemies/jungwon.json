@@ -139,7 +139,17 @@
     "artStage": 4,
     "exp": 42,
     "silver": [12, 36],
-    "gear": ["ghost_head_saber"]
+    "gear": ["ghost_head_saber"],
+    "phases": [
+      {
+        "hpAtMost": 45,
+        "arts": ["nokrim_do"],
+        "special": {
+          "artId": "chilsal_do",
+          "powerMultiplier": 1.18
+        }
+      }
+    ]
   },
   {
     "id": "iron_ox",
@@ -157,7 +167,17 @@
     "artStage": 5,
     "exp": 58,
     "silver": [14, 41],
-    "gear": ["rattan_armor"]
+    "gear": ["rattan_armor"],
+    "phases": [
+      {
+        "hpAtMost": 50,
+        "arts": ["cheolgap_gwon"],
+        "special": {
+          "artId": "baekbo_singwon",
+          "powerMultiplier": 1.15
+        }
+      }
+    ]
   },
   {
     "id": "blood_cult_remnant",
@@ -177,5 +197,56 @@
     "silver": [16, 46],
     "factionId": "jeogyeom",
     "gear": ["blood_moon_saber"]
+  },
+  {
+    "id": "oathless_escort",
+    "name": "삯칼 표사",
+    "description": "표기를 떼고 길삯을 뜯는 표사. 수레를 호위하던 창을 길 가는 이에게 겨눈다.",
+    "stats": {
+      "str": 4,
+      "agi": 4,
+      "con": 4,
+      "wis": 4
+    },
+    "hp": 38,
+    "internalEnergy": 8,
+    "arts": ["escort_gate_spear", "night_watch_sword"],
+    "artStage": 2,
+    "exp": 8,
+    "silver": [1, 5]
+  },
+  {
+    "id": "ridge_sellsword",
+    "name": "산길 삯꾼",
+    "description": "산길을 빌미로 삯을 뜯는다. 나무 베던 도와 자갈 주머니가 허리에 달려 있다.",
+    "stats": {
+      "str": 5,
+      "agi": 4,
+      "con": 4,
+      "wis": 4
+    },
+    "hp": 42,
+    "internalEnergy": 8,
+    "arts": ["woodcutter_saber", "trailfinder_stone_darts"],
+    "artStage": 2,
+    "exp": 8,
+    "silver": [1, 5]
+  },
+  {
+    "id": "shallow_ford_extortionist",
+    "name": "여울 길세꾼",
+    "description": "비어 있는 나루를 제 것처럼 지킨다. 삿대를 돌리고 허리춤의 도를 살핀다.",
+    "stats": {
+      "str": 4,
+      "agi": 5,
+      "con": 3,
+      "wis": 4
+    },
+    "hp": 37,
+    "internalEnergy": 8,
+    "arts": ["ferryman_pole", "boatman_reed_saber"],
+    "artStage": 2,
+    "exp": 8,
+    "silver": [1, 5]
   }
 ]

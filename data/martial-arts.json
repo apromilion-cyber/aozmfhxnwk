@@ -1424,5 +1424,179 @@
     "description": "몸을 금강처럼 만든다는 호신기공.",
     "deviationRisk": 0.03,
     "nature": "양강"
+  },
+  {
+    "id": "ferryman_pole",
+    "name": "나루꾼의 삿대창",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 6,
+    "internalCost": 2,
+    "power": 8,
+    "description": "삿대를 내저어 앞길을 막는다. 얕은 여울에서 배운 수법이다.",
+    "nature": "중정",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.12,
+      "power": 1
+    }
+  },
+  {
+    "id": "escort_gate_spear",
+    "name": "표사의 호송창",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 7,
+    "internalCost": 3,
+    "power": 11,
+    "description": "수레 곁에서 곧게 뻗는 창법. 좁은 길에서도 창끝이 흔들리지 않는다.",
+    "nature": "중정"
+  },
+  {
+    "id": "caravan_hook_spear",
+    "name": "행상의 갈고리창",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 7,
+    "internalCost": 3,
+    "power": 10,
+    "description": "짐을 끄는 갈고리에서 나온 창법. 창날이 스친 자리에 긴 상처가 남는다.",
+    "nature": "중정",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.22,
+      "power": 2
+    }
+  },
+  {
+    "id": "woodcutter_saber",
+    "name": "나무꾼의 벽목도",
+    "style": "도법",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 6,
+    "internalCost": 3,
+    "power": 10,
+    "description": "쐐기를 박듯 어깨 위에서 내리긋는다. 짧은 한 수에 온몸의 무게를 싣는다.",
+    "nature": "중정"
+  },
+  {
+    "id": "avalanche_hunter_saber",
+    "name": "설산 사냥꾼의 추흔도",
+    "style": "도법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 7,
+    "internalCost": 3,
+    "power": 11,
+    "description": "눈밭의 발자국을 따라가듯 낮고 짧게 벤다. 두꺼운 옷자락 아래까지 칼이 든다.",
+    "nature": "중정",
+    "onHit": {
+      "status": "bleed",
+      "chance": 0.18,
+      "power": 2
+    }
+  },
+  {
+    "id": "boatman_reed_saber",
+    "name": "뱃사공의 갈대도",
+    "style": "도법",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 6,
+    "internalCost": 1,
+    "power": 8,
+    "description": "배가 흔들릴 때의 보법으로 몸을 틀어 가볍게 도를 긋는다.",
+    "nature": "중정"
+  },
+  {
+    "id": "herbalist_leaf_darts",
+    "name": "약초꾼의 잎침",
+    "style": "암기",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 6,
+    "internalCost": 2,
+    "power": 8,
+    "description": "잎맥처럼 얇은 침을 쏜다. 찔린 자리에서 기운이 새어 나간다.",
+    "nature": "중정",
+    "onHit": {
+      "status": "injury",
+      "chance": 0.12,
+      "power": 1
+    }
+  },
+  {
+    "id": "trailfinder_stone_darts",
+    "name": "산길 안내꾼의 비석수",
+    "style": "암기",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 6,
+    "internalCost": 1,
+    "power": 7,
+    "description": "손에 익은 조약돌을 손목으로 튕긴다. 길 위에서 주운 돌 하나로도 펼친다.",
+    "nature": "중정"
+  },
+  {
+    "id": "smith_hammer_fist",
+    "name": "대장장이의 쇠망치권",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 7,
+    "internalCost": 3,
+    "power": 11,
+    "description": "모루를 치던 박자대로 주먹을 휘두른다. 정타를 맞으면 몸이 잠시 굳는다.",
+    "nature": "중정",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.16,
+      "power": 1
+    }
+  },
+  {
+    "id": "porter_rock_palm",
+    "name": "짐꾼의 반석장",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 6,
+    "internalCost": 2,
+    "power": 9,
+    "description": "등짐을 떠받치던 힘을 손바닥에 모아 짧게 밀어낸다.",
+    "nature": "중정"
+  },
+  {
+    "id": "snow_guide_sword",
+    "name": "설로 길잡이의 빙로검",
+    "style": "검법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 7,
+    "internalCost": 2,
+    "power": 10,
+    "description": "얼음 위를 걷듯 발을 좁게 디디며 가볍고 긴 검선을 긋는다.",
+    "nature": "중정"
+  },
+  {
+    "id": "night_watch_sword",
+    "name": "순라꾼의 야행검",
+    "style": "검법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 7,
+    "internalCost": 3,
+    "power": 10,
+    "description": "등불이 흔들리는 사이 검끝을 내민다. 허점을 찔러 한 걸음을 늦춘다.",
+    "nature": "중정",
+    "onHit": {
+      "status": "stun",
+      "chance": 0.14,
+      "power": 1
+    }
   }
 ]

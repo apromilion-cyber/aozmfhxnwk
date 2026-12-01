@@ -157,7 +157,17 @@
     "exp": 58,
     "silver": [14, 41],
     "factionId": "heukrang",
-    "gear": ["nine_ring_saber", "rattan_armor"]
+    "gear": ["nine_ring_saber", "rattan_armor"],
+    "phases": [
+      {
+        "hpAtMost": 50,
+        "arts": ["sanchae_do"],
+        "special": {
+          "artId": "heukpung_do",
+          "powerMultiplier": 1.22
+        }
+      }
+    ]
   },
   {
     "id": "mandok_elder",
@@ -176,6 +186,33 @@
     "exp": 78,
     "silver": [16, 46],
     "factionId": "mandok",
-    "gear": ["cold_jade_ring"]
+    "gear": ["cold_jade_ring"],
+    "phases": [
+      {
+        "hpAtMost": 40,
+        "arts": ["dokdan_sul"],
+        "special": {
+          "artId": "gwigok_chim",
+          "powerMultiplier": 1.13
+        }
+      }
+    ]
+  },
+  {
+    "id": "thornwood_broker",
+    "name": "가시숲 밀매꾼",
+    "description": "가시숲의 샛길에서 밀거래를 거든다. 소매에는 잎침을, 굳은 손에는 쇳가루를 묻혔다.",
+    "stats": {
+      "str": 4,
+      "agi": 5,
+      "con": 4,
+      "wis": 4
+    },
+    "hp": 41,
+    "internalEnergy": 8,
+    "arts": ["herbalist_leaf_darts", "smith_hammer_fist"],
+    "artStage": 2,
+    "exp": 8,
+    "silver": [1, 5]
   }
 ]

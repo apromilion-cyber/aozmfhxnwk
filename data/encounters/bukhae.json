@@ -207,5 +207,89 @@
       "극광이 하늘을 가로지른다. 말없이 바라보다 무언가를 깨닫는다.",
       "별 사이로 빛의 휘장이 흔들린다. 북해 사람들은 이것을 하늘의 검무라 부른다."
     ]
+  },
+  {
+    "id": "enc_snow_pass_markers",
+    "kind": "combat",
+    "minDanger": 4,
+    "maxDanger": 4,
+    "weight": 0.34,
+    "enemyId": "snowpass_claim_jumper",
+    "reinforcements": ["ice_raider"],
+    "terrains": ["설원"],
+    "text": [
+      "눈길의 말뚝 위에 새 천이 매여 있다. 길세꾼이 검을 들자 빙하 약탈자가 말뚝 뒤에서 나온다.",
+      "발밑의 눈이 푹 꺼진다. 길세꾼과 약탈자가 단단한 길을 양옆에서 먼저 밟는다.",
+      "바람에 가려진 발자국이 길표 옆까지 이어진다. 작은 검과 암기를 쥔 두 자가 길을 막는다."
+    ]
+  },
+  {
+    "id": "enc_snow_avalanche_cut",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 6,
+    "weight": 0.6,
+    "enemyId": "avalanche_bandit",
+    "reinforcements": ["snowpass_claim_jumper"],
+    "terrains": ["설원"],
+    "text": [
+      "눈사태가 지나간 자리에 새 발자국이 있다. 산적과 길세꾼이 갈라진 설벽 사이에서 모습을 드러낸다.",
+      "무너진 설벽이 물러설 길을 지운다. 안전한 눈등 위에서 사내 둘이 도를 든다.",
+      "눈 아래 부러진 나뭇가지가 발치에서 운다. 흰 천을 덮고 있던 자들이 동시에 일어난다."
+    ]
+  },
+  {
+    "id": "enc_snow_ice_ledge_patrol",
+    "kind": "combat",
+    "minDanger": 6,
+    "maxDanger": 7,
+    "weight": 0.69,
+    "enemyId": "outer_palace_disciple",
+    "reinforcements": ["treasure_hunter"],
+    "terrains": ["설원"],
+    "faction": "bukhae",
+    "text": [
+      "빙궁 외궁 제자가 얼음턱을 짚고 길을 본다. 눈에 파묻힌 물건을 캐던 사내가 손을 멈춘다.",
+      "오래 묻힌 쇳조각을 들추는 소리가 난다. 바닥을 살피던 자와 경계를 서던 자가 차례로 일어난다.",
+      "바람에 실려 온 빙궁 제자의 호각에 보물 사냥꾼이 암기를 쥔다. 둘이 눈길을 가로막는다."
+    ]
+  },
+  {
+    "id": "enc_snow_palace_gate",
+    "kind": "combat",
+    "minDanger": 7,
+    "maxDanger": 9,
+    "weight": 0.72,
+    "enemyId": "palace_warden",
+    "reinforcements": ["outer_palace_disciple", "outer_palace_disciple"],
+    "terrains": ["설원"],
+    "faction": "bukhae",
+    "formation": {
+      "kind": "rotation",
+      "name": "빙궁 설문차륜진",
+      "anchor": 1,
+      "powerMultiplier": 0.83
+    },
+    "text": [
+      "빙궁 호법이 설문을 등지고 검을 들자 외궁 제자들이 번갈아 앞에 선다.",
+      "얼음문 앞의 발자국이 일정한 간격을 이룬다. 호법 곁의 제자들이 서로를 엄호하며 길을 좁힌다.",
+      "호법의 검집이 눈을 한 번 찍는다. 제자들이 박자를 맞추어 앞줄과 뒷줄을 바꾼다."
+    ]
+  },
+  {
+    "id": "enc_snow_elder_retinue",
+    "kind": "combat",
+    "minDanger": 9,
+    "maxDanger": 10,
+    "weight": 0.81,
+    "enemyId": "frost_palace_elder",
+    "reinforcements": ["palace_warden", "outer_palace_disciple"],
+    "terrains": ["설원"],
+    "faction": "bukhae",
+    "text": [
+      "눈 속에서 빙궁 장로의 옷자락이 밝게 드러난다. 호법과 제자가 장로 뒤에서 부채처럼 벌어진다.",
+      "빙궁 장로가 걸음을 멈추자 뒤따르던 호법과 제자가 동시에 돌아선다.",
+      "서릿바람이 움푹 팬 골짜기를 타고 돈다. 장로와 일행은 눈가루가 잦아들기를 기다렸다가 검을 내민다."
+    ]
   }
 ]

@@ -206,5 +206,82 @@
       "바람이 모래를 채찍처럼 휘두른다. 눈을 뜰 수가 없다.",
       "갑자기 해가 사라진다. 누런 벽 같은 폭풍이 몰려온다."
     ]
+  },
+  {
+    "id": "enc_desert_dry_well",
+    "kind": "combat",
+    "minDanger": 3,
+    "maxDanger": 5,
+    "weight": 0.13,
+    "enemyId": "dune_caravan_deserter",
+    "reinforcements": ["camel_thief"],
+    "terrains": ["사막"],
+    "text": [
+      "마른 우물의 두레박이 저절로 흔들린다. 우물 뒤의 호위와 낙타 도둑이 서로 눈을 맞춘다.",
+      "모래 위에 반쯤 묻힌 물가죽이 보인다. 창든 사내가 물가죽을 밟고 도둑은 낙타를 붙든다.",
+      "물 없는 우물 속에서 새끼줄 긁는 소리가 난다. 갈고리창과 비도를 든 자가 돌담 뒤에서 일어난다."
+    ]
+  },
+  {
+    "id": "enc_desert_salt_wagon",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 6,
+    "weight": 0.5,
+    "enemyId": "salt_road_raider",
+    "reinforcements": ["dune_caravan_deserter"],
+    "terrains": ["사막"],
+    "text": [
+      "뒤집힌 소금 수레에 바람이 앉는다. 마적이 도를 뽑고 이탈병이 갈고리창으로 퇴로를 막는다.",
+      "무너진 바퀴 사이에서 소금 덩이가 바스러진다. 발자국을 숨기고 있던 자들이 모습을 드러낸다.",
+      "짐에 덮은 삼베가 두 사람의 발을 가리킨다. 한 사람이 삼베를 걷으며 칼을 치켜든다."
+    ]
+  },
+  {
+    "id": "enc_desert_false_well",
+    "kind": "combat",
+    "minDanger": 5,
+    "maxDanger": 7,
+    "weight": 0.5,
+    "enemyId": "cult_scout",
+    "reinforcements": ["sand_bandit"],
+    "terrains": ["사막"],
+    "faction": "jeogyeom",
+    "text": [
+      "우물을 알리던 깃발 아래 마실 물이 없다. 적염교 척후의 눈짓에 마적이 창을 든다.",
+      "모래 둔덕 너머에서 마른 밧줄을 내려뜨린다. 그 줄을 밟고 있던 두 사내가 길목으로 움직인다.",
+      "물지게를 내려놓으려던 사내가 손을 멈춘다. 뒤편의 척후가 옷자락 밑에 감춘 침을 꺼낸다."
+    ]
+  },
+  {
+    "id": "enc_desert_red_lanterns",
+    "kind": "combat",
+    "minDanger": 7,
+    "maxDanger": 9,
+    "weight": 0.66,
+    "enemyId": "flame_priest",
+    "reinforcements": ["cult_scout", "camel_thief"],
+    "terrains": ["사막"],
+    "faction": "jeogyeom",
+    "text": [
+      "꺼져 가는 붉은 등불 사이로 화공 사제가 일어난다. 척후가 양옆의 모래 그림자를 불러 낸다.",
+      "바람막이 천 아래 향 냄새가 짙다. 사제가 손을 들자 척후와 가죽 짐을 멘 자가 앞을 막는다.",
+      "모래에 빛이 낮게 번진다. 붉은 등을 지키던 무리 가운데 도를 든 사제가 앞으로 나온다."
+    ]
+  },
+  {
+    "id": "enc_desert_saber_column",
+    "kind": "combat",
+    "minDanger": 8,
+    "maxDanger": 10,
+    "weight": 0.84,
+    "enemyId": "desert_warlord",
+    "reinforcements": ["whirling_saber", "dune_caravan_deserter"],
+    "terrains": ["사막"],
+    "text": [
+      "사막의 왕을 앞세운 무리가 모랫등을 넘는다. 뒤따르는 도객과 창잡이가 발자국을 넓혀 간다.",
+      "모래먼지 사이로 도의 날이 먼저 보인다. 낮은 비탈을 따라 호위들이 차례로 얼굴을 드러낸다.",
+      "낡은 상단의 표기가 베여 있다. 그 자리를 밟은 자들이 왕을 가운데 두고 병기를 든다."
+    ]
   }
 ]

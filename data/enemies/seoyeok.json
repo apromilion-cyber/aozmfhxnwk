@@ -172,6 +172,33 @@
     "artStage": 6,
     "exp": 78,
     "silver": [16, 46],
-    "gear": ["nine_ring_saber", "chain_vest"]
+    "gear": ["nine_ring_saber", "chain_vest"],
+    "phases": [
+      {
+        "hpAtMost": 45,
+        "arts": ["banwol_do"],
+        "special": {
+          "artId": "paewang_do",
+          "powerMultiplier": 1.16
+        }
+      }
+    ]
+  },
+  {
+    "id": "dune_caravan_deserter",
+    "name": "모래길 이탈병",
+    "description": "상단을 버리고 짐길에 남은 호위. 갈고리창 끝에 짐을 묶던 끈이 달려 있다.",
+    "stats": {
+      "str": 5,
+      "agi": 4,
+      "con": 4,
+      "wis": 4
+    },
+    "hp": 42,
+    "internalEnergy": 8,
+    "arts": ["caravan_hook_spear", "porter_rock_palm"],
+    "artStage": 2,
+    "exp": 8,
+    "silver": [1, 5]
   }
 ]
