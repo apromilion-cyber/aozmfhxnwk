@@ -153,6 +153,13 @@ M14부터 권역별 콘텐츠는 폴더로 나눈다: `data/enemies/<권역>.jso
 - 칸: `id` · `name` · `text`(한 줄 설명) · `cost`(금고 은자) · `effects`(모두 선택, 지은 시설마다 더함): `trainExp`(`경영 수련` 수위 +) · `missionOdds`(임무 성공률 +, 0~1, 합쳐도 최대 95%) · `income`(주 정산 수입 +냥) · `wage`(문도 한 명 녹봉 −냥, 0 아래로 안 내려감) · `maxMembers`(정원 +). 다른 칸은 스키마가 거부한다.
 - 지은 시설 id는 세이브의 `ownSect.facilities`에 남으므로 id를 바꾸지 않는다. 화면 번호는 데이터 순서라 새 시설은 파일 끝에 더한다.
 
+### 3.2.7.2 인물 원형 (`archetypes`, 2026-12)
+
+강호 인물에게 붙는 원형. `data/archetypes.json`(또는 `data/archetypes/*.json`). 비어 있으면 모든 인물이 공용 인사·기본 보수.
+
+- 칸: `id` · `name`(인물 목록 꼬리표) · `honor`(협의 범위 `[min, max]`, −1~1) · `wage`(동료 착수금·자정 보수 배율, 0.5~2) · `greetFriendly`·`greetNeutral`(호의·보통 인사, 각 3변주 이상, `{name}`). 적대 인사는 `world-text.json`의 공용 `greetHostile`.
+- 인물의 협의가 범위에 드는 원형 중 시드·인물 id 해시로 하나를 고른다. 상태에 저장하지 않으므로 원형을 더하거나 범위를 고치면 진행 중인 생애의 인물 원형도 바뀐다. 원형들의 범위가 −1~1을 빈틈없이 덮게 한다(`tests/npc-archetypes.test.ts`).
+
 ### 3.2.8 장기 사건 아크 (`arcs`, M18.4)
 
 두 성향 진영 사이에서 몇 주에 걸쳐 진행되는 큰 사건. `data/arcs.json`(또는 `data/arcs/*.json`).

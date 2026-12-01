@@ -50,6 +50,7 @@ import topics1 from '../../data/topics/m17.json' with { type: 'json' };
 import missions0 from '../../data/missions.json' with { type: 'json' };
 import missions1 from '../../data/missions/m18.json' with { type: 'json' };
 import facilities0 from '../../data/facilities.json' with { type: 'json' };
+import archetypes0 from '../../data/archetypes.json' with { type: 'json' };
 import arcs0 from '../../data/arcs.json' with { type: 'json' };
 import arcs1 from '../../data/arcs/m18.json' with { type: 'json' };
 import arcs2 from '../../data/arcs/m19.json' with { type: 'json' };
@@ -81,6 +82,7 @@ export const rawContent: Record<string, unknown> = {
   topics: [...topics0, ...topics1],
   missions: [...missions0, ...missions1],
   facilities: facilities0,
+  archetypes: archetypes0,
   arcs: [...arcs0, ...arcs1, ...arcs2],
   legacy: legacy0,
   tutorial: tutorial0,

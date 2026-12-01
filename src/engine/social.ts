@@ -7,7 +7,14 @@ import { isCompanion } from './companions.js';
 import { gainInsight } from './growth.js';
 import { remember } from './bonds.js';
 import type { Ctx } from './context.js';
-import { NPC_GRUDGE_THRESHOLD, npcLabel, npcRealmIndex, npcsHere, npcWeapon } from './npc.js';
+import {
+  NPC_GRUDGE_THRESHOLD,
+  npcArchetype,
+  npcLabel,
+  npcRealmIndex,
+  npcsHere,
+  npcWeapon,
+} from './npc.js';
 import { isHostileFaction, repLabel } from './reputation.js';
 import type { GameState, Npc } from './state.js';
 
@@ -25,7 +32,8 @@ export function npcListLines(s: GameState, c: Content): string[] {
         c.balance.companionsEnabled && s.player.companions.some((member) => member.npcId === n.id)
           ? ' · 동행 중'
           : '';
-      return `  ${i + 1}. ${npcLabel(n, c)} · ${realm}${weapon ? ` · ${weapon}` : ''}${master}${ally}${n.met ? ` · 관계 ${repLabel(n.relation)}` : ''}`;
+      const kind = npcArchetype(s.seed, n, c);
+      return `  ${i + 1}. ${npcLabel(n, c)}${kind ? ` · ${kind.name}` : ''} · ${realm}${weapon ? ` · ${weapon}` : ''}${master}${ally}${n.met ? ` · 관계 ${repLabel(n.relation)}` : ''}`;
     }),
   ];
 }
@@ -48,7 +56,13 @@ export function talk(ctx: Ctx, index: number, topic?: TalkTopic): void {
     if (npc.temper > 0.4) startNpcFight(ctx, npc, 'brawl');
     return;
   }
-  ctx.say(ctx.worldText(mood >= 20 ? 'greetFriendly' : 'greetNeutral', { name: npc.name }));
+  const kind = npcArchetype(ctx.s.seed, npc, ctx.c);
+  const greet = mood >= 20 ? 'greetFriendly' : 'greetNeutral';
+  ctx.say(
+    kind
+      ? ctx.pickText(kind[greet], { name: npc.name }, `archetype.${kind.id}.${greet}`)
+      : ctx.worldText(greet, { name: npc.name }),
+  );
 
   const before = npc.relation;
   npc.relation = clamp(npc.relation + (npc.relation < 30 ? 6 : 2));

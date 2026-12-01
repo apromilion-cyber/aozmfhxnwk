@@ -1,7 +1,7 @@
 /** 동행 계약, 일일 보수와 이탈, 전투에서의 영구 사망. */
 import type { Content } from '../content/schema.js';
 import type { Ctx } from './context.js';
-import { NPC_GRUDGE_THRESHOLD, npcLabel, npcsHere } from './npc.js';
+import { NPC_GRUDGE_THRESHOLD, archetypeWage, npcLabel, npcsHere } from './npc.js';
 import { isHostileFaction } from './reputation.js';
 import { MAX_COMPANIONS, type FighterState, type GameState, type Npc } from './state.js';
 
@@ -24,8 +24,15 @@ export function isCompanion(ctx: { s: GameState; c: Content }, npcId: string): b
 
 /** M17.4: 배우자는 착수금·보수 없이 동행한다 */
 const isSpouse = (ctx: Ctx, npcId: string): boolean => ctx.s.player.spouse?.npcId === npcId;
+/** 2026-12: 착수금·자정 보수는 인물 원형의 배율을 따른다 */
 const hireFee = (ctx: Ctx, npc: Npc): number =>
-  isSpouse(ctx, npc.id) ? 0 : ctx.c.balance.companions.hireFee;
+  isSpouse(ctx, npc.id)
+    ? 0
+    : Math.round(ctx.c.balance.companions.hireFee * archetypeWage(ctx.s.seed, npc, ctx.c));
+const dailyWage = (ctx: Ctx, npc: Npc): number =>
+  isSpouse(ctx, npc.id)
+    ? 0
+    : Math.round(ctx.c.balance.companions.dailyWage * archetypeWage(ctx.s.seed, npc, ctx.c));
 
 function opposedVirtue(ctx: Ctx, npc: Npc): boolean {
   const { opposedVirtue: virtue, opposedHonor: honor } = ctx.c.balance.companions;
@@ -79,7 +86,7 @@ function blockText(ctx: Ctx, npc: Npc): string {
     case 'grudge':
       return '원한을 품은 인물이라 동행을 청할 수 없다.';
     case 'silver':
-      return `착수금 ${b.hireFee}냥이 필요하다.`;
+      return `착수금 ${hireFee(ctx, npc)}냥이 필요하다.`;
     case 'affinity':
       return `호감 ${npc.relation}/${b.minRelation}. 대화로 친분을 쌓을 수 있다.`;
     case null:
@@ -87,10 +94,13 @@ function blockText(ctx: Ctx, npc: Npc): string {
   }
 }
 
-function terms(ctx: Ctx): string[] {
+function terms(ctx: Ctx, npc?: Npc): string[] {
   const b = ctx.c.balance.companions;
+  const pay = npc
+    ? `착수금 ${hireFee(ctx, npc)}냥 · 자정마다 보수 ${dailyWage(ctx, npc)}냥`
+    : `착수금 기본 ${b.hireFee}냥 · 자정마다 1명당 보수 기본 ${b.dailyWage}냥(인물 원형에 따라 다름)`;
   return [
-    `착수금 ${b.hireFee}냥 · 자정마다 1명당 보수 ${b.dailyWage}냥 · 처음 충성도 ${b.startingLoyalty}.`,
+    `${pay} · 처음 충성도 ${b.startingLoyalty}.`,
     `호감 ${b.minRelation} 이상 · 소속 세력의 평판 ${b.minFactionRep} 이상.`,
     `내 성향이 ±${b.opposedVirtue}에 이르고 상대가 반대쪽(성향 강도 ${b.opposedHonor * 100} 이상)이면 충돌한다.`,
     `보수를 못 주면 충성도 -${b.unpaidLoss}, 성향이나 평판이 어긋나면 -${b.conflictLoss}. 충성도 0이면 떠난다.`,
@@ -116,7 +126,7 @@ export function recruit(ctx: Ctx, index: number | null, confirm: boolean): void 
     ctx.say(
       `${npcLabel(npc, ctx.c)} · 호감 ${npc.relation}${rep} · 상대 성향 ${(npc.honor * 100).toFixed(1)} · 내 성향 ${ctx.s.player.virtue}.`,
       blockText(ctx, npc),
-      ...terms(ctx),
+      ...terms(ctx, npc),
     );
     return;
   }
@@ -125,17 +135,19 @@ export function recruit(ctx: Ctx, index: number | null, confirm: boolean): void 
   ctx.s.player.silver -= hireFee(ctx, npc);
   ctx.s.player.companions.push({ npcId: npc.id, loyalty: b.startingLoyalty });
   npc.met = true;
-  ctx.say(ctx.worldText('companionJoined', { name: npc.name }), ...terms(ctx));
+  ctx.say(ctx.worldText('companionJoined', { name: npc.name }), ...terms(ctx, npc));
 }
 
 export function companionsCommand(ctx: Ctx): void {
   if (!ctx.c.balance.companionsEnabled) return ctx.say('동료 기능이 꺼져 있다.');
-  const b = ctx.c.balance.companions;
   const companions = ctx.s.player.companions;
   if (!companions.length) return ctx.say('동행하는 이가 없다. 동행으로 영입 조건을 확인한다.');
   ctx.say(
     '동행 중인 인물 · 평상시 작별 [번호]로 동행을 끝낸다.',
-    `다음 자정 보수 총 ${companions.filter((x) => !isSpouse(ctx, x.npcId)).length * b.dailyWage}냥 · 가진 은자 ${ctx.s.player.silver}냥.`,
+    `다음 자정 보수 총 ${companions.reduce((sum, x) => {
+      const npc = ctx.s.npcs.find((n) => n.id === x.npcId && n.alive);
+      return sum + (npc ? dailyWage(ctx, npc) : 0);
+    }, 0)}냥 · 가진 은자 ${ctx.s.player.silver}냥.`,
   );
   companions.forEach(({ npcId, loyalty }, i) => {
     const npc = ctx.s.npcs.find((n) => n.id === npcId && n.alive);
@@ -203,11 +215,11 @@ export function dailyCompanions(ctx: Ctx): void {
       removeCompanion(ctx, ally.npcId);
       continue;
     }
-    const free = isSpouse(ctx, npc.id);
-    const paid = free || p.silver >= b.dailyWage;
-    if (paid && !free) {
-      p.silver -= b.dailyWage;
-      wagesPaid += b.dailyWage;
+    const wage = dailyWage(ctx, npc);
+    const paid = p.silver >= wage;
+    if (paid) {
+      p.silver -= wage;
+      wagesPaid += wage;
     }
     const strain = conflict(ctx, npc);
     const loss = (paid ? 0 : b.unpaidLoss) + (strain ? b.conflictLoss : 0);

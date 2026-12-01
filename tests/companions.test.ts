@@ -11,7 +11,13 @@ import { deserialize, serialize } from '../src/engine/save.js';
 import { step } from '../src/engine/step.js';
 import { dailyTick } from '../src/engine/worldsim.js';
 import { heuristicCommand } from '../src/sim/bot.js';
-import { content, game } from './helpers/fixtures.js';
+import { content as baseContent, game } from './helpers/fixtures.js';
+
+// 원형 보수 배율(2026-12)은 tests/npc-archetypes.test.ts에서 본다. 여기서는 기본 계약만 보도록 배율 1로 고정
+const content = {
+  ...baseContent,
+  archetypes: baseContent.archetypes.map((a) => ({ ...a, wage: 1 })),
+};
 
 const contract = content.balance.companions;
 const hiringCash = contract.hireFee + 4 * contract.dailyWage + content.balance.innPrice;

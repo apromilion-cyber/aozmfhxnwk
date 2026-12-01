@@ -1,5 +1,5 @@
 import { Rng } from '../core/rng.js';
-import type { Content, Stats } from '../content/schema.js';
+import type { Archetype, Content, Stats } from '../content/schema.js';
 import { GEAR_SLOTS } from '../content/schema.js';
 import { getArt, getFaction, getItem, realmFor } from '../content/lookup.js';
 import { gearStats } from './character.js';
@@ -120,6 +120,25 @@ export function inheritGear(winner: Npc, loser: Npc, c: Content): void {
     else if (getItem(c, winner.gear[i] ?? id).tier < it.tier) winner.gear[i] = id;
   }
   loser.gear = [];
+}
+
+/**
+ * 인물 원형(2026-12): 협의가 범위에 드는 원형 중 시드·id 해시로 하나 (없으면 null). 상태에 두지 않는다 — 협의는 바뀌지 않는다.
+ * shortcut: 원형 데이터를 고치면 진행 중인 생애의 인물 원형도 바뀐다, 문제가 되면 `npc.archetype` 선택 필드로
+ */
+export function npcArchetype(
+  seed: number,
+  npc: Pick<Npc, 'id' | 'honor'>,
+  c: Content,
+): Archetype | null {
+  const fit = c.archetypes.filter((a) => npc.honor >= a.honor[0] && npc.honor <= a.honor[1]);
+  if (!fit.length) return null;
+  return new Rng(Rng.hashSeed(`${seed}:archetype:${npc.id}`)).pick(fit);
+}
+
+/** 동료 착수금·보수 배율 (원형이 없으면 1) */
+export function archetypeWage(seed: number, npc: Pick<Npc, 'id' | 'honor'>, c: Content): number {
+  return npcArchetype(seed, npc, c)?.wage ?? 1;
 }
 
 /** 플레이어와 같은 칸에 있는 살아 있는 NPC */

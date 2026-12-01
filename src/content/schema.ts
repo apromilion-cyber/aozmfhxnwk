@@ -373,6 +373,19 @@ export const FacilitySchema = z.object({
 export type Facility = z.infer<typeof FacilitySchema>;
 export type FacilityEffect = keyof Facility['effects'];
 
+/** 인물 원형(2026-12): 인물의 협의가 범위에 들면 시드·id 해시로 하나를 붙인다. 말씨(인사)와 동료 착수금·보수 배율 */
+export const ArchetypeSchema = z
+  .object({
+    id: Id,
+    name: z.string().min(1),
+    honor: z.tuple([z.number().min(-1).max(1), z.number().min(-1).max(1)]),
+    wage: z.number().min(0.5).max(2),
+    greetFriendly: Texts,
+    greetNeutral: Texts,
+  })
+  .refine((a) => a.honor[0] <= a.honor[1], { message: '협의 범위는 min ≤ max' });
+export type Archetype = z.infer<typeof ArchetypeSchema>;
+
 /** M18.4 장기 사건 아크: 두 성향 진영 사이에서 단계별로 진행되는 큰 사건 */
 export const ArcStageSchema = z.object({
   name: z.string().min(1),
@@ -1181,6 +1194,7 @@ export const ContentSchema = z.object({
     }),
   missions: z.array(MissionSchema).min(1),
   facilities: z.array(FacilitySchema),
+  archetypes: z.array(ArchetypeSchema),
   arcs: z.array(ArcSchema),
   legacy: LegacyContentSchema,
   tutorial: z.array(TutorialTipSchema),
