@@ -8,6 +8,9 @@ import { step } from '../src/engine/step.js';
 import { content, game } from './helpers/fixtures.js';
 
 const contract = content.balance.companions;
+// 꼬리표·인사·배율 테스트는 표본 셋만 고른 콘텐츠로 본다(볼륨이 늘면 같은 협의에 원형이 여럿)
+const SAMPLE = ['gallant', 'drifter', 'thug'];
+const sample = { ...content, archetypes: content.archetypes.filter((a) => SAMPLE.includes(a.id)) };
 const byId = (id: string) => content.archetypes.find((a) => a.id === id)!;
 
 function meeting(honor: number) {
@@ -56,13 +59,13 @@ describe('인물 원형', () => {
 
   it('인물 목록에 원형 이름을 붙인다', () => {
     const { s, npc } = meeting(0.8);
-    expect(npcListLines(s, content).join('\n')).toContain(`${npc.name} · 협객`);
+    expect(npcListLines(s, sample).join('\n')).toContain(`${npc.name} · 협객`);
   });
 
   it('대화 인사는 원형의 말씨를 쓴다', () => {
     const { s, npc, index } = meeting(-0.8);
     s.player.virtue = 0;
-    const out = step(s, parseCommand(`대화 ${index + 1}`)!, content).messages.join('\n');
+    const out = step(s, parseCommand(`대화 ${index + 1}`)!, sample).messages.join('\n');
     const lines = byId('thug').greetNeutral.map((t) =>
       (t as string).replace('{name}이(가)', '').trim().slice(0, 6),
     );
@@ -78,13 +81,28 @@ describe('인물 원형', () => {
     s.player.virtue = 0;
     const fee = Math.round(contract.hireFee * byId('thug').wage);
     const wage = Math.round(contract.dailyWage * byId('thug').wage);
-    const preview = step(s, parseCommand(`동행 ${index + 1}`)!, content).messages.join('\n');
+    const preview = step(s, parseCommand(`동행 ${index + 1}`)!, sample).messages.join('\n');
     expect(preview).toContain(`착수금 ${fee}냥`);
-    const hired = step(s, parseCommand(`동행 ${index + 1} 확정`)!, content).state;
+    const hired = step(s, parseCommand(`동행 ${index + 1} 확정`)!, sample).state;
     expect(hired.player.silver).toBe(500 - fee);
     expect(hired.player.companions.map((x) => x.npcId)).toContain(npc.id);
-    const ctx = new Ctx(hired, content);
+    const ctx = new Ctx(hired, sample);
     dailyCompanions(ctx);
     expect(ctx.s.player.silver).toBe(500 - fee - wage);
+  });
+
+  it('볼륨: 원형 25, 어느 협의에도 셋 이상, 인사 각 3변주', () => {
+    expect(content.archetypes).toHaveLength(25);
+    expect(new Set(content.archetypes.map((a) => a.id)).size).toBe(25);
+    for (let h = -1; h <= 1.0001; h += 0.05) {
+      const fit = content.archetypes.filter(
+        (a) => h >= a.honor[0] - 1e-9 && h <= a.honor[1] + 1e-9,
+      );
+      expect(fit.length, `협의 ${h}`).toBeGreaterThanOrEqual(3);
+    }
+    for (const a of content.archetypes) {
+      expect(a.greetFriendly.length, a.id).toBeGreaterThanOrEqual(3);
+      expect(a.greetNeutral.length, a.id).toBeGreaterThanOrEqual(3);
+    }
   });
 });
