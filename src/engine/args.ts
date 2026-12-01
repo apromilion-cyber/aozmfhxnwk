@@ -11,6 +11,7 @@ import { creationOptions } from './create.js';
 import { routesFrom } from './travel.js';
 import { attackArts } from './character.js';
 import { npcsHere } from './npc.js';
+import { dialogueTopics } from './dialogue.js';
 
 /**
  * 번호 인자를 받는 명령에서, 번호 대신 쓸 수 있는 이름 목록 (번호 순).
@@ -20,6 +21,7 @@ export function argOptions(s: GameState, raw: Content, type: Command['type']): s
   const c = contentFor(s, raw);
   const p = s.player;
   switch (type) {
+    case 'talk':
     case 'recruit':
       return npcsHere(s).map((npc) => npc.name);
     case 'dismiss':
@@ -63,6 +65,15 @@ export function argOptions(s: GameState, raw: Content, type: Command['type']): s
 
 const verbType = (verb: string): Command['type'] | null => parseCommand(verb)?.type ?? null;
 
+function dialogueArgIndex(names: readonly string[], token: string): number {
+  if (/^\d+$/.test(token)) return Number(token) - 1;
+  const needle = token.toLowerCase();
+  const matches = names.map((name, index) => ({ name: name.toLowerCase(), index }));
+  const exact = matches.filter(({ name }) => name === needle);
+  const found = exact.length ? exact : matches.filter(({ name }) => name.startsWith(needle));
+  return found.length === 1 ? (found[0]?.index ?? -1) : -1;
+}
+
 /** Tab 자동완성: "수련 삼" → ["수련 삼재검"]. 인자 단계가 아니면 빈 배열. */
 export function completeArg(s: GameState, c: Content, line: string): string[] {
   const m = /^(\s*\S+\s+)(.*)$/.exec(line);
@@ -70,6 +81,25 @@ export function completeArg(s: GameState, c: Content, line: string): string[] {
   const [, head = '', partial = ''] = m;
   const type = verbType(head.trim());
   if (!type) return [];
+  const dialogue = type === 'talk' ? /^(.*\S)(\s+)(\S*)$/.exec(partial) : null;
+  if (dialogue) {
+    const [, person = '', gap = '', topicPrefix = ''] = dialogue;
+    const here = npcsHere(s);
+    const npc =
+      here[
+        dialogueArgIndex(
+          here.map(({ name }) => name),
+          person,
+        )
+      ];
+    if (npc) {
+      const topics = dialogueTopics(npc, c)
+        .map(({ name }) => name)
+        .filter((name) => name.toLowerCase().startsWith(topicPrefix.toLowerCase()))
+        .map((name) => `${head}${person}${gap}${name}`);
+      if (topics.length) return topics;
+    }
+  }
   const hits = [...new Set(argOptions(s, c, type))].filter((n) => n && n.startsWith(partial));
   return hits.map((n) => head + n);
 }
@@ -85,6 +115,25 @@ export function resolveArgName(s: GameState, c: Content, line: string): string {
   if (/^\d+$/.test(arg)) return line;
   const type = verbType(verb);
   if (!type || type === 'unequip') return line;
+  if (type === 'talk') {
+    const here = npcsHere(s);
+    const names = here.map(({ name }) => name);
+    const fullName = dialogueArgIndex(names, arg);
+    if (fullName >= 0 && here[fullName]) return `${verb} ${fullName + 1}`;
+    const parts = /^(.*\S)\s+(\S+)$/.exec(arg);
+    if (!parts) return line;
+    const [, person = '', topic = ''] = parts;
+    const npcIndex = dialogueArgIndex(names, person);
+    const npc = here[npcIndex];
+    if (!npc) return line;
+    const topicIndex = dialogueArgIndex(
+      dialogueTopics(npc, c).map(({ name }) => name),
+      topic,
+    );
+    return topicIndex >= 0
+      ? `${verb} ${npcIndex + 1} ${topicIndex + 1}`
+      : `${verb} ${npcIndex + 1} ${topic}`;
+  }
   const names = argOptions(s, c, type);
   const recruitConfirm = type === 'recruit' ? /^(.*)\s+(확정|y|yes|confirm)$/i.exec(arg) : null;
   const name = recruitConfirm?.[1] ?? arg;

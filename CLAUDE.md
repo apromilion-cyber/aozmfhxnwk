@@ -52,6 +52,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **고수 패턴(M16.5)** `enemy-pattern.ts`가 적 스냅샷의 `phases`로 기혈별 초식을 고른다. 큰 초식은 출혈 정산 뒤 예고하고, 해당 라운드에만 펼친다. 예고 단계와 라운드는 전투의 선택 필드 `enemies[].special`에 남긴다.
 - **인연과 가문 상태(M17.1)** `state-relationships.ts`가 이번 생애의 `relationships`와 `player.kinship`·`player.disciples` 스키마를 정의한다. 결산은 가족과 제자 기록을 생애별로 보존한다. 세이브 v13·계승 기록 v4.
 - **은원(M17.2)** `relationships.ts`는 서신 전달과 인물 처치의 은원을 기록하고 일일 틱에서 지인에게 전한다. `relationship-events.ts`는 전해 들은 인물의 방문 기연을 열고, `일지`는 출처·당사자·전달자를 보여 준다.
+- **대화 화제(M17.3)** `dialogue.ts`가 `data/dialogue.json`의 소문·부탁·비밀을 처리한다. `args.ts`가 인물과 화제의 번호·이름을 같은 순서로 해석한다. 부탁은 기존 서신 의뢰의 기한과 한도를 쓰고, 완수하면 부탁한 인물의 은혜로 기록한다.
 - **장비:** 아이템 `kind`(consumable·weapon·armor·trinket)·`tier`(1~5)·`shop`·`gear`. 착용은 `player.equipment`, 효과는 `character.ts`가 반영해 `resolveAttack`의 `bonus`/`armor`로 들어간다. 진열·전리품·판매는 `equipment.ts`.
 - **무공서·기연·문파:** `manuals.ts`(비급·노점·감정) · `fortune.ts`(기연, 노드·선택지는 `data/fortunes.json`, 참조는 로더가 검증) · `sect.ts`(입문·전수·과제·파문).
 - **계승·엔딩:** `legacy.ts`(계승 기록 스키마·변환·생애 결산. `legacy-unlock.ts` 해금 · `legacy-setup.ts` 전생 기억·후손·`buildSetup` · `legacy-view.ts` 연대기·계보를 재수출) · `ending.ts`(은거·창파·엔딩 판정) · `legends.ts`(전생 전설·무덤·노마두). 계승 기록(`Legacy`)은 세이브와 별개 파일(`saves/legacy.json`, `ui/storage.ts`)이며 생애 사이에만 바뀐다. 데이터는 `data/legacy.json`.

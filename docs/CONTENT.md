@@ -23,7 +23,7 @@
 
 ## 2. 파일 위치 — 하나로, 또는 폴더로 나눠서
 
-목록형 콘텐츠(`martial-arts`·`regions`·`zones`·`backgrounds`·`realms`·`enemies`·`encounters`·`factions`·`items`·`manuals`·`fortunes`·`delves`·`landmarks`·`tutorial`)는 둘 중 하나, 또는 둘 다로 둘 수 있다.
+목록형 콘텐츠(`martial-arts`·`regions`·`zones`·`backgrounds`·`realms`·`enemies`·`encounters`·`factions`·`items`·`manuals`·`fortunes`·`dialogue`·`delves`·`landmarks`·`tutorial`)는 둘 중 하나, 또는 둘 다로 둘 수 있다.
 
 - `data/enemies.json` 한 파일
 - `data/enemies/<아무 이름>.json` 여러 파일 (각 파일은 배열). 권역이나 세력별로 나누면 좋다. 예: `data/enemies/north-sea.json`
@@ -149,6 +149,14 @@ M14부터 권역별 콘텐츠는 폴더로 나눈다: `data/enemies/<권역>.jso
 - 연작 기연은 앞 기연의 결과 `flag`를 뒤 기연의 `requiresFlag`로 잇는다.
 - 은원 방문 기연은 `relationship`에 `kind`(`favor` 또는 `grudge`)와 `minStrength`를 둔다. 인물이 전해 들은 은원이 강도·지형·위험도 조건을 충족할 때만 열린다. 돌려 쓸 기연은 `once: false`로 둔다. 같은 은원에서는 한 번만 열린다.
 - `data/fortunes/relationships.json`의 `{visitor}`는 찾아온 사람, `{origin}`은 은원의 당사자다. 선택 결과에 `combatVisitor: true`를 쓰면 찾아온 인물과 싸우며 `winGoto`로 이야기를 이을 수 있다.
+
+### 3.3.1 대화 화제 (`dialogue`)
+
+`name`은 띄어쓰기 없는 고유한 이름이며 번호는 데이터 순서에서 그 인물에게 해당하는 화제만 세어 붙인다. `factions`를 넣으면 지정한 세력의 인물에게만 보인다. `minRelation`과 선택 필드 `minHonor`를 충족하면 `reply`, 그 밖에는 `guarded`의 변주를 쓴다.
+
+- `rumor`는 최근 강호 소문을 인용한다. 대사에서 `hasRumor`로 소문 유무를 판별할 수 있다.
+- `secret`의 `{art}`는 인물의 주무공이며 `{destination}`은 다음 거처 이름이다. 거처가 없으면 빈 문자열을 쓴다.
+- `request`의 `request`에는 서신 제목 `title`, 목적지까지의 걸음 수 상한 `range`, 보수 `silver`·`fame`, 변주 `unavailable`·`repeated`를 넣는다. 수락 대사의 `{destination}`은 같은 권역에서 가장 가까운 배달 마을이다. 모든 종류에서 `{name}`과 `relation`·`honor`를 쓸 수 있다.
 
 ### 3.4 무공·비급 (`martial-arts`, `manuals`)
 

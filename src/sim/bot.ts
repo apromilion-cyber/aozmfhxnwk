@@ -576,6 +576,7 @@ export function randomCommand(rng: Rng): Command {
     case 12:
       return rng.pick<Command>([
         { type: 'talk', index: rng.int(-1, 3) },
+        { type: 'talk', index: rng.int(-1, 3), topic: rng.int(-1, 4) },
         { type: 'apprentice', index: rng.int(-1, 3) },
         { type: 'master' },
         { type: 'recruit', index: rng.int(-1, 3), confirm: rng.chance(0.5) },

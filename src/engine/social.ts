@@ -4,6 +4,7 @@ import { startCombat } from './combat.js';
 import { isCompanion } from './companions.js';
 import { gainInsight } from './growth.js';
 import type { Ctx } from './context.js';
+import { dialogueMenu, dialogueTopics, discuss } from './dialogue.js';
 import {
   NPC_GRUDGE_THRESHOLD,
   npcFoe,
@@ -20,7 +21,7 @@ export function npcListLines(s: GameState, c: Content): string[] {
   if (here.length === 0) return [];
   const actions = c.balance.companionsEnabled ? ' · 동행 [번호]' : '';
   return [
-    `이곳의 인물 (대화 [번호] · 도전 [번호] · 사사 [번호]${actions})`,
+    `이곳의 인물 (대화 [번호] [화제 선택] · 도전 [번호] · 사사 [번호]${actions})`,
     ...here.slice(0, 8).map((n, i) => {
       const realm = c.realms[npcRealmIndex(n, c)]?.name ?? '';
       const weapon = npcWeapon(n, c);
@@ -37,9 +38,13 @@ export function npcListLines(s: GameState, c: Content): string[] {
 const clamp = (v: number) => Math.max(-100, Math.min(100, Math.round(v)));
 
 /** 대화: 관계를 쌓고 소문을 듣는다. 관계가 깊어지면 한 수 가르침을 받는다. */
-export function talk(ctx: Ctx, index: number): void {
+export function talk(ctx: Ctx, index: number, topicIndex?: number): void {
   const npc = npcsHere(ctx.s)[index];
   if (!npc) return ctx.say('그런 사람은 없다.');
+  const topics = dialogueTopics(npc, ctx.c);
+  const topic = topicIndex === undefined ? undefined : topics[topicIndex];
+  if (topicIndex !== undefined && !topic)
+    return ctx.say('그런 화제는 없다.', ...dialogueMenu(topics));
   npc.met = true;
   const factionRep = ctx.s.factions.find((f) => f.id === npc.factionId)?.playerRep ?? 0;
   const mood = npc.relation + factionRep / 2 + ctx.s.player.virtue * npc.honor * 0.3;
@@ -52,6 +57,7 @@ export function talk(ctx: Ctx, index: number): void {
     if (npc.temper > 0.4) startCombat(ctx, npcFoe(npc, ctx.c));
     return;
   }
+  if (topic) return discuss(ctx, npc, topic);
   ctx.say(ctx.worldText(mood >= 20 ? 'greetFriendly' : 'greetNeutral', { name: npc.name }));
 
   const before = npc.relation;
@@ -67,6 +73,7 @@ export function talk(ctx: Ctx, index: number): void {
     gainInsight(ctx, 4, 'talk');
     ctx.say(`${npc.name}이(가) 무리(武理) 한 자락을 일러 준다. (깨달음 +4)`);
   }
+  ctx.say(...dialogueMenu(topics));
   ctx.s.tick += 1;
 }
 

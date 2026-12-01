@@ -39,10 +39,15 @@ function remember(ctx: Ctx, npc: Npc, sourceId: Source): void {
   });
 }
 
-/** 평상시의 서신 전달은 도착지 가까이에 있는 의뢰 세력의 인물이 기억한다. */
+/** 서신을 부탁한 인물이나 도착지 가까이에 있는 의뢰 세력의 인물이 기억한다. */
 export function rememberDelivery(ctx: Ctx, quest: Quest): void {
   if (!ctx.c.balance.relationshipsEnabled || quest.kind !== 'delivery' || quest.eventId !== null)
     return;
+  if (quest.requesterNpcId) {
+    const requester = ctx.s.npcs.find((npc) => npc.id === quest.requesterNpcId && npc.alive);
+    if (requester) remember(ctx, requester, 'delivery');
+    return;
+  }
   const p = ctx.s.player;
   const { deliveryRange } = ctx.c.balance.relationships;
   const recipient = ctx.s.npcs

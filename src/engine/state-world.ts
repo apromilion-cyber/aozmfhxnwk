@@ -67,6 +67,7 @@ export const NpcSchema = z.object({
   goalDays: z.number().int().min(0),
   relation: z.number().int().min(-100).max(100), // 플레이어에 대한 감정
   met: z.boolean(),
+  requestedTopics: z.array(z.string()).optional(), // 이 인물이 이미 맡긴 부탁의 화제 id
   gear: z.array(z.string()), // 차고 다니는 장비 (아이템 id, 자리마다 하나)
 });
 export type Npc = z.infer<typeof NpcSchema>;

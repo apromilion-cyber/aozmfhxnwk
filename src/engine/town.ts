@@ -5,7 +5,7 @@ import type { Ctx } from './context.js';
 import { applyEffects } from './effects.js';
 import { equip, isGear, itemTag, noteGear, sell, sellPrice, shopStock } from './equipment.js';
 import { healInjury } from './injury.js';
-import { deliveryDays } from './quests.js';
+import { acceptedQuestLine, takeQuest } from './quests.js';
 import { freshRumors } from './rumor.js';
 import { relationshipJournalLines } from './relationships.js';
 
@@ -139,20 +139,13 @@ export function board(ctx: Ctx): void {
 export function accept(ctx: Ctx, index: number): void {
   const town = currentTown(ctx);
   if (!town) return;
-  const p = ctx.s.player;
   const list = ctx.s.questBoard.filter((q) => q.siteId === town.id);
   const q = list[index];
   if (!q) return ctx.say('그런 의뢰는 없다. (의뢰: board)');
-  if (p.quests.length >= ctx.c.balance.maxActiveQuests) {
-    return ctx.say(`한 번에 맡을 수 있는 의뢰는 ${ctx.c.balance.maxActiveQuests}개까지다.`);
-  }
+  const taken = takeQuest(ctx, q);
+  if (!taken) return;
   ctx.s.questBoard = ctx.s.questBoard.filter((x) => x.id !== q.id);
-  const taken = { ...q };
-  if (q.kind === 'delivery') taken.deadlineDay = ctx.s.day + deliveryDays(ctx, q);
-  p.quests.push(taken);
-  ctx.say(
-    `의뢰를 맡았다: ${q.title}${taken.deadlineDay !== null ? ` (기한 ${taken.deadlineDay + 1}일째까지)` : ''}`,
-  );
+  ctx.say(acceptedQuestLine(taken));
 }
 
 export function journal(ctx: Ctx): void {

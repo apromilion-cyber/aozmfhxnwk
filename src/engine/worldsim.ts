@@ -266,7 +266,9 @@ function respawn(ctx: Ctx): void {
   }
   // 죽은 NPC를 정리할 때 의뢰와 인연이 가리키는 인물은 남겨 id가 재사용되지 않게 한다.
   if (s.npcs.length > ctx.c.balance.npcCount * 2) {
-    const keep = new Set([...s.player.quests, ...s.questBoard].map((q) => q.targetNpcId));
+    const keep = new Set(
+      [...s.player.quests, ...s.questBoard].flatMap((q) => [q.targetNpcId, q.requesterNpcId]),
+    );
     const { master, kinship, disciples } = s.player;
     if (master) keep.add(master.npcId).add(master.enemyNpcId);
     if (kinship.spouse) keep.add(kinship.spouse.npcId);

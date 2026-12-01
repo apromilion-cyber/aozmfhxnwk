@@ -414,6 +414,33 @@ export const FortuneSchema = z.object({
 });
 export type Fortune = z.infer<typeof FortuneSchema>;
 
+const DialogueTopicBase = z.object({
+  id: Id,
+  name: z.string().regex(/^[^\s\d][^\s]*$/),
+  factions: z.array(Id).min(1).optional(),
+  minRelation: z.number().int().min(-100).max(100),
+  minHonor: z.number().min(-1).max(1).optional(),
+  reply: Texts,
+  guarded: Texts,
+});
+
+export const DialogueTopicSchema = z.discriminatedUnion('kind', [
+  DialogueTopicBase.extend({ kind: z.literal('rumor') }),
+  DialogueTopicBase.extend({ kind: z.literal('secret') }),
+  DialogueTopicBase.extend({
+    kind: z.literal('request'),
+    request: z.object({
+      title: z.string().min(1),
+      range: z.number().int().positive(),
+      silver: z.number().int().nonnegative(),
+      fame: z.number().int().nonnegative(),
+      unavailable: Texts,
+      repeated: Texts,
+    }),
+  }),
+]);
+export type DialogueTopic = z.infer<typeof DialogueTopicSchema>;
+
 // ── M14.5: 명승 (이름이 정해진 고정 장소) ──
 export const LandmarkSchema = z.object({
   id: Id,
@@ -909,6 +936,7 @@ export const ContentSchema = z.object({
   styleMatchups: z.record(MartialStyle, z.array(MartialStyle)),
   manuals: z.array(ManualSchema),
   fortunes: z.array(FortuneSchema),
+  dialogue: z.array(DialogueTopicSchema).min(1),
   delves: z.array(DelveSchema),
   landmarks: z.array(LandmarkSchema),
   legacy: LegacyContentSchema,

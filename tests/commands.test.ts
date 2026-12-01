@@ -32,6 +32,8 @@ describe('parseCommand', () => {
     ['안내', { type: 'tutorial', on: null }],
     ['대화', { type: 'talk', index: 0 }],
     ['대화 2', { type: 'talk', index: 1 }],
+    ['대화 2 3', { type: 'talk', index: 1, topic: 2 }],
+    ['talk 2 0', { type: 'talk', index: 1, topic: -1 }],
     ['도전', { type: 'challenge', index: null }],
     ['도전 1', { type: 'challenge', index: 0 }],
     ['객잔', { type: 'inn' }],

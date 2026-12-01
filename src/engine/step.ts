@@ -353,7 +353,7 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       useItem(ctx, cmd.index);
       return;
     case 'talk':
-      return talk(ctx, cmd.index);
+      return talk(ctx, cmd.index, cmd.topic);
     case 'recruit':
       return recruit(ctx, cmd.index, cmd.confirm);
     case 'dismiss':

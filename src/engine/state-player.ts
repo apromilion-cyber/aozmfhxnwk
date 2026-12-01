@@ -18,10 +18,11 @@ export type LearnedArt = z.infer<typeof LearnedArtSchema>;
 export const QuestSchema = z.object({
   id: z.string(),
   kind: z.enum(['bounty', 'delivery']),
-  siteId: z.string(), // 의뢰를 건 마을
+  siteId: z.string(), // 의뢰를 건 장소
   title: z.string(),
   targetNpcId: z.string().nullable(), // bounty
   destSiteId: z.string().nullable(), // delivery
+  requesterNpcId: z.string().min(1).optional(), // 대화에서 부탁한 사람
   deadlineDay: z.number().int().nullable(),
   rewardSilver: z.number().int().min(0),
   rewardFame: z.number().int().min(0),

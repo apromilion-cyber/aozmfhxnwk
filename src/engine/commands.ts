@@ -21,7 +21,7 @@ export type Command =
   | { type: 'unequip'; slot: string }
   | { type: 'sell'; index: number | null }
   | { type: 'fortunes' }
-  | { type: 'talk'; index: number }
+  | { type: 'talk'; index: number; topic?: number }
   | { type: 'recruit'; index: number | null; confirm: boolean }
   | { type: 'companions' }
   | { type: 'dismiss'; index: number }
@@ -289,6 +289,12 @@ export function parseCommand(input: string): Command | null {
     case 'dismiss':
       return { type, index: index ?? -1 };
     case 'talk':
+      if (extra) return null;
+      return {
+        type,
+        index: arg ? (index ?? -1) : 0,
+        ...(second && { topic: toIndex(second) ?? -1 }),
+      };
     case 'apprentice':
       return { type, index: arg ? (index ?? -1) : 0 };
     case 'choose':

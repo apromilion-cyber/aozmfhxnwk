@@ -17,6 +17,7 @@ export function parseContent(raw: unknown): Content {
   assertUniqueIds('items', c.items);
   assertUniqueIds('manuals', c.manuals);
   assertUniqueIds('fortunes', c.fortunes);
+  assertUniqueIds('dialogue', c.dialogue);
   assertUniqueIds('tutorial', c.tutorial);
 
   const artIds = new Set(c.martialArts.map((a) => a.id));
@@ -26,6 +27,15 @@ export function parseContent(raw: unknown): Content {
   const ref = (ok: boolean, msg: string) => {
     if (!ok) throw new Error(`[content] 잘못된 참조: ${msg}`);
   };
+
+  const topicNames = new Set<string>();
+  for (const topic of c.dialogue) {
+    const name = topic.name.toLowerCase();
+    ref(!topicNames.has(name), `dialogue.${topic.id}: 중복 화제 이름 ${topic.name}`);
+    topicNames.add(name);
+    for (const faction of topic.factions ?? [])
+      ref(factionIds.has(faction), `dialogue.${topic.id}.factions → ${faction}`);
+  }
 
   ref(artIds.has('bare_hand'), "martialArts 에 'bare_hand' 가 필요합니다");
   checkZones(c, ref);

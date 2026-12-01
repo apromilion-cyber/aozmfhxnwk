@@ -33,6 +33,7 @@ import manuals1 from '../../data/manuals/m15.json' with { type: 'json' };
 import fortunes0 from '../../data/fortunes/core.json' with { type: 'json' };
 import fortunes1 from '../../data/fortunes/landmarks.json' with { type: 'json' };
 import fortunes2 from '../../data/fortunes/relationships.json' with { type: 'json' };
+import dialogue0 from '../../data/dialogue.json' with { type: 'json' };
 import delves0 from '../../data/delves.json' with { type: 'json' };
 import delves1 from '../../data/delves/m14.json' with { type: 'json' };
 import landmarks0 from '../../data/landmarks.json' with { type: 'json' };
@@ -57,6 +58,7 @@ export const rawContent: Record<string, unknown> = {
   styleMatchups: styleMatchups0,
   manuals: [...manuals0, ...manuals1],
   fortunes: [...fortunes0, ...fortunes1, ...fortunes2],
+  dialogue: dialogue0,
   delves: [...delves0, ...delves1],
   landmarks: [...landmarks0, ...landmarks1],
   legacy: legacy0,

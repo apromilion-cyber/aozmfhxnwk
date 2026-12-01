@@ -222,6 +222,25 @@ export function deliveryDays(ctx: Ctx, q: Quest): number {
   return 1 + Math.ceil(steps(from, to) / 6);
 }
 
+/** 게시판과 인물의 부탁이 같은 의뢰 한도와 서신 기한을 사용한다. */
+export function takeQuest(ctx: Ctx, quest: Omit<Quest, 'id'> & { id?: string }): Quest | null {
+  const { quests } = ctx.s.player;
+  const { maxActiveQuests } = ctx.c.balance;
+  if (quests.length >= maxActiveQuests) {
+    ctx.say(`한 번에 맡을 수 있는 의뢰는 ${maxActiveQuests}개까지다.`);
+    return null;
+  }
+  const taken: Quest = { ...quest, id: quest.id ?? nextId(ctx) };
+  if (taken.kind === 'delivery') taken.deadlineDay = ctx.s.day + deliveryDays(ctx, taken);
+  quests.push(taken);
+  return taken;
+}
+
+export function acceptedQuestLine(quest: Quest): string {
+  const deadline = quest.deadlineDay === null ? '' : ` (기한 ${quest.deadlineDay + 1}일째까지)`;
+  return `의뢰를 맡았다: ${quest.title}${deadline}`;
+}
+
 export function completeQuest(ctx: Ctx, q: Quest): void {
   const p = ctx.s.player;
   p.quests = p.quests.filter((x) => x.id !== q.id);
