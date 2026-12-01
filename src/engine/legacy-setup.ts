@@ -2,7 +2,7 @@
 import { LegacyError, type Chronicle, type Legacy } from './legacy.js';
 import { unlockedContent } from './legacy-unlock.js';
 import { type Content, type Stats, type Start } from '../content/schema.js';
-import { getEnding } from '../content/lookup.js';
+import { getEnding, realmIndex } from '../content/lookup.js';
 import { FAMILY_SECT_ID, withCreatedArts } from './family.js';
 import { type CreatedArt, type FamilySect, type Foe } from './state.js';
 
@@ -116,6 +116,8 @@ export interface LifeSetup {
   createdArts: CreatedArt[];
   /** 첫 생애 안내(튜토리얼)를 띄울지. UI 가 정한다. */
   tutorial: boolean;
+  /** 사슬 길: 가문이 이미 넘은 시련 경지 (이번 생애에 벽이 되지 않는다) */
+  openWalls: string[];
   /** M19.1: 이어 가는 강호 (null = 새 강호). year 는 이번 생애의 해 */
   /** timeline: 지난 생애까지의 연표 (M19.3) */
   chronicle: {
@@ -166,6 +168,7 @@ export function emptySetup(): LifeSetup {
     familySect: null,
     createdArts: [],
     tutorial: false,
+    openWalls: [],
     chronicle: null,
   };
 }
@@ -315,10 +318,23 @@ export function buildSetup(
   // 이어 가는 강호에서는 살아남은 제자가 이미 그 강호의 인물이다
   setup.disciples = ch.chronicle ? [] : discipleSeeds(legacy, c);
   setup.createdArts = [...legacy.createdArts];
+  setup.openWalls = familyWalls(legacy, c);
+  const last = legacy.lives.at(-1);
+  if (last) setup.exp += Math.floor(last.exp * c.balance.legacyExpRatio);
 
   const cost = choicesCost(ch, legacy, c);
   if (cost > legacy.points) fail(`계승 포인트가 모자란다 (${cost}/${legacy.points})`);
   return { setup, cost };
+}
+
+/**
+ * 사슬 길: 가문의 생애가 오른 가장 높은 경지까지의 시련 경지 id (오름차순). 데이터에 없는 경지 id 는 무시.
+ * shortcut: 칸(계승 기록) 단위라 다른 혈통도 공유한다, 혈통별로 나눌 때 lineage 로 거른다.
+ */
+export function familyWalls(legacy: Legacy, c: Content): string[] {
+  const known = legacy.lives.filter((l) => c.realms.some((r) => r.id === l.realmId));
+  const top = Math.max(-1, ...known.map((l) => realmIndex(c, l.realmId)));
+  return c.realms.filter((r, i) => r.trial && i <= top).map((r) => r.id);
 }
 
 /** 정의를 만들 가문 문파가 없을 때 스냅샷에서 그 세력을 걷어 낸다 (본산은 없애고 문도는 낭인으로) */

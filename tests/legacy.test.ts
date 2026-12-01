@@ -8,6 +8,7 @@ import {
   defaultChoices,
   emptyLegacy,
   emptySetup,
+  familyWalls,
   heirOption,
   isUnlocked,
   LegacyError,
@@ -298,7 +299,9 @@ describe('새 생애 준비 (buildSetup → newGame)', () => {
     expect(s.player.arts.map((a) => a.id)).toEqual(
       expect.arrayContaining(['ohodan_do', 'samjae_geom', 'taejo_jangkwon']),
     );
-    expect(s.player.exp).toBe(30);
+    expect(s.player.exp).toBe(
+      30 + Math.floor(rich.lives.at(-1)!.exp * content.balance.legacyExpRatio),
+    ); // 특전 + 선대 수위 (사슬 길)
     // 무일푼: 출신 은자는 0, 가문의 유산만 남는다
     expect(s.player.silver).toBe(heirOption(rich, content)!.silver);
     expect(s.player.inventory).toContainEqual({ id: 'wound_salve', qty: 2 });
@@ -434,5 +437,45 @@ describe('계승 메뉴 (UI, 순수)', () => {
     expect(ch).toMatchObject({ startId: 'far_town', startFactionId: null });
     ch = find(/먼 객지/).toggle(ch);
     expect(ch.startId).toBe('hometown');
+  });
+});
+
+describe('사슬 길: 열린 벽과 선대 수위', () => {
+  const choices = defaultChoices(content);
+  const ratio = content.balance.legacyExpRatio;
+
+  it('가문이 오른 시련 경지까지 벽이 열리고 직전 수위의 일부를 물려받는다', () => {
+    const l = legacyOf([life({ realmId: 'super_peak', exp: 1600 })]);
+    expect(familyWalls(l, content)).toEqual(['super_peak']);
+    const { setup } = buildSetup(l, choices, content);
+    expect(setup.openWalls).toEqual(['super_peak']);
+    expect(setup.exp).toBe(Math.floor(1600 * ratio));
+    const s = newGame(5, 'a', 'farmer_son', content, setup);
+    expect(s.player.flags).toContain('wall-open:super_peak');
+    expect(s.player.exp).toBeLessThanOrEqual(1999);
+  });
+
+  it('시련 경지에 닿지 않았거나 모르는 경지면 열린 벽이 없다', () => {
+    expect(familyWalls(legacyOf([life({ realmId: 'peak', exp: 900 })]), content)).toEqual([]);
+    expect(familyWalls(legacyOf([life({ realmId: 'no_such', exp: 900 })]), content)).toEqual([]);
+  });
+
+  it('작은 수위는 내림해 0을 물려받는다', () => {
+    const { setup } = buildSetup(legacyOf([life({ exp: 3 })]), choices, content);
+    expect(setup.exp).toBe(0);
+  });
+
+  it('물려받는 수위는 열린 벽 위 다음 벽에서 멈춘다', () => {
+    const l = legacyOf([life({ realmId: 'super_peak', exp: 9000 })]);
+    const s = newGame(5, 'a', 'farmer_son', content, buildSetup(l, choices, content).setup);
+    expect(s.player.exp).toBe(1999);
+  });
+
+  it('첫 생애는 설정 없이 시작한 것과 같다', () => {
+    const { setup } = buildSetup(emptyLegacy(), choices, content);
+    const a = newGame(5, 'a', 'farmer_son', content, setup);
+    const b = newGame(5, 'a', 'farmer_son', content);
+    expect(a.player).toEqual(b.player);
+    expect(a.world).toEqual(b.world);
   });
 });

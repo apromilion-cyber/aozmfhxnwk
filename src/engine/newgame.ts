@@ -12,7 +12,7 @@ import { noteZone, revealAround } from './explore.js';
 import { emptySetup, type LifeSetup } from './legacy.js';
 import { legendNpcs, placeLegends, spreadLegends } from './legends.js';
 import { discipleNpcs, spreadDisciples } from './disciples.js';
-import { expCap, getArt, getItem, getRegion } from '../content/lookup.js';
+import { expCap, getArt, getItem, getRegion, WALL_OPEN } from '../content/lookup.js';
 import { distance, zoneAt } from '../world/generate.js';
 import { FAMILY_SECT_ID, familyFaction, withStateContent } from './family.js';
 import { addRumor } from './rumor.js';
@@ -223,7 +223,9 @@ function applySetup(state: GameState, c: Content, setup: LifeSetup): void {
   p.insight += setup.insight;
   if (setup.insight > 0) state.record.insightGained.legacy = setup.insight;
   p.fame += setup.fame;
-  p.exp = Math.min(p.exp + setup.exp, expCap(c, p.exp)); // 물려받은 수위도 돌파 시련을 넘지 못한다 (M15)
+  p.flags.push(...setup.openWalls.map((id) => WALL_OPEN + id));
+  // 물려받은 수위도 돌파 시련을 넘지 못한다 (M15), 가문이 연 벽은 빼고 (사슬 길)
+  p.exp = Math.min(p.exp + setup.exp, expCap(c, p.exp, setup.openWalls));
   for (const id of setup.items) {
     getItem(c, id);
     const slot = p.inventory.find((x) => x.id === id);

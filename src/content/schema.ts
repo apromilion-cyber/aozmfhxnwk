@@ -880,6 +880,7 @@ export const BalanceSchema = z.object({
   heirSilverRatio: z.number().min(0).max(1),
   heirSilverCap: z.number().int().min(0),
   heirFameRatio: z.number().min(0).max(1),
+  legacyExpRatio: z.number().min(0).max(1), // 사슬 길: 직전 생애 수위 중 물려받는 비율
   legendMax: z.number().int().min(0), // 다음 생에 전해지는 전설 수
   graveFragments: z.number().int().min(0),
   graveSilver: z.number().int().min(0),
