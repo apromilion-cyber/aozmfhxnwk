@@ -68,7 +68,7 @@
   {
     "id": "harmony",
     "name": "화경",
-    "expRequired": 3000,
+    "expRequired": 2000,
     "statBonus": 6,
     "trial": true,
     "stageBonus": 2,
@@ -104,7 +104,7 @@
   {
     "id": "mystic",
     "name": "현경",
-    "expRequired": 6000,
+    "expRequired": 4000,
     "statBonus": 7,
     "trial": true,
     "stageBonus": 3,
@@ -140,7 +140,7 @@
   {
     "id": "life_death",
     "name": "생사경",
-    "expRequired": 12000,
+    "expRequired": 8000,
     "statBonus": 8,
     "trial": true,
     "stageBonus": 4,

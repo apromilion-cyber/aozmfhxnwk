@@ -30,6 +30,11 @@ describe('경지 8단계 (M15.1)', () => {
     expect(content.balance.realmSafeDanger).toHaveLength(content.realms.length);
   });
 
+  it('화경·현경·생사경 문턱은 2000·4000·8000 (2026-12 판단)', () => {
+    const exp = (id: string) => content.realms.find((r) => r.id === id)!.expRequired;
+    expect([exp('harmony'), exp('mystic'), exp('life_death')]).toEqual([2000, 4000, 8000]);
+  });
+
   it('수위는 돌파 시련 경지의 문턱 바로 아래에서 멈추고, 벽에 막혔다고 한 번만 알린다', () => {
     const ctx = ctxOf(game(1));
     ctx.s.player.exp = wall.expRequired - 50;
