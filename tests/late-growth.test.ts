@@ -24,7 +24,7 @@ describe('후반 성장 (M15.7)', () => {
         passed: ['super_peak'],
         heart: 'toenap_simbeop',
       }),
-      run([peak, peak, peak], { tried: 1, failed: 1 }),
+      run([peak, peak, peak], { tried: 1, failed: 1, passed: ['super_peak'] }),
       run([3, 3, -1], { tried: 1, failed: 1, trialDeath: true, created: 1 }),
       run([2, -1, -1]),
     ];
@@ -36,6 +36,7 @@ describe('후반 성장 (M15.7)', () => {
     ]);
     expect(g.superReached).toBe(0.25);
     expect([g.tried, g.failed, g.deaths]).toEqual([4, 3, 1]);
+    expect(g.fortunePassed).toBe(1); // 폐관 실패뿐인데 벽을 넘은 판 하나
     expect(g.heartUse).toBe(0.25);
     expect(g.hearts).toEqual([['토납심법', 0.25]]);
     expect(g.created).toBe(0.25);
@@ -46,5 +47,6 @@ describe('후반 성장 (M15.7)', () => {
     const md = lateGrowthSection.markdown({ runs: [], chains, long, c: content }).join('\n');
     expect(md).toContain('| 100 | 2 | 100% | 50% |');
     expect(md).toContain('시도의 25%');
+    expect(md).toContain('기연으로 넘은 벽 1번');
   });
 });

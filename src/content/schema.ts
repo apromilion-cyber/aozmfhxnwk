@@ -524,6 +524,8 @@ export const OutcomeSchema = z.object({
   combat: Id.optional(), // 적 id. 이기면 winGoto 로 이어진다
   winGoto: z.string().optional(),
   goto: z.string().optional(),
+  /** 지금 막힌 벽이 이 시련 경지면 넘는다 (아니면 아무 일 없음) */
+  breakWall: Id.optional(),
 });
 export type Outcome = z.infer<typeof OutcomeSchema>;
 
@@ -567,6 +569,8 @@ export const FortuneSchema = z.object({
   landmark: Id.optional(),
   /** M19.4: 이 아크의 이 단계 동안 이동하면 한 번 일어난다 (무작위 후보에서 빠진다) */
   saga: z.object({ arc: Id, stage: z.number().int().min(0) }).optional(),
+  /** 이 시련 경지의 벽에 막혀 있을 때만 일어난다 (관문 기연·비무) */
+  wall: Id.optional(),
   intro: Texts,
   start: z.string(),
   nodes: z.record(z.string(), FortuneNodeSchema),

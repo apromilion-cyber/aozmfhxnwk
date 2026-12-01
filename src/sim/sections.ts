@@ -249,6 +249,8 @@ export interface LateGrowthStats {
   tried: number;
   failed: number;
   deaths: number;
+  /** 기연으로 넘은 벽 (= 넘은 벽 − 폐관 성공) */
+  fortunePassed: number;
   /** 끝에 심법을 운용한 판의 비율과 심법별 비율 */
   heartUse: number;
   hearts: [string, number][];
@@ -289,6 +291,10 @@ export function lateGrowthStats(input: SectionInput): LateGrowthStats {
     tried: all.reduce((a, r) => a + r.growth.tried, 0),
     failed: all.reduce((a, r) => a + r.growth.failed, 0),
     deaths: all.filter((r) => r.growth.trialDeath).length,
+    fortunePassed: all.reduce(
+      (a, r) => a + r.growth.passed.length - (r.growth.tried - r.growth.failed),
+      0,
+    ),
     heartUse: ratio(all.filter((r) => r.growth.heart).length, all.length),
     hearts: Object.entries(hearts)
       .map(([id, n]): [string, number] => [
@@ -314,7 +320,7 @@ export const lateGrowthSection: Section = {
       (x) => `${x.day}일 생존자 절정+ ${pct(x.peakUp)}·초절정+ ${pct(x.superUp)}`,
     );
     return [
-      `후반 성장: ${at.join(' · ')} · 초절정 도달 ${pct(g.superReached)} · 돌파 ${g.tried}번(실패 ${pct(ratio(g.failed, g.tried))}, 실패 사망 ${pct(ratio(g.deaths, g.tried))}) · 심법 ${pct(g.heartUse)} · 자창무공 ${pct(g.created)}`,
+      `후반 성장: ${at.join(' · ')} · 초절정 도달 ${pct(g.superReached)} · 돌파 ${g.tried}번(실패 ${pct(ratio(g.failed, g.tried))}, 실패 사망 ${pct(ratio(g.deaths, g.tried))}) · 기연 돌파 ${g.fortunePassed}번 · 심법 ${pct(g.heartUse)} · 자창무공 ${pct(g.created)}`,
     ];
   },
   markdown: (input) => {
@@ -328,7 +334,7 @@ export const lateGrowthSection: Section = {
       ...g.peakAt.map((x) => `| ${x.day} | ${x.alive} | ${pct(x.peakUp)} | ${pct(x.superUp)} |`),
       '',
       `- 생애 중 초절정 이상에 닿은 판(오래 버티는 봇): ${pct(g.superReached)}`,
-      `- 돌파 시도 ${g.tried}번 · 실패 ${g.failed}번(${pct(ratio(g.failed, g.tried))}) · 돌파하다 죽은 판 ${g.deaths}(시도의 ${pct(ratio(g.deaths, g.tried))})`,
+      `- 돌파 시도 ${g.tried}번 · 실패 ${g.failed}번(${pct(ratio(g.failed, g.tried))}) · 돌파하다 죽은 판 ${g.deaths}(시도의 ${pct(ratio(g.deaths, g.tried))}) · 기연으로 넘은 벽 ${g.fortunePassed}번`,
       `- 끝에 심법을 운용한 판 ${pct(g.heartUse)}: ${g.hearts.map(([n, v]) => `${n} ${pct(v)}`).join(' · ') || '없음'}`,
       `- 자창무공을 만든 판 ${pct(g.created)}`,
       `- 계승 사슬의 최고 경지: ${g.chainTop.map(([n, v]) => `${n} ${pct(v)}`).join(' · ') || '없음'}`,

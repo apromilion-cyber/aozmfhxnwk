@@ -99,7 +99,9 @@ export function parseContent(raw: unknown): Content {
   const manualIds = new Set(c.manuals.map((m) => m.id));
   const itemIds = new Set(c.items.map((i) => i.id));
   for (const m of c.manuals) ref(artIds.has(m.artId), `manuals.${m.id} → ${m.artId}`);
+  const trialIds = new Set(c.realms.filter((r) => r.trial).map((r) => r.id));
   for (const fo of c.fortunes) {
+    if (fo.wall) ref(trialIds.has(fo.wall), `fortunes.${fo.id}.wall → ${fo.wall}`);
     ref(fo.start in fo.nodes, `fortunes.${fo.id}.start → ${fo.start}`);
     for (const [nodeId, node] of Object.entries(fo.nodes)) {
       for (const ch of node.choices) {
@@ -112,6 +114,7 @@ export function parseContent(raw: unknown): Content {
           if (o.learnArt) ref(artIds.has(o.learnArt), `${at} learnArt → ${o.learnArt}`);
           if (o.manual) ref(manualIds.has(o.manual.id), `${at} manual → ${o.manual.id}`);
           if (o.item) ref(itemIds.has(o.item), `${at} item → ${o.item}`);
+          if (o.breakWall) ref(trialIds.has(o.breakWall), `${at} breakWall → ${o.breakWall}`);
         }
         if (ch.check) ref(!!ch.failure, `fortunes.${fo.id}.${nodeId} 판정 선택지는 failure 필요`);
         if (fo.saga) ref(!!ch.hint, `fortunes.${fo.id}.${nodeId} 사가 선택지는 hint 필요`);

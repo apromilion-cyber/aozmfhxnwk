@@ -7,7 +7,7 @@ import type { Landmark } from '../content/schema.js';
 import { siteAt, zoneAt } from '../world/generate.js';
 import type { Ctx } from './context.js';
 import { applyEffects } from './effects.js';
-import { startFortune } from './fortune.js';
+import { startFortune, wallReady } from './fortune.js';
 import { addRumor } from './rumor.js';
 
 /** 지금 서 있는 명승 */
@@ -43,7 +43,8 @@ export function visitLandmark(ctx: Ctx): boolean {
       f.landmark === l.id &&
       !(f.once && p.flags.includes(onceFlag(f.id))) &&
       (!f.requiresFlag || p.flags.includes(f.requiresFlag)) &&
-      !(f.forbidsFlag && p.flags.includes(f.forbidsFlag)),
+      !(f.forbidsFlag && p.flags.includes(f.forbidsFlag)) &&
+      wallReady(ctx, f),
   );
   if (!linked.length) return false;
   const rng = ctx.rng('encounter');

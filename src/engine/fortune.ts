@@ -1,6 +1,7 @@
 import { noteGear } from './equipment.js';
 import type { Choice, Fortune, Outcome } from '../content/schema.js';
-import { getEnemy, getFortune, getItem } from '../content/lookup.js';
+import { getEnemy, getFortune, getItem, openWalls, realmWall } from '../content/lookup.js';
+import { passWall } from './breakthrough.js';
 import { tileAt } from '../world/generate.js';
 import { effectiveStats } from './character.js';
 import { enemyFoe, startCombat } from './combat.js';
@@ -12,6 +13,16 @@ import { getRegion } from '../content/lookup.js';
 const STAT_NAME = { str: '근력', agi: '민첩', con: '체질', wis: '오성' } as const;
 
 const onceFlag = (id: string) => `fortune:${id}`;
+
+/** 지금 막힌 벽 (가문이 연 벽은 빼고) */
+function wallNow(ctx: Ctx) {
+  return realmWall(ctx.c, ctx.s.player.exp, openWalls(ctx.s.player.flags));
+}
+
+/** 벽 기연(`wall`)이면 지금 그 벽에 막혀 있는가 */
+export function wallReady(ctx: Ctx, f: Fortune): boolean {
+  return !f.wall || wallNow(ctx)?.id === f.wall;
+}
 
 /** 지금 이곳에서 일어날 수 있는 기연 */
 export function eligibleFortunes(ctx: Ctx): Fortune[] {
@@ -27,7 +38,8 @@ export function eligibleFortunes(ctx: Ctx): Fortune[] {
       region.danger >= f.minDanger &&
       !(f.once && p.flags.includes(onceFlag(f.id))) &&
       (!f.requiresFlag || p.flags.includes(f.requiresFlag)) &&
-      !(f.forbidsFlag && p.flags.includes(f.forbidsFlag)),
+      !(f.forbidsFlag && p.flags.includes(f.forbidsFlag)) &&
+      wallReady(ctx, f),
   );
 }
 
@@ -159,6 +171,10 @@ function applyOutcome(ctx: Ctx, o: Outcome): void {
   if (o.flag && !p.flags.includes(o.flag)) p.flags.push(o.flag);
   if (o.learnArt) learnArt(ctx, o.learnArt, '기연을 얻었다.');
   if (o.manual) giveFragments(ctx, o.manual.id, o.manual.fragments, false);
+  if (o.breakWall) {
+    const wall = wallNow(ctx);
+    if (wall?.id === o.breakWall) passWall(ctx, wall);
+  }
   if (o.item) {
     const slot = p.inventory.find((x) => x.id === o.item);
     if (slot) slot.qty += 1;

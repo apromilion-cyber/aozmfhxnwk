@@ -83,12 +83,26 @@ export function trialLines(ctx: Ctx): string[] {
     `실패하면: 내상 ${odds.failInjury[0]}~${odds.failInjury[1]}, ${def.cooldownDays}일 동안 다시 시도할 수 없다`,
     `시간: ${def.ticks}시진 동안 폐관한다 (마을이나 본산에서만)`,
   ];
+  if (ctx.c.fortunes.some((f) => f.wall === realm.id))
+    lines.push('(폐관만이 길은 아니다. 강호 어딘가에 이 벽을 넘게 해 줄 기연이 있다고 한다)');
   if (odds.fatal)
     lines.push('⚠ 지금 내상으로는 실패하면 목숨을 잃을 수 있다. 내상을 먼저 다스려라.');
   if (wait)
     lines.push(`(지난 실패의 여파가 남았다. ${p.trial?.nextDay}일부터 다시 시도할 수 있다)`);
   else lines.push('시도하려면: 돌파 확정');
   return lines;
+}
+
+/** 벽을 넘는다: 수위를 문턱으로, 시련 진행을 비우고 기혈·내력을 채운다 (폐관 성공·기연의 `breakWall`) */
+export function passWall(ctx: Ctx, realm: Realm): void {
+  const p = ctx.s.player;
+  p.exp = Math.max(p.exp, realm.expRequired);
+  p.trial = null;
+  ctx.s.record.trials.passed.push(realm.id);
+  p.hp = maxHp(p, ctx.c);
+  p.internalEnergy = maxInternal(p, ctx.c);
+  clampVitals(p, ctx.c);
+  ctx.say(`☆ 벽을 깨뜨렸다! 경지가 【${realm.name}】에 올랐다.`);
 }
 
 /** 돌파 시도 */
@@ -121,16 +135,10 @@ export function breakthrough(ctx: Ctx, confirm: boolean): void {
   trial.attempts += 1;
   ctx.say(ctx.pickText(def.start, { name: p.name, realm: realm.name }, `bt.${realm.id}.start`));
   if (ctx.rng('growth').chance(odds.chance)) {
-    p.exp = Math.max(p.exp, realm.expRequired);
-    p.trial = null;
-    ctx.s.record.trials.passed.push(realm.id);
-    p.hp = maxHp(p, ctx.c);
-    p.internalEnergy = maxInternal(p, ctx.c);
-    clampVitals(p, ctx.c);
     ctx.say(
       ctx.pickText(def.success, { name: p.name, realm: realm.name }, `bt.${realm.id}.success`),
-      `☆ 벽을 깨뜨렸다! 경지가 【${realm.name}】에 올랐다.`,
     );
+    passWall(ctx, realm);
     return;
   }
   ctx.s.record.trials.failed += 1;

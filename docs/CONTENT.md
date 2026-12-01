@@ -226,8 +226,9 @@ M14부터 권역별 콘텐츠는 폴더로 나눈다: `data/enemies/<권역>.jso
 ```
 
 - 모든 노드는 `start`에서 `goto`·`winGoto`로 닿아야 한다. `check`가 있으면 `failure`가 필요하다.
-- 결과에 쓸 수 있는 것: `effects`, `learnArt`(무공 id), `manual`(`{ "id": 비급 id, "fragments": 수 }`), `item`(아이템 id), `flag`, `combat`(적 id) + `winGoto`, `goto`.
+- 결과에 쓸 수 있는 것: `effects`, `learnArt`(무공 id), `manual`(`{ "id": 비급 id, "fragments": 수 }`), `item`(아이템 id), `flag`, `combat`(적 id) + `winGoto`, `goto`, `breakWall`(시련 경지 id: 지금 그 벽에 막혀 있으면 넘는다, 아니면 아무 일 없음).
 - 선택지 노출 조건 `require`: `silver`·`style`(그 계열 무공을 익혔을 것)·`minVirtue`·`maxVirtue`.
+- 벽 기연: 기연의 `wall`(시련 경지 id)이 있으면 그 벽에 막혀 있을 때만 일어난다(가문이 연 벽은 막힌 벽이 아님). 관문 기연(명승)·비무(기연 싸움 → `winGoto` 노드의 `breakWall`)로 쓰고, 벽을 넘는 선택지에는 `hint`로 결과를 암시한다. 표본 `sword_tomb_gate`·`sword_saint_bout`.
 - 연작 기연은 앞 기연의 결과 `flag`를 뒤 기연의 `requiresFlag`로 잇는다.
 
 ### 3.4 무공·비급 (`martial-arts`, `manuals`)
