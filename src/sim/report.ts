@@ -18,6 +18,7 @@ import { FAMILY_SECT_ID } from '../engine/family.js';
 import { newGame } from '../engine/newgame.js';
 import type { GameState } from '../engine/state.js';
 import { botChoices, heuristicCommand, LONG_BOT, simulateRun } from './bot.js';
+import { trackCombatRun, type CombatRunSummary } from './combat-stats.js';
 
 import { CHECKPOINT_DAYS, LATE_DAYS, LONG_RUN_DAYS } from './days.js';
 
@@ -28,6 +29,7 @@ export interface RunSummary {
   days: number;
   steps: number;
   capped: boolean; // 스텝 상한까지 살아남음
+  combat: CombatRunSummary;
   realm: number; // 최종 경지 인덱스
   cause: string | null; // 사인 분류 (살아남았거나 엔딩이면 null)
   ending: string;
@@ -129,7 +131,9 @@ export function summarizeRun(i: number, c: Content, opts: RunOptions = {}): RunS
   let delveEntries = 0;
   let delveDeath = false;
   let fortunes = 0;
-  const observe = (s: GameState) => {
+  const combat = trackCombatRun();
+  const observe = (s: GameState, before: GameState) => {
+    combat.observe(before, s);
     if (s.status === 'event' && prevStatus !== 'event') fortunes++;
     if (s.delve && !inDelve) delveEntries++;
     if (s.status === 'dead' && inDelve) delveDeath = true;
@@ -166,6 +170,7 @@ export function summarizeRun(i: number, c: Content, opts: RunOptions = {}): RunS
     days: dayOf(state, c),
     steps,
     capped: state.status !== 'dead' && state.status !== 'ended',
+    combat: combat.summary,
     realm: c.realms.indexOf(realmFor(c, p.exp)),
     cause: state.status === 'dead' ? causeCategory(state.record.causeOfDeath ?? '?', c) : null,
     ending: resolveEnding(end, c),

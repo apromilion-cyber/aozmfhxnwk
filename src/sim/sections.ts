@@ -4,6 +4,7 @@
  * `docs/balance-report.md` 양쪽에 나온다. 기존 고정 섹션(요약·생존 곡선 등)은 `aggregate.ts`·`report-format.ts`.
  */
 import type { Content } from '../content/schema.js';
+import { combatStats } from './combat-stats.js';
 import { LATE_DAYS, LONG_RUN_DAYS } from './days.js';
 import type { ChainSummary, RunSummary } from './report.js';
 
@@ -334,12 +335,43 @@ export const lateGrowthSection: Section = {
   },
 };
 
+const precisePercent = (r: number) => `${(r * 100).toFixed(2)}%`;
+
+export const companionCombatSection: Section = {
+  id: 'companions-combat',
+  title: '동료와 전투',
+  ready: ({ runs }) => runs.length > 0,
+  console: ({ runs }) => {
+    const s = combatStats(runs);
+    return [
+      `동료와 전투: 동행 ${s.accompanied}/${s.runs}판(${precisePercent(s.accompaniedRate)}) · 무리 전투 사망 ${s.groupDeaths}/${s.deaths}사망(${precisePercent(s.groupDeathShare)}) · 전투당 명령 ${s.commandsPerFight.toFixed(2)}회`,
+    ];
+  },
+  markdown: ({ runs }) => {
+    const s = combatStats(runs);
+    return [
+      `기본 봇 ${s.runs}판의 첫 생애. 싸움을 일으킨 명령은 제외하고 전투 화면에서 입력한 명령부터 승리·패배·도주 등으로 전투를 끝낸 명령까지 센다. 명령 상한에서 진행 중이던 전투는 집계에서 제외한다.`,
+      '',
+      '| 지표 | 결과 |',
+      '| --- | --- |',
+      `| 한 번이라도 동행한 생애 | ${s.accompanied}/${s.runs}판 (${precisePercent(s.accompaniedRate)}) |`,
+      `| 동료가 참가한 전투 | ${s.companionFights}/${s.fights}회 (${precisePercent(s.companionFightRate)}) |`,
+      `| 완료한 무리 전투 | ${s.groupFights}/${s.fights}회 |`,
+      `| 전체 사망 중 무리 전투 사망 | ${s.groupDeaths}/${s.deaths}판 (${precisePercent(s.groupDeathShare)}) |`,
+      `| 무리 전투당 사망 | ${s.groupDeaths}/${s.groupFights}회 (${precisePercent(s.groupFatalityRate)}) |`,
+      `| 전체 전투당 평균 명령 | ${s.commandsPerFight.toFixed(2)}회 |`,
+      `| 무리 전투당 평균 명령 | ${s.commandsPerGroupFight.toFixed(2)}회 |`,
+    ];
+  },
+};
+
 /** 등록된 섹션 (순서대로 출력) */
 export const SECTIONS: readonly Section[] = [
   lateCurveSection,
   wideSection,
   insightSection,
   lateGrowthSection,
+  companionCombatSection,
 ];
 
 export function renderSections(

@@ -621,7 +621,7 @@ export function simulateRun(
   botSeed: number,
   maxSteps = 3000,
   policy: (s: GameState, c: Content, rng: Rng) => Command = heuristicCommand,
-  observe?: (s: GameState) => void,
+  observe?: (s: GameState, before: GameState) => void,
   /** 참이면 그 자리에서 멈춘다 (예: 100일째) */
   stop?: (s: GameState) => boolean,
 ): SimResult {
@@ -634,9 +634,10 @@ export function simulateRun(
     steps < maxSteps &&
     !stop?.(state)
   ) {
-    state = step(state, policy(state, c, rng), c).state;
+    const before = state;
+    state = step(before, policy(before, c, rng), c).state;
     steps++;
-    observe?.(state);
+    observe?.(state, before);
   }
   return { state, steps };
 }

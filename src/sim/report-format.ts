@@ -51,7 +51,10 @@ export function formatSummary(r: Report): string[] {
 const bar = (ratio: number, width = 30) => '█'.repeat(Math.round(ratio * width));
 
 /** docs/balance-report.md 용 마크다운 */
-export function formatMarkdown(r: Report, meta: { contentStats: string[] }): string {
+export function formatMarkdown(
+  r: Report,
+  meta: { contentStats: string[]; companionComparison?: readonly string[] },
+): string {
   const L: string[] = [];
   const maxHist = Math.max(1, ...r.histogram.map((h) => h.count));
   L.push(
@@ -162,5 +165,7 @@ export function formatMarkdown(r: Report, meta: { contentStats: string[] }): str
     '',
   );
   for (const sec of r.sections) L.push(`## ${sec.title}`, '', ...sec.markdown, '');
+  if (meta.companionComparison?.length)
+    L.push('## 동료 켬·끔 비교', '', ...meta.companionComparison, '');
   return L.join('\n');
 }

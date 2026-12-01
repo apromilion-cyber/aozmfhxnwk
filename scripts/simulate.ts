@@ -18,6 +18,7 @@ import { format } from 'prettier';
 import { loadContent } from '../src/content/load.js';
 import {
   applyOverride,
+  compareCompanionLines,
   compareLateLines,
   compareLines,
   parseOverride,
@@ -77,7 +78,8 @@ async function main() {
   const started = performance.now();
   const runAll = async (o: Override | null) => {
     const runResults = await fanOut<RunSummary>('run', runs, workers, o);
-    const chainResults = await fanOut<ChainSummary>('chain', chains, workers, o);
+    // 비교에 쓰는 지표는 첫 생애에서 집계한다. 계승 사슬은 기준 리포트에만 담는다.
+    const chainResults = await fanOut<ChainSummary>('chain', o ? 0 : chains, workers, o);
     const longResults = await fanOut<RunSummary>('long', longRuns, workers, o);
     const cc = applyOverride(c, o);
     return {
@@ -87,6 +89,7 @@ async function main() {
   };
   const base = await runAll(null);
   const report = base.report;
+  let companionComparison: string[] = [];
   for (const line of formatSummary(report)) console.log(line);
   if (override) {
     const label = `${override.key}=${JSON.stringify(override.value)}`;
@@ -94,6 +97,10 @@ async function main() {
     console.log('');
     for (const line of compareLines(report, other.report, label, c)) console.log(line);
     for (const line of compareLateLines(base.input, other.input)) console.log(line);
+    if (override.key === 'companionsEnabled') {
+      companionComparison = compareCompanionLines(base, other);
+      if (companionComparison.length) console.log(`\n${companionComparison.join('\n')}`);
+    }
   }
   console.log(`(${((performance.now() - started) / 1000).toFixed(1)}초, 워커 ${workers}개)`);
 
@@ -106,7 +113,9 @@ async function main() {
     ];
     mkdirSync(dirname(reportPath), { recursive: true });
     // 저장소의 포맷 검사(format:check)를 통과하도록 Prettier 로 표를 정렬해 쓴다
-    const md = await format(formatMarkdown(report, { contentStats }), { parser: 'markdown' });
+    const md = await format(formatMarkdown(report, { contentStats, companionComparison }), {
+      parser: 'markdown',
+    });
     writeFileSync(reportPath, md, 'utf8');
     console.log(`리포트: ${reportPath}`);
   }
