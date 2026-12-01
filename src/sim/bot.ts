@@ -687,6 +687,12 @@ export function randomCommand(rng: Rng): Command {
           action: rng.pick(['donate', 'withdraw'] as const),
           amount: rng.int(1, 50),
         },
+        {
+          type: 'trade',
+          action: rng.pick(['view', 'buy', 'sell'] as const),
+          index: rng.int(-1, 2),
+          qty: rng.int(1, 4),
+        },
       ]);
     case 13:
       return { type: 'challenge', index: rng.chance(0.2) ? null : rng.int(0, 3) };

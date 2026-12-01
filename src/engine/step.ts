@@ -28,6 +28,7 @@ import type { Command } from './commands.js';
 import { companionsCommand, dismissCompanion, followPlayer, recruit } from './companions.js';
 import { Ctx } from './context.js';
 import { checkBondVisit } from './bonds.js';
+import { trade } from './goods.js';
 import { checkNpcAmbush, currentDanger, moveEncounterChance, rollEncounter } from './encounter.js';
 import {
   dangerShiftWarning,
@@ -383,6 +384,8 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       return marry(ctx, cmd.index, cmd.confirm);
     case 'manage':
       return manage(ctx, cmd.action, cmd.index, cmd.members, cmd.amount);
+    case 'trade':
+      return trade(ctx, cmd.action, cmd.index, cmd.qty);
     case 'disciple':
       return takeDisciple(ctx, cmd.index, cmd.confirm);
     case 'teach':

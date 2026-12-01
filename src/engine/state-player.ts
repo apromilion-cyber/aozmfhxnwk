@@ -133,6 +133,8 @@ export const PlayerSchema = z.object({
   infamy: z.number().int().min(0), // 악명
   virtue: z.number().int().min(-100).max(100), // 정(+) / 사(-)
   inventory: z.array(z.object({ id: z.string(), qty: z.number().int().min(1) })),
+  /** 교역품 짐(2026-12, 선택 필드라 세이브 v15 그대로) */
+  cargo: z.array(z.object({ id: z.string(), qty: z.number().int().min(1) })).optional(),
   equipment: EquipmentSchema, // 착용 중인 장비 (소지품과 별개)
   quests: z.array(QuestSchema),
   rumorCursor: z.number().int().min(0), // 이미 들은 소문 id

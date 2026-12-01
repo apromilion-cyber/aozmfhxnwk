@@ -2,6 +2,7 @@
  * 턴제 전투 진행: 시작·메뉴·플레이어와 적의 차례.
  * 계산은 `combat-math.ts`, 위협도는 `threat.ts`, 끝맺음은 `combat-end.ts`. 바깥에서는 이 모듈로 가져다 쓴다.
  */
+import { dropCargo } from './goods.js';
 import { foeChooseArt, matchup, resolveAttack } from './combat-math.js';
 import { defeatEnemy, endOfRound, HEAVY_HIT, LOW_HP, playerDies } from './combat-end.js';
 import { assessThreat, groupWarning, threatNotes, type Threat } from './threat.js';
@@ -397,6 +398,7 @@ export function playerFlee(ctx: Ctx): void {
   if (ctx.rng('combat').chance(chance)) {
     const p = ctx.s.player;
     ctx.narrate('fleeSuccess', { low: p.hp <= maxHp(p, ctx.c) * LOW_HP });
+    dropCargo(ctx);
     ctx.s.status = 'exploring';
     ctx.s.combat = null;
     ctx.s.event = null; // 기연에서 벌어진 싸움이었다면 인연도 거기까지

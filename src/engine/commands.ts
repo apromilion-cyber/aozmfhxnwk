@@ -63,7 +63,18 @@ export type Command =
   | { type: 'heart'; index: number | null }
   | { type: 'create'; index: number | null }
   | { type: 'escape' }
-  | { type: 'manage'; action: ManageAction; index?: number; members?: number[]; amount?: number };
+  | { type: 'manage'; action: ManageAction; index?: number; members?: number[]; amount?: number }
+  | { type: 'trade'; action: TradeAction; index?: number; qty?: number };
+
+export type TradeAction = 'view' | 'buy' | 'sell';
+const TRADE: Record<string, TradeAction> = {
+  구매: 'buy',
+  사기: 'buy',
+  buy: 'buy',
+  판매: 'sell',
+  팔기: 'sell',
+  sell: 'sell',
+};
 
 export type ManageAction =
   'view' | 'recruit' | 'train' | 'dispatch' | 'deploy' | 'duel' | 'build' | 'donate' | 'withdraw';
@@ -218,6 +229,8 @@ const VERBS: Record<string, Verb> = {
   문파: 'sect',
   사문: 'sect',
   경영: 'manage',
+  교역: 'trade',
+  trade: 'trade',
   manage: 'manage',
   join: 'join',
   입문: 'join',
@@ -385,6 +398,15 @@ export function parseCommand(input: string): Command | null {
       const numbered = action === 'dispatch' || action === 'build';
       if (!action || extra || (second && !numbered)) return null;
       return numbered ? { type, action, index: toIndex(second) ?? -1 } : { type, action };
+    }
+    case 'trade': {
+      // 교역 · 교역 구매 N [수량] · 교역 판매 N [수량]
+      if (!arg) return { type, action: 'view' };
+      const action = TRADE[arg];
+      const at = toIndex(second);
+      const qty = extra ? (/^\d+$/.test(extra) ? Number(extra) : 0) : 1;
+      if (!action || at === null || qty < 1 || input.trim().split(/\s+/).length > 4) return null;
+      return { type, action, index: at, qty };
     }
     case 'master':
     case 'companions':

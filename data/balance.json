@@ -85,6 +85,13 @@
     "guardInfluence": 6,
     "raidSilver": 30
   },
+  "goods": {
+    "maxCargo": 10,
+    "sameZoneSell": 0.8,
+    "farSell": 1.6,
+    "riskPerSilver": 0.001,
+    "riskMax": 2
+  },
   "disciples": {
     "minRealm": 3,
     "takeRelation": 50,

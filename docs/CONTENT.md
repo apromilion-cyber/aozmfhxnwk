@@ -153,6 +153,13 @@ M14부터 권역별 콘텐츠는 폴더로 나눈다: `data/enemies/<권역>.jso
 - 칸: `id` · `name` · `text`(한 줄 설명) · `cost`(금고 은자) · `effects`(모두 선택, 지은 시설마다 더함): `trainExp`(`경영 수련` 수위 +) · `missionOdds`(임무 성공률 +, 0~1, 합쳐도 최대 95%) · `income`(주 정산 수입 +냥) · `wage`(문도 한 명 녹봉 −냥, 0 아래로 안 내려감) · `maxMembers`(정원 +). 다른 칸은 스키마가 거부한다.
 - 지은 시설 id는 세이브의 `ownSect.facilities`에 남으므로 id를 바꾸지 않는다. 화면 번호는 데이터 순서라 새 시설은 파일 끝에 더한다.
 
+### 3.2.7.1.1 교역품 (`goods`, 2026-12)
+
+`교역`으로 사고파는 물건. `data/goods.json`(또는 `data/goods/*.json`). 비어 있어도 된다.
+
+- 칸: `id` · `name` · `origin`(나는 권역 id, 로더가 `zones.json`에서 확인) · `price`(기본값) · `description`. 나는 권역의 마을에서만 사고, 같은 권역에 팔면 × `balance.goods.sameZoneSell`, 다른 권역에 팔면 × `farSell`.
+- 짐 id는 세이브의 `player.cargo`에 남으므로 id를 바꾸지 않는다. 화면 번호는 그 마을에서 나는 것만 데이터 순서로 센다.
+
 ### 3.2.7.2 인물 원형 (`archetypes`, 2026-12)
 
 강호 인물에게 붙는 원형. `data/archetypes.json`(또는 `data/archetypes/*.json`). 비어 있으면 모든 인물이 공용 인사·기본 보수.

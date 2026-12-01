@@ -373,6 +373,16 @@ export const FacilitySchema = z.object({
     .strict(),
 });
 export type Facility = z.infer<typeof FacilitySchema>;
+
+/** 교역품(2026-12): 나는 권역 `origin`의 마을에서 사서 다른 권역에 비싸게 판다 */
+export const GoodSchema = z.object({
+  id: Id,
+  name: z.string().min(1),
+  origin: Id,
+  price: z.number().int().positive(),
+  description: z.string().min(1),
+});
+export type Good = z.infer<typeof GoodSchema>;
 export type FacilityEffect = keyof Facility['effects'];
 
 /** 인물 원형(2026-12): 인물의 협의가 범위에 들면 시드·id 해시로 하나를 붙인다. 말씨(인사)와 동료 착수금·보수 배율 */
@@ -811,6 +821,14 @@ export const BalanceSchema = z.object({
     guardInfluence: z.number().int().min(0),
     raidSilver: z.number().int().min(0),
   }),
+  /** 교역품(2026-12): 짐 한도, 파는 값 배율(같은·다른 권역), 짐 값에 따른 습격 배율 */
+  goods: z.object({
+    maxCargo: z.number().int().min(1),
+    sameZoneSell: z.number().min(0),
+    farSell: z.number().min(0),
+    riskPerSilver: z.number().min(0),
+    riskMax: z.number().min(1),
+  }),
   /** M17.5: 제자 들이기(경지·관계·수)와 가르침, 다음 생애의 제자 관계 */
   disciples: z.object({
     minRealm: z.number().int().min(0),
@@ -1205,6 +1223,7 @@ export const ContentSchema = z.object({
     }),
   missions: z.array(MissionSchema).min(1),
   facilities: z.array(FacilitySchema),
+  goods: z.array(GoodSchema),
   archetypes: z.array(ArchetypeSchema),
   arcs: z.array(ArcSchema),
   legacy: LegacyContentSchema,

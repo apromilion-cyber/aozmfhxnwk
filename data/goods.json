@@ -1,0 +1,30 @@
+[
+  {
+    "id": "silk",
+    "name": "중원 비단",
+    "origin": "jungwon",
+    "price": 40,
+    "description": "강남 직조방에서 짠 고운 비단. 변방에서는 귀인들이 앞다투어 찾는다."
+  },
+  {
+    "id": "salt",
+    "name": "서역 암염",
+    "origin": "seoyeok",
+    "price": 25,
+    "description": "사막 소금호수에서 캐낸 붉은 암염. 서역 밖으로 나가면 값이 곱절로 뛴다."
+  },
+  {
+    "id": "fur",
+    "name": "북해 설호 모피",
+    "origin": "bukhae",
+    "price": 60,
+    "description": "눈여우의 흰 털가죽. 따뜻한 남쪽에서도 부호의 겨울 사치품으로 이름 높다."
+  },
+  {
+    "id": "tea",
+    "name": "남강 운무차",
+    "origin": "namgang",
+    "price": 30,
+    "description": "안개 낀 남강 산비탈에서 딴 찻잎. 중원 다관에서 비싼 값에 팔린다."
+  }
+]

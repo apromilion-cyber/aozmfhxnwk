@@ -24,6 +24,7 @@ export function parseContent(raw: unknown): Content {
   assertUniqueIds('topics', c.topics);
   assertUniqueIds('missions', c.missions);
   assertUniqueIds('facilities', c.facilities);
+  assertUniqueIds('goods', c.goods);
   assertUniqueIds('archetypes', c.archetypes);
   assertUniqueIds('arcs', c.arcs);
 
@@ -37,6 +38,11 @@ export function parseContent(raw: unknown): Content {
 
   ref(artIds.has('bare_hand'), "martialArts 에 'bare_hand' 가 필요합니다");
   checkZones(c, ref);
+  for (const g of c.goods)
+    ref(
+      c.zones.some((z) => z.id === g.origin),
+      `goods.${g.id} → ${g.origin}`,
+    );
   for (const b of c.backgrounds)
     for (const a of b.startingArts) ref(artIds.has(a), `backgrounds.${b.id} → ${a}`);
   for (const e of c.enemies) for (const a of e.arts) ref(artIds.has(a), `enemies.${e.id} → ${a}`);

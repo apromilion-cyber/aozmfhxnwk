@@ -38,6 +38,7 @@ export const SOURCES = [
   { key: 'topics', name: 'topics', list: true },
   { key: 'missions', name: 'missions', list: true },
   { key: 'facilities', name: 'facilities', list: true },
+  { key: 'goods', name: 'goods', list: true },
   { key: 'archetypes', name: 'archetypes', list: true },
   { key: 'arcs', name: 'arcs', list: true },
   { key: 'legacy', name: 'legacy', list: false },

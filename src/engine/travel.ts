@@ -8,6 +8,7 @@ import { getRegion } from '../content/lookup.js';
 import { siteAt, steps, tileAt, zoneAt, type Site } from '../world/generate.js';
 import type { Ctx } from './context.js';
 import { rollEncounter } from './encounter.js';
+import { cargoRisk } from './goods.js';
 import { dangerLevel, directionWord, noteZone, revealAround } from './explore.js';
 import type { GameState } from './state.js';
 
@@ -81,7 +82,7 @@ export function routesFrom(s: GameState, c: Content): Route[] {
         maxDanger: dangers.length ? Math.max(...dangers) : 0,
         incident: Math.min(
           t.incidentMax,
-          (t.incidentBase + t.incidentPerDanger * avgDanger) * days,
+          (t.incidentBase + t.incidentPerDanger * avgDanger) * days * cargoRisk(s, c),
         ),
       };
     })

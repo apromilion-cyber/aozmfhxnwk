@@ -1,4 +1,5 @@
 import { getRegion } from '../content/lookup.js';
+import { cargoRisk } from './goods.js';
 import { siteAt, tileAt } from '../world/generate.js';
 import { enemyFoe, startCombat } from './combat.js';
 import { isCompanion } from './companions.js';
@@ -24,7 +25,10 @@ export function moveEncounterChance(ctx: Ctx): number {
     (m, id) => m * (ctx.c.legacy.modifiers.find((x) => x.id === id)?.encounterMultiplier ?? 1),
     1,
   );
-  const base = (b.encounterBaseChance + currentDanger(ctx) * b.encounterPerDanger) * mods;
+  const base =
+    (b.encounterBaseChance + currentDanger(ctx) * b.encounterPerDanger) *
+    mods *
+    cargoRisk(ctx.s, ctx.c);
   return tile?.road ? base * b.roadEncounterMultiplier : base;
 }
 

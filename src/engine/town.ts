@@ -5,6 +5,7 @@ import { bondJournalLines } from './bonds.js';
 import type { Ctx } from './context.js';
 import { applyEffects } from './effects.js';
 import { equip, isGear, itemTag, noteGear, sell, sellPrice, shopStock } from './equipment.js';
+import { cargoLines } from './goods.js';
 import { healInjury } from './injury.js';
 import { deliveryDays } from './quests.js';
 import { freshRumors } from './rumor.js';
@@ -97,13 +98,15 @@ export function sellItem(ctx: Ctx, index: number): void {
 
 export function inventoryLines(ctx: Ctx): string[] {
   const inv = ctx.s.player.inventory;
-  if (inv.length === 0) return ['소지품이 없다.'];
+  const cargo = cargoLines(ctx.s, ctx.c);
+  if (inv.length === 0) return ['소지품이 없다.', ...cargo];
   return [
     '소지품 (사용 [번호] · 착용 [번호] · 판매 [번호](마을))',
     ...inv.map((x, i) => {
       const it = getItem(ctx.c, x.id);
       return `  ${i + 1}. ${it.name} ×${x.qty}${itemTag(it)} · 되팔면 ${sellPrice(ctx.c, it)}냥`;
     }),
+    ...cargo,
   ];
 }
 

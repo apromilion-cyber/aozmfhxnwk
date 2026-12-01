@@ -35,8 +35,8 @@ export const routeName = (s: GameState, r: Route) =>
 export const isCut = (s: GameState, routeId: string) =>
   (s.tradeCuts ?? []).some((c) => c.routeId === routeId);
 
-/** 마을 물가 배율(퍼센트 합)과 그 이유. 장의 출렁임 · 끊긴 길 · 내 문파 영향력 */
-export function townPrice(ctx: Ctx, town: Site): { mult: number; reasons: string[] } {
+/** 마을 물가 배율(퍼센트 합)과 그 이유. 장의 출렁임 · 끊긴 길 · 내 문파 영향력(`sell`이면 뺌: 파는 값을 깎지 않는다) */
+export function townPrice(ctx: Ctx, town: Site, sell = false): { mult: number; reasons: string[] } {
   const s = ctx.s;
   const b = ctx.c.balance.trade;
   const reasons: string[] = [];
@@ -58,7 +58,7 @@ export function townPrice(ctx: Ctx, town: Site): { mult: number; reasons: string
   const o = s.ownSect;
   const amount = o?.influence.find((x) => x.siteId === town.id)?.amount ?? 0;
   const off = Math.min(b.influencePriceMax, Math.floor(amount * b.influencePrice));
-  if (o && off) {
+  if (o && off && !sell) {
     mult -= off;
     reasons.push(`「${o.name}」의 영향력 ${pct(-off)}`);
   }

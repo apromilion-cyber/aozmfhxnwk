@@ -127,6 +127,7 @@ const HELP_TOPICS: readonly { name: string; summary: string; lines: readonly str
     summary: '객잔·상점·의뢰·장비·비급',
     lines: [
       '마을: 객잔(inn) · 소문(rumor) · 상점(shop) · 구매 [번호](buy) · 판매 [번호](sell) · 의뢰(board) · 수락 [번호](accept)',
+      '교역: 교역(trade) · 교역 구매 [번호] [수량] · 교역 판매 [짐 번호] [수량] — 나는 권역에서 사서 다른 권역에 비싸게 판다. 짐이 무거우면 길 위의 습격이 잦고, 도망치면 짐 절반을 잃는다',
       '장비: 장비(eq) · 착용 [소지품 번호](wear) · 해제 [무기/호신구/장신구]',
       '비급: 비급(b) · 해독 [번호] · 서책(마을 노점) · 서책구매 [번호] · 감정 [번호](마을)',
     ],
