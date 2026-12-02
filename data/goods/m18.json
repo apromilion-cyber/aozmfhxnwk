@@ -1,0 +1,58 @@
+[
+  {
+    "id": "porcelain",
+    "name": "경덕 청자",
+    "origin": "jungwon",
+    "price": 55,
+    "description": "가마에서 갓 꺼낸 비색 청자. 깨지지 않게 짚으로 싸서 나른다."
+  },
+  {
+    "id": "ink_stone",
+    "name": "단계 벼루",
+    "origin": "jungwon",
+    "price": 35,
+    "description": "물결무늬가 도는 검은 벼루. 먼 땅의 서생과 관리가 귀하게 여긴다."
+  },
+  {
+    "id": "jade",
+    "name": "곤륜 옥석",
+    "origin": "seoyeok",
+    "price": 70,
+    "description": "곤륜 냇가에서 건진 흰 옥. 중원 장인의 손을 거치면 값이 몇 곱절이 된다."
+  },
+  {
+    "id": "saffron",
+    "name": "서역 홍화",
+    "origin": "seoyeok",
+    "price": 45,
+    "description": "붉은 꽃술을 말린 향료. 한 줌이면 약재로도 염료로도 쓴다."
+  },
+  {
+    "id": "ginseng",
+    "name": "북해 설삼",
+    "origin": "bukhae",
+    "price": 75,
+    "description": "눈 덮인 숲에서 캔 산삼. 남쪽 의원들은 기력을 돋우는 영약으로 친다."
+  },
+  {
+    "id": "amber",
+    "name": "빙해 호박",
+    "origin": "bukhae",
+    "price": 40,
+    "description": "얼음 바닷가에 밀려온 누런 호박. 속에 벌레가 든 것은 부르는 게 값이다."
+  },
+  {
+    "id": "spice",
+    "name": "남강 육계",
+    "origin": "namgang",
+    "price": 35,
+    "description": "남강 숲에서 벗긴 계피 껍질. 북쪽 부엌과 약방에서 늘 모자란다."
+  },
+  {
+    "id": "pearl",
+    "name": "남해 진주",
+    "origin": "namgang",
+    "price": 65,
+    "description": "남쪽 바다 해녀가 건져 올린 둥근 진주. 북방 귀부인의 머리꽂이에 박힌다."
+  }
+]
