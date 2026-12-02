@@ -3,6 +3,7 @@ import { Rng } from '../core/rng.js';
 import { steps, zoneAt, type Site, type WorldMap } from '../world/generate.js';
 import type { Ctx } from './context.js';
 import { addRumor } from './rumor.js';
+import { territoryAt } from './territory.js';
 import type { GameState } from './state.js';
 
 /** 상단 길: 두 마을 id (a < b), id는 `a~b` */
@@ -54,6 +55,13 @@ export function townPrice(ctx: Ctx, town: Site, sell = false): { mult: number; r
   if (cut) {
     mult += b.cutPrice;
     reasons.push(`${routeName(s, cut)}이 끊겼다 ${pct(b.cutPrice)}`);
+  }
+  // 마을 칸을 다스리는 세력이 전쟁 중이면 물건이 귀하다 (activeWars는 quests→trade 순환이라 직접 거른다)
+  const owner = territoryAt(s, town.x, town.y);
+  if (owner && s.events.some((e) => e.kind === 'war' && !e.done && e.factions.includes(owner))) {
+    mult += b.warPrice;
+    const name = ctx.c.factions.find((f) => f.id === owner)?.name ?? owner;
+    reasons.push(`「${name}」의 전쟁 ${pct(b.warPrice)}`);
   }
   const o = s.ownSect;
   const amount = o?.influence.find((x) => x.siteId === town.id)?.amount ?? 0;

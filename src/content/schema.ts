@@ -814,6 +814,7 @@ export const BalanceSchema = z.object({
     cutChance: z.number().min(0).max(1),
     cutDays: z.number().int().min(1),
     cutPrice: z.number().int().min(0),
+    warPrice: z.number().int().min(0),
     marketSwing: z.number().int().min(0),
     influencePrice: z.number().min(0),
     influencePriceMax: z.number().int().min(0),

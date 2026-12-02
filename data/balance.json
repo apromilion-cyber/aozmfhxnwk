@@ -78,6 +78,7 @@
     "cutChance": 0.08,
     "cutDays": 10,
     "cutPrice": 25,
+    "warPrice": 15,
     "marketSwing": 10,
     "influencePrice": 0.2,
     "influencePriceMax": 20,

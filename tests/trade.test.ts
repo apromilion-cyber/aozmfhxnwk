@@ -5,6 +5,7 @@ import type { GameState, Quest } from '../src/engine/state.js';
 import { realmIndex } from '../src/content/lookup.js';
 import { completeQuest, postGuardQuests, refreshBoards } from '../src/engine/quests.js';
 import { expireCuts, isCut, rollCut, townPrice, tradeRoutes } from '../src/engine/trade.js';
+import { territoryAt } from '../src/engine/territory.js';
 import { zoneAt } from '../src/world/generate.js';
 import { content, ctxOf, game } from './helpers/fixtures.js';
 
@@ -101,6 +102,33 @@ describe('M18.3 물가', () => {
     expect(p.reasons.join()).toContain('「청운문」의 영향력');
     sect.influence[0]!.amount = 100;
     expect(townPrice(ctxOf(s), town).mult).toBe(-content.balance.trade.influencePriceMax);
+  });
+
+  it('전쟁 중인 세력의 땅에 있는 마을은 물가가 오르고, 전쟁이 끝나면 없어진다', () => {
+    const s0 = game(1);
+    const town = townsOf(s0).find((t) => territoryAt(s0, t.x, t.y))!;
+    const s = calmDay(s0, town.id);
+    const owner = territoryAt(s, town.x, town.y);
+    const enemy = s.factions.find((f) => f.id !== owner)!.id;
+    s.events.push({
+      id: 999,
+      kind: 'war',
+      factions: [enemy, owner],
+      siteId: null,
+      startDay: s.day,
+      endDay: s.day + 10,
+      done: false,
+      score: 0,
+      winner: null,
+      field: [],
+      playerRound: 0,
+    });
+    const p = townPrice(ctxOf(s), town);
+    expect(p.mult).toBe(content.balance.trade.warPrice);
+    const name = content.factions.find((f) => f.id === owner)!.name;
+    expect(p.reasons.join()).toContain(`「${name}」의 전쟁`);
+    s.events.at(-1)!.done = true;
+    expect(townPrice(ctxOf(s), town).reasons).toEqual([]);
   });
 
   it('상점 화면에 물가 줄이 나오고 값에 배율이 든다', () => {
