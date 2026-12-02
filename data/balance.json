@@ -91,7 +91,10 @@
     "sameZoneSell": 0.8,
     "farSell": 1.6,
     "riskPerSilver": 0.001,
-    "riskMax": 2
+    "riskMax": 2,
+    "glutPerUnit": 4,
+    "glutMax": 40,
+    "glutRecover": 1
   },
   "disciples": {
     "minRealm": 3,

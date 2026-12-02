@@ -829,6 +829,10 @@ export const BalanceSchema = z.object({
     farSell: z.number().min(0),
     riskPerSilver: z.number().min(0),
     riskMax: z.number().min(1),
+    /** 판매가 하락(2026-12-02): 같은 마을에 판 한 짐마다 −%, 최대 −%, 하루 회복 짐 수 */
+    glutPerUnit: z.number().min(0),
+    glutMax: z.number().min(0).max(100),
+    glutRecover: z.number().min(0),
   }),
   /** M17.5: 제자 들이기(경지·관계·수)와 가르침, 다음 생애의 제자 관계 */
   disciples: z.object({

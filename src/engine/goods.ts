@@ -21,11 +21,34 @@ export const goodsHere = (ctx: Ctx, town: Site): Good[] =>
 export const goodBuyPrice = (ctx: Ctx, g: Good, town: Site): number =>
   Math.max(1, Math.round(g.price * (1 + townPrice(ctx, town).mult / 100)));
 
-/** 파는 값: 기본값 × 같은·다른 권역 배율 × 마을 물가(영향력 할인 뺌) */
-export function goodSellPrice(ctx: Ctx, g: Good, town: Site): number {
+/** 이 마을에 몰아 판 양 중 아직 회복되지 않은 짐 수 */
+function glutQty(s: GameState, c: Content, g: Good, town: Site): number {
+  const e = s.goodsSold?.find((x) => x.siteId === town.id && x.goodId === g.id);
+  return e ? Math.max(0, e.qty - (s.day - e.day) * c.balance.goods.glutRecover) : 0;
+}
+
+/** 몰아 판 탓의 판매가 하락 % (최대 `glutMax`) */
+export function glutPct(s: GameState, c: Content, g: Good, town: Site, extra = 0): number {
+  const b = c.balance.goods;
+  return Math.min(b.glutMax, (glutQty(s, c, g, town) + extra) * b.glutPerUnit);
+}
+
+/** 파는 값: 기본값 × 같은·다른 권역 배율 × 마을 물가(영향력 할인 뺌) × 몰아 판 하락. `extra` = 이번에 앞서 판 짐 */
+export function goodSellPrice(ctx: Ctx, g: Good, town: Site, extra = 0): number {
   const b = ctx.c.balance.goods;
   const zone = g.origin === zoneOf(ctx.s, town) ? b.sameZoneSell : b.farSell;
-  return Math.max(1, Math.round(g.price * zone * (1 + townPrice(ctx, town, true).mult / 100)));
+  const glut = 1 - glutPct(ctx.s, ctx.c, g, town, extra) / 100;
+  return Math.max(
+    1,
+    Math.round(g.price * zone * (1 + townPrice(ctx, town, true).mult / 100) * glut),
+  );
+}
+
+/** 판 양을 기록한다 (남은 양 + 판 양, 그날) */
+function noteSold(s: GameState, c: Content, g: Good, town: Site, qty: number): void {
+  const left = glutQty(s, c, g, town);
+  const rest = (s.goodsSold ?? []).filter((x) => !(x.siteId === town.id && x.goodId === g.id));
+  s.goodsSold = [...rest, { siteId: town.id, goodId: g.id, qty: left + qty, day: s.day }];
 }
 
 /** 짐 값에 따른 습격 배율: 짐이 없으면 1, 최대 `riskMax` */
@@ -73,7 +96,8 @@ function tradeScreen(ctx: Ctx, town: Site): void {
     `짐 ${cargoCount(ctx.s)}/${ctx.c.balance.goods.maxCargo}${risk > 1 ? ` · 길 위의 습격 ×${risk.toFixed(1)}` : ''}`,
     ...cargo.map((x, i) => {
       const g = ctx.c.goods.find((d) => d.id === x.id);
-      return `  ${i + 1}. ${goodName(ctx.c, x.id)} ×${x.qty} — 여기서 팔면 ${g ? goodSellPrice(ctx, g, town) : 0}냥`;
+      const glut = g ? glutPct(ctx.s, ctx.c, g, town) : 0;
+      return `  ${i + 1}. ${goodName(ctx.c, x.id)} ×${x.qty} — 여기서 팔면 ${g ? goodSellPrice(ctx, g, town) : 0}냥${glut > 0 ? ` (몰아 판 탓 −${glut}%)` : ''}`;
     }),
   );
 }
@@ -102,7 +126,9 @@ export function trade(ctx: Ctx, action: TradeAction, index = -1, qty = 1): void 
   const g = slot && ctx.c.goods.find((d) => d.id === slot.id);
   if (!slot || !g) return ctx.say('그런 짐은 없다. (교역)');
   if (slot.qty < qty) return ctx.say(`${g.name}은(는) ${slot.qty}짐뿐이다.`);
-  const gain = goodSellPrice(ctx, g, town) * qty;
+  let gain = 0;
+  for (let k = 0; k < qty; k++) gain += goodSellPrice(ctx, g, town, k);
+  noteSold(s, ctx.c, g, town, qty);
   p.silver += gain;
   slot.qty -= qty;
   p.cargo = cargoOf(s).filter((x) => x.qty > 0);

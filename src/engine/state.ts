@@ -193,6 +193,17 @@ export const GameStateSchema = z.object({
   tradeCuts: z
     .array(z.object({ routeId: z.string(), untilDay: z.number().int(), byPlayer: z.boolean() }))
     .optional(),
+  /** 판매가 하락(2026-12-02): 마을·교역품마다 몰아 판 양과 그날 (goods.ts). 선택 필드라 세이브 버전 그대로 */
+  goodsSold: z
+    .array(
+      z.object({
+        siteId: z.string(),
+        goodId: z.string(),
+        qty: z.number().min(0),
+        day: z.number().int(),
+      }),
+    )
+    .optional(),
   /** M18.4: 장기 사건 아크 진행 (arcs.ts). winner = 이긴 성향. 선택 필드라 세이브 버전 그대로 */
   arcs: z
     .array(

@@ -77,7 +77,8 @@ describe('교역품 사고팔기', () => {
     expect(goodSellPrice(ctxOf(far.s), silk, far.town)).toBe(Math.round(silk.price * sell.farSell));
     far.s.player.cargo = [{ id: 'silk', qty: 2 }];
     const r = run(far.s, '교역 판매 1 2');
-    expect(r.state.player.silver).toBe(5000 + Math.round(silk.price * sell.farSell) * 2);
+    const second = Math.round(silk.price * sell.farSell * (1 - sell.glutPerUnit / 100));
+    expect(r.state.player.silver).toBe(5000 + Math.round(silk.price * sell.farSell) + second);
     expect(r.state.player.cargo ?? []).toEqual([]);
   });
 
@@ -157,5 +158,46 @@ describe('짐의 위험', () => {
       return;
     }
     throw new Error('도망에 성공한 시드가 없다');
+  });
+});
+
+describe('판매가 하락', () => {
+  const b = content.balance.goods;
+  const sold = (s: GameState, town: Site, qty: number, day = s.day) => {
+    s.goodsSold = [{ siteId: town.id, goodId: 'silk', qty, day }];
+  };
+
+  it('같은 마을에 몰아 팔수록 값이 내리고 상한에서 멈춘다', () => {
+    const { s, town } = at('seoyeok');
+    const base = goodSellPrice(ctxOf(s), good('silk'), town);
+    sold(s, town, 2);
+    expect(goodSellPrice(ctxOf(s), good('silk'), town)).toBe(
+      Math.round(good('silk').price * b.farSell * (1 - (2 * b.glutPerUnit) / 100)),
+    );
+    sold(s, town, 999);
+    expect(goodSellPrice(ctxOf(s), good('silk'), town)).toBe(
+      Math.round(good('silk').price * b.farSell * (1 - b.glutMax / 100)),
+    );
+    expect(base).toBe(Math.round(good('silk').price * b.farSell));
+  });
+
+  it('날이 가면 회복하고, 다른 물건·마을은 그대로', () => {
+    const { s, town } = at('seoyeok');
+    const base = goodSellPrice(ctxOf(s), good('silk'), town);
+    sold(s, town, 3, s.day - Math.ceil(3 / b.glutRecover));
+    expect(goodSellPrice(ctxOf(s), good('silk'), town)).toBe(base);
+    sold(s, town, 3);
+    const other = content.goods.find((g) => g.id !== 'silk' && g.origin !== 'seoyeok')!;
+    const otherBase = Math.round(other.price * b.farSell);
+    expect(goodSellPrice(ctxOf(s), other, town)).toBe(otherBase);
+  });
+
+  it('팔면 기록이 쌓이고 화면에 하락을 보인다 (결정론)', () => {
+    const { s, town } = at('seoyeok');
+    s.player.cargo = [{ id: 'silk', qty: 5 }];
+    const a = run(s, '교역 판매 1 3');
+    expect(a.state.goodsSold).toEqual([{ siteId: town.id, goodId: 'silk', qty: 3, day: s.day }]);
+    expect(text(run(a.state, '교역'))).toContain(`몰아 판 탓 −${3 * b.glutPerUnit}%`);
+    expect(run(s, '교역 판매 1 3').state).toEqual(a.state);
   });
 });
