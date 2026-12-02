@@ -46,6 +46,21 @@ describe('돌파 시련의 다른 길', () => {
     expect(bout.once).toBe(true);
   });
 
+  it('볼륨: 시련 경지마다 벽 기연이 있고, 각 기연은 자기 벽만 넘긴다', () => {
+    const walls = content.fortunes.filter((f) => f.wall);
+    for (const r of content.realms.filter((x) => x.trial))
+      expect(
+        walls.some((f) => f.wall === r.id),
+        r.id,
+      ).toBe(true);
+    for (const f of walls) {
+      const breaks = Object.values(f.nodes).flatMap((n) =>
+        n.choices.flatMap((c) => [c.success?.breakWall, c.failure?.breakWall]),
+      );
+      expect(breaks.filter(Boolean), f.id).toEqual([f.wall]);
+    }
+  });
+
   it('벽 기연은 그 벽에 막혔을 때만 길 위 후보에 든다', () => {
     const free = game(1);
     onMountain(free);
