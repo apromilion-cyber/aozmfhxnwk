@@ -61,6 +61,21 @@ describe('돌파 시련의 다른 길', () => {
     }
   });
 
+  it('길 위 벽 기연: 초절정·화경 벽에는 어느 지형에서든 일어나는 기연이 있다', () => {
+    const terrains = [...new Set(content.regions.map((r) => r.terrain))];
+    for (const id of ['super_peak', 'harmony'])
+      expect(
+        content.fortunes.some(
+          (f) =>
+            f.wall === id &&
+            !f.landmark &&
+            f.minDanger === 0 &&
+            terrains.every((t) => f.terrains.includes(t)),
+        ),
+        id,
+      ).toBe(true);
+  });
+
   it('벽 기연은 그 벽에 막혔을 때만 길 위 후보에 든다', () => {
     const free = game(1);
     onMountain(free);
