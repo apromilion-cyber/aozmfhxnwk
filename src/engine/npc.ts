@@ -216,6 +216,7 @@ export function factionHome(world: WorldMap, factionId: string) {
 export function generateNpcs(rng: Rng, world: WorldMap, c: Content): Npc[] {
   const npcs: Npc[] = [];
   for (const f of c.factions) {
+    if (f.dormant) continue;
     const home = factionHome(world, f.id) ?? world.start;
     for (let i = 0; i < f.members; i++) {
       npcs.push(createNpc(rng, c, `npc_${npcs.length}`, f.id, home, world));
@@ -227,4 +228,11 @@ export function generateNpcs(rng: Rng, world: WorldMap, c: Content): Npc[] {
     npcs.push(createNpc(rng, c, `npc_${npcs.length}`, null, home, world));
   }
   return npcs;
+}
+
+/** 목록 정리 후에도 id 가 겹치지 않도록 가장 큰 번호 + 1 */
+export function nextNpcId(npcs: Npc[]): string {
+  let max = -1;
+  for (const n of npcs) max = Math.max(max, Number(n.id.slice(4)) || 0);
+  return `npc_${max + 1}`;
 }

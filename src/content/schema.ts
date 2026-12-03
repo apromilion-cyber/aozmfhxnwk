@@ -407,6 +407,7 @@ export const ArcStageSchema = z.object({
   power: z.tuple([z.number().int(), z.number().int()]).optional(), // 진영마다 세력값 이동
   war: z.boolean().optional(), // 전쟁이 없으면 두 진영의 가장 강한 세력끼리 전쟁
   resolve: z.number().int().min(0).optional(), // 세력값 합이 큰 진영이 이김, 승 +N 패 −N (마지막 단계만)
+  found: Id.optional(), // 이 단계에서 잠든 세력(dormant)을 강호에 세운다 (2026-12-03)
 });
 export const ArcSchema = z.object({
   id: Id,
@@ -441,6 +442,7 @@ export const FactionSchema = z.object({
   hqName: z.string().min(1),
   hqTerrain: z.array(Terrain).min(1), // '도시' 면 마을 하나를 본거지로 삼는다
   hqNear: z.number().positive().optional(), // 본산을 시작 마을에서 이 거리 안에 (M11 가문의 문파)
+  dormant: z.boolean().optional(), // 처음엔 강호에 없고 아크 단계의 found 로만 일어선다 (2026-12-03)
   zone: Id.optional(), // M14: 본거지를 둘 권역 (그 권역이 없으면 시작 권역)
   power: z.number().positive(),
   aggression: z.number().min(0).max(1),

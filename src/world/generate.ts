@@ -221,7 +221,8 @@ export function generateWorld(rng: Rng, content: Content): WorldMap {
   const sr = rng.fork('sites');
   placeStartSites(world, sr, content, start, names);
   for (const f of content.factions)
-    if (homeZone(f) === start.id) placeFactionHq(world, f, sr, content, zoneTiles(world, start));
+    if (!f.dormant && homeZone(f) === start.id)
+      placeFactionHq(world, f, sr, content, zoneTiles(world, start));
   buildRoads(world, start);
   // 관문은 바깥 권역 쪽 칸에 서므로 시작 권역의 배치와 겹치지 않는다. 바깥 권역의 마을보다 먼저 세운다.
   for (const [zoneId, g] of gates) placeGate(world, content, zoneId, g);
@@ -230,7 +231,8 @@ export function generateWorld(rng: Rng, content: Content): WorldMap {
     const zr = rng.fork(`zone:${z.id}`).fork('sites');
     placeOuterSites(world, zr, content, z, names);
     for (const f of content.factions)
-      if (homeZone(f) === z.id) placeFactionHq(world, f, zr, content, zoneTiles(world, z));
+      if (!f.dormant && homeZone(f) === z.id)
+        placeFactionHq(world, f, zr, content, zoneTiles(world, z));
     buildRoads(world, z);
   }
   for (const [zoneId, g] of gates) connectGate(world, g, [zoneId, parents.get(zoneId) ?? start.id]);

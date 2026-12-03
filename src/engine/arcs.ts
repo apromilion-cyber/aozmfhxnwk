@@ -9,6 +9,7 @@ import type { Ctx } from './context.js';
 import { startWar } from './events.js';
 import { announce, relation, setRelation } from './events-util.js';
 import { activeWars } from './quests.js';
+import { foundFaction } from './seat.js';
 import type { FactionState } from './state.js';
 
 /** 두 진영: 강호에 있는 그 성향 세력들 (가문 문파 포함, ctx.c 기준) */
@@ -51,6 +52,7 @@ function applyStage(ctx: Ctx, def: Arc, arc: ArcState): void {
   const st: ArcStage | undefined = def.stages[arc.stage];
   if (!st) return;
   const b = ctx.c.balance;
+  if (st.found) foundFaction(ctx, st.found); // 진영을 셈하기 전에 세워 이 단계의 관계·전쟁에 든다
   const [as, bs] = arcSides(ctx, def);
   const vars: Record<string, string> = { a: names(ctx, as), b: names(ctx, bs) };
   if (st.relation)

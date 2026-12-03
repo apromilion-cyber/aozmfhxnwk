@@ -268,6 +268,11 @@ export function parseContent(raw: unknown): Content {
         st.resolve === undefined || i === a.stages.length - 1,
         `${where} resolve 는 마지막 단계만`,
       );
+      if (st.found)
+        ref(
+          c.factions.some((f) => f.id === st.found && f.dormant),
+          `${where}.found → ${st.found} (잠든 세력이어야 합니다)`,
+        );
       const ok = new Set(['a', 'b', ...(st.resolve !== undefined ? ['winner', 'loser'] : [])]);
       for (const v of checkTemplate(st.text)) ref(ok.has(v), `${where}.text 모르는 변수 {${v}}`);
     });

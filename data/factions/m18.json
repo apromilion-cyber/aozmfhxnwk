@@ -61,7 +61,11 @@
     "memberTitle": "표사",
     "arts": ["ohodan_do", "jikdo_chang", "yeongsa_pyo", "gyeongpung_do"],
     "members": 8,
-    "relations": { "mangeum": -10, "heukrang": -50, "jangang": -50 },
+    "relations": {
+      "mangeum": -10,
+      "heukrang": -50,
+      "jangang": -50
+    },
     "ranks": [],
     "teachings": []
   },
@@ -83,6 +87,30 @@
       "baengnyeon": -40,
       "gwanbu": -50,
       "murimmaeng": -70
+    },
+    "ranks": [],
+    "teachings": []
+  },
+  {
+    "id": "hyeolmagyo",
+    "name": "혈마교",
+    "alignment": "마교",
+    "kind": "cult",
+    "hqName": "혈마교 분타",
+    "hqTerrain": ["도시"],
+    "zone": "jungwon",
+    "dormant": true,
+    "power": 40,
+    "aggression": 0.45,
+    "memberTitle": "혈마교도",
+    "arts": ["hyeolyeong_geom", "heuksal_jang"],
+    "members": 6,
+    "relations": {
+      "jeogyeom": 30,
+      "cheongun": -80,
+      "baengnyeon": -80,
+      "murimmaeng": -80,
+      "gwanbu": -60
     },
     "ranks": [],
     "teachings": []

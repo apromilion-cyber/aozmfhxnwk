@@ -125,7 +125,7 @@ export const MIGRATIONS: Record<number, (old: Raw, content: Content) => Raw> = {
     });
     const rng = new Rng(Rng.hashSeed(`${seed}:v7-factions`));
     for (const f of content.factions) {
-      if (factions.some((x) => x.id === f.id)) continue;
+      if (f.dormant || factions.some((x) => x.id === f.id)) continue;
       placeFactionHq(world, f, rng, content);
       factions.push({
         id: f.id,

@@ -71,7 +71,8 @@ describe('월드 생성 v2', () => {
     expect(siteAt(w, w.start.x, w.start.y)?.kind).toBe('town');
     // 마을 수, 세력 본거지
     expect(w.sites.filter((s) => s.kind === 'town')).toHaveLength(b.towns);
-    for (const f of content.factions) expect(w.sites.some((s) => s.factionId === f.id)).toBe(true);
+    for (const f of content.factions.filter((x) => !x.dormant))
+      expect(w.sites.some((s) => s.factionId === f.id)).toBe(true);
     // 칸 하나에 장소 하나
     expect(new Set(w.sites.map((s) => `${s.x},${s.y}`)).size).toBe(w.sites.length);
     // 모든 마을은 관도로 이어져 있다
@@ -187,7 +188,7 @@ describe('권역 (M14)', () => {
   it('세력의 본거지는 그 세력의 권역에 선다', () => {
     for (const seed of [1, 2, 3, 4]) {
       const w = world(seed);
-      for (const f of content.factions.filter((x) => x.zone)) {
+      for (const f of content.factions.filter((x) => x.zone && !x.dormant)) {
         const hq = w.sites.find((s) => s.factionId === f.id);
         expect(zoneAt(w, hq!.x, hq!.y)).toBe(f.zone);
       }

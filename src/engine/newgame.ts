@@ -77,13 +77,15 @@ export function newGame(
     territory: [],
     factions: aged
       ? inheritedFactions(aged.snapshot.factions)
-      : content.factions.map((f) => ({
-          id: f.id,
-          power: f.power,
-          relations: { ...f.relations },
-          playerRep: 0,
-          leader: factionLeaderName(seed, f.id, 0, content),
-        })),
+      : content.factions
+          .filter((f) => !f.dormant)
+          .map((f) => ({
+            id: f.id,
+            power: f.power,
+            relations: { ...f.relations },
+            playerRep: 0,
+            leader: factionLeaderName(seed, f.id, 0, content),
+          })),
     npcs: [...kept, ...fresh.map((n) => ({ ...n, gear: rollNpcGear(seed, n, content) }))],
     rumors: [],
     rumorSeq: 0,

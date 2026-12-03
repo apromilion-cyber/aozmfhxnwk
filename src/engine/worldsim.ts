@@ -6,6 +6,7 @@ import {
   createNpc,
   factionHome,
   inheritGear,
+  nextNpcId,
   npcLabel,
   npcPower,
   npcRealmIndex,
@@ -238,13 +239,6 @@ function resolveClashes(ctx: Ctx): void {
       2,
     );
   }
-}
-
-/** 목록 정리 후에도 id 가 겹치지 않도록 가장 큰 번호 + 1 */
-function nextNpcId(npcs: Npc[]): string {
-  let max = -1;
-  for (const n of npcs) max = Math.max(max, Number(n.id.slice(4)) || 0);
-  return `npc_${max + 1}`;
 }
 
 /** 세력은 문도를 새로 받아들이고, 낭인은 강호로 흘러든다 */

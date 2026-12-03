@@ -36,7 +36,7 @@ describe('M18.6 구 세이브에 새 세력', () => {
 
 describe('M18.6 볼륨', () => {
   it('세력 13 · 장기 아크 3 · 임무 15', () => {
-    expect(content.factions).toHaveLength(13);
+    expect(content.factions.filter((f) => !f.dormant)).toHaveLength(13); // 잠든 세력(아크가 세움)은 따로
     expect(content.arcs.filter((a) => !a.endings)).toHaveLength(3); // M19.4부터 대사건(결말 있는 아크)은 따로
     expect(content.missions).toHaveLength(15);
   });
