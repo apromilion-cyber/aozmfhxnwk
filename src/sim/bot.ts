@@ -34,6 +34,7 @@ import { currentTournament } from '../engine/events.js';
 import { childBlock, marriageBlock } from '../engine/kinship.js';
 import { apprenticeRefusal, lessonReady } from '../engine/master.js';
 import { NPC_GRUDGE_THRESHOLD, npcFoe, npcRealmIndex, npcsHere } from '../engine/npc.js';
+import { isHostileFaction } from '../engine/reputation.js';
 import type { Command, Direction } from '../engine/commands.js';
 import { step } from '../engine/step.js';
 import { MAX_COMPANIONS } from '../engine/state.js';
@@ -198,6 +199,14 @@ export function heuristicCommand(
         (npc) => isCompanion(ctx, npc.id) && !marriageBlock(ctx, npc),
       );
       if (companion >= 0) return { type: 'marry', index: companion, confirm: true };
+      const friend = people.findIndex(
+        (npc) =>
+          isCompanion(ctx, npc.id) &&
+          npc.relation >= c.balance.companions.minRelation &&
+          npc.relation < c.balance.kinship.marriageRelation &&
+          !isHostileFaction(ctx, npc.factionId),
+      );
+      if (friend >= 0) return { type: 'talk', index: friend };
     }
   }
   if (hpRatio >= 0.75 && canTakeDisciple({ s, c })) {

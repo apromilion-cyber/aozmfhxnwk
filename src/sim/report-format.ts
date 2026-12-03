@@ -53,7 +53,11 @@ const bar = (ratio: number, width = 30) => '█'.repeat(Math.round(ratio * width
 /** docs/balance-report.md 용 마크다운 */
 export function formatMarkdown(
   r: Report,
-  meta: { contentStats: string[]; companionComparison?: readonly string[] },
+  meta: {
+    contentStats: string[];
+    companionComparison?: readonly string[];
+    relationshipComparison?: readonly string[];
+  },
 ): string {
   const L: string[] = [];
   const maxHist = Math.max(1, ...r.histogram.map((h) => h.count));
@@ -140,7 +144,7 @@ export function formatMarkdown(
     `- 무림대회 출전 ${pct(r.m9.entered)} · 우승 ${pct1(r.m9.champion)}`,
     `- 최종 명성 평균 ${r.m9.fame.mean.toFixed(1)} (p90 ${r.m9.fame.p90}) · 악명 평균 ${r.m9.infamy.mean.toFixed(1)} (p90 ${r.m9.infamy.p90})`,
     '',
-    '## 인연',
+    '## 사제와 장비',
     '',
     `- 사제 관계 성립 ${pct1(r.m10.master)} · 사사한 판의 평균 가르침 ${r.m10.lessons.toFixed(1)}번 · 사부의 원수를 갚음 ${pct(r.m10.avenged)}`,
     `- 장비 획득 판당 ${r.m10.gearPerRun.toFixed(2)}개 · 상대가 차던 장비 ${pct(r.m10.carried)}: ${r.m10.gear.map(([k, v]) => `${k} ${pct(v)}`).join(' · ')}`,
@@ -167,5 +171,7 @@ export function formatMarkdown(
   for (const sec of r.sections) L.push(`## ${sec.title}`, '', ...sec.markdown, '');
   if (meta.companionComparison?.length)
     L.push('## 동료 켬·끔 비교', '', ...meta.companionComparison, '');
+  if (meta.relationshipComparison?.length)
+    L.push('## 은원 켬·끔 비교', '', ...meta.relationshipComparison, '');
   return L.join('\n');
 }

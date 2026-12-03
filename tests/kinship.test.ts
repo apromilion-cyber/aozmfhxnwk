@@ -150,10 +150,16 @@ describe('혼인과 자녀', () => {
     expect(familyTreeLines(chain, content).join('\n')).toMatch(/배우자 한혁영[\s\S]*2대/);
   });
 
-  it('기본 봇은 친분이 깊은 동료와 혼인하고 자녀를 맞이한다', () => {
-    const { s } = meeting();
-    const companion = play(s, '동행 1 확정').state;
+  it('기본 봇은 동료와 친분을 쌓아 혼인하고 자녀를 맞이한다', () => {
+    const { s, npc } = meeting();
+    npc.relation = content.balance.companions.minRelation;
+    let companion = play(s, '동행 1 확정').state;
     const rng = new Rng(1);
+    for (let i = 0; i < 2; i++) {
+      const talk = heuristicCommand(companion, content, rng);
+      expect(talk).toEqual({ type: 'talk', index: 0 });
+      companion = step(companion, talk, content).state;
+    }
     const proposal = heuristicCommand(companion, content, rng);
     expect(proposal).toEqual({ type: 'marry', index: 0, confirm: true });
     const married = step(companion, proposal, content).state;

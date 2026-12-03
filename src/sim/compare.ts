@@ -8,6 +8,7 @@ import type { Report } from './aggregate.js';
 import { combatStats } from './combat-stats.js';
 import { LATE_DAYS } from './days.js';
 import { lateCurve, type SectionInput } from './sections.js';
+import { relationCount, relationshipStats } from './relationship-stats.js';
 
 export interface Override {
   key: string;
@@ -84,6 +85,34 @@ export function compareLateLines(a: SectionInput, b: SectionInput): string[] {
 }
 
 type SimulationReport = { report: Report; input: SectionInput };
+
+/** 은원 기록·방문을 켜고 끈 첫 생애의 같은 시드 비교. */
+export function compareRelationshipLines(a: SimulationReport, b: SimulationReport): string[] {
+  if (a.input.c.balance.relationshipsEnabled === b.input.c.balance.relationshipsEnabled) return [];
+  const [on, off] = a.input.c.balance.relationshipsEnabled ? [a, b] : [b, a];
+  const o = relationshipStats(on.input.runs, []);
+  const f = relationshipStats(off.input.runs, []);
+  const day30 = (r: Report) => r.growth.find((g) => g.day === 30 && g.alive)?.realm ?? '-';
+  const [ol, fl] = [lateCurve(on.input), lateCurve(off.input)];
+  const late =
+    ol.runs && fl.runs
+      ? LATE_DAYS.map(
+          (day, i) =>
+            `| 오래 버티는 봇 ${day}일 생존 | ${fmt(ol.alive[i] ?? 0, '%')} | ${fmt(fl.alive[i] ?? 0, '%')} |`,
+        )
+      : [];
+  return [
+    '| 지표 | 은원 켬 | 은원 끔 |',
+    '| --- | --- | --- |',
+    `| 30일 이상 산 생애 중 은원 방문 경험 | ${relationCount(o.longWithVisit, o.longLived)} | ${relationCount(f.longWithVisit, f.longLived)} |`,
+    `| 방문 사건 수 | 보은 ${o.favors}건 · 원한 ${o.grudges}건 | 보은 ${f.favors}건 · 원한 ${f.grudges}건 |`,
+    `| 혼인한 생애 | ${relationCount(o.marriages, o.lives)} | ${relationCount(f.marriages, f.lives)} |`,
+    `| 생존 중앙값 | ${fmt(on.report.days.p50, '일')} | ${fmt(off.report.days.p50, '일')} |`,
+    `| 3일 내 사망 | ${relationCount(on.report.early, o.lives)} | ${relationCount(off.report.early, f.lives)} |`,
+    `| 30일째 경지 | ${day30(on.report)} | ${day30(off.report)} |`,
+    ...late,
+  ];
+}
 
 /** 같은 시드에서 동료만 켜고 끈 경우의 판정 자료. */
 export function compareCompanionLines(a: SimulationReport, b: SimulationReport): string[] {

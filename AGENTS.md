@@ -105,6 +105,7 @@
 - 마일스톤 단위 변경 뒤에는 `--report`로 `docs/balance-report.md`를 다시 만든다. M14 지표는 리포트의 "넓은 강호", M15 지표는 "깨달음"·"후반 성장"(100일 생존자 경지·돌파 실패 사망·심법·자창무공·사슬 최고 경지). 후반 곡선은 판수가 적으면 흔들리므로 비교할 때는 `--long 1200`.
 - 새 시스템의 지표는 `src/sim/sections.ts`의 `SECTIONS`에 섹션으로 등록한다. 끌 수 있는 시스템은 balance 플래그로 만들고 `--compare 플래그=false`로 영향을 잰다.
 - M16 지표는 `src/sim/combat-stats.ts`에서 첫 생애의 동행과 전투를 집계한다. `--compare companionsEnabled=false`는 같은 시드에서 동료 효과를 재고, `--report`를 함께 쓰면 비교표를 리포트에 담는다.
+- M17 지표는 `src/sim/relationship-stats.ts`에서 첫 생애의 은원 방문·혼인과 사슬의 자녀 후손·해금·포인트를 집계한다. `--compare relationshipsEnabled=false --report`는 같은 시드의 은원 켬·끔을 리포트에 담는다.
 
 ## 7. 서술과 문체
 

@@ -21,6 +21,7 @@ import {
   compareCompanionLines,
   compareLateLines,
   compareLines,
+  compareRelationshipLines,
   parseOverride,
   type Override,
 } from '../src/sim/compare.js';
@@ -90,6 +91,7 @@ async function main() {
   const base = await runAll(null);
   const report = base.report;
   let companionComparison: string[] = [];
+  let relationshipComparison: string[] = [];
   for (const line of formatSummary(report)) console.log(line);
   if (override) {
     const label = `${override.key}=${JSON.stringify(override.value)}`;
@@ -100,6 +102,10 @@ async function main() {
     if (override.key === 'companionsEnabled') {
       companionComparison = compareCompanionLines(base, other);
       if (companionComparison.length) console.log(`\n${companionComparison.join('\n')}`);
+    }
+    if (override.key === 'relationshipsEnabled') {
+      relationshipComparison = compareRelationshipLines(base, other);
+      if (relationshipComparison.length) console.log(`\n${relationshipComparison.join('\n')}`);
     }
   }
   console.log(`(${((performance.now() - started) / 1000).toFixed(1)}초, 워커 ${workers}개)`);
@@ -113,9 +119,12 @@ async function main() {
     ];
     mkdirSync(dirname(reportPath), { recursive: true });
     // 저장소의 포맷 검사(format:check)를 통과하도록 Prettier 로 표를 정렬해 쓴다
-    const md = await format(formatMarkdown(report, { contentStats, companionComparison }), {
-      parser: 'markdown',
-    });
+    const md = await format(
+      formatMarkdown(report, { contentStats, companionComparison, relationshipComparison }),
+      {
+        parser: 'markdown',
+      },
+    );
     writeFileSync(reportPath, md, 'utf8');
     console.log(`리포트: ${reportPath}`);
   }

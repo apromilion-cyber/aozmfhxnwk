@@ -19,6 +19,7 @@ import { newGame } from '../engine/newgame.js';
 import type { GameState } from '../engine/state.js';
 import { botChoices, heuristicCommand, LONG_BOT, simulateRun } from './bot.js';
 import { trackCombatRun, type CombatRunSummary } from './combat-stats.js';
+import { summarizeRelationships, type RelationshipRunSummary } from './relationship-stats.js';
 
 import { CHECKPOINT_DAYS, LATE_DAYS, LONG_RUN_DAYS } from './days.js';
 
@@ -30,6 +31,7 @@ export interface RunSummary {
   steps: number;
   capped: boolean; // 스텝 상한까지 살아남음
   combat: CombatRunSummary;
+  relationships: RelationshipRunSummary;
   realm: number; // 최종 경지 인덱스
   cause: string | null; // 사인 분류 (살아남았거나 엔딩이면 null)
   ending: string;
@@ -171,6 +173,7 @@ export function summarizeRun(i: number, c: Content, opts: RunOptions = {}): RunS
     steps,
     capped: state.status !== 'dead' && state.status !== 'ended',
     combat: combat.summary,
+    relationships: summarizeRelationships(state),
     realm: c.realms.indexOf(realmFor(c, p.exp)),
     cause: state.status === 'dead' ? causeCategory(state.record.causeOfDeath ?? '?', c) : null,
     ending: resolveEnding(end, c),
@@ -241,6 +244,7 @@ export interface ChainSummary {
   familyLives: number; // 가문의 문파가 강호에 서 있던 생애 수
   familyJoined: number; // 그 문파에 입문한 생애 수
   heirLives: number; // 후손으로 태어난 생애 수
+  childHeirLives: number; // 기록된 실제 자녀로 태어난 생애 수
   maxGeneration: number;
   /** M15.7: 사슬에서 닿은 가장 높은 경지 (인덱스) */
   maxRealm: number;
@@ -276,6 +280,7 @@ export function summarizeChain(
     familyLives: 0,
     familyJoined: 0,
     heirLives: 0,
+    childHeirLives: 0,
     maxGeneration: 1,
     maxRealm: 0,
   };
@@ -297,6 +302,7 @@ export function summarizeChain(
     if (state.familySect) out.familyLives += 1;
     if (res.record.sects.includes(FAMILY_SECT_ID)) out.familyJoined += 1;
     if (setup.lineage) out.heirLives += 1;
+    if (state.run.lineage?.childId) out.childHeirLives += 1;
     out.maxGeneration = Math.max(out.maxGeneration, setup.lineage?.generation ?? 1);
     out.maxRealm = Math.max(
       out.maxRealm,

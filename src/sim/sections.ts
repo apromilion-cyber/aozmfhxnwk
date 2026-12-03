@@ -6,6 +6,7 @@
 import type { Content } from '../content/schema.js';
 import { combatStats } from './combat-stats.js';
 import { LATE_DAYS, LONG_RUN_DAYS } from './days.js';
+import { relationshipSection } from './relationship-stats.js';
 import type { ChainSummary, RunSummary } from './report.js';
 
 export interface SectionInput {
@@ -372,6 +373,7 @@ export const SECTIONS: readonly Section[] = [
   insightSection,
   lateGrowthSection,
   companionCombatSection,
+  relationshipSection,
 ];
 
 export function renderSections(
