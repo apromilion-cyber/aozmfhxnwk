@@ -681,6 +681,7 @@ export function randomCommand(rng: Rng): Command {
         },
         { type: 'manage', action: 'dispatch', index: rng.int(-1, 3) },
         { type: 'manage', action: 'build', index: rng.int(-1, 3) },
+        { type: 'manage', action: 'chief', index: rng.int(-1, 3) },
         { type: 'manage', action: 'dispatch', index: rng.int(-1, 3), members: [rng.int(-1, 3)] },
         {
           type: 'manage',

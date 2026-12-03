@@ -77,7 +77,16 @@ const TRADE: Record<string, TradeAction> = {
 };
 
 export type ManageAction =
-  'view' | 'recruit' | 'train' | 'dispatch' | 'deploy' | 'duel' | 'build' | 'donate' | 'withdraw';
+  | 'view'
+  | 'recruit'
+  | 'train'
+  | 'dispatch'
+  | 'deploy'
+  | 'duel'
+  | 'build'
+  | 'donate'
+  | 'withdraw'
+  | 'chief';
 const MANAGE: Record<string, ManageAction> = {
   모집: 'recruit',
   recruit: 'recruit',
@@ -93,6 +102,8 @@ const MANAGE: Record<string, ManageAction> = {
   donate: 'donate',
   인출: 'withdraw',
   withdraw: 'withdraw',
+  수제자: 'chief',
+  chief: 'chief',
 };
 
 const DIR_ALIASES: Record<string, Direction> = {
@@ -395,7 +406,7 @@ export function parseCommand(input: string): Command | null {
         if (picks.some((x) => x === null)) return null;
         return { type, action, index: toIndex(second) ?? -1, members: picks as number[] };
       }
-      const numbered = action === 'dispatch' || action === 'build';
+      const numbered = action === 'dispatch' || action === 'build' || action === 'chief';
       if (!action || extra || (second && !numbered)) return null;
       return numbered ? { type, action, index: toIndex(second) ?? -1 } : { type, action };
     }

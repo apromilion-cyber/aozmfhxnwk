@@ -5,7 +5,8 @@ import { Rng } from '../core/rng.js';
 import { siteAt } from '../world/generate.js';
 import type { ManageAction } from './commands.js';
 import type { Ctx } from './context.js';
-import { npcName } from './npc.js';
+import { remember } from './bonds.js';
+import { createNpc, nextNpcId, npcName, rollNpcGear } from './npc.js';
 import { deploy, duel, dailySectWar, sectAlignment, sectWarLines, WAR_ID } from './sect-war.js';
 import type { OwnSect } from './state.js';
 
@@ -15,14 +16,21 @@ const atHq = (ctx: Ctx, o: OwnSect) =>
   siteAt(ctx.s.world, ctx.s.player.x, ctx.s.player.y)?.id === o.siteId;
 /** 부상 중인가 (injuredUntil이 오늘보다 뒤) */
 export const injured = (m: Member, day: number) => (m.injuredUntil ?? 0) > day;
-/** 쉬는 문도: 임무·배치가 없고 다치지 않음. 파견·수련·배치가 쓴다 */
-export const readyMembers = (o: OwnSect, day: number) =>
-  o.members.filter((m) => m.missionId === null && !injured(m, day));
+/** 쉬는 문도: 임무·배치가 없고 다치지 않고 동행 중이 아님. 파견·수련·배치가 쓴다 */
+export const readyMembers = (
+  o: OwnSect,
+  day: number,
+  companions: readonly { npcId: string }[] = [],
+) =>
+  o.members.filter(
+    (m) => m.missionId === null && !injured(m, day) && !companions.some((c) => c.npcId === m.npcId),
+  );
+const ready = (ctx: Ctx, o: OwnSect) => readyMembers(o, ctx.s.day, ctx.s.player.companions);
 const trainFlag = (ctx: Ctx) => `sect-train:${ctx.s.day}`;
 
 /** 보낼 문도: 대기 중인 문도를 수위 높은 순(같으면 id 순)으로 */
-function pickMembers(o: OwnSect, mission: Mission, day: number): Member[] {
-  return readyMembers(o, day)
+function pickMembers(ctx: Ctx, o: OwnSect, mission: Mission): Member[] {
+  return ready(ctx, o)
     .sort((a, b) => b.exp - a.exp || a.id.localeCompare(b.id))
     .slice(0, mission.members);
 }
@@ -76,7 +84,7 @@ export function trainBlock(ctx: Ctx): string | null {
   if (!o) return '이끄는 문파가 없다.';
   if (!atHq(ctx, o)) return '수련은 본산에서 시킨다.';
   if (ctx.s.player.flags.includes(trainFlag(ctx))) return '오늘은 이미 수련을 시켰다.';
-  if (!readyMembers(o, ctx.s.day).length) return '수련할 문도가 없다.';
+  if (!ready(ctx, o).length) return '수련할 문도가 없다.';
   if (o.treasury < b.trainCost) return `금고에 수련비 ${b.trainCost}냥이 없다.`;
   return null;
 }
@@ -111,7 +119,7 @@ function effectText(f: Facility): string {
 export function dispatchable(ctx: Ctx): number[] {
   const o = ctx.s.ownSect;
   if (!o) return [];
-  const free = readyMembers(o, ctx.s.day).length;
+  const free = ready(ctx, o).length;
   return ctx.c.missions.flatMap((m, i) => (m.members <= free ? [i] : []));
 }
 
@@ -153,21 +161,23 @@ function view(ctx: Ctx, o: OwnSect): void {
   );
   o.members.forEach((m, i) => {
     const job = o.missions.find((x) => x.id === m.missionId);
-    const doing =
-      m.missionId === null && injured(m, ctx.s.day)
+    const doing = ctx.s.player.companions.some((c) => c.npcId === m.npcId)
+      ? '동행 중'
+      : m.missionId === null && injured(m, ctx.s.day)
         ? `부상 ${(m.injuredUntil ?? 0) - ctx.s.day}일`
         : m.missionId === WAR_ID
           ? '전쟁 배치'
           : job
             ? `임무 「${ctx.c.missions.find((x) => x.id === job.missionId)?.name ?? '?'}」 ${Math.max(0, job.dueDay - ctx.s.day)}일 남음`
             : '대기';
+    const chief = m.npcId ? ' · 수제자' : '';
     ctx.say(
-      `  ${i + 1}. ${m.name} · ${realmFor(ctx.c, m.exp).name} · 충성 ${m.loyalty} · ${doing}`,
+      `  ${i + 1}. ${m.name}${chief} · ${realmFor(ctx.c, m.exp).name} · 충성 ${m.loyalty} · ${doing}`,
     );
   });
   ctx.say('임무');
   ctx.c.missions.forEach((m, i) => {
-    const odds = Math.round(missionOdds(ctx, m, pickMembers(o, m, ctx.s.day)) * 100);
+    const odds = Math.round(missionOdds(ctx, m, pickMembers(ctx, o, m)) * 100);
     const gain = m.influence ? ` · 영향력 +${m.influence}` : '';
     const risk = m.risk ? ` · 실패 시 사망 ${Math.round(m.risk * 100)}%` : '';
     ctx.say(
@@ -180,7 +190,7 @@ function view(ctx: Ctx, o: OwnSect): void {
     ctx.say(`  ${i + 1}. ${f.name}${state} · ${effectText(f)}`);
   });
   ctx.say(
-    `명령: 경영 모집(${b.recruitCost}냥, 본산) · 경영 수련(${b.trainCost}냥, 본산, 하루 한 번) · 경영 파견 [임무 번호] [문도 번호…] · 경영 건설 [시설 번호](본산) · 경영 헌납·인출 [냥](본산, 인출은 충성 −${b.withdrawLoyalty})${o.war && !o.war.done ? ' · 경영 배치 · 경영 결전(다툼 마을)' : ''}`,
+    `명령: 경영 모집(${b.recruitCost}냥, 본산) · 경영 수련(${b.trainCost}냥, 본산, 하루 한 번) · 경영 파견 [임무 번호] [문도 번호…] · 경영 건설 [시설 번호](본산) · 경영 헌납·인출 [냥](본산, 인출은 충성 −${b.withdrawLoyalty}) · 경영 수제자 [문도 번호](본산, ${b.maxChiefs}명까지)${o.war && !o.war.done ? ' · 경영 배치 · 경영 결전(다툼 마을)' : ''}`,
   );
 }
 
@@ -211,9 +221,10 @@ function train(ctx: Ctx, o: OwnSect): void {
   const b = ctx.c.balance.sectManage;
   o.treasury -= b.trainCost;
   ctx.s.player.flags.push(trainFlag(ctx));
-  const pupils = readyMembers(o, ctx.s.day);
+  const pupils = ready(ctx, o);
   const gain = trainExp(ctx, o);
   for (const m of pupils) m.exp += gain;
+  syncChiefs(ctx, o);
   ctx.say(
     `문도 ${pupils.length}명이 연무장에서 땀을 흘렸다. 수위 +${gain}. (금고 ${o.treasury}냥)`,
   );
@@ -226,8 +237,8 @@ function chosenTeam(ctx: Ctx, o: OwnSect, mission: Mission, picks: readonly numb
   if (new Set(picks).size !== picks.length) return '같은 문도를 두 번 골랐다.';
   const team = picks.map((i) => o.members[i]);
   if (team.some((m) => !m)) return '그런 문도 번호가 아니다. 경영으로 문도를 확인한다.';
-  const ready = readyMembers(o, ctx.s.day);
-  const busy = team.find((m) => !ready.includes(m!));
+  const free = ready(ctx, o);
+  const busy = team.find((m) => !free.includes(m!));
   if (busy) return `${busy.name}은(는) 대기 중이 아니다.`;
   return team as Member[];
 }
@@ -235,7 +246,7 @@ function chosenTeam(ctx: Ctx, o: OwnSect, mission: Mission, picks: readonly numb
 function dispatch(ctx: Ctx, o: OwnSect, index: number, picks?: readonly number[]): void {
   const mission = ctx.c.missions[index];
   if (!mission) return ctx.say('그런 임무 번호가 아니다. 경영으로 임무를 확인한다.');
-  const chosen = picks ? chosenTeam(ctx, o, mission, picks) : pickMembers(o, mission, ctx.s.day);
+  const chosen = picks ? chosenTeam(ctx, o, mission, picks) : pickMembers(ctx, o, mission);
   if (typeof chosen === 'string') return ctx.say(chosen);
   const team = chosen;
   if (team.length < mission.members)
@@ -310,7 +321,78 @@ export function manage(
     case 'donate':
     case 'withdraw':
       return moveSilver(ctx, o, amount, action === 'withdraw');
+    case 'chief':
+      return appoint(ctx, o, index ?? -1);
   }
+}
+
+/** 문도의 강호 인물 (수제자가 아니면 undefined) */
+const chiefOf = (ctx: Ctx, m: Member) =>
+  m.npcId ? ctx.s.npcs.find((n) => n.id === m.npcId) : undefined;
+
+/** 죽은 문도가 수제자였으면 그 인물도 죽는다 */
+export function fallChiefs(ctx: Ctx, dead: readonly Member[]): void {
+  for (const m of dead) {
+    const n = chiefOf(ctx, m);
+    if (n) n.alive = false;
+  }
+}
+
+/** `경영 수제자 N`: 본산에서 문도 하나를 강호 인물로 (시드·문파·문도 id 해시, world 난수 안 씀) */
+function appoint(ctx: Ctx, o: OwnSect, index: number): void {
+  const b = ctx.c.balance.sectManage;
+  const m = o.members[index];
+  if (!m) return ctx.say('그런 문도 번호가 아니다. 경영으로 문도를 확인한다.');
+  if (m.npcId) return ctx.say(`${m.name}은(는) 이미 수제자다.`);
+  if (!atHq(ctx, o)) return ctx.say('수제자는 본산에서 정한다.');
+  if (o.members.filter((x) => x.npcId).length >= b.maxChiefs)
+    return ctx.say(`수제자는 ${b.maxChiefs}명까지다.`);
+  const rng = new Rng(Rng.hashSeed(`${ctx.s.seed}:chief:${o.name}:${m.id}`));
+  const id = nextNpcId(ctx.s.npcs);
+  const p = ctx.s.player;
+  const npc = createNpc(rng, ctx.c, id, null, p, ctx.s.world);
+  Object.assign(npc, {
+    name: m.name,
+    x: p.x,
+    y: p.y,
+    exp: m.exp,
+    honor: Math.max(-1, Math.min(1, p.virtue / 100)),
+    relation: m.loyalty,
+    met: true,
+    goalKind: 'train',
+    goalSiteId: null,
+    goalDays: 0,
+  });
+  npc.gear = rollNpcGear(ctx.s.seed, npc, ctx.c);
+  ctx.s.npcs.push(npc);
+  m.npcId = id;
+  ctx.say(
+    `${m.name}을(를) 「${o.name}」의 수제자로 세웠다. 이제 강호에 이름이 오른다. (대화·제자·동행 가능)`,
+  );
+}
+
+/** 자정·수련 뒤: 수제자의 문도·인물 수위를 큰 쪽으로 맞추고, 죽은 인물은 문도에서 뺀다 */
+function syncChiefs(ctx: Ctx, o: OwnSect): void {
+  const lost: Member[] = [];
+  for (const m of o.members) {
+    const n = chiefOf(ctx, m);
+    if (!n) continue;
+    if (!n.alive) {
+      lost.push(m);
+      continue;
+    }
+    m.exp = n.exp = Math.max(m.exp, n.exp);
+  }
+  if (lost.length) removeMembers(o, lost);
+  for (const m of lost) ctx.say(`수제자 ${m.name}을(를) 잃었다.`);
+}
+
+/** 문도를 명단과 임무에서 뺀다 */
+function removeMembers(o: OwnSect, gone: readonly Member[]): void {
+  const ids = new Set(gone.map((m) => m.id));
+  o.members = o.members.filter((m) => !ids.has(m.id));
+  for (const job of o.missions) job.memberIds = job.memberIds.filter((id) => !ids.has(id));
+  o.missions = o.missions.filter((job) => job.memberIds.length > 0);
 }
 
 /** 자정 1: 기한이 된 임무를 판정한다 (임무가 있을 때만 world 난수를 쓴다) */
@@ -350,6 +432,7 @@ function failToll(ctx: Ctx, o: OwnSect, mission: Mission, team: readonly Member[
   for (const m of team) {
     if (mission.risk && rng.chance(mission.risk)) {
       o.members = o.members.filter((x) => x !== m);
+      fallChiefs(ctx, [m]);
       ctx.say(`${m.name}이(가) 「${mission.name}」에서 목숨을 잃었다.`);
     } else if (rng.chance(b.injuryChance)) {
       m.injuredUntil = ctx.s.day + b.injuryDays;
@@ -376,11 +459,13 @@ function settle(ctx: Ctx, o: OwnSect): void {
   );
   const gone = o.members.filter((m) => m.loyalty <= 0);
   if (!gone.length) return;
-  const ids = new Set(gone.map((m) => m.id));
-  o.members = o.members.filter((m) => !ids.has(m.id));
-  for (const job of o.missions) job.memberIds = job.memberIds.filter((id) => !ids.has(id));
-  o.missions = o.missions.filter((job) => job.memberIds.length > 0);
+  removeMembers(o, gone);
   ctx.say(`${gone.map((m) => m.name).join('·')}이(가) 「${o.name}」을(를) 떠났다.`);
+  // 떠난 수제자는 원한을 품은 낭인이 된다 (연결이 끊겨 moveNpcs가 움직인다)
+  for (const m of gone) {
+    const n = chiefOf(ctx, m);
+    if (n?.alive) remember(ctx, n, 'grudge', b.chiefGrudge, `「${o.name}」에서 등을 돌리고 떠났다`);
+  }
 }
 
 /** 자정 (worldsim의 하루 틱 끝): 지휘 전쟁 → 임무 결과 → 주 정산 */
@@ -390,4 +475,5 @@ export function dailyOwnSect(ctx: Ctx): void {
   dailySectWar(ctx);
   resolveMissions(ctx, o);
   settle(ctx, o);
+  syncChiefs(ctx, o);
 }

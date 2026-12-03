@@ -88,6 +88,8 @@ const OwnSectSchema = z.object({
       missionId: z.string().nullable(),
       /** 임무 실패로 다쳐 이 날까지 쉰다 (선택 필드, 세이브 v15 그대로) */
       injuredUntil: Int0.optional(),
+      /** 수제자로 지명해 강호 인물이 된 문도의 인물 id (선택 필드, 세이브 v15 그대로) */
+      npcId: z.string().optional(),
     }),
   ),
   facilities: z.array(z.string()),

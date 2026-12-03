@@ -91,6 +91,8 @@ function moveNpcs(ctx: Ctx, companions: ReadonlySet<string>): void {
   const sites = ctx.s.world.sites;
   const masterId = ctx.s.player.master?.npcId;
   const disciples = new Set(ctx.s.player.disciples.map((d) => d.npcId));
+  // 문파 수제자는 본산에 머문다 (수련은 문도 수련으로)
+  const chiefs = new Set(ctx.s.ownSect?.members.flatMap((m) => (m.npcId ? [m.npcId] : [])));
   const b = ctx.c.balance;
   const w = ctx.s.world;
   const here = zoneAt(w, ctx.s.player.x, ctx.s.player.y);
@@ -101,7 +103,7 @@ function moveNpcs(ctx: Ctx, companions: ReadonlySet<string>): void {
       n.exp += b.npcTrainExpPerDay; // 사부와 제자는 거처에 머물며 수련한다
       continue;
     }
-    if (companions.has(n.id)) continue;
+    if (companions.has(n.id) || chiefs.has(n.id)) continue;
     let days = 1;
     if (multi && zoneAt(w, n.x, n.y) !== here) {
       days = b.farNpcStride;

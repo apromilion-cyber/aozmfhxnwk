@@ -10,7 +10,7 @@ import { startCombat } from './combat.js';
 import type { Ctx } from './context.js';
 import { alignmentOf, FAMILY_SECT_ID } from './family.js';
 import { npcFoe } from './npc.js';
-import { gainInfluence, readyMembers } from './sect-manage.js';
+import { fallChiefs, gainInfluence, readyMembers } from './sect-manage.js';
 import type { FactionState, OwnSect } from './state.js';
 
 type War = NonNullable<OwnSect['war']>;
@@ -132,6 +132,7 @@ function progress(ctx: Ctx, o: OwnSect, war: War): void {
   if (fallen.length) {
     const ids = new Set(fallen.map((m) => m.id));
     o.members = o.members.filter((m) => !ids.has(m.id));
+    fallChiefs(ctx, fallen);
     ctx.say(
       `⚑ ${fallen.map((m) => m.name).join('·')}이(가) ${siteName(ctx, war.siteId)} 싸움에서 전사했다.`,
     );
@@ -180,7 +181,7 @@ export function deploy(ctx: Ctx, o: OwnSect): void {
   const war = ongoing(o);
   if (!war) return ctx.say('지금은 전쟁이 없다.');
   // shortcut: 대기 문도 전부만 보낸다(고르기·철수 없음), 손맛이 필요해지면 `경영 배치 [문도…]`
-  const free = readyMembers(o, ctx.s.day);
+  const free = readyMembers(o, ctx.s.day, ctx.s.player.companions);
   if (!free.length) return ctx.say('배치할 대기 문도가 없다.');
   for (const m of free) m.missionId = WAR_ID;
   ctx.say(

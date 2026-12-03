@@ -57,7 +57,9 @@
     "unpaidLoyalty": 20,
     "injuryChance": 0.5,
     "injuryDays": 3,
-    "withdrawLoyalty": 5
+    "withdrawLoyalty": 5,
+    "maxChiefs": 2,
+    "chiefGrudge": 60
   },
   "sectWar": {
     "chance": 0.04,

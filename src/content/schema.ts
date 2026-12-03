@@ -795,6 +795,10 @@ export const BalanceSchema = z.object({
     injuryDays: z.number().int().min(0),
     /** `경영 인출` 한 번에 문도 모두 충성 −N */
     withdrawLoyalty: z.number().int().min(0),
+    /** `경영 수제자`로 강호 인물이 될 수 있는 문도 수 */
+    maxChiefs: z.number().int().min(0),
+    /** 충성 0으로 떠난 수제자가 품는 원한 */
+    chiefGrudge: z.number().int().min(1).max(100),
   }),
   /** M18.5 지휘 전쟁 (sect-war.ts) */
   sectWar: z.object({
