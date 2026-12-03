@@ -18,7 +18,7 @@
 - `npm run check` 결과는 아래 현재 상태에서 확인한다.
 - 세이브·계승 기록은 개발 중 `./saves/`에 쌓인다 (`MURIM_HOME`으로 바꿀 수 있음, git 무시).
 
-## 현재 상태 (2026-12-03 기준, 원수가 된 제자 · 상단 습격 전투 · 판매가 하락 · 전쟁 물가 · 길 위 벽 기연 · 돌파 시련의 다른 길 볼륨 · 교역품 볼륨 · 교역의 손맛 · 문파 경영 손맛 · 돌파 시련의 다른 길 골격 · 인물·동료 원형 볼륨 · 인물·동료 원형 골격 · 문파 시설 볼륨 · 문파 시설 골격 · 2.0 규모·세계관 확정 · 생사경 엔딩 완료 · 사슬 길 완료 · M16 완료 · ◆B 결정 · M17 완료 · M18 완료 · ◆C 결정 · M19 완료 · M20.1 완료 · M20.2 완료 · M20.3 완료 · M20.4 완료 · M20.5 완료 · M20.6 완료 · M20.7 준비)
+## 현재 상태 (2026-12-03 기준, 아크가 세력을 세우기 · 원수가 된 제자 · 상단 습격 전투 · 판매가 하락 · 전쟁 물가 · 길 위 벽 기연 · 돌파 시련의 다른 길 볼륨 · 교역품 볼륨 · 교역의 손맛 · 문파 경영 손맛 · 돌파 시련의 다른 길 골격 · 인물·동료 원형 볼륨 · 인물·동료 원형 골격 · 문파 시설 볼륨 · 문파 시설 골격 · 2.0 규모·세계관 확정 · 생사경 엔딩 완료 · 사슬 길 완료 · M16 완료 · ◆B 결정 · M17 완료 · M18 완료 · ◆C 결정 · M19 완료 · M20.1 완료 · M20.2 완료 · M20.3 완료 · M20.4 완료 · M20.5 완료 · M20.6 완료 · M20.7 준비)
 
 - **1.0은 출시하지 않는다.** 개발은 3기 2.0 확장 로드맵(`docs/ROADMAP.md`, M13~M20)을 단계 단위로 진행한다. 2기 기록은 `docs/history/ROADMAP-M8-M12.md`.
 - **M13 확장 기반 완료.** 세계관(`docs/lore/`), 콘텐츠 폴더 분할·분포 리포트·안내서(`docs/CONTENT.md`), 모듈 분리, 시뮬 섹션·오래 버티는 봇·비교, 벤치.
@@ -89,6 +89,7 @@
 - **판매가 하락 (2026-12-02).** 사용자가 결정을 넘겨 상태 저장안을 고름. 선택 필드 `s.goodsSold`(`siteId`·`goodId`·`qty`·`day`, 세이브 v15 그대로): 같은 마을에 같은 교역품을 팔면 한 짐마다 `balance.goods.glutPerUnit` 4%(최대 `glutMax` 40%) 내리고 하루 `glutRecover` 1짐씩 회복. `goods.ts` `glutPct`·`goodSellPrice(…, extra)`, `교역 판매 N 수량`은 한 짐씩 값을 매김, 교역 화면 짐 줄에 `(몰아 판 탓 −N%)`. 기록은 마을·교역품마다 하나(지우지 않음, 최대 14×12). 설계 `docs/superpowers/specs/2026-12-02-sell-glut-design.md`, 계획 `docs/superpowers/plans/2026-12-02-sell-glut.md`. 테스트 946 → 949개. 봇이 교역하지 않아 시뮬 생략.
 - **상단 습격 전투 (2026-12-03).** 사용자 선택: 1:1만(◆B 그대로). 상단 털기 청부의 목적지에 닿으면 `checkArrival`이 완수 대신 사해표국 표사 `escort_guard`와 1:1 싸움을 연다(`quests.ts` `startRaid`, 선택 필드 `combat.raidQuestId`, 세이브 v15 그대로). 이기면 `victory`가 청부를 완수(길 끊김·악명·보수), 도망치면 다시 닿을 때 또 싸운다. 설계 `docs/superpowers/specs/2026-12-03-caravan-raid-fight-design.md`, 계획 `docs/superpowers/plans/2026-12-03-caravan-raid-fight.md`. 테스트 949 → 953개. 시뮬(`npm run simulate -- 2000 --long 1200`, 630초): 생존 중앙값 25.5일 · 3일 내 사망 3% · 30일째 일류 · 오래 버티는 봇 44/22/17%(기준선 안), 모든 해금 9.8생(44%) → 9.6생(50%) · 10생/1생 1.44배 → 1.47배 · 기연 돌파 19번 · 오래 버티는 봇 창파 88판. 사인에 사해표국 표사 2%(전과 비교하지 않음).
 - **원수가 된 제자 (2026-12-03).** `disciples.ts` `estranged`: 결산 때 살아 있는 제자가 관계 0 아래이거나 협의·정사가 둘 다 `balance.disciples.estrangeHonor` 0.3 이상 반대면 계승 기록 제자 줄에 선택 필드 `estranged: true`(계승 기록 v5 그대로). 다음 생애에 관계 `estrangedRelation` −30(후손이어도)·협의 = −(스승 정사/100)·원한 기억 `estrangedGrudge` 60으로 나와 `checkBondVisit` 복수 방문 후보가 되고, 소문은 `[악연]`(`worldText.discipleEstranged` 7변주). 제자의 원래 협의를 기록하지 않아 스승 반대로 둠(shortcut). 설계 `docs/superpowers/specs/2026-12-03-estranged-disciples-design.md`, 계획 `docs/superpowers/plans/2026-12-03-estranged-disciples.md`. 테스트 953 → 958개. 시뮬(`npm run simulate -- 2000 --long 1200`, 624초): 생존 중앙값 25.5일 · 3일 내 사망 3% · 30일째 일류 · 오래 버티는 봇 44/22/17%(기준선 안), 모든 해금 9.6생(50%) → 9.3생(48%) · 10생/1생 1.47배 → 1.51배 · 기연 돌파 19번 · 오래 버티는 봇 창파 88판, 인연 혼인 18% · 자녀 15% · 제자 14%. 실제 플레이에서 원수가 된 제자가 얼마나 나오는지는 시뮬이 보지 않음.
+- **아크가 세력을 세우기 (2026-12-03).** 세력 칸 `dormant`(잠든 세력: 강호 생성·`generateNpcs`·새 게임·`seatNewFactions`·v7 변환에서 건너뛰어 새 강호 난수 그대로)·아크 단계 칸 `found`(잠든 세력만, 로더 검사). `applyStage` 맨 앞에서 `seat.ts` `foundFaction`이 주인 없는 마을(시작 마을 제외, 세력 권역 우선)을 시드·세력 id 해시로 골라 본거지로 삼고, 세력 상태·문도 `members`명·소문을 만든다(world 난수 안 씀, `nextNpcId`는 `npc.ts`로 옮김). 표본 「혈마교」(`hyeolmagyo`, 마교·중원, 「혈마 부활」 의식 단계) — 결성되면 마교 진영으로 결말 몫을 받고 연대기 스냅샷에 남는다. 세이브 v15 그대로. 본산 장소 없음·빈 마을 없으면 결성 안 함·결성된 세력은 사라지지 않음(shortcut). 설계 `docs/superpowers/specs/2026-12-03-arc-founded-faction-design.md`, 계획 `docs/superpowers/plans/2026-12-03-arc-founded-faction.md`. 테스트 958 → 966개. 시뮬(`npm run simulate -- 2000 --long 1200`, 701초): 생존 중앙값 25.5일 · 3일 내 사망 3% · 30일째 일류 · 오래 버티는 봇 44/23/18%(기준선 안), 모든 해금 9.3생(48%) → 9.4생(47%) · 10생/1생 1.51배 → 1.48배 · 기연 돌파 19 → 23번 · 오래 버티는 봇 창파 88 → 82판. 오래 버티는 봇 300판(100일)을 따로 세면 「혈마 부활」 시작 89판 · 의식 단계 73판 · 그 73판 모두 혈마교 결성.
 - 개발 절차: superpowers(설계 → `docs/superpowers/plans/` 계획 → TDD → 최종 리뷰)와 ponytail 원칙(가장 작은 완전한 변경)을 `CLAUDE.md`·`AGENTS.md`에 규칙으로 넣었다. M16.5 계획은 `docs/superpowers/plans/2026-11-29-m16-5-master-patterns.md`.
 - M16.4부터 생사경 엔딩까지 모두 `ccr-5b7d9d65-eo4o9w`에 있다(위 브랜치 절).
 - 버전: `package.json` `0.3.0-beta.0`.
@@ -102,11 +103,11 @@
 
 ## Codex로 넘길 때
 
-- `ccr-5b7d9d65-eo4o9w`를 체크아웃하고 `npm ci && npm run check`를 돌린다. 기대값: 테스트 958개 통과(Node 22). 시뮬 기준은 위 "사슬 길" 줄(`npm run simulate -- 2000 --long 1200 --report`, 약 9분).
+- `ccr-5b7d9d65-eo4o9w`를 체크아웃하고 `npm ci && npm run check`를 돌린다. 기대값: 테스트 966개 통과(Node 22). 시뮬 기준은 위 "사슬 길" 줄(`npm run simulate -- 2000 --long 1200 --report`, 약 9분).
 - 지금 에이전트 혼자 할 다음 단계는 없다. 남은 일은 사용자 판단(M20.7 👤 베타·버전 꼬리, 추천 `0.4.0-beta.0`)뿐이다. 사용자가 고른 것만 한다.
 - Codex에 줄 시작 지시 (붙여 넣기용):
 
-  > `AGENTS.md`와 `docs/HANDOFF.md`를 읽고 `ccr-5b7d9d65-eo4o9w` 브랜치에서 이어서 작업해(push가 안 되면 그 위에 새 브랜치). 먼저 `npm ci && npm run check`로 테스트 958개 통과를 확인해. 내가 정한 일: <여기에 적기 — 예: 버전 꼬리 0.4.0-beta.0>. 절차는 설계 → `docs/superpowers/plans/` 계획 → TDD → 자체 리뷰, 밸런스를 바꾸면 2.0 기준선과 비교. 끝나면 HANDOFF·ROADMAP·CHANGELOG를 고치고 커밋·push한 뒤 멈춰. ◆·👤 지점에서는 멈추고 물어. 보고는 한국어로 짧게, 끝에 확인 안 한 것과 위험 한두 줄.
+  > `AGENTS.md`와 `docs/HANDOFF.md`를 읽고 `ccr-5b7d9d65-eo4o9w` 브랜치에서 이어서 작업해(push가 안 되면 그 위에 새 브랜치). 먼저 `npm ci && npm run check`로 테스트 966개 통과를 확인해. 내가 정한 일: <여기에 적기 — 예: 버전 꼬리 0.4.0-beta.0>. 절차는 설계 → `docs/superpowers/plans/` 계획 → TDD → 자체 리뷰, 밸런스를 바꾸면 2.0 기준선과 비교. 끝나면 HANDOFF·ROADMAP·CHANGELOG를 고치고 커밋·push한 뒤 멈춰. ◆·👤 지점에서는 멈추고 물어. 보고는 한국어로 짧게, 끝에 확인 안 한 것과 위험 한두 줄.
 
 - M16에서 이어 쓸 상태
   - `player.companions`에는 최대 두 NPC의 id와 충성도(0~100)를 저장한다. 호감은 `npc.relation`을 쓴다. 사사를 맺어도 동행 목록은 그대로이며 같은 NPC에 두 관계를 기록할 수 있다.
