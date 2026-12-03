@@ -27,6 +27,7 @@ import {
 import type { Command } from './commands.js';
 import { companionsCommand, dismissCompanion, followPlayer, recruit } from './companions.js';
 import { Ctx } from './context.js';
+import { takeDisciple, teach } from './disciples.js';
 import { checkNpcAmbush, currentDanger, moveEncounterChance, rollEncounter } from './encounter.js';
 import {
   dangerShiftWarning,
@@ -114,6 +115,7 @@ export function cloneState(state: GameState): GameState {
 function dispatch(ctx: Ctx, cmd: Command): void {
   // 언제든 가능한 조회 명령
   if (cmd.type === 'child' && !cmd.confirm) return showKinship(ctx);
+  if (cmd.type === 'disciple' && cmd.index === null) return takeDisciple(ctx, null, false);
   switch (cmd.type) {
     case 'status':
       return describeStatus(ctx);
@@ -362,6 +364,10 @@ function dispatchExplore(ctx: Ctx, cmd: Command): void {
       return marry(ctx, cmd.index, cmd.confirm);
     case 'child':
       return welcomeChild(ctx);
+    case 'disciple':
+      return takeDisciple(ctx, cmd.index, cmd.confirm);
+    case 'teach':
+      return teach(ctx, cmd.index, cmd.artIndex);
     case 'dismiss':
       return dismissCompanion(ctx, cmd.index);
     case 'apprentice':

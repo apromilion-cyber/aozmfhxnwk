@@ -533,6 +533,11 @@ export const WorldTextSchema = z.object({
   relationshipGrudgeRumor: Texts,
   marriage: Texts,
   childBorn: Texts,
+  discipleAccepted: Texts,
+  discipleTaught: Texts,
+  formerDiscipleMaster: Texts,
+  formerDiscipleRival: Texts,
+  formerDiscipleLeader: Texts,
   noRumor: Texts,
   // M9: 강호의 사건
   warStart: Texts,
@@ -571,6 +576,16 @@ export const BalanceSchema = z.object({
     marriageRelation: z.number().int().min(1).max(100),
     childWaitDays: z.number().int().positive(),
     maxChildren: z.number().int().positive(),
+  }),
+  disciplesEnabled: z.boolean(),
+  disciples: z.object({
+    minRealm: Id,
+    minRelation: z.number().int().min(1).max(100),
+    minArtStage: z.number().int().positive(),
+    maxDisciples: z.number().int().positive(),
+    maxArts: z.number().int().positive(),
+    actionTicks: z.number().int().positive(),
+    returnRealms: z.object({ master: Id, rival: Id, leader: Id }),
   }),
   relationships: z.object({
     deliveryStrength: z.number().int().min(1).max(100),

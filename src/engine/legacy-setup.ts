@@ -6,6 +6,7 @@ import { getEnding } from '../content/lookup.js';
 import { withCreatedArts } from './family.js';
 import { type CreatedArt, type FamilySect, type Foe, type RunConfig } from './state.js';
 import type { Kinship } from './state-relationships.js';
+import type { DiscipleSeed } from './former-disciples.js';
 
 // ───────────────────────── 전생 기억 · 후손 ─────────────────────────
 
@@ -114,6 +115,7 @@ export interface LifeSetup {
   start: { id: string; kind: Start['kind']; factionId: string | null };
   lineage: RunConfig['lineage'];
   legends: LegendSeed[];
+  disciples?: DiscipleSeed[];
   /** M11: 전생이 세운 문파 (이번 강호에 실제 세력으로 선다) */
   familySect: FamilySect | null;
   /** M15.5: 가문이 세운 자창무공의 정의 (기억·가전·가문 문파가 가리킬 수 있다) */
@@ -270,6 +272,16 @@ export function buildSetup(
     for (const id of heir.arts) if (!setup.arts.includes(id)) setup.arts.push(id);
   }
   setup.legends = legendSeeds(legacy, c);
+  const last = legacy.lives.at(-1);
+  if (c.balance.disciplesEnabled && last) {
+    setup.disciples = last.disciples
+      .filter(({ alive }) => alive)
+      .map((disciple) => ({
+        ...disciple,
+        teacher: last.name,
+        previousLife: legacy.lives.length,
+      }));
+  }
   setup.familySect = familySectSeed(legacy, c);
   setup.createdArts = [...legacy.createdArts];
 

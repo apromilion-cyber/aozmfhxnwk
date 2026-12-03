@@ -105,6 +105,7 @@ export function describeHelp(ctx: Ctx): void {
     '탐험: 보기(l) · 북/남/동/서(n/s/e/w) · 휴식(r) · 수련 [번호](t) · 지도(map)',
     '동료: 동행 [번호](조건 확인) · 동행 [번호] 확정(영입) · 동료(보수·충성도) · 작별 [번호]',
     '가문: 혼인 [번호](조건 확인) · 혼인 [번호] 확정 · 자녀(가문 조회) · 자녀 확정',
+    '제자: 제자 [인물 번호] 확정 · 제자(문하 목록) · 전수 [제자 번호] [무공 번호]',
     '인물: 대화 [번호] [화제 선택](talk) · 도전 [번호](fight) · 사사 [번호](경지 높은 인물에게 사사) · 사부(사부의 거처·가르침)',
     '마을: 객잔(inn) · 소문(rumor) · 상점(shop) · 구매 [번호](buy) · 판매 [번호](sell) · 의뢰(board) · 수락 [번호](accept)',
     '장비: 장비(eq) · 착용 [소지품 번호](wear) · 해제 [무기/호신구/장신구]',
@@ -140,6 +141,7 @@ export function runSummary(state: GameState, raw: Content): string[] {
     `명성 ${p.fame} · 악명 ${p.infamy} · 성향 ${p.virtue}`,
     best ? `가장 깊이 익힌 무공: ${getArt(content, best.id).name} ${best.stage}성` : '',
     `익힌 무공 ${p.arts.length}종${p.sect ? ` · 사문 ${getFaction(content, p.sect.factionId).name}` : ''}${p.formerSects.length ? ` · 파문 ${p.formerSects.length}회` : ''}`,
+    p.disciples.length ? `제자: ${p.disciples.map(({ name }) => name).join(' · ')}` : '',
     `엔딩: 「${endingName(content, resolveEnding(state, content))}」${state.status === 'dead' ? ` · 사인: ${state.record.causeOfDeath ?? '알 수 없음'}` : ''}`,
     state.run.lineage
       ? `가문: ${state.run.lineage.family}가(家) ${state.run.lineage.generation}대손`

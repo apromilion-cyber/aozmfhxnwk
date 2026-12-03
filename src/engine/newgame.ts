@@ -14,6 +14,7 @@ import { expCap, getArt, getItem, getRegion } from '../content/lookup.js';
 import { distance, zoneAt } from '../world/generate.js';
 import { FAMILY_SECT_ID, familyFaction, withStateContent } from './family.js';
 import { addRumor } from './rumor.js';
+import { seedFormerDisciples } from './former-disciples.js';
 
 /**
  * 새 생애 시작. 같은 시드 + 같은 콘텐츠 + 같은 계승 설정 → 같은 강호.
@@ -100,6 +101,7 @@ export function newGame(
   // 가문의 문파 소문을 전설보다 먼저: 하루 소문 상한에서 같은 중요도면 먼저 난 것이 남는다
   spreadFamilySect(ctx, setup);
   spreadLegends(ctx);
+  seedFormerDisciples(ctx, setup.disciples ?? []);
   refreshBoards(ctx);
   revealAround(ctx, 2);
   // 시작 권역의 마을·역참·나루와 권역 사이 관문은 누구나 안다 (먼 권역의 마을은 가 봐야 안다)

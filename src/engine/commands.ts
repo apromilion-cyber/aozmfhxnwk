@@ -25,6 +25,8 @@ export type Command =
   | { type: 'recruit'; index: number | null; confirm: boolean }
   | { type: 'marry'; index: number | null; confirm: boolean }
   | { type: 'child'; confirm: boolean }
+  | { type: 'disciple'; index: number | null; confirm: boolean }
+  | { type: 'teach'; index: number | null; artIndex: number | null }
   | { type: 'companions' }
   | { type: 'dismiss'; index: number }
   | { type: 'challenge'; index: number | null }
@@ -142,6 +144,10 @@ const VERBS: Record<string, Verb> = {
   혼인: 'marry',
   child: 'child',
   자녀: 'child',
+  disciple: 'disciple',
+  제자: 'disciple',
+  teach: 'teach',
+  전수: 'teach',
   companions: 'companions',
   동료: 'companions',
   dismiss: 'dismiss',
@@ -291,8 +297,16 @@ export function parseCommand(input: string): Command | null {
       return arg ? { type, index: index ?? -1, targetOrArt: true } : { type, index: 0 };
     case 'recruit':
     case 'marry':
+    case 'disciple':
       if (extra || (second && !CONFIRM.has(second))) return null;
       return { type, index: arg ? (index ?? -1) : null, confirm: CONFIRM.has(second) };
+    case 'teach':
+      if (extra) return null;
+      return {
+        type,
+        index: arg ? (index ?? -1) : null,
+        artIndex: second ? (toIndex(second) ?? -1) : null,
+      };
     case 'child':
       if (second || (arg && !CONFIRM.has(arg))) return null;
       return { type, confirm: CONFIRM.has(arg) };

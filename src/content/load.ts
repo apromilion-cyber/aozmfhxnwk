@@ -248,6 +248,14 @@ export function parseContent(raw: unknown): Content {
       `balance.npcGearChance.${slot} 는 경지 수만큼 있어야 합니다`,
     );
   ref(c.realms[0]?.expRequired === 0, 'realms[0].expRequired 는 0 이어야 합니다');
+  for (const id of [
+    c.balance.disciples.minRealm,
+    ...Object.values(c.balance.disciples.returnRealms),
+  ])
+    ref(
+      c.realms.some((r) => r.id === id),
+      `balance.disciples → ${id}`,
+    );
   for (let i = 1; i < c.realms.length; i++) {
     const prev = c.realms[i - 1];
     const cur = c.realms[i];

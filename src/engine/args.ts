@@ -24,6 +24,7 @@ export function argOptions(s: GameState, raw: Content, type: Command['type']): s
     case 'talk':
     case 'recruit':
     case 'marry':
+    case 'disciple':
       return npcsHere(s).map((npc) => npc.name);
     case 'dismiss':
       return p.companions.map(
@@ -136,12 +137,12 @@ export function resolveArgName(s: GameState, c: Content, line: string): string {
       : `${verb} ${npcIndex + 1} ${topic}`;
   }
   const names = argOptions(s, c, type);
-  const confirmation =
-    type === 'recruit' || type === 'marry' ? /^(.*)\s+(확정|y|yes|confirm)$/i.exec(arg) : null;
+  const confirmsPerson = type === 'recruit' || type === 'marry' || type === 'disciple';
+  const confirmation = confirmsPerson ? /^(.*)\s+(확정|y|yes|confirm)$/i.exec(arg) : null;
   const name = confirmation?.[1] ?? arg;
   let index = names.indexOf(name);
   if (
-    (type === 'attack' || type === 'recruit' || type === 'marry' || type === 'dismiss') &&
+    (type === 'attack' || confirmsPerson || type === 'dismiss') &&
     index >= 0 &&
     names.lastIndexOf(name) !== index
   )

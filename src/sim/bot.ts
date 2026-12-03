@@ -7,6 +7,12 @@ import { firstEnemy } from '../engine/combat-participants.js';
 import { preparedSpecial } from '../engine/enemy-pattern.js';
 import { delveCleared } from '../engine/delve.js';
 import { Ctx } from '../engine/context.js';
+import {
+  canTakeDisciple,
+  discipleBlock,
+  teachingArts,
+  teachingBlock,
+} from '../engine/disciples.js';
 import { availableChoices } from '../engine/fortune.js';
 import { bestEnding } from '../engine/ending.js';
 import {
@@ -192,6 +198,20 @@ export function heuristicCommand(
         (npc) => isCompanion(ctx, npc.id) && !marriageBlock(ctx, npc),
       );
       if (companion >= 0) return { type: 'marry', index: companion, confirm: true };
+    }
+  }
+  if (hpRatio >= 0.75 && canTakeDisciple({ s, c })) {
+    const ctx = new Ctx(s, c);
+    if (p.disciples.length) {
+      const artOptions = teachingArts(ctx);
+      const index = p.disciples.findIndex(
+        ({ artIds }, i) => !artIds.length && !teachingBlock(ctx, i),
+      );
+      if (index >= 0 && artOptions.length) return { type: 'teach', index, artIndex: 0 };
+    }
+    if (!p.disciples.length && teachingArts(ctx).length) {
+      const index = npcsHere(s).findIndex((npc) => !discipleBlock(ctx, npc));
+      if (index >= 0) return { type: 'disciple', index, confirm: true };
     }
   }
   // 다음 사흘의 보수와 객잔비를 남길 수 있으면, 같은 칸의 인물에게 동행을 청한다.

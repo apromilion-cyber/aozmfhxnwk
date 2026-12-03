@@ -64,4 +64,10 @@ export const DisciplesSchema = z
   });
 
 /** 지난 생애의 인물 id는 그 생애 안에서만 유효하다. */
-export const LegacyDiscipleSchema = DiscipleSchema.extend({ alive: z.boolean() });
+export const LegacyDiscipleSchema = DiscipleSchema.extend({
+  alive: z.boolean(),
+  factionId: NpcId.nullable().optional(),
+  relation: z.number().int().min(-100).max(100).optional(),
+  artId: z.string().min(1).optional(),
+});
+export type LegacyDisciple = z.infer<typeof LegacyDiscipleSchema>;

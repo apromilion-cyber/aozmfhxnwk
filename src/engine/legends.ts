@@ -8,6 +8,7 @@ import { startCombat } from './combat.js';
 import { giveFragments } from './manuals.js';
 import { addRumor } from './rumor.js';
 import type { Legend, Npc } from './state.js';
+import { formerDiscipleLines } from './former-disciples.js';
 
 /**
  * 전설: 지난 생애가 이번 강호에 남긴 흔적.
@@ -161,7 +162,8 @@ export function graveLine(ctx: Ctx): string | null {
 /** 전설 명령: 이번 강호에 전해지는 전생들 */
 export function legendLines(ctx: Ctx): string[] {
   const s = ctx.s;
-  if (s.legends.length === 0) return ['강호에 전해지는 전생의 전설이 없다.'];
+  const disciples = formerDiscipleLines(ctx);
+  if (s.legends.length === 0 && !disciples.length) return ['강호에 전해지는 전생의 전설이 없다.'];
   const lines = s.legends.map((l) => {
     const ending = getEnding(ctx.c, l.endingId).name;
     const grave =
@@ -175,5 +177,10 @@ export function legendLines(ctx: Ctx): string[] {
   const lineage = s.run.lineage
     ? [`가문: ${s.run.lineage.family}가(家) ${s.run.lineage.generation}대손`]
     : [];
-  return ['강호에 전해지는 전생의 전설', ...lines, ...lineage];
+  return [
+    '강호에 전해지는 전생의 전설',
+    ...lines,
+    ...lineage,
+    ...(disciples.length ? ['전생의 제자들', ...disciples] : []),
+  ];
 }

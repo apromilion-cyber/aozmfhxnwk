@@ -4,7 +4,7 @@ import { getEnding, realmFor } from '../content/lookup.js';
 import { resolveEnding } from './ending.js';
 import { foundedSect } from './family.js';
 import { unlockedContent, type Unlocked } from './legacy-unlock.js';
-import { CreatedArtSchema, FoeSchema, type GameState } from './state.js';
+import { CreatedArtSchema, FoeSchema, type GameState, type Npc } from './state.js';
 import { emptyKinship, KinshipSchema, LegacyDiscipleSchema } from './state-relationships.js';
 
 /**
@@ -189,11 +189,15 @@ export function lifeRecord(s: GameState, c: Content): LifeRecord {
     modifiers: [...s.run.modifiers],
     lineage: s.run.lineage,
     kinship: structuredClone(p.kinship),
-    disciples: p.disciples.map((disciple) => ({
-      ...disciple,
-      artIds: [...disciple.artIds],
-      alive: s.npcs.some((npc) => npc.id === disciple.npcId && npc.alive),
-    })),
+    disciples: p.disciples.map((disciple) => {
+      const npc: Npc | undefined = s.npcs.find((n) => n.id === disciple.npcId && n.alive);
+      return {
+        ...disciple,
+        artIds: [...disciple.artIds],
+        alive: !!npc,
+        ...(npc && { factionId: npc.factionId, relation: npc.relation, artId: npc.artId }),
+      };
+    }),
     points: lifePoints(s, c, endingId),
     founded: endingId === 'sect_founder' ? foundedSect(s, c) : null,
   };

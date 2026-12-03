@@ -44,6 +44,9 @@ export function npcStats(npc: Npc, c: Content): Stats {
 /** NPC 가 펼치는 초식: 주무공 + 경지에 맞는 소속 세력의 공격 무공 */
 function npcArts(npc: Npc, realmIdx: number, c: Content): string[] {
   const arts = [npc.artId];
+  for (const id of npc.taughtArts ?? []) {
+    if (!arts.includes(id) && c.martialArts.some((a) => a.id === id && a.power > 0)) arts.push(id);
+  }
   if (!npc.factionId) return arts;
   for (const id of getFaction(c, npc.factionId).arts) {
     const a = getArt(c, id);

@@ -91,6 +91,10 @@ function moveNpcs(ctx: Ctx, companions: ReadonlySet<string>): void {
       continue;
     }
     if (companions.has(n.id)) continue;
+    if (n.formerDisciple?.role === 'leader' && ctx.s.factions.some((f) => f.leaderNpcId === n.id)) {
+      n.exp += b.npcTrainExpPerDay;
+      continue;
+    }
     let days = 1;
     if (multi && zoneAt(w, n.x, n.y) !== here) {
       days = b.farNpcStride;
@@ -279,6 +283,8 @@ function respawn(ctx: Ctx): void {
       if (heardFromNpcId) keep.add(heardFromNpcId);
       if (originNpcId) keep.add(originNpcId);
     }
-    s.npcs = s.npcs.filter((n) => n.alive || n.fellAsCompanion || keep.has(n.id));
+    s.npcs = s.npcs.filter(
+      (n) => n.alive || n.fellAsCompanion || n.formerDisciple || keep.has(n.id),
+    );
   }
 }

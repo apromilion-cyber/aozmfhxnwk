@@ -47,6 +47,7 @@ export const FactionStateSchema = z.object({
   relations: z.record(z.string(), z.number()),
   playerRep: z.number().int().min(-100).max(100),
   leader: z.string(), // 장문인(수장)
+  leaderNpcId: z.string().min(1).optional(), // 강호에 실제 인물로 있는 수장
 });
 export type FactionState = z.infer<typeof FactionStateSchema>;
 
@@ -68,6 +69,10 @@ export const NpcSchema = z.object({
   relation: z.number().int().min(-100).max(100), // 플레이어에 대한 감정
   met: z.boolean(),
   requestedTopics: z.array(z.string()).optional(), // 이 인물이 이미 맡긴 부탁의 화제 id
+  taughtArts: z.array(z.string().min(1)).optional(),
+  formerDisciple: z
+    .object({ teacher: z.string(), role: z.enum(['master', 'rival', 'leader']) })
+    .optional(),
   gear: z.array(z.string()), // 차고 다니는 장비 (아이템 id, 자리마다 하나)
 });
 export type Npc = z.infer<typeof NpcSchema>;

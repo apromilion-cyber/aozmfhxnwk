@@ -40,6 +40,31 @@
     "{spouse}이(가) 잠든 아이를 안아 준다. 두 사람은 아이에게 {name}이라는 이름을 붙인다.",
     "{name}이(가) 태어난다. {spouse}와(과) 아이의 이름을 가문 기록에 올린다."
   ],
+  "discipleAccepted": [
+    "{name}이(가) 두 손으로 찻잔을 받쳐 올린다. 사제의 연을 맺는다.",
+    "{name}이(가) 두 무릎을 꿇고 가르침을 청한다. 그 청을 받아들인다.",
+    "{name}이(가) 포권하며 사부라 부른다. 오늘부터 한 문하의 사람이다."
+  ],
+  "discipleTaught": [
+    "{name}에게 {art}의 첫 동작을 짚어 준다. 제자는 몇 번이고 같은 자리에 발을 디딘다.",
+    "{name}이(가) 자세를 고쳐 잡는다. 다시 펼친 {art}에서 비로소 제법 힘이 실린다.",
+    "{art}의 요결을 한 구절씩 읊는다. {name}이(가) 운공하며 그 말의 뜻을 새긴다."
+  ],
+  "formerDiscipleMaster": [
+    "{teacher}의 제자 {name}이(가) {where}에 머물며 후학을 가르친다고 한다.",
+    "{where}에서 {name}의 솜씨를 본 이들은 사부 {teacher}의 무공을 떠올린다.",
+    "{teacher}의 문하였던 {name}이(가) {where}에서 무공을 이어 가고 있다."
+  ],
+  "formerDiscipleRival": [
+    "{teacher}와(과) 등을 돌렸던 제자 {name}이(가) {where}에 나타났다.",
+    "{where}에 머무는 {name}에게 {teacher}의 이름을 꺼내면 얼굴빛이 굳는다고 한다.",
+    "{name}이(가) 사부 {teacher}와(과)의 악연을 갚겠다며 {where}에서 기다린다."
+  ],
+  "formerDiscipleLeader": [
+    "{teacher}의 제자였던 {name}이(가) {sect}의 수장에 올라 {where}에 머문다.",
+    "{where}에 새 깃발이 올랐다. {sect}의 새 수장은 {teacher}의 제자 {name}이라 한다.",
+    "{name}이(가) {where}에서 {sect} 문도들의 인사를 받는다. 그 몸가짐에 사부 {teacher}의 예가 남아 있다."
+  ],
   "greetNeutral": [
     "{name}이(가) 경계하는 눈빛으로 바라본다.",
     "{name}이(가) 짧게 고개만 까딱인다.",

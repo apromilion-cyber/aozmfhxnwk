@@ -16,6 +16,16 @@
     "childWaitDays": 4,
     "maxChildren": 2
   },
+  "disciplesEnabled": true,
+  "disciples": {
+    "minRealm": "peak",
+    "minRelation": 25,
+    "minArtStage": 3,
+    "maxDisciples": 2,
+    "maxArts": 3,
+    "actionTicks": 2,
+    "returnRealms": { "master": "first_rate", "rival": "second_rate", "leader": "peak" }
+  },
   "relationships": {
     "deliveryStrength": 35,
     "slayingStrength": 65,

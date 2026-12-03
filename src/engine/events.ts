@@ -198,6 +198,10 @@ export function fall(ctx: Ctx, f: FactionState): void {
 function maybeSuccession(ctx: Ctx): void {
   const rng = ctx.rng('world');
   for (const f of ctx.s.factions) {
+    if (f.leaderNpcId && !ctx.s.npcs.some((n) => n.id === f.leaderNpcId && n.alive))
+      succession(ctx, f);
+  }
+  for (const f of ctx.s.factions) {
     if (rng.chance(ctx.c.balance.successionChance)) return succession(ctx, f);
   }
 }
@@ -208,6 +212,7 @@ export function succession(ctx: Ctx, f: FactionState): void {
   const shift = ctx.c.balance.successionShift;
   const old = f.leader;
   f.leader = factionLeaderName(ctx.s.seed, f.id, ctx.s.eventSeq + 1, ctx.c);
+  delete f.leaderNpcId;
   if (f.leader === old) f.leader = `${old}의 제자 ${f.leader}`;
   for (const other of ctx.s.factions) {
     if (other.id === f.id) continue;
