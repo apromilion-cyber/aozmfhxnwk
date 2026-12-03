@@ -1598,5 +1598,125 @@
       "chance": 0.14,
       "power": 1
     }
+  },
+  {
+    "id": "herbalist_palm",
+    "name": "약초꾼의 백초장",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 6,
+    "internalCost": 2,
+    "power": 8,
+    "description": "비탈에서 몸을 지탱하며 익힌 짧은 장법. 발이 헛디뎌도 손바닥이 먼저 중심을 잡는다.",
+    "nature": "중정"
+  },
+  {
+    "id": "acupuncturist_needle",
+    "name": "침의의 유침",
+    "style": "암기",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 7,
+    "internalCost": 3,
+    "power": 10,
+    "description": "맥을 짚을 때처럼 손목의 힘을 빼고 가는 침을 띄운다. 달려드는 상대 바로 앞에서 침이 손끝을 벗어난다.",
+    "nature": "중정"
+  },
+  {
+    "id": "drover_staff",
+    "name": "몰이꾼의 황진창",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 6,
+    "internalCost": 2,
+    "power": 8,
+    "description": "먼지가 이는 들에서도 창대를 낮춰 사잇길을 막는다. 짐승 떼를 몰던 발놀림이 그대로 배어 있다.",
+    "nature": "중정"
+  },
+  {
+    "id": "potter_palm",
+    "name": "옹기장이의 회전장",
+    "style": "권장",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 7,
+    "internalCost": 3,
+    "power": 11,
+    "description": "물레를 돌리듯 허리를 쓰고 손바닥을 밀어 낸다. 정면으로 받던 힘이 몸 옆으로 흘러간다.",
+    "nature": "중정"
+  },
+  {
+    "id": "fishmonger_knife",
+    "name": "어물꾼의 분린도",
+    "style": "도법",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 6,
+    "internalCost": 2,
+    "power": 9,
+    "description": "비늘을 벗기듯 칼날을 비껴 당긴다. 좁은 배 안에서도 팔꿈치가 몸에서 멀리 떨어지지 않는다.",
+    "nature": "중정"
+  },
+  {
+    "id": "net_mender_sword",
+    "name": "그물장이의 결삭검",
+    "style": "검법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 7,
+    "internalCost": 3,
+    "power": 11,
+    "description": "그물의 팽팽한 매듭만 끊듯 검끝을 한 점에 모은다. 배가 흔들려도 손목은 곧게 선다.",
+    "nature": "중정"
+  },
+  {
+    "id": "snow_salt_cutter",
+    "name": "소금짐꾼의 설흔도",
+    "style": "도법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 7,
+    "internalCost": 3,
+    "power": 11,
+    "description": "얼어붙은 소금 포대를 가를 때처럼 짧게 눌러 벤다. 미끄러운 발밑을 피하고자 무게를 뒤에 남긴다.",
+    "nature": "중정"
+  },
+  {
+    "id": "lantern_keeper_sword",
+    "name": "등지기의 호롱검",
+    "style": "검법",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 6,
+    "internalCost": 2,
+    "power": 8,
+    "description": "한 손의 등불이 꺼지지 않도록 다른 손으로 짧게 검을 긋는다. 어두운 길에서 칼끝을 읽기 어렵다.",
+    "nature": "중정"
+  },
+  {
+    "id": "basket_weaver_dart",
+    "name": "죽장수의 대나무비침",
+    "style": "암기",
+    "alignment": "중립",
+    "tier": 1,
+    "maxStage": 6,
+    "internalCost": 2,
+    "power": 8,
+    "description": "대오리를 엮다 남은 가느다란 조각을 튕긴다. 바스락 소리가 나기 전에 손끝을 벗어난다.",
+    "nature": "중정"
+  },
+  {
+    "id": "mountain_post_pike",
+    "name": "역졸의 척로창",
+    "style": "창법",
+    "alignment": "중립",
+    "tier": 2,
+    "maxStage": 7,
+    "internalCost": 3,
+    "power": 11,
+    "description": "고갯길의 덩굴을 밀어내듯 창끝을 반원으로 세운다. 뒤따르는 사람과의 거리를 지키는 초식이다.",
+    "nature": "중정"
   }
 ]

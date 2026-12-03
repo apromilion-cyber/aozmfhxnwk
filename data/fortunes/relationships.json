@@ -67,5 +67,511 @@
         ]
       }
     }
+  },
+  {
+    "id": "herbs_in_the_wind",
+    "name": "풀향기 밴 보은",
+    "terrains": ["평야", "밀림"],
+    "minDanger": 2,
+    "weight": 1,
+    "once": false,
+    "relationship": {
+      "kind": "favor",
+      "minStrength": 20
+    },
+    "intro": [
+      "풀을 묶은 삼끈이 풀린다. {visitor}이(가) 꾸러미를 주우며 {origin}에게 진 빚부터 갚고 싶다고 한다.",
+      "낮은 비탈에서 손짓이 보인다. {visitor}이(가) {origin}의 서신을 떠올리고는 잠시 함께 앉기를 청한다.",
+      "마른 약초 냄새가 옷깃에 밴다. {visitor}이(가) {origin} 덕에 약초를 구할 길이 열렸다며 두 손을 모은다."
+    ],
+    "start": "herbs",
+    "nodes": {
+      "herbs": {
+        "text": "{visitor}이(가) 갈퀴와 침통을 바위에 내려놓는다. 길에서 몸을 지키는 수법을 하나 가르쳐 주겠다고 한다.",
+        "choices": [
+          {
+            "label": "비탈에서 몸을 받치는 장법을 배운다",
+            "success": {
+              "text": "기울어진 바위에 손을 댄다. {visitor}이(가) 손바닥으로 중심을 받치는 자리를 짚어 준다.",
+              "learnArt": "herbalist_palm"
+            }
+          },
+          {
+            "label": "약침을 다루는 손놀림을 배운다",
+            "success": {
+              "text": "빈 약침통을 표적으로 세운다. {visitor}이(가) 침이 손을 떠나기 직전 손가락을 펴는 법을 보여 준다.",
+              "learnArt": "acupuncturist_needle"
+            }
+          },
+          {
+            "label": "약초를 나눠 받아 기혈을 돌본다",
+            "success": {
+              "text": "쌉쌀한 풀잎을 물과 함께 삼킨다. 가쁜 숨이 가라앉는다.",
+              "effects": {
+                "hp": 12
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "clay_and_dust",
+    "name": "황토 위의 답례",
+    "terrains": ["평야", "사막"],
+    "minDanger": 2,
+    "weight": 1,
+    "once": false,
+    "relationship": {
+      "kind": "favor",
+      "minStrength": 20
+    },
+    "intro": [
+      "바람이 몰고 온 누런 먼지 뒤에서 {visitor}이(가) 나타난다. {origin}의 서신 덕에 길이 열렸다고 한다.",
+      "마른 항아리가 수레 위에서 서로 부딪힌다. {visitor}이(가) 수레를 세우고 {origin}과(와)의 일을 꺼낸다.",
+      "{visitor}이(가) 흙 묻은 손을 털고 포권한다. {origin}에게 베푼 도움에 보답하고 싶다고 한다."
+    ],
+    "start": "yard",
+    "nodes": {
+      "yard": {
+        "text": "{visitor}이(가) 수레를 멈춘다. 몰이와 물레에서 익힌 초식을 어떻게 무공으로 쓰는지 보여 주겠다 한다.",
+        "choices": [
+          {
+            "label": "몰이꾼이 사잇길을 막는 창법을 배운다",
+            "success": {
+              "text": "창대를 낮춰 굴러가는 돌 앞에 댄다. {visitor}이(가) 몸을 옮길 자리를 발끝으로 표시한다.",
+              "learnArt": "drover_staff"
+            }
+          },
+          {
+            "label": "물레를 돌리는 옹기장이의 장법을 배운다",
+            "success": {
+              "text": "축축한 흙덩이를 받아 든다. {visitor}이(가) 물레가 도는 방향으로 허리와 손을 함께 쓰게 한다.",
+              "learnArt": "potter_palm"
+            }
+          },
+          {
+            "label": "수레를 밀어 주고 인사를 받는다",
+            "success": {
+              "text": "모래에 빠진 바퀴가 돌아간다. {visitor}이(가) 길동무들에게 {origin}과(와)의 인연을 들려준다.",
+              "effects": {
+                "fame": 1
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "river_workers_thanks",
+    "name": "물 위의 답례",
+    "terrains": ["강호"],
+    "minDanger": 2,
+    "weight": 1,
+    "once": false,
+    "relationship": {
+      "kind": "favor",
+      "minStrength": 20
+    },
+    "intro": [
+      "부두 말뚝에 닿은 배가 낮게 삐걱거린다. {visitor}이(가) {origin}의 안부를 전하며 손을 흔든다.",
+      "강바람에 그물이 펄럭인다. {visitor}이(가) {origin}의 서신이 늦지 않은 덕에 배를 지켰다고 한다.",
+      "물비린내가 코끝을 스친다. {visitor}이(가) {origin}에게 받은 도움을 되갚을 때가 왔다고 한다."
+    ],
+    "start": "boat",
+    "nodes": {
+      "boat": {
+        "text": "{visitor}이(가) 손질 칼과 끊어진 그물을 갑판에 내놓는다. 흔들리는 배에서 익힌 수법을 보여 준다.",
+        "choices": [
+          {
+            "label": "비늘을 벗기며 익힌 도법을 배운다",
+            "success": {
+              "text": "칼등을 몸 쪽으로 눕힌다. {visitor}이(가) 갑판이 기울기 전에 엇베는 법을 가르쳐 준다.",
+              "learnArt": "fishmonger_knife"
+            }
+          },
+          {
+            "label": "그물의 매듭을 끊는 검법을 배운다",
+            "success": {
+              "text": "젖은 매듭을 똑바로 겨눈다. {visitor}이(가) 그물 다른 곳에 닿지 않게 검끝을 고쳐 준다.",
+              "learnArt": "net_mender_sword"
+            }
+          },
+          {
+            "label": "따뜻한 차를 얻어 마신다",
+            "success": {
+              "text": "찬 바람을 등지고 찻잔을 비운다. 손끝으로 온기가 돌아온다.",
+              "effects": {
+                "internalEnergy": 6
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "a_lantern_against_the_wind",
+    "name": "바람막이 너머의 초롱",
+    "terrains": ["설원", "산악"],
+    "minDanger": 2,
+    "weight": 1,
+    "once": false,
+    "relationship": {
+      "kind": "favor",
+      "minStrength": 20
+    },
+    "intro": [
+      "천막 끈이 바람에 당겨진다. {visitor}이(가) {origin}의 서신을 받아 무사히 짐을 내렸다고 한다.",
+      "눈발 사이로 등불이 흔들린다. {visitor}이(가) 매서운 바람을 등지고 {origin}의 소식을 전한다.",
+      "장갑에 밴 소금기가 손가락 끝에 닿는다. {visitor}이(가) {origin}의 은혜에 함께 답하고 싶다고 한다."
+    ],
+    "start": "shelter",
+    "nodes": {
+      "shelter": {
+        "text": "{visitor}이(가) 바람을 피해 몸을 낮춘다. 짐꾼과 등지기가 손을 다치지 않고 쓰는 초식을 보여 주겠다고 한다.",
+        "choices": [
+          {
+            "label": "얼어붙은 짐을 가르는 도법을 배운다",
+            "success": {
+              "text": "두 겹으로 언 천에 칼끝을 댄다. {visitor}이(가) 미끄러지지 않게 뒤꿈치를 먼저 고정하라고 한다.",
+              "learnArt": "snow_salt_cutter"
+            }
+          },
+          {
+            "label": "한 손에 등불을 든 채 펼치는 검법을 배운다",
+            "success": {
+              "text": "한 손에 초롱을 든다. {visitor}이(가) 불길이 가라앉는 순간에 검을 짧게 긋게 한다.",
+              "learnArt": "lantern_keeper_sword"
+            }
+          },
+          {
+            "label": "바람이 잦아들 때까지 기혈을 돌본다",
+            "success": {
+              "text": "천막 안에서 손을 비빈다. 손마디가 풀리면서 아린 기운도 가라앉는다.",
+              "effects": {
+                "hp": 10
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "bamboo_at_the_wayside",
+    "name": "나뭇잎 지붕 아래",
+    "terrains": ["밀림", "산악"],
+    "minDanger": 2,
+    "weight": 1,
+    "once": false,
+    "relationship": {
+      "kind": "favor",
+      "minStrength": 20
+    },
+    "intro": [
+      "잎 끝에 매달린 빗물이 옷깃에 떨어진다. {visitor}이(가) {origin}의 서신으로 길 잃은 사람을 찾았다고 한다.",
+      "땅을 두드리는 창대 소리가 멎는다. {visitor}이(가) {origin}의 일을 좇아 산길을 넘었다고 한다.",
+      "젖은 대오리가 손바닥에 붙는다. {visitor}이(가) {origin}과(와) 나눈 인사를 전하러 왔다며 한쪽 자리를 비워 준다."
+    ],
+    "start": "waystation",
+    "nodes": {
+      "waystation": {
+        "text": "{visitor}이(가) 대오리 몇 조각과 긴 창대를 내놓는다. 좁은 길에서 몸을 지키는 법을 하나 익혀 두라 한다.",
+        "choices": [
+          {
+            "label": "바구니에서 남은 대오리를 튕기는 법을 배운다",
+            "success": {
+              "text": "손가락에 대오리를 끼운다. {visitor}이(가) 젖은 손에도 놓치지 않는 쥐는 법을 보여 준다.",
+              "learnArt": "basket_weaver_dart"
+            }
+          },
+          {
+            "label": "수풀에 가린 길을 여는 창법을 배운다",
+            "success": {
+              "text": "엉킨 덩굴 사이로 창대를 내민다. {visitor}이(가) 뒤따르는 이에게 창끝을 돌리지 않는 방향을 가리킨다.",
+              "learnArt": "mountain_post_pike"
+            }
+          },
+          {
+            "label": "마른 자리에 앉아 운기한다",
+            "success": {
+              "text": "퍼붓는 빗소리를 들으며 숨을 고른다. 굳어 있던 어깨가 풀린다.",
+              "effects": {
+                "internalEnergy": 6
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "paper_at_the_mound",
+    "name": "봉분에 얹은 제문",
+    "terrains": ["평야"],
+    "minDanger": 2,
+    "weight": 1,
+    "once": false,
+    "relationship": {
+      "kind": "grudge",
+      "minStrength": 40
+    },
+    "intro": [
+      "봉분 위의 종이가 바람에 들썩인다. {visitor}이(가) 손등으로 종이를 눌러 {origin}의 이름을 보여 준다.",
+      "{visitor}이(가) 낡은 삽을 땅에 꽂는다. {origin}의 무덤을 혼자 돌보고 있다며 길을 막는다.",
+      "마른 풀 타는 냄새가 번진다. {visitor}이(가) {origin}의 제를 올리다 말고 돌아선다."
+    ],
+    "start": "mound",
+    "nodes": {
+      "mound": {
+        "text": "{visitor}이(가) {origin}의 장례를 도우라고 한다. 조문도 없이 길을 떠나면 이 일을 널리 알리겠다고 한다.",
+        "choices": [
+          {
+            "label": "장례에 은자 8냥을 보탠다",
+            "require": {
+              "silver": 8
+            },
+            "success": {
+              "text": "{visitor}이(가) 은자를 받아 제문 아래에 놓는다. 이제 상주의 몫을 하겠다고 한다.",
+              "effects": {
+                "silver": -8
+              }
+            }
+          },
+          {
+            "label": "봉분을 등지고 결투에 응한다",
+            "success": {
+              "text": "제문이 바람에 날린다. {visitor}이(가) 무기를 들고 평평한 곳으로 옮겨 선다.",
+              "combatVisitor": true
+            }
+          },
+          {
+            "label": "조문을 거절하고 물러선다 (명성 -1)",
+            "success": {
+              "text": "길을 돌아 나간다. {visitor}이(가) 지나가는 이들에게 봉분 앞의 일을 전한다.",
+              "effects": {
+                "fame": -1
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "witness_beside_the_cairn",
+    "name": "돌무더기 앞의 증언",
+    "terrains": ["산악", "밀림"],
+    "minDanger": 2,
+    "weight": 1,
+    "once": false,
+    "relationship": {
+      "kind": "grudge",
+      "minStrength": 40
+    },
+    "intro": [
+      "길을 표시한 돌이 발밑에서 굴러내린다. {visitor}이(가) {origin}을(를) 쓰러뜨린 경위를 밝히라 한다.",
+      "좁은 산길에서 발소리가 멎는다. {visitor}이(가) {origin}과(와) 마지막에 함께 있었느냐고 묻는다.",
+      "이끼 젖은 돌무더기 너머에 {visitor}이(가) 서 있다. {origin}의 마지막을 직접 묻기 위해 기다렸다고 한다."
+    ],
+    "start": "testimony",
+    "nodes": {
+      "testimony": {
+        "text": "{visitor}이(가) 소문만으로는 {origin}의 마지막을 알 수 없다며, 결투가 벌어진 까닭을 순서대로 말하라고 한다.",
+        "choices": [
+          {
+            "label": "그날의 일을 빠짐없이 이야기한다",
+            "check": {
+              "stat": "wis",
+              "difficulty": 7
+            },
+            "success": {
+              "text": "답을 들은 {visitor}이(가) 돌 위에서 손을 뗀다. {origin}의 일을 제대로 기록하겠다며 길을 내준다."
+            },
+            "failure": {
+              "text": "{visitor}이(가) 빠진 대목이 있다며 돌아선다. 산길의 길손들에게 의심을 풀지 못했다고 전한다.",
+              "effects": {
+                "fame": -1
+              }
+            }
+          },
+          {
+            "label": "검을 뽑아 결투에 응한다",
+            "success": {
+              "text": "{visitor}이(가) 돌무더기 옆에 떨어뜨린 짐을 발끝으로 밀어 낸다. 싸울 자리가 열린다.",
+              "combatVisitor": true
+            }
+          },
+          {
+            "label": "말을 남기지 않고 돌아간다",
+            "success": {
+              "text": "돌아가는 발소리가 멀어진다. {visitor}이(가) 돌무더기 곁에 그대로 남는다."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "a_place_empty_at_the_ferry",
+    "name": "나루의 빈 자리",
+    "terrains": ["강호"],
+    "minDanger": 2,
+    "weight": 1,
+    "once": false,
+    "relationship": {
+      "kind": "grudge",
+      "minStrength": 40
+    },
+    "intro": [
+      "빈 배 한 척이 나루에 부딪힌다. {visitor}이(가) {origin}이(가) 타던 자리라고 말한다.",
+      "물살을 짚던 노가 갑자기 멎는다. {visitor}이(가) {origin}의 몫까지 노를 저어 왔다고 한다.",
+      "{visitor}이(가) 젖은 밧줄을 말뚝에 묶는다. {origin}이(가) 돌아오지 않는 까닭을 이미 들었다고 한다."
+    ],
+    "start": "landing",
+    "nodes": {
+      "landing": {
+        "text": "{visitor}이(가) 나루를 지나는 사람들을 물린다. {origin}이(가) 비운 자리를 두고 답을 듣겠다고 한다.",
+        "choices": [
+          {
+            "label": "은자 10냥을 남겨 배를 수리하게 한다",
+            "require": {
+              "silver": 10
+            },
+            "success": {
+              "text": "은자를 판자 위에 놓는다. {visitor}이(가) 고개를 들어 {origin}의 배를 계속 띄우겠다고 한다.",
+              "effects": {
+                "silver": -10
+              }
+            }
+          },
+          {
+            "label": "뭍으로 옮겨 결투에 응한다",
+            "success": {
+              "text": "발을 부두에서 떼어 단단한 땅을 밟는다. {visitor}이(가) 따라 내려와 무기를 든다.",
+              "combatVisitor": true
+            }
+          },
+          {
+            "label": "빈 배를 피해 물러선다 (명성 -2)",
+            "success": {
+              "text": "배가 밧줄만큼 멀어지다 다시 부딪힌다. {visitor}이(가) 나루에 남아 결투를 거절한 일을 알린다.",
+              "effects": {
+                "fame": -2
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "bitter_water_at_the_well",
+    "name": "샘가의 원한",
+    "terrains": ["사막"],
+    "minDanger": 2,
+    "weight": 1,
+    "once": false,
+    "relationship": {
+      "kind": "grudge",
+      "minStrength": 40
+    },
+    "intro": [
+      "모래를 씹는 소리 끝에 {visitor}이(가) 나타난다. {origin}의 이름을 부르고 물가의 길을 가로막는다.",
+      "{visitor}이(가) 메마른 입술에 물을 적신다. {origin}이(가) 돌아오지 못한 길을 막 걷고 왔다고 한다.",
+      "샘에 매인 두레박이 바람에 운다. {visitor}이(가) 이미 {origin}의 소문을 들었다며 무기를 땅에 세운다."
+    ],
+    "start": "well",
+    "nodes": {
+      "well": {
+        "text": "{visitor}이(가) 오래된 샘가를 가리킨다. {origin}이(가) 드나들던 길이라며 빈 물그릇을 내려놓는다.",
+        "choices": [
+          {
+            "label": "샘물을 길어 길손들과 나눈다 (내력 -5)",
+            "success": {
+              "text": "거친 두레박 줄을 당겨 물을 퍼 올린다. {visitor}이(가) 한 모금 마시고는 다음 길손이 쓸 자리도 비워 둔다.",
+              "effects": {
+                "internalEnergy": -5
+              }
+            }
+          },
+          {
+            "label": "샘에서 떨어져 결투에 응한다",
+            "success": {
+              "text": "흙으로 다져진 샘가를 비킨다. {visitor}이(가) 무기를 뽑자 모래가 발치에서 흩어진다.",
+              "combatVisitor": true
+            }
+          },
+          {
+            "label": "은자 8냥을 두레박 옆에 놓고 간다",
+            "require": {
+              "silver": 8
+            },
+            "success": {
+              "text": "{visitor}이(가) 이 돈으로 닳은 두레박 줄을 바꾸겠다고 한다. 길을 비켜 준다.",
+              "effects": {
+                "silver": -8
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "tracks_in_the_snow",
+    "name": "눈길에 남은 발자국",
+    "terrains": ["설원"],
+    "minDanger": 2,
+    "weight": 1,
+    "once": false,
+    "relationship": {
+      "kind": "grudge",
+      "minStrength": 40
+    },
+    "intro": [
+      "눈 위에 나란하던 발자국이 하나로 줄어든다. {visitor}이(가) 뒤돌아 {origin}의 이름을 묻는다.",
+      "발 밑의 성에가 부서진다. 눈발을 헤치고 다가온 {visitor}이(가) {origin}의 일을 들었다며 무기를 꺼낸다.",
+      "옷자락에 얹힌 눈을 털자 {visitor}의 얼굴이 드러난다. 손에는 {origin}이(가) 쓰던 헝겊이 들려 있다."
+    ],
+    "start": "footsteps",
+    "nodes": {
+      "footsteps": {
+        "text": "{visitor}이(가) 눈보라를 피해 바위 곁에 선다. 이곳에서 {origin}에게 진 빚을 갚겠다며 결투를 청한다.",
+        "choices": [
+          {
+            "label": "바위 곁에서 결투에 응한다",
+            "success": {
+              "text": "눈을 털어 내고 자세를 바로잡는다. {visitor}이(가) 헝겊을 품에 넣고 무기를 든다.",
+              "combatVisitor": true,
+              "winGoto": "cloth"
+            }
+          },
+          {
+            "label": "고개 숙여 예를 올리고 돌아선다 (명성 -1)",
+            "success": {
+              "text": "찬 바람이 두 사람 사이를 가른다. {visitor}이(가) 헝겊을 감추고 다음 나루에 이 일을 전하겠다 한다.",
+              "effects": {
+                "fame": -1
+              }
+            }
+          }
+        ]
+      },
+      "cloth": {
+        "text": "바위 밑에 떨어진 낡은 헝겊에 눈이 쌓인다. 새 발자국이 그 곁을 스쳐 간다.",
+        "choices": [
+          {
+            "label": "헝겊을 눈 위에 바로 펴 놓는다",
+            "success": {
+              "text": "눈 속에서 헝겊의 모서리를 찾아 펴 둔다. 자세를 낮춰 마지막 예를 올린다."
+            }
+          }
+        ]
+      }
+    }
   }
 ]
