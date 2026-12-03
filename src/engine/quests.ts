@@ -1,5 +1,7 @@
 import { startGroup, storyGroup } from './story-group.js';
-import { getFaction } from '../content/lookup.js';
+import { getEnemy, getFaction } from '../content/lookup.js';
+import { startCombat } from './combat.js';
+import { enemyFoe } from './combat-math.js';
 import { steps, type Site } from '../world/generate.js';
 import type { Topic } from '../content/schema.js';
 import type { Rng } from '../core/rng.js';
@@ -382,17 +384,36 @@ export function completeQuest(ctx: Ctx, q: Quest): void {
   questInfluence(ctx, q.siteId, !!q.routeId && q.rewardInfamy === 0);
 }
 
-/** 마을 도착 시 호송 의뢰 확인. 전쟁 정탐을 마치면 적 순찰대가 막아선다 (싸움이 시작되면 true) */
+/**
+ * 마을 도착 시 호송 의뢰 확인. 전쟁 정탐을 마치면 적 순찰대가 막아선다.
+ * 상단 털기 청부는 닿자마자 마치지 않고 표사와 1:1로 싸워 이겨야 마친다 (싸움이 시작되면 true)
+ */
 export function checkArrival(ctx: Ctx, siteId: string): boolean {
   let patrol: string | null = null;
+  let raid: Quest | null = null;
   for (const q of [...ctx.s.player.quests]) {
     if (q.kind !== 'delivery' || q.destSiteId !== siteId) continue;
+    if (q.routeId && q.rewardInfamy > 0) {
+      raid ??= q;
+      continue;
+    }
     completeQuest(ctx, q);
     if (q.eventId !== null && q.enemyFactionId) patrol = q.enemyFactionId;
   }
   const enc = patrol && ctx.s.status !== 'combat' ? storyGroup(ctx, 'war', patrol) : null;
-  if (!patrol || !enc) return false;
-  startGroup(ctx, enc, 'groupWarPatrol', { faction: getFaction(ctx.c, patrol).name });
+  if (patrol && enc) {
+    startGroup(ctx, enc, 'groupWarPatrol', { faction: getFaction(ctx.c, patrol).name });
+    return true;
+  }
+  return raid !== null && startRaid(ctx, raid);
+}
+
+/** 상단 습격: 사해표국 표사 한 명이 표물을 지킨다 (◆B: 무리가 아니라 1:1) */
+function startRaid(ctx: Ctx, q: Quest): boolean {
+  if (ctx.s.status === 'combat') return false;
+  ctx.say('⚔ 표물을 실은 상단을 덮쳤다. 표사가 칼을 뽑는다.');
+  startCombat(ctx, enemyFoe(getEnemy(ctx.c, 'escort_guard')));
+  if (ctx.s.combat) ctx.s.combat.raidQuestId = q.id;
   return true;
 }
 

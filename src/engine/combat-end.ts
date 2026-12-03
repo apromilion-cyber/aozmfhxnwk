@@ -10,7 +10,7 @@ import { fighterLabel, groupRoster, isGroupCombat } from './combat-participants.
 import { boutLost, boutWon } from './events.js';
 import { duelWon } from './sect-war.js';
 import { formationEndOfRound, formationLines, onEnemyDown } from './formation.js';
-import { checkBounty } from './quests.js';
+import { checkBounty, completeQuest } from './quests.js';
 import { onFoeDefeated } from './reputation.js';
 import { dropFoeGear } from './equipment.js';
 import { avengeGrave } from './legends.js';
@@ -156,6 +156,7 @@ export function victory(ctx: Ctx, foe: Foe, remaining = false, label = foe.name)
   const bout = ctx.s.combat?.bout;
   const revenge = ctx.s.combat?.revenge ?? null;
   const sectWar = ctx.s.combat?.sectWar ?? false;
+  const raidQuestId = ctx.s.combat?.raidQuestId;
   if (!remaining) {
     ctx.s.status = 'exploring';
     ctx.s.combat = null;
@@ -195,4 +196,6 @@ export function victory(ctx: Ctx, foe: Foe, remaining = false, label = foe.name)
   gainExp(ctx, foe.exp);
   if (!remaining && revenge !== null) avengeGrave(ctx, revenge);
   if (!remaining && sectWar) duelWon(ctx);
+  const raid = !remaining && ctx.s.player.quests.find((q) => q.id === raidQuestId);
+  if (raid) completeQuest(ctx, raid);
 }

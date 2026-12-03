@@ -87,5 +87,7 @@ export const CombatSchema = z.object({
   revenge: z.number().int().min(0).nullable(),
   /** M18.5 문파 전쟁의 결전: 이기면 형세가 기운다. 선택 필드 */
   sectWar: z.literal(true).optional(),
+  /** 상단 습격: 이기면 이 털기 청부(의뢰 id)를 마친다. 선택 필드 */
+  raidQuestId: z.string().optional(),
 });
 export type CombatState = z.infer<typeof CombatSchema>;

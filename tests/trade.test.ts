@@ -3,7 +3,13 @@ import { parseCommand } from '../src/engine/commands.js';
 import { step } from '../src/engine/step.js';
 import type { GameState, Quest } from '../src/engine/state.js';
 import { realmIndex } from '../src/content/lookup.js';
-import { completeQuest, postGuardQuests, refreshBoards } from '../src/engine/quests.js';
+import {
+  checkArrival,
+  completeQuest,
+  postGuardQuests,
+  refreshBoards,
+} from '../src/engine/quests.js';
+import { victory } from '../src/engine/combat-end.js';
 import { expireCuts, isCut, rollCut, townPrice, tradeRoutes } from '../src/engine/trade.js';
 import { territoryAt } from '../src/engine/territory.js';
 import { zoneAt } from '../src/world/generate.js';
@@ -273,5 +279,54 @@ describe('M18.3 문파 영향력', () => {
     const s = leading();
     const hq = s.world.sites.find((x) => x.id === s.ownSect!.siteId)!;
     expect(text(run(s, '경영'))).toContain(`영향권: ${hq.name} 20`);
+  });
+});
+
+describe('상단 습격 전투', () => {
+  function raiding() {
+    const ctx = ctxOf(structuredClone(game(1)));
+    refreshBoards(ctx);
+    const q = ctx.s.questBoard.find((x) => x.routeId && x.rewardInfamy > 0)!;
+    ctx.s.player.quests.push(q);
+    return { ctx, q };
+  }
+
+  it('털기 청부를 지고 목적지에 닿으면 표사와 1:1로 싸우고, 의뢰는 아직 남는다', () => {
+    const { ctx, q } = raiding();
+    expect(checkArrival(ctx, q.destSiteId!)).toBe(true);
+    expect(ctx.s.status).toBe('combat');
+    expect(ctx.s.combat!.enemies).toHaveLength(1);
+    expect(ctx.s.combat!.enemies[0]!.snapshot.name).toBe('사해표국 표사');
+    expect(ctx.s.combat!.raidQuestId).toBe(q.id);
+    expect(ctx.s.player.quests.map((x) => x.id)).toContain(q.id);
+    expect(ctx.out.join('\n')).toContain('상단을 덮쳤다');
+  });
+
+  it('표사를 쓰러뜨리면 청부를 마치고 길이 끊긴다', () => {
+    const { ctx, q } = raiding();
+    checkArrival(ctx, q.destSiteId!);
+    victory(ctx, ctx.s.combat!.enemies[0]!.snapshot);
+    expect(ctx.s.player.quests.map((x) => x.id)).not.toContain(q.id);
+    expect(isCut(ctx.s, q.routeId!)).toBe(true);
+  });
+
+  it('싸움에서 빠져나와도 청부가 남아, 다시 닿으면 또 싸운다', () => {
+    const { ctx, q } = raiding();
+    checkArrival(ctx, q.destSiteId!);
+    ctx.s.status = 'exploring';
+    ctx.s.combat = null;
+    expect(isCut(ctx.s, q.routeId!)).toBe(false);
+    expect(checkArrival(ctx, q.destSiteId!)).toBe(true);
+    expect(ctx.s.combat!.raidQuestId).toBe(q.id);
+  });
+
+  it('보통 배달은 지금처럼 닿자마자 마친다', () => {
+    const ctx = ctxOf(structuredClone(game(1)));
+    refreshBoards(ctx);
+    const q = ctx.s.questBoard.find((x) => x.kind === 'delivery' && !x.routeId)!;
+    ctx.s.player.quests.push(q);
+    expect(checkArrival(ctx, q.destSiteId!)).toBe(false);
+    expect(ctx.s.player.quests).toHaveLength(0);
+    expect(ctx.s.status).toBe('exploring');
   });
 });
