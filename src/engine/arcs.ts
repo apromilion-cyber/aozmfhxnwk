@@ -10,6 +10,7 @@ import { startWar } from './events.js';
 import { announce, relation, setRelation } from './events-util.js';
 import { activeWars } from './quests.js';
 import { foundFaction } from './seat.js';
+import { arcSectResult, arcSectWar } from './sect-war.js';
 import type { FactionState } from './state.js';
 
 /** 두 진영: 강호에 있는 그 성향 세력들 (가문 문파 포함, ctx.c 기준) */
@@ -100,6 +101,8 @@ function applyStage(ctx: Ctx, def: Arc, arc: ArcState): void {
   const att = strongest(as);
   const dfn = strongest(bs);
   if (st.war && att && dfn && activeWars(ctx).length === 0) startWar(ctx, att, dfn);
+  if (st.war) arcSectWar(ctx, def.name, def.sides);
+  if (arc.winner) arcSectResult(ctx, def.name, def.sides, arc.winner);
   if (arc.stage === def.stages.length - 1 && st.days === 0) arc.done = true;
 }
 

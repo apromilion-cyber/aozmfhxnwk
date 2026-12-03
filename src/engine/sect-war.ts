@@ -8,7 +8,7 @@ import { Rng } from '../core/rng.js';
 import { siteAt } from '../world/generate.js';
 import { startCombat } from './combat.js';
 import type { Ctx } from './context.js';
-import { FAMILY_SECT_ID } from './family.js';
+import { alignmentOf, FAMILY_SECT_ID } from './family.js';
 import { npcFoe } from './npc.js';
 import { gainInfluence, readyMembers } from './sect-manage.js';
 import type { FactionState, OwnSect } from './state.js';
@@ -30,15 +30,17 @@ function contested(o: OwnSect): string {
   return best?.siteId ?? o.siteId;
 }
 
-/** 넘보는 세력: 관부·가문 문파·내 사문을 뺀 세력 중 본거지가 그 마을에서 가장 가까운 세력 */
-export function warEnemy(ctx: Ctx, siteId: string): FactionState | null {
+/** 넘보는 세력: 관부·가문 문파·내 사문을 뺀 세력(alignment 를 주면 그 성향만) 중 본거지가 그 마을에서 가장 가까운 세력 */
+export function warEnemy(ctx: Ctx, siteId: string, alignment?: string): FactionState | null {
   const town = ctx.s.world.sites.find((x) => x.id === siteId);
   if (!town) return null;
   const mine = ctx.s.player.sect?.factionId;
   let best: { f: FactionState; d: number } | null = null;
   for (const f of ctx.s.factions) {
     if (f.id === FAMILY_SECT_ID || f.id === mine) continue;
-    if (getFaction(ctx.c, f.id).kind === 'government') continue;
+    const def = getFaction(ctx.c, f.id);
+    if (def.kind === 'government') continue;
+    if (alignment && def.alignment !== alignment) continue;
     const hq = ctx.s.world.sites.find((x) => x.kind === 'hq' && x.factionId === f.id);
     if (!hq) continue;
     const d = Math.abs(hq.x - town.x) + Math.abs(hq.y - town.y);
@@ -47,12 +49,12 @@ export function warEnemy(ctx: Ctx, siteId: string): FactionState | null {
   return best?.f ?? null;
 }
 
-/** 전쟁을 연다 (조건은 부르는 쪽이 본다) */
-export function startSectWar(ctx: Ctx): void {
+/** 전쟁을 연다 (조건은 부르는 쪽이 본다). alignment 를 주면 그 성향 세력만, tag 는 알림 앞 꼬리 */
+export function startSectWar(ctx: Ctx, alignment?: string, tag = ''): void {
   const o = ctx.s.ownSect;
   if (!o) return;
   const siteId = contested(o);
-  const enemy = warEnemy(ctx, siteId);
+  const enemy = warEnemy(ctx, siteId, alignment);
   if (!enemy) return;
   const b = ctx.c.balance.sectWar;
   o.war = {
@@ -66,8 +68,48 @@ export function startSectWar(ctx: Ctx): void {
     duel: false,
   };
   ctx.say(
-    `⚑ ${fname(ctx, enemy.id)}이(가) 「${o.name}」의 영향권 ${siteName(ctx, siteId)}을(를) 넘본다 — ${b.days}일 뒤 승부가 난다. 경영 배치로 문도를 보낸다.`,
+    `⚑ ${tag}${fname(ctx, enemy.id)}이(가) 「${o.name}」의 영향권 ${siteName(ctx, siteId)}을(를) 넘본다 — ${b.days}일 뒤 승부가 난다. 경영 배치로 문도를 보낸다.`,
   );
+}
+
+/** 내 문파의 성향: 가문 문파처럼 주인공 협의를 따른다 (상태에 저장하지 않음) */
+export const sectAlignment = (ctx: Ctx): string => alignmentOf(ctx.s.player.virtue);
+
+/** 내 문파가 든 아크 진영 번호 (0·1), 없으면 -1 */
+function arcSide(ctx: Ctx, sides: readonly string[]): number {
+  return ctx.s.ownSect ? sides.indexOf(sectAlignment(ctx)) : -1;
+}
+
+/** 아크 전쟁 단계: 내 문파가 한 진영이면 반대 진영 세력과 지휘 전쟁을 연다 (시작 판정 없이) */
+export function arcSectWar(ctx: Ctx, arcName: string, sides: readonly string[]): void {
+  const side = arcSide(ctx, sides);
+  if (side < 0 || ongoing(ctx.s.ownSect)) return;
+  startSectWar(ctx, sides[1 - side], `【${arcName}】 `);
+}
+
+/** 아크 결말: 내 문파 진영이 이겼으면 본산 영향력 +, 졌으면 − */
+export function arcSectResult(
+  ctx: Ctx,
+  arcName: string,
+  sides: readonly string[],
+  winner: string,
+): void {
+  const o = ctx.s.ownSect;
+  const side = arcSide(ctx, sides);
+  if (!o || side < 0) return;
+  const d = ctx.c.balance.sectWar.arcInfluence;
+  if (sides[side] === winner) {
+    const now = gainInfluence(o, o.siteId, d);
+    ctx.say(
+      `⚑ 【${arcName}】 「${o.name}」이(가) 이긴 편에 섰다. 본산의 이름이 오른다. (영향력 ${now})`,
+    );
+  } else {
+    const at = o.influence.find((x) => x.siteId === o.siteId);
+    if (at) at.amount = Math.max(0, at.amount - d);
+    ctx.say(
+      `⚑ 【${arcName}】 「${o.name}」이(가) 진 편에 섰다. 본산의 이름이 꺾인다. (영향력 ${at?.amount ?? 0})`,
+    );
+  }
 }
 
 function shouldStart(ctx: Ctx, o: OwnSect): boolean {

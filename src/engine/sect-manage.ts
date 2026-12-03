@@ -6,7 +6,7 @@ import { siteAt } from '../world/generate.js';
 import type { ManageAction } from './commands.js';
 import type { Ctx } from './context.js';
 import { npcName } from './npc.js';
-import { deploy, duel, dailySectWar, sectWarLines, WAR_ID } from './sect-war.js';
+import { deploy, duel, dailySectWar, sectAlignment, sectWarLines, WAR_ID } from './sect-war.js';
 import type { OwnSect } from './state.js';
 
 type Member = OwnSect['members'][number];
@@ -145,7 +145,7 @@ function view(ctx: Ctx, o: OwnSect): void {
   const hq = ctx.s.world.sites.find((x) => x.id === o.siteId)?.name ?? '?';
   const nextSettle = Math.max(0, o.lastSettleDay + b.settleEvery - ctx.s.day);
   ctx.say(
-    `문파 「${o.name}」 — 본산 ${hq} · 금고 ${o.treasury}냥`,
+    `문파 「${o.name}」 (${sectAlignment(ctx)}) — 본산 ${hq} · 금고 ${o.treasury}냥`,
     `다음 정산 ${nextSettle}일 뒤 · 주 수입 ${weeklyIncome(ctx, o)}냥 · 주 녹봉 ${weeklyWage(ctx, o)}냥`,
     `영향권: ${o.influence.map((x) => `${ctx.s.world.sites.find((t) => t.id === x.siteId)?.name ?? '?'} ${x.amount}`).join(' · ') || '없음'}`,
     ...sectWarLines(ctx, o),
