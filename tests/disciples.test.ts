@@ -179,8 +179,19 @@ describe('M17.5 가르침', () => {
 });
 
 /** 일류 주인공이 제자 하나를 두고 생애를 마친 계승 기록 */
-function legacyWith(opts: { dead?: boolean; factionId?: string | null } = {}) {
+function legacyWith(
+  opts: {
+    dead?: boolean;
+    factionId?: string | null;
+    relation?: number;
+    honor?: number;
+    virtue?: number;
+  } = {},
+) {
   const { s, npc } = withDisciple();
+  if (opts.relation !== undefined) npc.relation = opts.relation;
+  if (opts.honor !== undefined) npc.honor = opts.honor;
+  if (opts.virtue !== undefined) s.player.virtue = opts.virtue;
   if (opts.factionId !== undefined) npc.factionId = opts.factionId;
   if (opts.dead) npc.alive = false;
   s.tick = 30 * content.balance.ticksPerDay;
@@ -229,5 +240,55 @@ describe('M17.5 다음 생애의 제자', () => {
     expect(s.npcs.some((n) => n.id.startsWith('disciple_'))).toBe(false);
     const none = { ...legacy, lives: [{ ...legacy.lives[0]!, disciples: [] }] };
     expect(JSON.stringify(nextLife(none))).toBe(JSON.stringify(nextLife(legacy)));
+  });
+});
+
+describe('원수가 된 제자', () => {
+  it('갈라지지 않은 제자 기록에는 estranged 칸이 없다', () => {
+    const { legacy } = legacyWith();
+    expect('estranged' in legacy.lives[0]!.disciples[0]!).toBe(false);
+  });
+
+  it('관계가 0 아래인 제자는 갈라져 원한을 품고 나온다', () => {
+    const { legacy, npc, master } = legacyWith({ relation: -5, virtue: 50 });
+    expect(legacy.lives[0]!.disciples[0]!.estranged).toBe(true);
+    const s = nextLife(legacy);
+    const d = s.npcs.find((n) => n.id.startsWith('disciple_'))!;
+    expect(d.relation).toBe(D.estrangedRelation);
+    expect(d.honor).toBeCloseTo(-0.5);
+    expect(d.memory).toEqual([
+      {
+        day: 0,
+        kind: 'grudge',
+        amount: D.estrangedGrudge,
+        cause: `스승 ${master}에게서 등을 돌렸다`,
+      },
+    ]);
+    const rumor = s.rumors.find((r) => r.text.includes(npc.name))!;
+    expect(rumor.text.startsWith('[악연] ')).toBe(true);
+    expect(rumor.text).toContain(master);
+  });
+
+  it('협의와 정사가 뚜렷이 반대면 갈라지고, 문턱 아래면 아니다', () => {
+    const h = D.estrangeHonor;
+    expect(
+      legacyWith({ honor: -h, virtue: 100 * h }).legacy.lives[0]!.disciples[0]!.estranged,
+    ).toBe(true);
+    const mild = legacyWith({ honor: -h + 0.05, virtue: 100 });
+    expect(mild.legacy.lives[0]!.disciples[0]!.estranged).toBeUndefined();
+  });
+
+  it('후손이어도 갈라진 제자는 원한을 품는다', () => {
+    const { legacy } = legacyWith({ relation: -5 });
+    const d = nextLife(legacy, true).npcs.find((n) => n.id.startsWith('disciple_'))!;
+    expect(d.relation).toBe(D.estrangedRelation);
+  });
+
+  it('원한은 협의를 가리지 않는 복수 방문에 닿을 만큼 깊다', () => {
+    expect(
+      content.bondEvents.some(
+        (e) => e.kind === 'revenge' && e.minAmount <= D.estrangedGrudge && !e.honor,
+      ),
+    ).toBe(true);
   });
 });

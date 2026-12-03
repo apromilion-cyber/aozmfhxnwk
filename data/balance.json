@@ -103,7 +103,10 @@
     "lessonExp": 40,
     "lessonRelation": 5,
     "lessonInsight": 1,
-    "heirRelation": 40
+    "heirRelation": 40,
+    "estrangeHonor": 0.3,
+    "estrangedRelation": -30,
+    "estrangedGrudge": 60
   },
   "companions": {
     "minRelation": 18,

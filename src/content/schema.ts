@@ -681,6 +681,7 @@ export const WorldTextSchema = z.object({
   discipleTaken: Texts,
   discipleLesson: Texts,
   discipleLegend: Texts,
+  discipleEstranged: Texts,
   npcAmbush: Texts,
   companionJoined: Texts,
   companionLeft: Texts,
@@ -843,6 +844,10 @@ export const BalanceSchema = z.object({
     lessonRelation: z.number().int().min(0),
     lessonInsight: z.number().int().min(0),
     heirRelation: z.number().int().min(-100).max(100),
+    /** 원수가 된 제자(2026-12-03): 협의·정사가 이만큼 뚜렷이 반대면 갈라짐, 다음 생애의 관계·원한 */
+    estrangeHonor: z.number().min(0).max(1),
+    estrangedRelation: z.number().int().min(-100).max(0),
+    estrangedGrudge: z.number().int().min(1).max(100),
   }),
   companions: z.object({
     minRelation: z.number().int().min(0).max(100),

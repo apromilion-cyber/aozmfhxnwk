@@ -5,6 +5,7 @@ import { resolveEnding } from './ending.js';
 import { contentFor, foundedSect } from './family.js';
 import { lifeHistory } from './chronicle.js';
 import { npcRealmIndex } from './npc.js';
+import { estranged } from './disciples.js';
 import { unlockedContent, type Unlocked } from './legacy-unlock.js';
 import {
   CreatedArtSchema,
@@ -56,6 +57,8 @@ export const LifeRecordSchema = z.object({
       artId: z.string(),
       realmId: z.string().nullable(),
       factionId: z.string().nullable(),
+      /** 2026-12-03: 스승과 길이 갈린 제자 (갈라진 때만 씀, 계승 기록 v5 그대로) */
+      estranged: z.boolean().optional(),
     }),
   ),
 });
@@ -230,6 +233,7 @@ export function lifeRecord(s: GameState, c: Content): LifeRecord {
         artId: d.artId,
         realmId: npc ? c.realms[npcRealmIndex(npc, c)]!.id : null,
         factionId: npc?.factionId ?? null,
+        ...(npc && estranged(npc, p.virtue, c) ? { estranged: true } : {}),
       };
     }),
   };

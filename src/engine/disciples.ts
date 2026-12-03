@@ -123,9 +123,17 @@ export function teach(ctx: Ctx, index: number): void {
   gainInsight(ctx, b.lessonInsight, 'teach');
 }
 
+/** 스승과 길이 갈렸는가: 관계가 0 아래이거나, 협의와 정사가 둘 다 뚜렷이 반대 */
+export function estranged(npc: Npc, virtue: number, c: Content): boolean {
+  const h = c.balance.disciples.estrangeHonor;
+  const v = virtue / 100;
+  return npc.relation < 0 || (npc.honor * v < 0 && Math.abs(npc.honor) >= h && Math.abs(v) >= h);
+}
+
 /**
  * 전생의 제자를 이번 강호의 인물로 세운다. 제자가 없으면 난수를 뽑지 않는다(강호가 그대로).
  * 후손이면 옛 스승 집안의 아이를 반긴다(관계 heirRelation = 사사 문턱).
+ * 길이 갈린 제자는 스승과 반대 길을 가며 원한을 품는다(후손이어도). 찾아오는 건 `checkBondVisit`.
  */
 export function discipleNpcs(
   rng: Rng,
@@ -146,6 +154,9 @@ export function discipleNpcs(
   });
   if (!known.length || !open.length) return [];
   const capExp = c.realms[c.balance.npcRealmCap]!.expRequired;
+  const b = c.balance.disciples;
+  const honorOf = (s: DiscipleSeed) =>
+    Math.max(-1, Math.min(1, (s.estranged ? -s.virtue : s.virtue) / 100));
   return known.map(({ s, i }) => {
     const home = rng.pick(open);
     const exp = c.realms.find((r) => r.id === s.realmId)!.expRequired;
@@ -158,21 +169,30 @@ export function discipleNpcs(
       exp: Math.min(exp, capExp),
       artId: s.artId,
       alive: true,
-      honor: Math.max(-1, Math.min(1, s.virtue / 100)),
+      honor: honorOf(s),
       temper: 0.5,
       goalKind: 'train' as const,
       goalSiteId: null,
       goalDays: 0,
-      relation: heir ? c.balance.disciples.heirRelation : 0,
+      relation: s.estranged ? b.estrangedRelation : heir ? b.heirRelation : 0,
       met: false,
       gear: [],
-      memory: [],
+      memory: s.estranged
+        ? [
+            {
+              day: 0,
+              kind: 'grudge' as const,
+              amount: b.estrangedGrudge,
+              cause: `스승 ${s.master}에게서 등을 돌렸다`,
+            },
+          ]
+        : [],
       ties: [],
     };
   });
 }
 
-/** 새 생애가 시작될 때: 문파에 몸담은 제자는 그 문파의 수장이 되고, 이름이 소문으로 돈다 */
+/** 새 생애가 시작될 때: 문파에 몸담은 제자는 그 문파의 수장이 되고, 이름이 소문으로 돈다 (갈라진 제자는 악연으로) */
 export function spreadDisciples(ctx: Ctx, seeds: DiscipleSeed[]): void {
   const led = new Set<string>();
   for (const npc of ctx.s.npcs.filter((n) => n.id.startsWith('disciple_'))) {
@@ -181,7 +201,11 @@ export function spreadDisciples(ctx: Ctx, seeds: DiscipleSeed[]): void {
       led.add(f.id);
       f.leader = npc.name;
     }
-    const master = seeds[Number(npc.id.slice('disciple_'.length))]?.master ?? '';
-    addRumor(ctx, `[전설] ${ctx.worldText('discipleLegend', { name: npc.name, master })}`, 2);
+    const seed = seeds[Number(npc.id.slice('disciple_'.length))];
+    const master = seed?.master ?? '';
+    const [tag, key] = seed?.estranged
+      ? (['[악연]', 'discipleEstranged'] as const)
+      : (['[전설]', 'discipleLegend'] as const);
+    addRumor(ctx, `${tag} ${ctx.worldText(key, { name: npc.name, master })}`, 2);
   }
 }

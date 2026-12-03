@@ -149,6 +149,7 @@ export interface DiscipleSeed {
   master: string; // 가르친 전생의 이름
   virtue: number; // 스승의 정사 (제자의 협의가 된다)
   livesAgo: number;
+  estranged: boolean; // 스승과 길이 갈려 원한을 품었다
 }
 
 export function emptySetup(): LifeSetup {
@@ -228,6 +229,7 @@ export function discipleSeeds(legacy: Legacy, c: Content): DiscipleSeed[] {
               master: l.name,
               virtue: l.virtue,
               livesAgo: i + 1,
+              estranged: d.estranged ?? false,
             },
           ]
         : [],
