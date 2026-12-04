@@ -223,10 +223,14 @@ export function duel(ctx: Ctx, o: OwnSect): void {
   if (war.duel) return ctx.say('이번 전쟁의 결전은 이미 치렀다.');
   if (siteAt(ctx.s.world, ctx.s.player.x, ctx.s.player.y)?.id !== war.siteId)
     return ctx.say(`결전은 다툼 마을 ${siteName(ctx, war.siteId)}에서 벌인다.`);
-  const foes = ctx.s.npcs
+  const pool = ctx.s.npcs
     .filter((n) => n.alive && n.factionId === war.factionId)
-    .sort((a, b) => b.exp - a.exp || a.id.localeCompare(b.id))
-    .slice(0, ctx.c.balance.storyGroups.maxFoes)
+    .sort((a, b) => b.exp - a.exp || a.id.localeCompare(b.id));
+  // 배치한 문도 한 명이 적 고수 한 명을 붙잡아 둔다 (적어도 한 명은 남는다)
+  const full = Math.min(pool.length, ctx.c.balance.storyGroups.maxFoes);
+  const held = deployed(o).length;
+  const foes = pool
+    .slice(0, Math.max(1, ctx.c.balance.storyGroups.maxFoes - held))
     .map((n) => npcFoe(n, ctx.c));
   const [lead, ...rest] = foes;
   if (!lead) return ctx.say(`${fname(ctx, war.factionId)}에 맞설 고수가 남아 있지 않다.`);
@@ -234,6 +238,8 @@ export function duel(ctx: Ctx, o: OwnSect): void {
   ctx.say(
     `⚔ ${fname(ctx, war.factionId)}의 고수들이 ${siteName(ctx, war.siteId)}에 모였다. 결전이다.`,
   );
+  if (foes.length < full)
+    ctx.say(`배치한 문도 ${held}명이 적 고수 ${full - foes.length}명을 붙잡아 둔다.`);
   startCombat(ctx, lead, { reinforcements: rest });
   if (ctx.s.combat) ctx.s.combat.sectWar = true;
 }

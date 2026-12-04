@@ -220,4 +220,19 @@ describe('M18.5 결전', () => {
     expect(after.status).toBe('exploring');
     expect(text(run(after, '경영 결전'))).toContain('이미');
   });
+
+  it('배치한 문도 한 명마다 결전 상대가 한 명씩 줄고, 적어도 한 명은 남는다', () => {
+    const max = content.balance.storyGroups.maxFoes;
+    for (const k of [0, 1, 3]) {
+      const s = atWar();
+      const w = war(s.ownSect!);
+      s.ownSect!.members.slice(0, k).forEach((m) => (m.missionId = 'war'));
+      const pool = s.npcs.filter((n) => n.alive && n.factionId === w.factionId).length;
+      const r = run(s, '경영 결전');
+      if (!pool) continue;
+      const want = Math.min(pool, Math.max(1, max - k));
+      expect(r.state.combat!.enemies.length).toBe(want);
+      expect(text(r).includes('붙잡아')).toBe(k > 0 && want < Math.min(pool, max));
+    }
+  });
 });
