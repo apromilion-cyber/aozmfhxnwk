@@ -75,7 +75,8 @@
     "powerLoss": 10,
     "warExp": 30,
     "duelScore": 40,
-    "arcInfluence": 10
+    "arcInfluence": 10,
+    "declareCost": 60
   },
   "trade": {
     "cutChance": 0.08,

@@ -7,7 +7,15 @@ import type { ManageAction } from './commands.js';
 import type { Ctx } from './context.js';
 import { remember } from './bonds.js';
 import { createNpc, nextNpcId, npcName, rollNpcGear } from './npc.js';
-import { deploy, duel, dailySectWar, sectAlignment, sectWarLines, WAR_ID } from './sect-war.js';
+import {
+  declare,
+  deploy,
+  duel,
+  dailySectWar,
+  sectAlignment,
+  sectWarLines,
+  WAR_ID,
+} from './sect-war.js';
 import type { OwnSect } from './state.js';
 
 type Member = OwnSect['members'][number];
@@ -190,7 +198,7 @@ function view(ctx: Ctx, o: OwnSect): void {
     ctx.say(`  ${i + 1}. ${f.name}${state} · ${effectText(f)}`);
   });
   ctx.say(
-    `명령: 경영 모집(${b.recruitCost}냥, 본산) · 경영 수련(${b.trainCost}냥, 본산, 하루 한 번) · 경영 파견 [임무 번호] [문도 번호…] · 경영 건설 [시설 번호](본산) · 경영 헌납·인출 [냥](본산, 인출은 충성 −${b.withdrawLoyalty}) · 경영 수제자 [문도 번호](본산, ${b.maxChiefs}명까지)${o.war && !o.war.done ? ' · 경영 배치 · 경영 결전(다툼 마을)' : ''}`,
+    `명령: 경영 모집(${b.recruitCost}냥, 본산) · 경영 수련(${b.trainCost}냥, 본산, 하루 한 번) · 경영 파견 [임무 번호] [문도 번호…] · 경영 건설 [시설 번호](본산) · 경영 헌납·인출 [냥](본산, 인출은 충성 −${b.withdrawLoyalty}) · 경영 수제자 [문도 번호](본산, ${b.maxChiefs}명까지) · 경영 선전포고(남의 마을, ${ctx.c.balance.sectWar.declareCost}냥)${o.war && !o.war.done ? ' · 경영 배치 · 경영 결전(다툼 마을)' : ''}`,
   );
 }
 
@@ -323,6 +331,8 @@ export function manage(
       return moveSilver(ctx, o, amount, action === 'withdraw');
     case 'chief':
       return appoint(ctx, o, index ?? -1);
+    case 'declare':
+      return declare(ctx, o);
   }
 }
 

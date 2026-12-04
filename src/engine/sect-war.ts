@@ -10,6 +10,7 @@ import { startCombat } from './combat.js';
 import type { Ctx } from './context.js';
 import { alignmentOf, FAMILY_SECT_ID } from './family.js';
 import { npcFoe } from './npc.js';
+import { territoryAt } from './territory.js';
 import { fallChiefs, gainInfluence, readyMembers } from './sect-manage.js';
 import type { FactionState, OwnSect } from './state.js';
 
@@ -49,6 +50,19 @@ export function warEnemy(ctx: Ctx, siteId: string, alignment?: string): FactionS
   return best?.f ?? null;
 }
 
+function openWar(ctx: Ctx, o: OwnSect, factionId: string, siteId: string): void {
+  o.war = {
+    factionId,
+    siteId,
+    startDay: ctx.s.day,
+    endDay: ctx.s.day + ctx.c.balance.sectWar.days,
+    score: 0,
+    done: false,
+    won: null,
+    duel: false,
+  };
+}
+
 /** 전쟁을 연다 (조건은 부르는 쪽이 본다). alignment 를 주면 그 성향 세력만, tag 는 알림 앞 꼬리 */
 export function startSectWar(ctx: Ctx, alignment?: string, tag = ''): void {
   const o = ctx.s.ownSect;
@@ -57,16 +71,7 @@ export function startSectWar(ctx: Ctx, alignment?: string, tag = ''): void {
   const enemy = warEnemy(ctx, siteId, alignment);
   if (!enemy) return;
   const b = ctx.c.balance.sectWar;
-  o.war = {
-    factionId: enemy.id,
-    siteId,
-    startDay: ctx.s.day,
-    endDay: ctx.s.day + b.days,
-    score: 0,
-    done: false,
-    won: null,
-    duel: false,
-  };
+  openWar(ctx, o, enemy.id, siteId);
   ctx.say(
     `⚑ ${tag}${fname(ctx, enemy.id)}이(가) 「${o.name}」의 영향권 ${siteName(ctx, siteId)}을(를) 넘본다 — ${b.days}일 뒤 승부가 난다. 경영 배치로 문도를 보낸다.`,
   );
@@ -174,6 +179,28 @@ export function dailySectWar(ctx: Ctx): void {
   const war = ongoing(o);
   if (war) return progress(ctx, o, war);
   if (shouldStart(ctx, o)) startSectWar(ctx);
+}
+
+/** `경영 선전포고`: 서 있는 마을을 다스리는 세력에게 내가 먼저 전쟁을 건다 (난수 없음) */
+export function declare(ctx: Ctx, o: OwnSect): void {
+  const b = ctx.c.balance.sectWar;
+  if (ongoing(o)) return ctx.say('이미 전쟁 중이다.');
+  if (o.war && ctx.s.day - o.war.endDay < b.cooldown)
+    return ctx.say(`지난 전쟁이 끝난 지 ${b.cooldown}일은 지나야 다시 싸울 수 있다.`);
+  const town = siteAt(ctx.s.world, ctx.s.player.x, ctx.s.player.y);
+  if (town?.kind !== 'town') return ctx.say('선전포고는 남의 세력이 다스리는 마을에서 한다.');
+  const owner = territoryAt(ctx.s, town.x, town.y);
+  const f = owner ? ctx.s.factions.find((x) => x.id === owner) : undefined;
+  if (!f || f.id === FAMILY_SECT_ID || f.id === ctx.s.player.sect?.factionId)
+    return ctx.say(`${town.name}은(는) 싸움을 걸 세력이 다스리지 않는다.`);
+  if (getFaction(ctx.c, f.id).kind === 'government') return ctx.say('관부에 칼을 들 수는 없다.');
+  if (o.treasury < b.declareCost)
+    return ctx.say(`군자금이 모자란다. (금고 ${o.treasury}냥 / ${b.declareCost}냥)`);
+  o.treasury -= b.declareCost;
+  openWar(ctx, o, f.id, town.id);
+  ctx.say(
+    `⚑ 「${o.name}」이(가) ${fname(ctx, f.id)}에 선전포고했다 — ${town.name}을(를) 두고 ${b.days}일 뒤 승부가 난다. 경영 배치로 문도를 보낸다. (금고 −${b.declareCost}냥)`,
+  );
 }
 
 /** `경영 배치`: 대기 문도 전부를 전쟁에 */

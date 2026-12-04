@@ -817,6 +817,8 @@ export const BalanceSchema = z.object({
     duelScore: z.number().min(0),
     /** 아크 결말: 내 문파 진영이 이기면 본산 영향력 +, 지면 − */
     arcInfluence: z.number().int().min(0).max(100),
+    /** `경영 선전포고`: 내가 거는 전쟁의 금고 비용 */
+    declareCost: z.number().int().min(0),
   }),
   /** M18.3: 상단 길 끊김·물가 배율(퍼센트)·문파 영향력 */
   trade: z.object({

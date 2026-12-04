@@ -86,7 +86,8 @@ export type ManageAction =
   | 'build'
   | 'donate'
   | 'withdraw'
-  | 'chief';
+  | 'chief'
+  | 'declare';
 const MANAGE: Record<string, ManageAction> = {
   모집: 'recruit',
   recruit: 'recruit',
@@ -104,6 +105,8 @@ const MANAGE: Record<string, ManageAction> = {
   withdraw: 'withdraw',
   수제자: 'chief',
   chief: 'chief',
+  선전포고: 'declare',
+  declare: 'declare',
 };
 
 const DIR_ALIASES: Record<string, Direction> = {

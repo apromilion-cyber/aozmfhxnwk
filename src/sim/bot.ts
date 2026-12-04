@@ -677,7 +677,7 @@ export function randomCommand(rng: Rng): Command {
         { type: 'found', confirm: false, lead: true },
         {
           type: 'manage',
-          action: rng.pick(['view', 'recruit', 'train', 'deploy', 'duel'] as const),
+          action: rng.pick(['view', 'recruit', 'train', 'deploy', 'duel', 'declare'] as const),
         },
         { type: 'manage', action: 'dispatch', index: rng.int(-1, 3) },
         { type: 'manage', action: 'build', index: rng.int(-1, 3) },
