@@ -502,6 +502,9 @@ export interface FactionStats {
   peakMembers: number;
   warsPerLed: number;
   warWinRate: number;
+  /** 이끈 판: 판당 결전 · 결전 승률 */
+  duelsPerLed: number;
+  duelWinRate: number;
   /** 가장 강한 세력이 1회 이상 바뀐 판 비율(`minDays` 이상 산 판에서) · 판당 교체 횟수 */
   changedShare: number;
   changesPerRun: number;
@@ -534,6 +537,14 @@ export function factionStats(runs: readonly RunSummary[], minDays = 0): FactionS
       sum(led, (r) => r.factions.warsWon),
       wars,
     ),
+    duelsPerLed: ratio(
+      sum(led, (r) => r.factions.duels),
+      led.length,
+    ),
+    duelWinRate: ratio(
+      sum(led, (r) => r.factions.duelsWon),
+      sum(led, (r) => r.factions.duels),
+    ),
     changedShare: ratio(lived.filter((r) => r.factions.topChanges > 0).length, lived.length),
     changesPerRun: ratio(
       sum(runs, (r) => r.factions.topChanges),
@@ -544,7 +555,7 @@ export function factionStats(runs: readonly RunSummary[], minDays = 0): FactionS
 
 const factionLines = (label: string, f: FactionStats, lived: string): string[] => [
   `- ${label} ${f.runs}판: 창파한 판 ${f.founded} · 그중 경영을 고른 비율 ${pct(f.ledShare)}`,
-  `- 이끈 판: 문파 존속 일수 중앙값 ${f.ledDays.toFixed(1)}일 · 문도 최대 평균 ${f.peakMembers.toFixed(1)}명 · 판당 지휘 전쟁 ${f.warsPerLed.toFixed(2)}번 · 승률 ${pct(f.warWinRate)}`,
+  `- 이끈 판: 문파 존속 일수 중앙값 ${f.ledDays.toFixed(1)}일 · 문도 최대 평균 ${f.peakMembers.toFixed(1)}명 · 판당 지휘 전쟁 ${f.warsPerLed.toFixed(2)}번 · 승률 ${pct(f.warWinRate)} · 판당 결전 ${f.duelsPerLed.toFixed(2)}번 · 결전 승률 ${pct(f.duelWinRate)}`,
   `- 가장 강한 세력이 1회 이상 바뀐 판 ${pct(f.changedShare)}(${lived}) · 판당 교체 ${f.changesPerRun.toFixed(2)}번`,
 ];
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { realmIndex } from '../src/content/lookup.js';
 import { Rng } from '../src/core/rng.js';
+import { maxHp } from '../src/engine/character.js';
 import { parseCommand } from '../src/engine/commands.js';
 import { step } from '../src/engine/step.js';
 import type { GameState } from '../src/engine/state.js';
@@ -63,5 +64,49 @@ describe('M18.2 봇의 문파 경영', () => {
     s.ownSect!.foundedDay = s.day - 20;
     s.player.x += 1;
     expect(bot(s)).toEqual({ type: 'found', confirm: true });
+  });
+});
+
+describe('봇의 결전 (2026-12-04)', () => {
+  /** 문파를 이끌고, 시작 마을을 다툼 마을로 한 전쟁 중인 생애 */
+  function atWar(): GameState {
+    const s = run(ready(true), '창파 이끌기');
+    const o = s.ownSect!;
+    const enemy = s.factions.find((f) => {
+      const k = content.factions.find((x) => x.id === f.id)?.kind;
+      return k !== 'government' && s.npcs.some((n) => n.alive && n.factionId === f.id);
+    })!;
+    o.war = {
+      factionId: enemy.id,
+      siteId: o.siteId,
+      startDay: s.day,
+      endDay: s.day + 10,
+      score: 0,
+      done: false,
+      won: null,
+      duel: false,
+    };
+    s.player.hp = maxHp(s.player, content);
+    return s;
+  }
+
+  it('다툼 마을에서 기혈이 가득하면 결전', () => {
+    expect(bot(atWar())).toEqual({ type: 'manage', action: 'duel' });
+  });
+
+  it('기혈이 모자라면 먼저 객잔', () => {
+    const s = atWar();
+    s.player.hp = 1;
+    s.player.silver = 100;
+    expect(bot(s)).toEqual({ type: 'inn' });
+  });
+
+  it('이미 치렀거나 맞설 적 인물이 없으면 결전하지 않는다', () => {
+    const done = atWar();
+    done.ownSect!.war!.duel = true;
+    expect(bot(done)).not.toEqual({ type: 'manage', action: 'duel' });
+    const empty = atWar();
+    for (const n of empty.npcs) if (n.factionId === empty.ownSect!.war!.factionId) n.alive = false;
+    expect(bot(empty)).not.toEqual({ type: 'manage', action: 'duel' });
   });
 });

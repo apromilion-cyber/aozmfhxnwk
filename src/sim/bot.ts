@@ -422,6 +422,12 @@ function sectCommand(s: GameState, c: Content): Command | null {
   if (!o) return null;
   if (o.war && !o.war.done && readyMembers(o, s.day).length)
     return { type: 'manage', action: 'deploy' };
+  // 결전: 다툼 마을에서 기혈을 채우고 치른다. 위험하면 첫 라운드의 도주 판정이 거른다
+  const duelSite = duelTarget(s);
+  if (duelSite && siteAt(s.world, s.player.x, s.player.y)?.id === duelSite.id) {
+    if (s.player.hp >= maxHp(s.player, c) * 0.9) return { type: 'manage', action: 'duel' };
+    return s.player.silver >= c.balance.innPrice ? { type: 'inn' } : { type: 'rest' };
+  }
   const ctx = new Ctx(s, c);
   const b = c.balance.sectManage;
   const best = dispatchable(ctx).sort(
@@ -441,6 +447,14 @@ function sectCommand(s: GameState, c: Content): Command | null {
   return null;
 }
 
+/** 결전을 치를 다툼 마을: 전쟁 중 · 아직 안 치름 · 맞설 적 세력 인물이 살아 있음 */
+function duelTarget(s: GameState): { id: string; x: number; y: number } | null {
+  const war = s.ownSect?.war;
+  if (!war || war.done || war.duel) return null;
+  if (!s.npcs.some((n) => n.alive && n.factionId === war.factionId)) return null;
+  return s.world.sites.find((x) => x.id === war.siteId) ?? null;
+}
+
 export function isVillain(s: GameState): boolean {
   return Rng.hashSeed(`${s.seed}:villain`) % 5 === 0;
 }
@@ -453,6 +467,9 @@ function travelGoal(s: GameState, c: Content, today: number): { x: number; y: nu
     // 하루에 대여섯 걸음은 쉬어 가며 걸을 수 있다
     if (site && steps(site, s.player) <= (tour.startDay - today + 1) * 6) return site;
   }
+  // 지휘 전쟁의 결전: 다툼 마을이 가까우면 그리로
+  const duelSite = duelTarget(s);
+  if (duelSite && steps(duelSite, s.player) <= 6) return duelSite;
   // 문파(M18.2): 모집할 돈이 있으면 가까운 본산으로 돌아간다
   const o = s.ownSect;
   const sm = c.balance.sectManage;

@@ -47,6 +47,8 @@ describe('M18.7 문파와 세력 집계', () => {
         peakMembers: 4,
         wars: 2,
         warsWon: 1,
+        duels: 2,
+        duelsWon: 1,
         topChanges: 2,
       }),
       run(30, {
@@ -56,6 +58,8 @@ describe('M18.7 문파와 세력 집계', () => {
         peakMembers: 2,
         wars: 0,
         warsWon: 0,
+        duels: 0,
+        duelsWon: 0,
         topChanges: 0,
       }),
       run(20, { founded: true, topChanges: 1 }),
@@ -69,6 +73,8 @@ describe('M18.7 문파와 세력 집계', () => {
     expect(f.peakMembers).toBe(3);
     expect(f.warsPerLed).toBe(1);
     expect(f.warWinRate).toBe(0.5);
+    expect(f.duelsPerLed).toBe(1);
+    expect(f.duelWinRate).toBe(0.5);
     expect(f.changedShare).toBe(0.5);
     expect(f.changesPerRun).toBe(0.75);
   });
@@ -86,8 +92,10 @@ describe('M18.7 문파와 세력 집계', () => {
       f.peakMembers,
       f.warsPerLed,
       f.warWinRate,
+      f.duelsPerLed,
+      f.duelWinRate,
       f.changedShare,
-    ]).toEqual([0, 0, 0, 0, 0, 0]);
+    ]).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
   });
 
   it('"문파와 세력" 섹션이 등록되고 완료 기준을 보인다, 오래 버티는 봇이 없으면 기본 줄만', () => {

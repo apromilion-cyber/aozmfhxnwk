@@ -82,6 +82,9 @@ export interface FactionSummary {
   peakMembers: number;
   wars: number;
   warsWon: number;
+  /** 결전을 연 횟수 · 그중 이긴 수 (결전 전투에서 벗어난 걸음에 처치가 늘고 살아 있으면 승리) */
+  duels: number;
+  duelsWon: number;
   /** 가장 강한 세력이 바뀐 횟수 (날마다 본다) */
   topChanges: number;
 }
@@ -191,7 +194,17 @@ export function summarizeRun(i: number, c: Content, opts: RunOptions = {}): RunS
   };
   const withCompanion = new Set<number>();
   let lastGroup = false;
-  const factions = { peakMembers: 0, wars: 0, warsWon: 0, topChanges: 0 };
+  const factions = {
+    peakMembers: 0,
+    wars: 0,
+    warsWon: 0,
+    duels: 0,
+    duelsWon: 0,
+    topChanges: 0,
+  };
+  let duelOpen = false;
+  let inDuel = false;
+  let duelKills = 0;
   let top: string | null | undefined;
   let topDay = -1;
   let warOpen = false;
@@ -210,7 +223,16 @@ export function summarizeRun(i: number, c: Content, opts: RunOptions = {}): RunS
         if (o.war.won) factions.warsWon++;
       }
       warOpen = !!o.war && !o.war.done;
+      const opened = !!o.war?.duel && !o.war.done;
+      if (opened && !duelOpen) factions.duels++;
+      duelOpen = opened;
     }
+    // 결전 전투에서 벗어난 바로 그 걸음에 처치가 늘었으면 마지막 적을 쓰러뜨린 것 (도망은 처치가 없다)
+    const duelNow = !!s.combat?.sectWar;
+    if (!duelNow && inDuel && s.status !== 'dead' && s.record.kills > duelKills)
+      factions.duelsWon++;
+    inDuel = duelNow;
+    duelKills = s.record.kills;
     if (s.status === 'event' && prevStatus !== 'event') fortunes++;
     // 직전 상태가 전투였으면 이번 명령은 전투 중에 낸 것이다
     if (prevStatus === 'combat') party.combatCommands++;
